@@ -1,106 +1,146 @@
 # Kick Chat Translator
 
-Extension Chrome (Manifest V3) qui traduit automatiquement les messages du chat Kick.com vers l'anglais.
+[![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Traduction
+A pro browser extension that translates [Kick.com](https://kick.com) chat in
+real time. Multi-provider, WebSocket-native, fast, and private.
 
-| Backend | Clé requise | Qualité | Limite |
-|---------|-------------|---------|--------|
-| **DeepL Free** | Oui (gratuite) | ⭐⭐⭐⭐⭐ (japonais, coréen, etc.) | 500k chars/mois |
-| **MyMemory** | Non | ⭐⭐⭐ | ~1000 req/jour |
+## Highlights
 
-Sans clé DeepL, MyMemory est utilisé en fallback automatique.
-Prend les contextes de phrases pour les traductions avancées en Coréen / Mandarin / Russe
+- **WebSocket-first** — listens directly to Kick's Pusher chat stream
+  (`App\Events\ChatMessageEvent`), with a DOM observer fallback. No
+  selector-fragility, no polling, near-zero CPU.
+- **Multi-provider chain with auto-failover** — Google Translate
+  (free, no key), DeepL (best quality, optional key), MyMemory, and any
+  Lingva / LibreTranslate instance. Re-order them in the options page.
+- **IndexedDB cache** — translations survive service-worker idles, with TTL
+  and an LRU cap. Big cache-hit ratio on busy channels.
+- **Smart skipping** — `franc-min` language detection, common-bot allowlist,
+  per-channel allow / blocklist, source-language allowlist.
+- **Per-channel rate budget** — token-bucket caps how many provider calls
+  per minute per channel so a giga-chat doesn't burn your DeepL quota.
+- **Multiple display modes** — below, inline, replace, or hover-to-translate
+  (cheap mode).
+- **No tracking, no telemetry, no account.** See [PRIVACY.md](PRIVACY.md).
+- **Chrome + Firefox MV3** from one source tree.
 
+## Install
 
-## Installation (dev)
-
-### Prérequis
-- Node.js 18+
-- npm
-
-### Build 
+### From source (dev)
 
 ```bash
-cd kick-translator
+git clone https://github.com/kilworks/kick-chat-translator.git
+cd kick-chat-translator
+npm ci
+npm run build        # → dist/
+```
 
-# 1. Installer les dépendances
-npm install
+Then load `dist/` as an unpacked extension:
 
-# 2. Générer les icônes PNG (optionnel — nécessite sharp)
-npm install -D sharp
-node scripts/generate-icons.js
+- **Chrome**: `chrome://extensions` → enable Developer mode → "Load
+  unpacked" → pick `dist/`.
+- **Firefox**: build with `npm run build:firefox`, then
+  `about:debugging#/runtime/this-firefox` → "Load Temporary Add-on" →
+  pick `dist/manifest.json`.
 
-# 3. Build de production
-npm run build
+### Dev mode (HMR)
 
-# 4. (Optionnel) Mode watch pour le développement
+```bash
 npm run dev
 ```
 
-### Charger dans Chrome
+Load `dist/` once; Vite watches and rebuilds on save, the popup and options
+page hot-reload.
 
-1. Ouvrir `chrome://extensions`
-2. Activer **Mode développeur** (en haut à droite)
-3. Cliquer **Charger l'extension non empaquetée**
-4. Sélectionner le dossier `kick-translator/` (pas `dist/`)
-   > Le `manifest.json` est à la racine, webpack sort dans `dist/`
+## Configuration
 
-### Clé DeepL (recommandé)
+Right-click the toolbar icon → **Options**, or use the popup's **Options**
+button.
 
-1. Créer un compte sur [deepl.com/pro#developer](https://www.deepl.com/pro#developer)
-2. Choisir le plan **Free** (500k caractères/mois gratuit)
-3. Copier la clé API (se termine par `:fx`)
-4. Coller dans le popup de l'extension → Save
+| Tab | Purpose |
+|---|---|
+| **Providers** | Order providers, paste your DeepL key, set a custom Lingva instance. |
+| **Display** | Target language, where the translation appears, badges. |
+| **Filters** | Skip bots, blacklist users/channels, restrict source languages. |
+| **Advanced** | Cache size, TTL, concurrency, per-channel budget, connection mode, debug. |
 
-La clef DeepL est vraiment conseillée ! Il faut cependant créer un compte developpeur sur DeepL et ajouter sa carte bancaire - 0€ prélevé https://www.deepl.com/fr/checkout?is_api=true
+### DeepL key (recommended for best quality)
+
+1. Sign up at <https://www.deepl.com/pro#developer> — the **Free** plan
+   gives you 500k chars/month.
+2. Copy the API key (it ends with `:fx`).
+3. Paste it in **Options → Providers → DeepL**.
+
+Without a DeepL key, the chain defaults to **Google** (free, no key) +
+**MyMemory** fallback.
+
 ## Architecture
 
 ```
 src/
-├── content/
-│   ├── index.ts           # Point d'entrée, init
-│   ├── chatObserver.ts    # MutationObserver sur le chat Kick
-│   ├── messageProcessor.ts # Filtre + dispatch vers background
-│   └── uiInjector.ts      # Injection UI dans les messages
-├── background/
-│   └── serviceWorker.ts   # Appels API DeepL/MyMemory + cache
-├── popup/
-│   ├── popup.html/ts/css  # Interface utilisateur
-└── shared/
-    ├── types.ts            # Interfaces TypeScript
-    ├── storage.ts          # Wrapper chrome.storage.sync
-    └── constants.ts        # Sélecteurs DOM, URLs API
+├── background/                # Service worker
+│   ├── index.ts               # message router + lifecycle
+│   ├── translator/            # provider strategies + dispatcher
+│   │   ├── google.ts          # translate.googleapis.com (no key)
+│   │   ├── deepl.ts           # DeepL Free/Pro
+│   │   ├── mymemory.ts        # MyMemory
+│   │   └── lingva.ts          # Lingva / LibreTranslate
+│   ├── cache.ts               # IndexedDB cache with mem-LRU front
+│   ├── queue.ts               # ConcurrencyQueue + TokenBucket
+│   ├── stats.ts               # Daily usage tracker
+│   └── keepalive.ts           # chrome.alarms heartbeat
+├── content/                   # Content script (kick.com)
+│   ├── index.ts               # SPA-aware bootstrapper
+│   ├── pusher.ts              # WebSocket client for Kick's Pusher
+│   ├── kickApi.ts             # chatroom id lookup
+│   ├── observer.ts            # MutationObserver fallback
+│   ├── emoteParser.ts         # [emote:id:name] / @mentions / URLs
+│   ├── langDetect.ts          # franc-min wrapper
+│   ├── filters.ts             # bot / channel / lang rules
+│   ├── injector.ts            # DOM injection (4 display modes)
+│   ├── selectors.ts           # Kick DOM selectors with fallbacks
+│   └── pipeline.ts            # message → translate → inject
+├── popup/                     # Toolbar popup (Preact + Tailwind)
+├── options/                   # Options page (Preact + Tailwind)
+└── shared/                    # types, settings, messages, languages, logger
 ```
 
-### Pourquoi le service worker gère les appels API ?
+### Why this architecture?
 
-Les content scripts ont des restrictions CORS. Le background service worker contourne ça proprement via `host_permissions` dans le manifest, sans proxy tiers.
+- **Background = stateless dispatcher.** Translates, caches, tracks
+  usage. Everything important survives a service-worker idle through
+  IndexedDB and chrome.storage.
+- **Content script holds the WebSocket.** Service workers can't keep a
+  WS alive reliably under MV3, so the WS lives in the content script
+  (one per kick.com tab, dies with the tab — fine).
+- **WebSocket warms the cache; the DOM observer triggers injection.**
+  This makes the pipeline robust to either side stalling and dedups
+  through the cache key (`text :: targetLang`).
+- **Provider strategy pattern** with per-provider cooldowns prevents
+  one dead backend (e.g. quota'd DeepL) from blocking everyone else.
 
-### Détection DOM de Kick
+## Scripts
 
-Kick est une SPA Vue.js. Le `ChatObserver` :
-- Attend le container chat via polling 500ms
-- Attache un `MutationObserver` pour les nouveaux messages
-- Gère le re-attachement si l'utilisateur change de channel
+| Script | What it does |
+|---|---|
+| `npm run dev` | Vite dev mode with HMR. |
+| `npm run build` | Production build. |
+| `npm run build:firefox` | Production build with Firefox manifest. |
+| `npm run typecheck` | `tsc --noEmit` over the whole tree. |
+| `npm run lint` | ESLint, zero warnings tolerated. |
+| `npm run test` | Vitest unit suite. |
+| `npm run test:cov` | With coverage. |
+| `npm run icons` | Regenerate PNG icons from `public/icons/icon.svg`. |
+| `npm run pack` | Produce a Chrome Web Store `.zip` in `release/`. |
+| `npm run release:check` | typecheck + lint + test + build. |
 
-### Cache
+## Privacy
 
-Le cache est en mémoire dans le service worker (Map). Taille max : 500 entrées (LRU simplifié). Evite de retraduire les mêmes messages entre raffraîchissements de page.
+See [PRIVACY.md](PRIVACY.md). Short version: nothing is collected.
+Translation requests go straight to the provider you picked, never
+through us. There is no "us" — no backend exists.
 
-## Packaging
+## License
 
-```bash
-# Build production
-npm run build
-
-# Créer le ZIP pour le Chrome Web Store
-cd kick-translator
-zip -r ../kick-translator.zip manifest.json dist/ public/ -x "*.map"
-```
-
-## Troubleshooting
-
-- **Traductions ne s'affichent pas** : ouvrir la console (F12) sur kick.com et chercher `[KickTranslator]`. Si "Chat container found" n'apparaît pas, les sélecteurs DOM ont peut-être changé → mettre à jour `CHAT_SELECTORS` dans `src/shared/constants.ts`.
-- **Erreur DeepL 456** : quota mensuel dépassé, le fallback MyMemory prend le relais automatiquement.
-- **Erreur DeepL 403** : clé API invalide → vérifier dans le popup.
+[MIT](LICENSE)
