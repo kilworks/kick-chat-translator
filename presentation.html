@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Kick Chat Translator — read every chat, in your language</title>
-<meta name="description" content="Free, open-source, real-time chat translation for Kick.com. Multi-provider, private, works in any language." />
+<title>Kick Chat Translator — read every chat, reply in their language</title>
+<meta name="description" content="Free, open-source, real-time two-way chat translation for Kick.com. Reads chat in your language, writes your messages in the channel's language. 31 languages, zero config." />
 <style>
   :root{
     --bg:#0b0e0f; --panel:#14181a; --panel2:#1b2123; --line:#273033;
@@ -16,25 +16,28 @@
     font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
   a{color:var(--accent);text-decoration:none}
   a:hover{text-decoration:underline}
-  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 20px}
 
-  /* language toggle */
-  body[data-lang="en"] .ja{display:none}
-  body[data-lang="ja"] .en{display:none}
+  /* 4-language toggle: hide every language that isn't active */
+  body[data-lang="en"] .ja,body[data-lang="en"] .es,body[data-lang="en"] .pt{display:none}
+  body[data-lang="ja"] .en,body[data-lang="ja"] .es,body[data-lang="ja"] .pt{display:none}
+  body[data-lang="es"] .en,body[data-lang="es"] .ja,body[data-lang="es"] .pt{display:none}
+  body[data-lang="pt"] .en,body[data-lang="pt"] .ja,body[data-lang="pt"] .es{display:none}
+
   header.top{position:sticky;top:0;z-index:10;backdrop-filter:blur(8px);
     background:rgba(11,14,15,.82);border-bottom:1px solid var(--line)}
-  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .top .wrap{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
   .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
   .logo{width:30px;height:30px;border-radius:8px;background:var(--accent);
     color:#04210a;display:grid;place-items:center;font-weight:900;font-size:18px}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
   .seg button{appearance:none;border:0;background:transparent;color:var(--mut);
-    padding:7px 14px;font:inherit;font-size:14px;cursor:pointer}
+    padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
   .seg button[aria-pressed="true"]{background:var(--accent);color:#04210a;font-weight:700}
 
-  .hero{padding:70px 0 40px;text-align:center}
-  .hero h1{font-size:clamp(30px,6vw,52px);line-height:1.1;margin:0 0 14px}
-  .hero .sub{color:var(--mut);font-size:clamp(16px,2.5vw,20px);max-width:620px;margin:0 auto}
+  .hero{padding:66px 0 36px;text-align:center}
+  .hero h1{font-size:clamp(29px,5.6vw,50px);line-height:1.1;margin:0 0 14px}
+  .hero .sub{color:var(--mut);font-size:clamp(16px,2.4vw,20px);max-width:680px;margin:0 auto}
   .pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px 0 0}
   .pill{border:1px solid var(--line);background:var(--panel);border-radius:999px;
     padding:6px 13px;font-size:13px;color:var(--mut)}
@@ -46,23 +49,25 @@
 
   section{padding:46px 0;border-top:1px solid var(--line)}
   h2{font-size:clamp(22px,4vw,30px);margin:0 0 8px}
-  .lead{color:var(--mut);margin:0 0 28px}
+  .lead{color:var(--mut);margin:0 0 28px;max-width:760px}
+
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:720px){.two{grid-template-columns:1fr}}
+  .dir{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px}
+  .dir .k{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);
+    border:1px solid rgba(83,252,24,.3);background:rgba(83,252,24,.08);border-radius:999px;padding:3px 10px;margin-bottom:10px}
+  .dir h3{margin:0 0 6px;font-size:18px}
+  .dir p{margin:0;color:var(--mut);font-size:14.5px}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);padding:20px}
   .card .ic{font-size:22px}
   .card h3{margin:10px 0 6px;font-size:17px}
   .card p{margin:0;color:var(--mut);font-size:14.5px}
+  .new{font-size:10px;font-weight:800;color:#04210a;background:var(--accent);border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:middle}
 
-  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-  figure.shot{margin:0;background:var(--panel);border:1px solid var(--line);
-    border-radius:var(--rad);overflow:hidden}
-  figure.shot img{display:block;width:100%;height:auto}
-  figure.shot .ph{min-height:180px;display:flex;align-items:center;justify-content:center;
-    color:var(--mut);font-size:14px;background:repeating-linear-gradient(45deg,#11161800,#11161800 10px,#1b212366 10px,#1b212366 20px)}
-  figcaption{padding:12px 14px;font-size:13.5px;color:var(--mut);border-top:1px solid var(--line)}
-  /* live chat demos (no images needed — always render) */
-  .demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(285px,1fr));gap:16px;margin-bottom:34px}
+  /* live demos rendered in pure CSS — no image files needed, always crisp */
+  .demos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-bottom:8px}
   .demo{background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
   .demo .dh{display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--mut)}
   .demo .dh i{font-style:normal;opacity:.7}
@@ -71,6 +76,27 @@
   .demo .m .o{color:var(--txt)}
   .demo .m .tr{margin-top:3px;color:var(--accent);font-size:14px;display:flex;gap:7px;align-items:baseline;line-height:1.4}
   .demo .m .tr .bdg{flex:none;font-size:10px;font-weight:700;color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:1px 5px;background:var(--bg)}
+
+  /* faithful recreation of the real compose chip (the .kt-compose épuré style) */
+  .cbox{padding:14px;display:grid;gap:9px}
+  .cchip{display:flex;align-items:flex-start;gap:9px;padding:8px 11px;
+    background:rgba(16,20,26,.96);border:1px solid rgba(83,252,24,.22);border-radius:11px;
+    box-shadow:0 8px 26px rgba(0,0,0,.32);max-width:100%}
+  .cchip .tag{flex:none;margin-top:2px;padding:1.5px 6px;background:rgba(83,252,24,.13);
+    border-radius:5px;color:var(--accent);font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+  .cchip .t{flex:1;font-weight:500;font-size:14px;color:#fff;line-height:1.4}
+  .cchip .ent{flex:none;margin-top:3px;color:var(--accent);opacity:.6;font-size:13px}
+  .cin{padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--mut);font-size:14px}
+  .cin .you{color:var(--txt)}
+
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;margin-top:8px}
+  figure.shot{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}
+  figure.shot img{display:block;width:100%;height:auto}
+  figcaption{padding:12px 14px;font-size:13.5px;color:var(--mut);border-top:1px solid var(--line)}
+
+  .langs{display:flex;flex-wrap:wrap;gap:8px}
+  .lg{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:5px 9px;font-size:13px;color:var(--mut)}
+  .lg b{color:var(--txt);font-weight:600}
 
   ol.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:14px}
   ol.steps li{position:relative;padding:16px 18px 16px 58px;background:var(--panel);
@@ -94,6 +120,8 @@
     <div class="seg" role="group" aria-label="Language">
       <button data-lang-btn="en" aria-pressed="true" onclick="setLang('en')">EN</button>
       <button data-lang-btn="ja" aria-pressed="false" onclick="setLang('ja')">日本語</button>
+      <button data-lang-btn="es" aria-pressed="false" onclick="setLang('es')">ES</button>
+      <button data-lang-btn="pt" aria-pressed="false" onclick="setLang('pt')">PT</button>
     </div>
   </div>
 </header>
@@ -101,185 +129,180 @@
 <!-- HERO -->
 <div class="hero wrap">
   <h1>
-    <span class="en">Read every chat,<br>in your language.</span>
-    <span class="ja">すべてのチャットを、<br>あなたの言語で。</span>
+    <span class="en">Read every chat —<br>reply in their language.</span>
+    <span class="ja">あらゆるチャットを読み、<br>相手の言語で返信。</span>
+    <span class="es">Lee cualquier chat<br>y responde en su idioma.</span>
+    <span class="pt">Leia qualquer chat<br>e responda no idioma dele.</span>
   </h1>
   <p class="sub">
-    <span class="en">Real-time chat translation for Kick.com. Free, open-source, private — and it just works in any language.</span>
-    <span class="ja">Kick.com のチャットをリアルタイムで翻訳するブラウザ拡張機能。無料・オープンソース・プライバシー重視。どんな言語のチャットもそのまま読めます。</span>
+    <span class="en">Real-time, two-way translation for Kick.com. It reads incoming chat in <b>your</b> language, and turns what you type into the <b>channel's</b> language — automatically. Free, open-source, private.</span>
+    <span class="ja">Kick.com 向けのリアルタイム双方向翻訳。受信チャットを<b>あなたの言語</b>で表示し、入力した文章を<b>チャンネルの言語</b>へ自動変換します。無料・オープンソース・プライバシー重視。</span>
+    <span class="es">Traducción bidireccional en tiempo real para Kick.com. Lee el chat entrante en <b>tu</b> idioma y convierte lo que escribes al idioma <b>del canal</b>, automáticamente. Gratis, código abierto y privado.</span>
+    <span class="pt">Tradução bidirecional em tempo real para a Kick.com. Lê o chat recebido no <b>seu</b> idioma e converte o que você digita para o idioma <b>do canal</b>, automaticamente. Grátis, código aberto e privado.</span>
   </p>
   <div class="pills">
-    <span class="pill"><b>$0</b> <span class="en">free</span><span class="ja">無料</span></span>
-    <span class="pill"><span class="en">open source</span><span class="ja">オープンソース</span></span>
-    <span class="pill"><span class="en">no account</span><span class="ja">アカウント不要</span></span>
+    <span class="pill"><b>$0</b> <span class="en">free</span><span class="ja">無料</span><span class="es">gratis</span><span class="pt">grátis</span></span>
+    <span class="pill"><span class="en">open source</span><span class="ja">オープンソース</span><span class="es">código abierto</span><span class="pt">código aberto</span></span>
+    <span class="pill"><span class="en">no account</span><span class="ja">アカウント不要</span><span class="es">sin cuenta</span><span class="pt">sem conta</span></span>
+    <span class="pill"><b>31</b> <span class="en">languages</span><span class="ja">言語</span><span class="es">idiomas</span><span class="pt">idiomas</span></span>
     <span class="pill">Brave · Chrome · Edge</span>
-    <span class="pill"><span class="en">7TV-aware</span><span class="ja">7TV 対応</span></span>
   </div>
   <div class="cta">
-    <a class="btn primary" href="#install"><span class="en">Install in 2 minutes</span><span class="ja">2分でインストール</span></a>
+    <a class="btn primary" href="#install"><span class="en">Install in 2 minutes</span><span class="ja">2分でインストール</span><span class="es">Instala en 2 minutos</span><span class="pt">Instale em 2 minutos</span></a>
     <a class="btn ghost" href="https://github.com/kilworks/kick-chat-translator" target="_blank" rel="noopener">GitHub</a>
   </div>
 </div>
 
-<!-- WHAT -->
-<section id="features">
+<!-- TWO DIRECTIONS -->
+<section id="how">
   <div class="wrap">
-    <h2><span class="en">What it does</span><span class="ja">できること</span></h2>
+    <h2><span class="en">Two directions, zero setup</span><span class="ja">双方向、設定ゼロ</span><span class="es">Dos direcciones, sin configurar</span><span class="pt">Duas direções, sem configurar</span></h2>
     <p class="lead">
-      <span class="en">Open a stream — a small bar appears at the top of chat and foreign messages get an English line underneath. That's it.</span>
-      <span class="ja">配信を開くと、チャット上部に小さなバーが表示され、外国語のメッセージの下に翻訳が追加されます。設定は不要です。</span>
+      <span class="en">You never pick a language. The extension detects both ends for you — your own language from the browser, the channel's language from Kick.</span>
+      <span class="ja">言語を選ぶ必要はありません。あなたの言語はブラウザから、チャンネルの言語は Kick から自動で判定します。</span>
+      <span class="es">Nunca eliges un idioma. La extensión detecta ambos extremos por ti: tu idioma desde el navegador y el del canal desde Kick.</span>
+      <span class="pt">Você nunca escolhe um idioma. A extensão detecta os dois lados por você: o seu idioma pelo navegador e o do canal pela Kick.</span>
     </p>
-    <div class="grid">
-      <div class="card"><div class="ic">⚡</div>
-        <h3><span class="en">Real-time, under each message</span><span class="ja">リアルタイム翻訳</span></h3>
-        <p><span class="en">Translations appear live beneath the original, with a small source-language tag. You always keep the original.</span><span class="ja">原文の下に翻訳をその場で表示。言語タグ付きで、元のメッセージはそのまま残ります。</span></p></div>
-      <div class="card"><div class="ic">🌍</div>
-        <h3><span class="en">Any language</span><span class="ja">あらゆる言語に対応</span></h3>
-        <p><span class="en">Japanese, Spanish, Arabic, and everything else → into the language you choose.</span><span class="ja">日本語・スペイン語・アラビア語など、あらゆる言語をお好みの言語へ翻訳します。</span></p></div>
-      <div class="card"><div class="ic">🔁</div>
-        <h3><span class="en">Multi-engine, auto-failover</span><span class="ja">複数エンジン・自動切替</span></h3>
-        <p><span class="en">DeepL, Google, MyMemory and Lingva in a chain — if one is busy, the next takes over. It never runs dry.</span><span class="ja">DeepL・Google・MyMemory・Lingva を連携。一つが混雑しても次が引き継ぐので、翻訳が止まりません。</span></p></div>
-      <div class="card"><div class="ic">🖥️</div>
-        <h3><span class="en">On-device on Chrome / Edge</span><span class="ja">Chrome / Edge は端末内翻訳</span></h3>
-        <p><span class="en">Where the browser supports it, translate fully on your device — free, unlimited, no network. (Brave falls back to the cloud automatically.)</span><span class="ja">対応ブラウザでは端末内で翻訳でき、無料・無制限・通信なし。（Brave では自動的にクラウドに切り替わります。）</span></p></div>
-      <div class="card"><div class="ic">🧩</div>
-        <h3><span class="en">7TV-aware</span><span class="ja">7TV を自動判別</span></h3>
-        <p><span class="en">Detects whether you run 7TV (it changes how chat is rendered) and reads messages correctly either way.</span><span class="ja">7TV の有無（チャットの描画方法が変わります）を自動で判別し、どちらでも正しく読み取ります。</span></p></div>
-      <div class="card"><div class="ic">🔒</div>
-        <h3><span class="en">Private by design</span><span class="ja">プライバシー設計</span></h3>
-        <p><span class="en">No account, no tracking, no server on our side. Text goes only to the translator you chose.</span><span class="ja">アカウント不要・追跡なし・独自サーバーなし。テキストは選択した翻訳エンジンにのみ送信されます。</span></p></div>
+    <div class="two">
+      <div class="dir">
+        <span class="k">⬇ <span class="en">Reading</span><span class="ja">読む</span><span class="es">Leer</span><span class="pt">Ler</span></span>
+        <h3><span class="en">Incoming chat → your language</span><span class="ja">受信チャット → あなたの言語</span><span class="es">Chat entrante → tu idioma</span><span class="pt">Chat recebido → seu idioma</span></h3>
+        <p><span class="en">Foreign messages get a translation underneath, with a small language tag. Your reading language defaults to your browser's.</span><span class="ja">外国語メッセージの下に、言語タグ付きで翻訳を表示。読む言語は既定でブラウザの言語になります。</span><span class="es">Los mensajes en otro idioma reciben una traducción debajo, con una etiqueta de idioma. Tu idioma de lectura es, por defecto, el del navegador.</span><span class="pt">As mensagens em outro idioma recebem uma tradução abaixo, com uma etiqueta de idioma. Seu idioma de leitura é, por padrão, o do navegador.</span></p>
+      </div>
+      <div class="dir">
+        <span class="k">⬆ <span class="en">Writing</span><span class="ja">書く</span><span class="es">Escribir</span><span class="pt">Escrever</span></span>
+        <h3><span class="en">What you type → the channel's language <span class="new">NEW</span></span><span class="ja">入力した文章 → チャンネルの言語 <span class="new">NEW</span></span><span class="es">Lo que escribes → el idioma del canal <span class="new">NEW</span></span><span class="pt">O que você digita → o idioma do canal <span class="new">NEW</span></span></h3>
+        <p><span class="en">As you type, a live preview shows your message in the channel's language above the chat box. Click it or press <kbd>Ctrl/⌘+Enter</kbd> to drop it in.</span><span class="ja">入力すると、チャンネルの言語に訳した文章がチャット欄の上にリアルタイム表示。クリックまたは <kbd>Ctrl/⌘+Enter</kbd> で入力欄に挿入できます。</span><span class="es">Mientras escribes, una vista previa muestra tu mensaje en el idioma del canal sobre el cuadro de chat. Haz clic o pulsa <kbd>Ctrl/⌘+Enter</kbd> para insertarlo.</span><span class="pt">Enquanto você digita, uma prévia mostra sua mensagem no idioma do canal acima da caixa de chat. Clique ou pressione <kbd>Ctrl/⌘+Enter</kbd> para inseri-la.</span></p>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- SCREENSHOTS -->
-<section id="screens">
+<!-- COMPOSE DEMO -->
+<section id="compose">
   <div class="wrap">
-    <h2><span class="en">See it in action</span><span class="ja">実際の動作</span></h2>
-    <p class="lead"><span class="en">Exactly how it looks in chat: the original is kept, the translation appears underneath with a language tag. You pick the target language — English here, and Japanese for a Japanese viewer.</span><span class="ja">チャットでの実際の見え方です。原文は残り、その下に言語タグ付きで翻訳が表示されます。翻訳先の言語は自由に選べます（ここでは英語、そして日本のユーザー向けに日本語）。</span></p>
-
+    <h2><span class="en">Write back — in any language</span><span class="ja">どの言語でも返信できる</span><span class="es">Responde en cualquier idioma</span><span class="pt">Responda em qualquer idioma</span></h2>
+    <p class="lead"><span class="en">Type in your own language. The preview chip translates into the channel's language automatically — here, the same French message on a Japanese, a Spanish and an Arabic (right-to-left) channel.</span><span class="ja">自分の言語で入力するだけ。プレビューがチャンネルの言語へ自動翻訳します。下は同じフランス語の文章を、日本語・スペイン語・アラビア語（右から左）のチャンネルで表示した例です。</span><span class="es">Escribe en tu propio idioma. La vista previa traduce al idioma del canal automáticamente: aquí, el mismo mensaje en francés en un canal japonés, uno español y uno árabe (de derecha a izquierda).</span><span class="pt">Digite no seu próprio idioma. A prévia traduz para o idioma do canal automaticamente: aqui, a mesma mensagem em francês em um canal japonês, um espanhol e um árabe (da direita para a esquerda).</span></p>
     <div class="demos">
       <div class="demo">
-        <div class="dh">🇯🇵 <span class="en">Japanese → English</span><span class="ja">日本語 → 英語</span></div>
-        <div class="chat">
-          <div class="m"><b class="u" style="color:#f59e0b">sora</b><span class="o">バーテンって資格必要なの？</span><div class="tr"><span class="bdg">JA</span> Do you need a license to be a bartender?</div></div>
-          <div class="m"><b class="u" style="color:#38bdf8">kenta</b><span class="o">初見です、よろしく！</span><div class="tr"><span class="bdg">JA</span> First time here, nice to meet you!</div></div>
-          <div class="m"><b class="u" style="color:#f472b6">mio</b><span class="o">この配信ほんと好き</span><div class="tr"><span class="bdg">JA</span> I really love this stream</div></div>
+        <div class="dh">🗾 <span class="en">on a Japanese channel</span><span class="ja">日本語チャンネルで</span><span class="es">en un canal japonés</span><span class="pt">em um canal japonês</span></div>
+        <div class="cbox">
+          <div class="cchip"><span class="tag">JA</span><span class="t">こんにちは、あなたのチャンネルを発見しました、こんばんは</span><span class="ent">↵</span></div>
+          <div class="cin"><span class="you">bonjour, je viens de découvrir ta chaîne, bonne soirée</span></div>
         </div>
       </div>
-
       <div class="demo">
-        <div class="dh">🇪🇸 <span class="en">Spanish → English</span><span class="ja">スペイン語 → 英語</span></div>
-        <div class="chat">
-          <div class="m"><b class="u" style="color:#34d399">mateo</b><span class="o">¿alguien sabe cuándo empieza?</span><div class="tr"><span class="bdg">ES</span> does anyone know when it starts?</div></div>
-          <div class="m"><b class="u" style="color:#a78bfa">lucía</b><span class="o">qué golazo tío</span><div class="tr"><span class="bdg">ES</span> what a great goal, man</div></div>
-          <div class="m"><b class="u" style="color:#fb7185">diego</b><span class="o">no hay manera jajaja</span><div class="tr"><span class="bdg">ES</span> there's no way hahaha</div></div>
+        <div class="dh">🇪🇸 <span class="en">on a Spanish channel</span><span class="ja">スペイン語チャンネルで</span><span class="es">en un canal español</span><span class="pt">em um canal espanhol</span></div>
+        <div class="cbox">
+          <div class="cchip"><span class="tag">ES</span><span class="t">hola, acabo de descubrir tu canal, buenas noches</span><span class="ent">↵</span></div>
+          <div class="cin"><span class="you">bonjour, je viens de découvrir ta chaîne, bonne soirée</span></div>
         </div>
       </div>
-
       <div class="demo">
-        <div class="dh">🇸🇦 <span class="en">Arabic → English</span><span class="ja">アラビア語 → 英語</span></div>
-        <div class="chat">
-          <div class="m"><b class="u" style="color:#22d3ee">omar</b><span class="o" dir="rtl">كيف حالك؟</span><div class="tr"><span class="bdg">AR</span> How are you?</div></div>
-          <div class="m"><b class="u" style="color:#facc15">layla</b><span class="o" dir="rtl">هذا البث رائع</span><div class="tr"><span class="bdg">AR</span> This stream is great</div></div>
-          <div class="m"><b class="u" style="color:#4ade80">sami</b><span class="o" dir="rtl">من أين أنت؟</span><div class="tr"><span class="bdg">AR</span> Where are you from?</div></div>
-        </div>
-      </div>
-
-      <div class="demo">
-        <div class="dh">🗾 <span class="en">English → Japanese <i>(a Japanese viewer's screen)</i></span><span class="ja">英語 → 日本語 <i>(日本のユーザーの画面)</i></span></div>
-        <div class="chat">
-          <div class="m"><b class="u" style="color:#60a5fa">alex</b><span class="o">where is he from?</span><div class="tr"><span class="bdg">EN</span> 彼はどこ出身？</div></div>
-          <div class="m"><b class="u" style="color:#f472b6">sam</b><span class="o">that last play was insane</span><div class="tr"><span class="bdg">EN</span> 今のプレイ、やばかった</div></div>
-          <div class="m"><b class="u" style="color:#fbbf24">jay</b><span class="o">good game everyone</span><div class="tr"><span class="bdg">EN</span> みんなお疲れさま</div></div>
+        <div class="dh">🇸🇦 <span class="en">on an Arabic channel (RTL)</span><span class="ja">アラビア語チャンネルで（右→左）</span><span class="es">en un canal árabe (der.→izq.)</span><span class="pt">em um canal árabe (dir.→esq.)</span></div>
+        <div class="cbox">
+          <div class="cchip"><span class="tag">AR</span><span class="t" dir="rtl">مرحبًا، لقد اكتشفت قناتك للتو، مساء الخير</span><span class="ent">↵</span></div>
+          <div class="cin"><span class="you">bonjour, je viens de découvrir ta chaîne, bonne soirée</span></div>
         </div>
       </div>
     </div>
+  </div>
+</section>
 
-    <h3 style="margin:8px 0 16px"><span class="en">The settings you control</span><span class="ja">変更できる設定</span></h3>
+<!-- WHAT IT DOES -->
+<section id="features">
+  <div class="wrap">
+    <h2><span class="en">What it does</span><span class="ja">できること</span><span class="es">Qué hace</span><span class="pt">O que faz</span></h2>
+    <div class="grid">
+      <div class="card"><div class="ic">⚡</div>
+        <h3><span class="en">Real-time, under each message</span><span class="ja">リアルタイム翻訳</span><span class="es">En tiempo real, bajo cada mensaje</span><span class="pt">Em tempo real, sob cada mensagem</span></h3>
+        <p><span class="en">Translations appear live beneath the original, with a source-language tag. You always keep the original.</span><span class="ja">原文の下に翻訳をその場で表示。言語タグ付きで、元のメッセージは残ります。</span><span class="es">Las traducciones aparecen en vivo bajo el original, con etiqueta de idioma. Siempre conservas el original.</span><span class="pt">As traduções aparecem ao vivo sob o original, com etiqueta de idioma. Você sempre mantém o original.</span></p></div>
+      <div class="card"><div class="ic">⌨️</div>
+        <h3><span class="en">Compose preview <span class="new">NEW</span></span><span class="ja">入力プレビュー <span class="new">NEW</span></span><span class="es">Vista previa al escribir <span class="new">NEW</span></span><span class="pt">Prévia ao digitar <span class="new">NEW</span></span></h3>
+        <p><span class="en">Type in your language; see it in the channel's language above the box; insert with a click or <kbd>Ctrl+Enter</kbd>.</span><span class="ja">自分の言語で入力 → チャンネルの言語で上に表示 → クリックまたは <kbd>Ctrl+Enter</kbd> で挿入。</span><span class="es">Escribe en tu idioma; míralo en el del canal sobre la caja; insértalo con un clic o <kbd>Ctrl+Enter</kbd>.</span><span class="pt">Digite no seu idioma; veja no idioma do canal acima da caixa; insira com um clique ou <kbd>Ctrl+Enter</kbd>.</span></p></div>
+      <div class="card"><div class="ic">🌍</div>
+        <h3><span class="en">31 languages, incl. RTL</span><span class="ja">31言語・右横書き対応</span><span class="es">31 idiomas, incl. RTL</span><span class="pt">31 idiomas, incl. RTL</span></h3>
+        <p><span class="en">From Japanese and Arabic to Brazilian Portuguese and Slovak — handled the same, no Japanese bias.</span><span class="ja">日本語・アラビア語からブラジルポルトガル語・スロバキア語まで、特定言語に偏らず同等に対応。</span><span class="es">Del japonés y el árabe al portugués de Brasil y el eslovaco, tratados por igual.</span><span class="pt">Do japonês e árabe ao português do Brasil e eslovaco, tratados igualmente.</span></p></div>
+      <div class="card"><div class="ic">🔁</div>
+        <h3><span class="en">Multi-engine, auto-failover</span><span class="ja">複数エンジン・自動切替</span><span class="es">Varios motores, conmutación automática</span><span class="pt">Vários motores, troca automática</span></h3>
+        <p><span class="en">DeepL, Google, MyMemory and Lingva in a chain — if one is busy, the next takes over.</span><span class="ja">DeepL・Google・MyMemory・Lingva を連携。混雑しても次が引き継ぎます。</span><span class="es">DeepL, Google, MyMemory y Lingva en cadena: si uno está ocupado, sigue el siguiente.</span><span class="pt">DeepL, Google, MyMemory e Lingva em cadeia: se um falha, o próximo assume.</span></p></div>
+      <div class="card"><div class="ic">🖥️</div>
+        <h3><span class="en">On-device on Chrome / Edge</span><span class="ja">Chrome / Edge は端末内翻訳</span><span class="es">En el dispositivo en Chrome / Edge</span><span class="pt">No dispositivo no Chrome / Edge</span></h3>
+        <p><span class="en">Where supported, translate fully on-device — free, unlimited, no network. (Brave falls back to the cloud.)</span><span class="ja">対応環境では端末内で翻訳。無料・無制限・通信なし。（Brave は自動でクラウドに切替。）</span><span class="es">Donde se admite, traduce todo en el dispositivo: gratis, ilimitado, sin red. (Brave usa la nube.)</span><span class="pt">Onde houver suporte, traduz tudo no dispositivo: grátis, ilimitado, sem rede. (No Brave, usa a nuvem.)</span></p></div>
+      <div class="card"><div class="ic">🔒</div>
+        <h3><span class="en">Private by design</span><span class="ja">プライバシー設計</span><span class="es">Privada por diseño</span><span class="pt">Privada por design</span></h3>
+        <p><span class="en">No account, no tracking, no server on our side. Text goes only to the translator you chose.</span><span class="ja">アカウント不要・追跡なし・独自サーバーなし。テキストは選んだ翻訳先にのみ送信。</span><span class="es">Sin cuenta, sin rastreo, sin servidor propio. El texto va solo al traductor que elijas.</span><span class="pt">Sem conta, sem rastreio, sem servidor nosso. O texto vai só para o tradutor que você escolher.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- INCOMING SCREENS -->
+<section id="screens">
+  <div class="wrap">
+    <h2><span class="en">See it in action</span><span class="ja">実際の動作</span><span class="es">Míralo en acción</span><span class="pt">Veja em ação</span></h2>
+    <p class="lead"><span class="en">Incoming chat, exactly as it looks: the original stays, the translation appears underneath with a language tag.</span><span class="ja">受信チャットの実際の見え方。原文は残り、その下に言語タグ付きで翻訳が表示されます。</span><span class="es">El chat entrante tal como se ve: el original permanece y la traducción aparece debajo con una etiqueta.</span><span class="pt">O chat recebido como ele aparece: o original permanece e a tradução surge abaixo com uma etiqueta.</span></p>
+    <div class="demos">
+      <div class="demo">
+        <div class="dh">🇯🇵 <span class="en">Japanese → your language</span><span class="ja">日本語 → あなたの言語</span><span class="es">Japonés → tu idioma</span><span class="pt">Japonês → seu idioma</span></div>
+        <div class="chat">
+          <div class="m"><b class="u" style="color:#f59e0b">sora</b><span class="o">初見です、よろしく！</span><div class="tr"><span class="bdg">JA</span> <span class="en">First time here, nice to meet you!</span><span class="ja">初見です、よろしく！</span><span class="es">¡Es mi primera vez aquí, encantado!</span><span class="pt">Primeira vez aqui, prazer!</span></div></div>
+          <div class="m"><b class="u" style="color:#f472b6">mio</b><span class="o">この配信ほんと好き</span><div class="tr"><span class="bdg">JA</span> <span class="en">I really love this stream</span><span class="ja">この配信ほんと好き</span><span class="es">Me encanta este directo</span><span class="pt">Eu amo esta live</span></div></div>
+        </div>
+      </div>
+      <div class="demo">
+        <div class="dh">🇪🇸 <span class="en">Spanish → your language</span><span class="ja">スペイン語 → あなたの言語</span><span class="es">Español → tu idioma</span><span class="pt">Espanhol → seu idioma</span></div>
+        <div class="chat">
+          <div class="m"><b class="u" style="color:#34d399">mateo</b><span class="o">¿alguien sabe cuándo empieza?</span><div class="tr"><span class="bdg">ES</span> <span class="en">does anyone know when it starts?</span><span class="ja">いつ始まるか分かる人いる？</span><span class="es">¿alguien sabe cuándo empieza?</span><span class="pt">alguém sabe quando começa?</span></div></div>
+          <div class="m"><b class="u" style="color:#a78bfa">lucía</b><span class="o">qué golazo tío</span><div class="tr"><span class="bdg">ES</span> <span class="en">what a great goal, man</span><span class="ja">めっちゃいいゴール！</span><span class="es">qué golazo tío</span><span class="pt">que golaço, cara</span></div></div>
+        </div>
+      </div>
+    </div>
     <div class="shots">
       <figure class="shot">
-        <img src="screenshots/04-options.png" alt="Options page" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="ph" style="display:none">📷 04-options.png</div>
-        <figcaption><span class="en">Options — target language, engine strategy, provider chain, DeepL key.</span><span class="ja">設定画面 — 翻訳先の言語・エンジン方式・プロバイダー順・DeepL キー。</span></figcaption>
-      </figure>
-      <figure class="shot">
-        <img src="screenshots/05-popup.png" alt="Toolbar popup" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
-        <div class="ph" style="display:none">📷 05-popup.png</div>
-        <figcaption><span class="en">Popup — target language, provider status, DeepL quota, today's counts.</span><span class="ja">ポップアップ — 翻訳先の言語・プロバイダー状態・DeepL 使用量・本日の件数。</span></figcaption>
+        <img src="screenshots/japanese-chat.jpg" alt="Japanese chat translated" loading="lazy">
+        <figcaption><span class="en">A real Japanese stream, translated live.</span><span class="ja">実際の日本語配信をライブ翻訳した様子。</span><span class="es">Un directo japonés real, traducido en vivo.</span><span class="pt">Uma live japonesa real, traduzida ao vivo.</span></figcaption>
       </figure>
     </div>
   </div>
 </section>
 
-<!-- INSTALL / TUTORIAL -->
+<!-- LANGUAGES -->
+<section id="languages">
+  <div class="wrap">
+    <h2><span class="en">31 languages</span><span class="ja">31の言語</span><span class="es">31 idiomas</span><span class="pt">31 idiomas</span></h2>
+    <p class="lead"><span class="en">Including right-to-left scripts and regional variants — all handled the same way.</span><span class="ja">右横書きの言語や地域バリアントも含め、すべて同等に対応します。</span><span class="es">Incluye escrituras de derecha a izquierda y variantes regionales, todo por igual.</span><span class="pt">Inclui escritas da direita para a esquerda e variantes regionais, tudo igualmente.</span></p>
+    <div class="langs">
+      <span class="lg"><b>EN</b> English</span><span class="lg"><b>JA</b> 日本語</span><span class="lg"><b>ES</b> Español</span><span class="lg"><b>PT</b> Português</span><span class="lg"><b>BR</b> Português (BR)</span><span class="lg"><b>FR</b> Français</span><span class="lg"><b>DE</b> Deutsch</span><span class="lg"><b>IT</b> Italiano</span><span class="lg"><b>AR</b> العربية</span><span class="lg"><b>HE</b> עברית</span><span class="lg"><b>FA</b> فارسی</span><span class="lg"><b>RU</b> Русский</span><span class="lg"><b>UK</b> Українська</span><span class="lg"><b>ZH</b> 简体中文</span><span class="lg"><b>TW</b> 繁體中文</span><span class="lg"><b>KO</b> 한국어</span><span class="lg"><b>TR</b> Türkçe</span><span class="lg"><b>PL</b> Polski</span><span class="lg"><b>NL</b> Nederlands</span><span class="lg"><b>SV</b> Svenska</span><span class="lg"><b>CS</b> Čeština</span><span class="lg"><b>SK</b> Slovenčina</span><span class="lg"><b>RO</b> Română</span><span class="lg"><b>EL</b> Ελληνικά</span><span class="lg"><b>HU</b> Magyar</span><span class="lg"><b>TH</b> ไทย</span><span class="lg"><b>VI</b> Tiếng Việt</span><span class="lg"><b>ID</b> Indonesia</span><span class="lg"><b>HI</b> हिन्दी</span><span class="lg"><b>CA</b> Català</span><span class="lg">+ more…</span>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
 <section id="install">
   <div class="wrap">
-    <h2><span class="en">Install in 2 minutes</span><span class="ja">2分でインストール</span></h2>
-    <p class="lead"><span class="en">No build, no command line. Download one ZIP and load it. Works on Brave, Chrome and Edge.</span><span class="ja">ビルドもコマンド操作も不要。ZIP を1つダウンロードして読み込むだけ。Brave・Chrome・Edge で動作します。</span></p>
+    <h2><span class="en">Install in 2 minutes</span><span class="ja">2分でインストール</span><span class="es">Instala en 2 minutos</span><span class="pt">Instale em 2 minutos</span></h2>
+    <p class="lead"><span class="en">No build, no command line. Download one ZIP and load it. Works on Brave, Chrome and Edge.</span><span class="ja">ビルドもコマンド操作も不要。ZIP を1つダウンロードして読み込むだけ。Brave・Chrome・Edge で動作します。</span><span class="es">Sin compilar ni terminal. Descarga un ZIP y cárgalo. Funciona en Brave, Chrome y Edge.</span><span class="pt">Sem compilar nem terminal. Baixe um ZIP e carregue-o. Funciona em Brave, Chrome e Edge.</span></p>
     <ol class="steps">
-      <li>
-        <span class="en"><b>Download the ZIP.</b> Get the ready-to-use file <code>kick-chat-translator-…-chromium.zip</code> from the <a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">Releases page</a>.</span>
-        <span class="ja"><b>ZIP をダウンロード。</b> <a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">Releases ページ</a>からそのまま使える <code>kick-chat-translator-…-chromium.zip</code> を入手します。</span>
-      </li>
-      <li>
-        <span class="en"><b>Unzip it.</b> You'll get a folder containing <code>manifest.json</code>. Keep it somewhere you won't delete.</span>
-        <span class="ja"><b>展開する。</b> <code>manifest.json</code> が入ったフォルダができます。消さない場所に置いてください。</span>
-      </li>
-      <li>
-        <span class="en"><b>Open your extensions page.</b> <code>brave://extensions</code> · <code>chrome://extensions</code> · <code>edge://extensions</code>.</span>
-        <span class="ja"><b>拡張機能ページを開く。</b> <code>brave://extensions</code> ／ <code>chrome://extensions</code> ／ <code>edge://extensions</code>。</span>
-      </li>
-      <li>
-        <span class="en"><b>Turn on Developer mode</b> (toggle, top-right).</span>
-        <span class="ja"><b>デベロッパーモードをオン</b>（右上のトグル）。</span>
-      </li>
-      <li>
-        <span class="en"><b>Click "Load unpacked"</b> and select the <b>unzipped folder</b> (the one with <code>manifest.json</code> in it).</span>
-        <span class="ja"><b>「パッケージ化されていない拡張機能を読み込む」</b>をクリックし、<b>展開したフォルダ</b>（<code>manifest.json</code> が入っているもの）を選びます。</span>
-      </li>
-      <li>
-        <span class="en"><b>Open any Kick stream.</b> A green <b>"Translating → EN"</b> bar appears at the top of chat. Done. ✅</span>
-        <span class="ja"><b>Kick の配信を開く。</b> チャット上部に緑色の <b>「Translating → EN」</b> バーが表示されれば完了です。✅</span>
-      </li>
+      <li><span class="en"><b>Download the ZIP</b> from the <a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">Releases page</a>.</span><span class="ja"><a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">Releases ページ</a>から <b>ZIP をダウンロード</b>。</span><span class="es"><b>Descarga el ZIP</b> desde la <a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">página de Releases</a>.</span><span class="pt"><b>Baixe o ZIP</b> na <a href="https://github.com/kilworks/kick-chat-translator/releases/latest" target="_blank" rel="noopener">página de Releases</a>.</span></li>
+      <li><span class="en"><b>Unzip it</b> — you'll get a folder with <code>manifest.json</code>.</span><span class="ja"><b>展開</b>すると <code>manifest.json</code> 入りのフォルダができます。</span><span class="es"><b>Descomprímelo</b>: obtendrás una carpeta con <code>manifest.json</code>.</span><span class="pt"><b>Descompacte</b>: você terá uma pasta com <code>manifest.json</code>.</span></li>
+      <li><span class="en">Open <code>brave://extensions</code> (or <code>chrome://</code> / <code>edge://</code>) and turn on <b>Developer mode</b>.</span><span class="ja"><code>brave://extensions</code>（または <code>chrome://</code> ／ <code>edge://</code>）を開き、<b>デベロッパーモード</b>をオン。</span><span class="es">Abre <code>brave://extensions</code> (o <code>chrome://</code> / <code>edge://</code>) y activa el <b>Modo de desarrollador</b>.</span><span class="pt">Abra <code>brave://extensions</code> (ou <code>chrome://</code> / <code>edge://</code>) e ative o <b>Modo de desenvolvedor</b>.</span></li>
+      <li><span class="en">Click <b>"Load unpacked"</b> and select the unzipped folder.</span><span class="ja"><b>「パッケージ化されていない拡張機能を読み込む」</b>で展開フォルダを選択。</span><span class="es">Haz clic en <b>"Cargar descomprimida"</b> y elige la carpeta.</span><span class="pt">Clique em <b>"Carregar sem compactação"</b> e selecione a pasta.</span></li>
+      <li><span class="en"><b>Open any Kick stream.</b> A green bar at the top of chat = working. ✅</span><span class="ja"><b>Kick の配信を開く。</b> チャット上部に緑のバーが出れば完了。✅</span><span class="es"><b>Abre cualquier directo de Kick.</b> Una barra verde arriba del chat = funcionando. ✅</span><span class="pt"><b>Abra qualquer live da Kick.</b> Uma barra verde no topo do chat = funcionando. ✅</span></li>
     </ol>
     <div class="note">
-      <span class="en"><b>Change your language:</b> click the <kbd>⚙</kbd> on the bar to open Options, then pick your target language and display style.</span>
-      <span class="ja"><b>言語を変える:</b> バーの <kbd>⚙</kbd> から設定を開き、翻訳先の言語や表示スタイルを選べます。</span>
-    </div>
-  </div>
-</section>
-
-<!-- DEEPL -->
-<section id="quality">
-  <div class="wrap">
-    <h2><span class="en">Best quality (optional): a free DeepL key</span><span class="ja">最高品質にする（任意）: 無料の DeepL キー</span></h2>
-    <p class="lead"><span class="en">It works out of the box with Google &amp; MyMemory (no key). For the nicest results, add a free DeepL key — it's €0.</span><span class="ja">初期状態でも Google・MyMemory（キー不要）で動作します。より自然な翻訳には、無料の DeepL キーを追加してください。料金は0円です。</span></p>
-    <ol class="steps">
-      <li><span class="en">Sign up for <b>DeepL API Free</b> at <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">deepl.com/pro-api</a> — <b>1,000,000 characters/month, €0</b>.</span><span class="ja"><a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">deepl.com/pro-api</a> で <b>DeepL API Free</b> に登録します。<b>月100万文字まで0円</b>です。</span></li>
-      <li><span class="en">Copy your key (it ends with <code>:fx</code>).</span><span class="ja">キー（末尾が <code>:fx</code>）をコピーします。</span></li>
-      <li><span class="en">In <b>Options → Providers</b>: paste the key, set <b>Plan = Free</b>, and move <b>DeepL</b> to the top of the chain.</span><span class="ja"><b>設定 → プロバイダー</b>でキーを貼り付け、<b>プラン = Free</b> にして、<b>DeepL</b> を一番上に移動します。</span></li>
-    </ol>
-  </div>
-</section>
-
-<!-- PRIVACY -->
-<section id="privacy">
-  <div class="wrap">
-    <h2><span class="en">Privacy</span><span class="ja">プライバシー</span></h2>
-    <div class="grid">
-      <div class="card"><h3><span class="en">No account, no tracking</span><span class="ja">アカウント不要・追跡なし</span></h3><p><span class="en">No analytics, no telemetry, no sign-up. There is no server on our side.</span><span class="ja">解析・テレメトリ・登録は一切なし。独自サーバーもありません。</span></p></div>
-      <div class="card"><h3><span class="en">Your text, your provider</span><span class="ja">テキストは選んだ先のみ</span></h3><p><span class="en">A message's text goes only to the translator you picked, only to translate it. On-device mode sends nothing off your machine.</span><span class="ja">メッセージは選択した翻訳エンジンにのみ、翻訳目的でのみ送信されます。端末内モードでは外部に一切送信しません。</span></p></div>
-      <div class="card"><h3><span class="en">Minimal permissions</span><span class="ja">最小限の権限</span></h3><p><span class="en">Access to kick.com and the chosen translation hosts only — no browsing history, cookies or credentials.</span><span class="ja">kick.com と選択した翻訳先のみにアクセス。閲覧履歴・Cookie・認証情報には触れません。</span></p></div>
+      <span class="en"><b>Best quality (optional):</b> add a free <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">DeepL API Free</a> key (1,000,000 chars/month, €0) in <b>Options → Providers</b> and move DeepL to the top.</span>
+      <span class="ja"><b>最高品質（任意）:</b> 無料の <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">DeepL API Free</a> キー（月100万文字・0円）を<b>設定 → プロバイダー</b>に追加し、DeepL を一番上に。</span>
+      <span class="es"><b>Mejor calidad (opcional):</b> añade una clave gratis de <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">DeepL API Free</a> (1.000.000 caracteres/mes, €0) en <b>Opciones → Proveedores</b> y sube DeepL al principio.</span>
+      <span class="pt"><b>Melhor qualidade (opcional):</b> adicione uma chave grátis do <a href="https://www.deepl.com/pro-api" target="_blank" rel="noopener">DeepL API Free</a> (1.000.000 caracteres/mês, €0) em <b>Opções → Provedores</b> e mova o DeepL para o topo.</span>
     </div>
   </div>
 </section>
 
 <footer>
   <div class="wrap">
-    <p><span class="en">Free &amp; open-source · MIT license</span><span class="ja">無料・オープンソース · MIT ライセンス</span></p>
+    <p><span class="en">Free &amp; open-source · MIT license</span><span class="ja">無料・オープンソース · MIT ライセンス</span><span class="es">Gratis y código abierto · Licencia MIT</span><span class="pt">Grátis e código aberto · Licença MIT</span></p>
     <p><a href="https://github.com/kilworks/kick-chat-translator" target="_blank" rel="noopener">github.com/kilworks/kick-chat-translator</a></p>
-    <p style="opacity:.6"><span class="en">Not affiliated with Kick. "Kick" and "7TV" belong to their respective owners.</span><span class="ja">Kick とは無関係の非公式プロジェクトです。「Kick」「7TV」は各権利者に帰属します。</span></p>
+    <p style="opacity:.6"><span class="en">Not affiliated with Kick. "Kick" and "7TV" belong to their respective owners.</span><span class="ja">Kick とは無関係の非公式プロジェクトです。「Kick」「7TV」は各権利者に帰属します。</span><span class="es">Sin afiliación con Kick. "Kick" y "7TV" pertenecen a sus respectivos dueños.</span><span class="pt">Sem afiliação com a Kick. "Kick" e "7TV" pertencem aos seus respectivos donos.</span></p>
   </div>
 </footer>
 
@@ -292,12 +315,11 @@
     });
     try{ localStorage.setItem('kct-lang', l); }catch(e){}
   }
-  // restore last choice, else follow the browser
   (function(){
-    var saved;
-    try{ saved = localStorage.getItem('kct-lang'); }catch(e){}
-    var l = saved || ((navigator.language||'').toLowerCase().startsWith('ja') ? 'ja' : 'en');
-    setLang(l);
+    var saved; try{ saved = localStorage.getItem('kct-lang'); }catch(e){}
+    var nav = (navigator.language||'').toLowerCase();
+    var guess = nav.startsWith('ja') ? 'ja' : nav.startsWith('es') ? 'es' : nav.startsWith('pt') ? 'pt' : 'en';
+    setLang(saved || guess);
   })();
 </script>
 </body>
