@@ -9,23 +9,23 @@
 
 [日本語](README.ja.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
-Translates Kick.com chat in real time — live streams and VOD replays. You open a stream, foreign messages get
-a translation underneath. That's it.
+Real-time translation for Kick.com chat — on live streams and on VOD replays alike. Open a stream, and any
+message in another language gets its translation rendered right underneath. Nothing to set up.
 
 <img width="354" height="593" alt="image" src="https://github.com/user-attachments/assets/4f7ae414-6c2a-4ee5-b191-6af9e29d46ec" />
 
 
-Works on **Brave, Chrome, Edge and Firefox**. Handles 7TV.
+Runs on **Brave, Chrome, Edge and Firefox**, and understands 7TV emotes.
 
 ![Japanese chat translated to English](screenshots/japanese-chat.jpg)
 
-**Zero config.** It reads incoming chat in *your* browser language, and when you
-type, a live preview shows your message in the *channel's* language — auto-detected
-from Kick — above the chat box. Click it or press **Ctrl/Cmd+Enter** to insert. Both
-directions are automatic; you never pick a language (you still can, in settings).
+**Zero config.** Incoming chat is translated into *your* browser's language. When you type, a live preview
+shows your own message in the *channel's* language — auto-detected from Kick — just above the chat box; click
+it or press **Ctrl/Cmd+Enter** to send that version. Both directions work on their own, so you never have to
+pick a language. (You still can, in settings.)
 
-**42 languages**, including right-to-left (Arabic, Hebrew, Persian) and regional
-variants (Brazilian Portuguese, Traditional Chinese).
+**42 languages**, right-to-left scripts included (Arabic, Hebrew, Persian) as well as regional variants
+(Brazilian Portuguese, Traditional Chinese).
 
 ---
 
@@ -35,22 +35,22 @@ variants (Brazilian Portuguese, Traditional Chinese).
 &nbsp;·&nbsp;
 **[➥ Firefox — Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)**
 
-One click to install, then open a Kick stream — a green bar at the top of chat means it's working.
+One click to install. Open any Kick stream — a green bar at the top of chat tells you it's live.
 <img width="347" height="193" alt="image" src="https://github.com/user-attachments/assets/3973b7a0-4767-42a2-974c-7f94b2534595" />
 
 <details>
 <summary>Or install manually (unpacked / dev build)</summary>
 
-Download the right zip from [Releases](https://github.com/kilworks/kick-chat-translator/releases/latest) and unzip it.
+Grab the right zip from [Releases](https://github.com/kilworks/kick-chat-translator/releases/latest) and unzip it.
 
-- **Chrome / Brave / Edge** (`…-chromium.zip`): open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select the folder.
-- **Firefox 121+** (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → select `manifest.json`.
+- **Chrome / Brave / Edge** (`…-chromium.zip`): open `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the folder.
+- **Firefox 121+** (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`.
 
 </details>
 
 ## Translation engines
 
-Four providers in a chain — if one fails, the next picks up:
+Four providers chained together — if one fails, the next takes over:
 
 | Provider | Key needed? | Note |
 |---|---|---|
@@ -59,51 +59,50 @@ Four providers in a chain — if one fails, the next picks up:
 | MyMemory | No | Fallback |
 | Lingva | No | Fallback (self-hosted only — ~2 GB RAM, not recommended unless you run your own instance) |
 
-On Chrome/Edge, there's also on-device translation (no network, no limit).
-Brave and Firefox don't support it yet, so they use the cloud chain.
+On Chrome/Edge you also get on-device translation — no network, no quota. Brave and Firefox don't support it
+yet, so they fall back to the cloud chain.
 
-You pick the order in the settings.
+The order is yours to set in the settings.
 
 ## Settings
 
-Click the gear icon on the chat bar, or right-click the extension icon → Options.
+Click the gear on the chat bar, or right-click the extension icon → Options.
 
-- **Target language** — what to translate into (42 languages)
+- **Target language** — what everything is translated into (42 to choose from)
 - **Provider order** — drag to reorder, paste your DeepL key
-- **Filters** — skip bots, blocklist users/channels, restrict source languages
-- **Auto-pause** — background tabs don't translate (saves your DeepL quota)
+- **Filters** — skip bots, blocklist users or channels, restrict the source languages
+- **Auto-pause** — background tabs stop translating (saves your DeepL quota)
 
 ## Privacy
 
-No account, no analytics, no server. Messages go to the translation provider
-you picked and nowhere else. On-device mode doesn't even do that.
-[Details](PRIVACY.md)
+No account, no analytics, no server of mine. Messages go to the translation provider you picked and nowhere
+else — and in on-device mode, not even there. [Details](PRIVACY.md)
 
 ## FAQ
 
 **Q: The green bar disappeared / translation stopped working.**
-**A:** Refresh the page. Kick occasionally updates its interface, which can interrupt the extension's connection to the chat.
+**A:** Refresh the page. Kick updates its interface from time to time, which can break the extension's link to the chat.
 
 **Q: Messages aren't being translated.**
-**A:** Open the extension settings and make sure the target language is different from the source language. Also check that at least one translation provider is enabled in the provider chain.
+**A:** Open the settings and make sure the target language differs from the source language. Also check that at least one provider is enabled in the chain.
 
 **Q: Does it work on VOD replays?**
-**A:** Yes, the extension translates chat on both live streams and VOD replays.
+**A:** Yes — the extension translates chat on both live streams and VOD replays.
 
 **Q: Which browsers are supported?**
-**A:** Chrome, Brave, Edge, and Firefox are all supported.
+**A:** Chrome, Brave, Edge and Firefox are all supported.
 
 **Q: Is my data safe?**
-**A:** The extension has no account system and collects no analytics. Chat messages are sent only to the translation provider you selected, and nowhere else.
+**A:** There's no account system and no analytics. Chat messages are sent only to the translation provider you chose, and nowhere else.
 
 **Q: How do I get better translation quality?**
-**A:** Add a free DeepL API key in the extension settings. DeepL's free tier allows up to 1 million characters per month and consistently outperforms the default providers.
+**A:** Add a free DeepL API key in the settings. DeepL's free tier covers up to 1 million characters a month and consistently beats the default providers.
 
-**Q: Some messages show weird characters or aren't translated.**
-**A:** Very short messages and emote-only messages are intentionally skipped, as they rarely contain translatable text and would waste API calls.
+**Q: Some messages show odd characters or aren't translated.**
+**A:** Very short messages and emote-only messages are skipped on purpose — they rarely hold translatable text and would burn API calls for nothing.
 
 **Q: The extension broke after a Kick update.**
-**A:** Kick sometimes changes its chat structure, which can break message detection. Please open a [GitHub issue](https://github.com/kilworks/kick-chat-translator/issues) and it will be patched as soon as possible.
+**A:** Kick sometimes changes its chat structure, which can break message detection. Open a [GitHub issue](https://github.com/kilworks/kick-chat-translator/issues) and it'll be patched as soon as possible.
 
 ## Supported languages
 
@@ -111,12 +110,12 @@ English · French · Spanish · Portuguese · Portuguese (Brazil) · German · I
 
 ## How it works
 
-1. A content script observes the Kick chat DOM and intercepts new messages.
-2. Each message is sent to the background service worker, which tries providers in order until one succeeds.
-3. The translated text is injected back into the DOM below the original message.
-4. For outgoing messages, the channel language is auto-detected via the Kick API, and a live preview is shown above the chat input.
+1. A content script watches the Kick chat DOM and catches each new message.
+2. The message is handed to the background service worker, which tries providers in order until one succeeds.
+3. The translation is injected back into the DOM, beneath the original message.
+4. For outgoing messages, the channel's language is auto-detected through the Kick API and a live preview appears above the chat input.
 
-The extension never modifies the Kick page's own network requests and requires only `storage` and `host` permissions for kick.com.
+The extension never touches Kick's own network requests; it needs only the `storage` and `host` permissions for kick.com.
 
 ---
 
@@ -132,7 +131,7 @@ npm run build     # output in dist/
 Other commands: `npm run dev` (HMR), `npm run test`, `npm run lint`,
 `npm run pack` (zip for distribution).
 
-Stack: MV3, Vite, TypeScript, Preact, Tailwind. Content script ships as
+Stack: MV3, Vite, TypeScript, Preact, Tailwind. The content script ships as
 a classic IIFE for reliable injection on Brave.
 
 ## License
