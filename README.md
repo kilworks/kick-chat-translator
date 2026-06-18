@@ -9,7 +9,7 @@
 
 [日本語](README.ja.md) · [Español](README.es.md) · [Português](README.pt-BR.md)
 
-Real-time translation for Kick.com chat — on live streams and on VOD replays alike. Open a stream, and any
+Real-time translation for Kick.com chat, on live streams and on VOD replays alike. Open a stream, and any
 message in another language gets its translation rendered right underneath. Nothing to set up.
 
 <img width="354" height="593" alt="image" src="https://github.com/user-attachments/assets/4f7ae414-6c2a-4ee5-b191-6af9e29d46ec" />
@@ -20,7 +20,7 @@ Runs on **Brave, Chrome, Edge and Firefox**, and understands 7TV emotes.
 ![Japanese chat translated to English](screenshots/japanese-chat.jpg)
 
 **Zero config.** Incoming chat is translated into *your* browser's language. When you type, a live preview
-shows your own message in the *channel's* language — auto-detected from Kick — just above the chat box; click
+shows your own message in the *channel's* language (auto-detected from Kick) just above the chat box; click
 it or press **Ctrl/Cmd+Enter** to send that version. Both directions work on their own, so you never have to
 pick a language. (You still can, in settings.)
 
@@ -31,11 +31,11 @@ pick a language. (You still can, in settings.)
 
 ## Install
 
-**[➥ Chrome / Brave / Edge — Chrome Web Store](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)**
+**[➥ Chrome / Brave / Edge · Chrome Web Store](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)**
 &nbsp;·&nbsp;
-**[➥ Firefox — Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)**
+**[➥ Firefox · Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)**
 
-One click to install. Open any Kick stream — a green bar at the top of chat tells you it's live.
+One click to install. Open any Kick stream, and a green bar at the top of chat tells you it's live.
 <img width="347" height="193" alt="image" src="https://github.com/user-attachments/assets/3973b7a0-4767-42a2-974c-7f94b2534595" />
 
 <details>
@@ -43,23 +43,23 @@ One click to install. Open any Kick stream — a green bar at the top of chat te
 
 Grab the right zip from [Releases](https://github.com/kilworks/kick-chat-translator/releases/latest) and unzip it.
 
-- **Chrome / Brave / Edge** (`…-chromium.zip`): open `chrome://extensions` → turn on **Developer mode** → **Load unpacked** → pick the folder.
-- **Firefox 121+** (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json`.
+- **Chrome / Brave / Edge** (`…-chromium.zip`): open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
+- **Firefox 121+** (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…**, pick `manifest.json`.
 
 </details>
 
 ## Translation engines
 
-Four providers chained together — if one fails, the next takes over:
+Four providers chained together. If one fails, the next takes over:
 
 | Provider | Key needed? | Note |
 |---|---|---|
 | Google | No | Default, works out of the box |
 | DeepL | Yes (free) | Best quality. [Get a free key](https://www.deepl.com/pro-api) (1M chars/month, €0) |
 | MyMemory | No | Fallback |
-| Lingva | No | Fallback (self-hosted only — ~2 GB RAM, not recommended unless you run your own instance) |
+| Lingva | No | Fallback (self-hosted only: ~2 GB RAM, not recommended unless you run your own instance) |
 
-On Chrome/Edge you also get on-device translation — no network, no quota. Brave and Firefox don't support it
+On Chrome/Edge you also get on-device translation: no network, no quota. Brave and Firefox don't support it
 yet, so they fall back to the cloud chain.
 
 The order is yours to set in the settings.
@@ -68,15 +68,15 @@ The order is yours to set in the settings.
 
 Click the gear on the chat bar, or right-click the extension icon → Options.
 
-- **Target language** — what everything is translated into (42 to choose from)
-- **Provider order** — drag to reorder, paste your DeepL key
-- **Filters** — skip bots, blocklist users or channels, restrict the source languages
-- **Auto-pause** — background tabs stop translating (saves your DeepL quota)
+- **Target language**: what everything is translated into (42 to choose from)
+- **Provider order**: drag to reorder, paste your DeepL key
+- **Filters**: skip bots, blocklist users or channels, restrict the source languages
+- **Auto-pause**: background tabs stop translating (saves your DeepL quota)
 
 ## Privacy
 
 No account, no analytics, no server of mine. Messages go to the translation provider you picked and nowhere
-else — and in on-device mode, not even there. [Details](PRIVACY.md)
+else, and in on-device mode, not even there. [Details](PRIVACY.md)
 
 ## FAQ
 
@@ -87,7 +87,7 @@ else — and in on-device mode, not even there. [Details](PRIVACY.md)
 **A:** Open the settings and make sure the target language differs from the source language. Also check that at least one provider is enabled in the chain.
 
 **Q: Does it work on VOD replays?**
-**A:** Yes — the extension translates chat on both live streams and VOD replays.
+**A:** Yes. The extension translates chat on both live streams and VOD replays.
 
 **Q: Which browsers are supported?**
 **A:** Chrome, Brave, Edge and Firefox are all supported.
@@ -99,7 +99,7 @@ else — and in on-device mode, not even there. [Details](PRIVACY.md)
 **A:** Add a free DeepL API key in the settings. DeepL's free tier covers up to 1 million characters a month and consistently beats the default providers.
 
 **Q: Some messages show odd characters or aren't translated.**
-**A:** Very short messages and emote-only messages are skipped on purpose — they rarely hold translatable text and would burn API calls for nothing.
+**A:** Very short messages and emote-only messages are skipped on purpose: they rarely hold translatable text and would burn API calls for nothing.
 
 **Q: The extension broke after a Kick update.**
 **A:** Kick sometimes changes its chat structure, which can break message detection. Open a [GitHub issue](https://github.com/kilworks/kick-chat-translator/issues) and it'll be patched as soon as possible.
