@@ -1,5 +1,5 @@
 {
-  "genere": "2026-08-30T13:50:29.607Z",
+  "genere": "2026-08-30T14:02:45.552Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
@@ -13,12 +13,12 @@
       }
     ],
     "branche": "feat/gates-tracked",
-    "head": "b34f061c0dabc4dcc1d03676f32073f6f13a5746",
-    "sujet": "Sweep for probes that cannot fail, and gate the sweep",
+    "head": "72126da2456089a6ab8b759c1b1839a5a9d87f4a",
+    "sujet": "Give the injected script a budget, since it is the only thing measurable here",
     "arbrePropre": false,
-    "fichiersModifies": 4,
+    "fichiersModifies": 3,
     "dernierTag": "v2.9.2",
-    "decrit": "v2.9.2-8-gb34f061",
+    "decrit": "v2.9.2-9-g72126da",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git",
@@ -236,6 +236,6 @@
     ],
     "nbBloques": 4,
     "nbOuverts": 5,
-    "nbFaits": 18
+    "nbFaits": 19
   }
 }
