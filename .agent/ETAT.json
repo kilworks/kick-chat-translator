@@ -1,5 +1,5 @@
 {
-  "genere": "2026-08-30T05:42:47.563Z",
+  "genere": "2026-08-30T05:54:05.532Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
@@ -13,12 +13,12 @@
       }
     ],
     "branche": "master",
-    "head": "954ba4d0c2ed6e0cf51a32155da0c6fecf9fe10a",
-    "sujet": "Bring both store listings to 2.9.2, and give AMO what it asks for",
+    "head": "39707289fa7f4b2bfd53120ecfb832554b8b63f2",
+    "sujet": "Add .agent: a standing frame, a generated state, and a queue",
     "arbrePropre": false,
-    "fichiersModifies": 1,
+    "fichiersModifies": 5,
     "dernierTag": "v2.9.2",
-    "decrit": "v2.9.2-1-g954ba4d",
+    "decrit": "v2.9.2-2-g3970728",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git",
@@ -40,7 +40,7 @@
       },
       "public": {
         "derriere": 0,
-        "devant": 16,
+        "devant": 17,
         "aJour": false,
         "aliasDe": [
           "origin"
@@ -175,7 +175,7 @@
       "audit-rtl",
       "audit-surfaces-rtl"
     ],
-    "harnaisSurDisque": 33,
+    "harnaisSurDisque": 34,
     "orphelins": [
       "bar-panel-live",
       "bar-panel-mesure",
@@ -193,11 +193,12 @@
       "live-nav",
       "live-profile",
       "live-recycle",
+      "playwright",
       "probe-row-space",
       "session-check",
       "store-shots"
     ],
-    "nbOrphelins": 19,
+    "nbOrphelins": 20,
     "note": "Les portes live ouvrent un navigateur sur kick.com et ne sont dans aucun runner. Un orphelin n est pas forcement un defaut ; un orphelin qui couvre du code livre en est un."
   },
   "releaseGithub": {
@@ -224,7 +225,7 @@
       "**The screenshots show a real streamer**, their branding and real viewers'"
     ],
     "nbBloques": 4,
-    "nbOuverts": 6,
-    "nbFaits": 8
+    "nbOuverts": 5,
+    "nbFaits": 10
   }
 }
