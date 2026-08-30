@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-30T14:38:19.946Z",
+  "genere": "2026-08-30T14:47:58.098Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/gates-tracked",
-    "head": "b5df5c3c2c829b4dfd1b275fbb2ea9cbe5b1da00",
-    "sujet": "Run the offline gates on Playwright's Chromium, not the machine's Chrome",
+    "head": "46587b983bbdf18fc5693eb34f0d743cacbb7f71",
+    "sujet": "Stop exposing extension resources to kick.com pages",
     "arbrePropre": false,
-    "fichiersModifies": 6,
+    "fichiersModifies": 5,
     "dernierTag": "v2.9.2",
-    "decrit": "v2.9.2-13-gb5df5c3",
+    "decrit": "v2.9.2-14-g46587b9",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -132,7 +132,7 @@
   ],
   "portes": {
     "runner": "scratchpad/harness/run-gates.mjs",
-    "enumerees": 24,
+    "enumerees": 25,
     "noms": [
       "snapshot",
       "names",
@@ -152,6 +152,7 @@
       "flags-preview",
       "lang-panel-measure",
       "extension-load",
+      "translate-offline",
       "audit-strings",
       "audit-da",
       "audit-rtl",
@@ -159,7 +160,7 @@
       "audit-selecteurs",
       "audit-poids"
     ],
-    "harnaisSurDisque": 36,
+    "harnaisSurDisque": 37,
     "orphelins": [
       "a11y",
       "bar-panel-mesure",
@@ -220,6 +221,6 @@
     ],
     "nbBloques": 4,
     "nbOuverts": 3,
-    "nbFaits": 28
+    "nbFaits": 30
   }
 }
