@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-30T18:59:06.769Z",
+  "genere": "2026-08-30T19:05:37.223Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/gates-tracked",
-    "head": "78cbd01767493ee286e6ce6daa605409548fa65b",
-    "sujet": "Cover the channel change offline",
+    "head": "e8f16da430d8c6966cfe03c51e3552f855af4477",
+    "sujet": "Measure the hover mode's economy claim",
     "arbrePropre": false,
     "fichiersModifies": 4,
     "dernierTag": "v2.9.2",
-    "decrit": "v2.9.2-18-g78cbd01",
+    "decrit": "v2.9.2-19-ge8f16da",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -132,7 +132,7 @@
   ],
   "portes": {
     "runner": "scratchpad/harness/run-gates.mjs",
-    "enumerees": 29,
+    "enumerees": 30,
     "noms": [
       "snapshot",
       "names",
@@ -157,6 +157,7 @@
       "translate-recyclage",
       "translate-navigation",
       "translate-survol",
+      "translate-reglages",
       "audit-strings",
       "audit-da",
       "audit-rtl",
@@ -225,6 +226,6 @@
     ],
     "nbBloques": 4,
     "nbOuverts": 3,
-    "nbFaits": 35
+    "nbFaits": 36
   }
 }
