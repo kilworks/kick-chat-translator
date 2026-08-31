@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T15:41:49.163Z",
+  "genere": "2026-08-31T16:02:59.360Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "d59d9e479d8105aa15f29473021bde67ced4b6cd",
-    "sujet": "Write down the pass that read the counters",
+    "head": "86bd34ef33ac0aaeab0a6a3a7d1e3fc37c32b7fa",
+    "sujet": "Add the repeated Cyrillic laughter form",
     "arbrePropre": false,
     "fichiersModifies": 5,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-7-gd59d9e4",
+    "decrit": "v2.9.3-9-g86bd34e",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -265,7 +265,7 @@
       "**Store submissions.** Chrome Web Store and AMO. Packages, listing text,"
     ],
     "nbBloques": 3,
-    "nbOuverts": 3,
-    "nbFaits": 58
+    "nbOuverts": 5,
+    "nbFaits": 62
   }
 }
