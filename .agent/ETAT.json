@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-30T23:46:25.527Z",
+  "genere": "2026-08-31T14:42:23.122Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "master",
-    "head": "a765dcad7641f20c7a96dfe20d3c0c11be885cff",
-    "sujet": "Leave dist/ as the Chrome build after packaging",
-    "arbrePropre": false,
-    "fichiersModifies": 7,
+    "head": "cfbaef1dd213b58764eb59e56c139b209169f972",
+    "sujet": "Give the bar's buttons and the retry arrow a real target size",
+    "arbrePropre": true,
+    "fichiersModifies": 0,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-2-ga765dca",
+    "decrit": "v2.9.3-3-gcfbaef1",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -18,7 +18,7 @@
     "ecarts": {
       "devcopy": {
         "derriere": 0,
-        "devant": 30,
+        "devant": 31,
         "aJour": false
       },
       "origin": {
