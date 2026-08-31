@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T17:16:06.684Z",
+  "genere": "2026-08-31T17:25:18.353Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "d261ca14e52ea9954a16410157bbdb2b4f76c4c1",
-    "sujet": "Let the short-word table reach 30 characters, under a veto from franc",
+    "head": "3cf87f532b3617a653d5cf2a74af11178f413272",
+    "sujet": "Take back the table's 30 character reach: it eats code-switched lines",
     "arbrePropre": false,
-    "fichiersModifies": 4,
+    "fichiersModifies": 2,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-16-gd261ca1",
+    "decrit": "v2.9.3-17-g3cf87f5",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -266,7 +266,7 @@
       "**Store submissions.** Chrome Web Store and AMO. Packages, listing text,"
     ],
     "nbBloques": 4,
-    "nbOuverts": 3,
-    "nbFaits": 79
+    "nbOuverts": 4,
+    "nbFaits": 80
   }
 }
