@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T18:10:52.634Z",
+  "genere": "2026-08-31T18:19:09.333Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "c10e582c7ed54ec0c3fc74f6b8791239f8bf9f32",
-    "sujet": "Move the non-Latin bench into the repository",
+    "head": "393f713aec175df785261c12391ab56e983642a2",
+    "sujet": "Stop reading a hostname as Japanese laughter",
     "arbrePropre": false,
-    "fichiersModifies": 5,
+    "fichiersModifies": 4,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-20-gc10e582",
+    "decrit": "v2.9.3-21-g393f713",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -267,7 +267,7 @@
       "**Store submissions.** Chrome Web Store and AMO. Packages, listing text,"
     ],
     "nbBloques": 5,
-    "nbOuverts": 7,
-    "nbFaits": 89
+    "nbOuverts": 6,
+    "nbFaits": 92
   }
 }
