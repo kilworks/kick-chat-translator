@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T15:17:02.168Z",
+  "genere": "2026-08-31T15:17:43.566Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "a4f7193a8b20e89f72414aaee8bb374892744aeb",
-    "sujet": "Answer four of the five questions the code asks about itself",
+    "head": "cd206cb2005fee779ed90717d9eb3b2b5d931ab3",
+    "sujet": "Stop a batch declaring one message's source language for all of them",
     "arbrePropre": false,
-    "fichiersModifies": 8,
+    "fichiersModifies": 1,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-5-ga4f7193",
+    "decrit": "v2.9.3-6-gcd206cb",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
