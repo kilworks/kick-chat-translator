@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T16:42:26.495Z",
+  "genere": "2026-08-31T16:47:08.886Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "f69676d001ec242a56cad33e8e2cf3b6f8baadb0",
-    "sujet": "Keep franc: tinyld wins everything except the number that decides",
-    "arbrePropre": false,
-    "fichiersModifies": 5,
+    "head": "27f41edaf8c6df858f54b657e7088fcf8769ceee",
+    "sujet": "Detect Russian, Greek and Japanese typed on a Latin keyboard",
+    "arbrePropre": true,
+    "fichiersModifies": 0,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-13-gf69676d",
+    "decrit": "v2.9.3-14-g27f41ed",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
