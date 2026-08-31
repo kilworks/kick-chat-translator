@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T20:36:04.943Z",
+  "genere": "2026-08-31T20:41:25.090Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "master",
-    "head": "ccf6ddcbba217ffe7664ff202a5d5ec0f1849dd3",
-    "sujet": "Merge 2.10.0: language detection across ten languages, and the transliteration guard",
+    "head": "646612441e8f4e363e3ba5e444b90382ec2d78b0",
+    "sujet": "Record the 2.10.0 release, verified against what GitHub actually serves",
     "arbrePropre": false,
-    "fichiersModifies": 3,
+    "fichiersModifies": 4,
     "dernierTag": "v2.10.0",
-    "decrit": "v2.10.0",
+    "decrit": "v2.10.0-1-g6466124",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -18,7 +18,7 @@
     "ecarts": {
       "devcopy": {
         "derriere": 0,
-        "devant": 62,
+        "devant": 63,
         "aJour": false
       },
       "origin": {
@@ -277,6 +277,30 @@
     "ecarts": [],
     "note": null
   },
+  "boutiques": {
+    "note": "Lu sur les pages, jamais recopie. Une version de boutique change sans commit : la valeur commitee ici decrit l'instant de la generation et rien d'autre.",
+    "chrome": {
+      "id": "nkkjmbkmacbdkboijmnhjnblcaiclhni",
+      "http": 200,
+      "version": "2.9.2",
+      "maj": "August 30, 2026",
+      "utilisateurs": 75
+    },
+    "amo": {
+      "slug": "kick-chat-translator",
+      "http": 200,
+      "version": "2.7.0",
+      "relue": "2026-08-16T18:16:06Z",
+      "utilisateurs": 4,
+      "statut": "public"
+    }
+  },
+  "boutiquesContreVersion": {
+    "versionLocale": "2.10.0",
+    "chrome": "2.9.2 contre 2.10.0 ici",
+    "amo": "2.7.0 contre 2.10.0 ici",
+    "note": "Un retard n'est pas un defaut : soumettre est du ressort de kilworks. Ce champ existe pour qu'on cesse de citer un chiffre de tete."
+  },
   "file": {
     "bloques": [
       "**The Persian split is measured but never observed running.** The rule",
@@ -284,7 +308,7 @@
       "**A real chat capture, once, so the frequencies stop being guesses.**",
       "**Emote picker dodge: only the Kick-specific half is still blocked.** The",
       "**Native review of the store text.** 8 languages of 10 on the Chrome side",
-      "**Store submissions.** Chrome Web Store and AMO. The 2.10.0 archives exist"
+      "**Store submissions.** The 2.10.0 archives exist and are published on"
     ],
     "nbBloques": 6,
     "nbOuverts": 4,
