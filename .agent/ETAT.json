@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T16:22:58.176Z",
+  "genere": "2026-08-31T16:34:58.725Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "48f8c86a2a25a7dbd73391fc6d71ca9af7ccbe59",
-    "sujet": "Filter keyboard smash, and correct what I published about it",
+    "head": "4ad55e6f53654b7d6bdfe6f1ec2c8373c02fc374",
+    "sujet": "Record the franc against tinyld-light verdict",
     "arbrePropre": false,
-    "fichiersModifies": 7,
+    "fichiersModifies": 4,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-10-g48f8c86",
+    "decrit": "v2.9.3-12-g4ad55e6",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -266,6 +266,6 @@
     ],
     "nbBloques": 3,
     "nbOuverts": 3,
-    "nbFaits": 67
+    "nbFaits": 70
   }
 }
