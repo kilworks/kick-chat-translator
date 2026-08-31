@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T17:55:41.376Z",
+  "genere": "2026-08-31T18:10:52.634Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "74bc2b0d56c964aa3fabd1ca4fef7f965b1f15aa",
-    "sujet": "Stop an emoji from erasing a line's writing system, and split Persian from Arabic",
+    "head": "c10e582c7ed54ec0c3fc74f6b8791239f8bf9f32",
+    "sujet": "Move the non-Latin bench into the repository",
     "arbrePropre": false,
-    "fichiersModifies": 4,
+    "fichiersModifies": 5,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-19-g74bc2b0",
+    "decrit": "v2.9.3-20-gc10e582",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -260,13 +260,14 @@
   },
   "file": {
     "bloques": [
+      "**The Persian split is measured but never observed running.** The rule",
       "**A real chat capture, once, so the frequencies stop being guesses.**",
       "**Emote picker dodge: only the Kick-specific half is still blocked.** The",
       "**Native review of the store text.** 8 languages of 10 on the Chrome side",
       "**Store submissions.** Chrome Web Store and AMO. Packages, listing text,"
     ],
-    "nbBloques": 4,
-    "nbOuverts": 6,
-    "nbFaits": 87
+    "nbBloques": 5,
+    "nbOuverts": 7,
+    "nbFaits": 89
   }
 }
