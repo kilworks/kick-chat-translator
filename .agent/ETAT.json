@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T17:51:28.929Z",
+  "genere": "2026-08-31T17:55:41.376Z",
   "parQui": ".agent/state.mjs",
-  "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase.",
+  "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "feat/metriques-hors-ligne",
-    "head": "d0de25b33b501879b99bc31fe07b7e352ba7d157",
-    "sujet": "Rebuild three impurity categories, and revert a fix for a non-problem",
+    "head": "74bc2b0d56c964aa3fabd1ca4fef7f965b1f15aa",
+    "sujet": "Stop an emoji from erasing a line's writing system, and split Persian from Arabic",
     "arbrePropre": false,
-    "fichiersModifies": 5,
+    "fichiersModifies": 4,
     "dernierTag": "v2.9.3",
-    "decrit": "v2.9.3-18-gd0de25b",
+    "decrit": "v2.9.3-19-g74bc2b0",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -267,6 +267,6 @@
     ],
     "nbBloques": 4,
     "nbOuverts": 6,
-    "nbFaits": 86
+    "nbFaits": 87
   }
 }
