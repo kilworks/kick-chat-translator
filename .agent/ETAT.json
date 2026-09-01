@@ -1,16 +1,16 @@
 {
-  "genere": "2026-08-31T21:45:55.036Z",
+  "genere": "2026-09-01T07:25:31.286Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "master",
-    "head": "0ea2f49b3b9463b44a993727084494523953c2d2",
-    "sujet": "Gate the README screenshots, which nothing was watching",
-    "arbrePropre": false,
-    "fichiersModifies": 2,
+    "head": "f6868764890c19c6a856f3c2282b882b9c8f96e7",
+    "sujet": "Detect a channel switch from a world that can actually see it",
+    "arbrePropre": true,
+    "fichiersModifies": 0,
     "dernierTag": "v2.10.0",
-    "decrit": "v2.10.0-6-g0ea2f49",
+    "decrit": "v2.10.0-8-gf686876",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -18,7 +18,7 @@
     "ecarts": {
       "devcopy": {
         "derriere": 0,
-        "devant": 68,
+        "devant": 70,
         "aJour": false
       },
       "origin": {
@@ -225,7 +225,7 @@
       "poids-notes",
       "audit-fiche"
     ],
-    "harnaisSurDisque": 49,
+    "harnaisSurDisque": 51,
     "orphelins": [
       "a11y",
       "bar-panel-mesure",
@@ -244,6 +244,8 @@
       "live-profile",
       "live-recycle",
       "metrics-offline",
+      "nav-monde",
+      "nav-recon",
       "probe-row-space",
       "readme-rendu",
       "session-check",
@@ -256,7 +258,7 @@
       "translit-reel",
       "translit-source"
     ],
-    "nbOrphelins": 28,
+    "nbOrphelins": 30,
     "note": "Les portes live ouvrent un navigateur sur kick.com et ne sont dans aucun runner. Un orphelin n est pas forcement un defaut ; un orphelin qui couvre du code livre en est un."
   },
   "releaseGithub": {
