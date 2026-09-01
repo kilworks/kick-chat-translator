@@ -1,16 +1,16 @@
 {
-  "genere": "2026-09-01T07:35:37.019Z",
+  "genere": "2026-09-01T07:39:05.012Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
     "branche": "master",
-    "head": "4cb1175ee907bf280c3c66bca4a57b3e6e2b2c00",
-    "sujet": "List the six ways in that were tried, so nobody spends the pass redoing them",
+    "head": "83a7213d8a2f0f57a66a6894e052f9286b517b16",
+    "sujet": "Read the diagnosis off the real page instead of arguing it from how worlds work",
     "arbrePropre": false,
     "fichiersModifies": 3,
     "dernierTag": "v2.10.0",
-    "decrit": "v2.10.0-13-g4cb1175",
+    "decrit": "v2.10.0-14-g83a7213",
     "remotes": {
       "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
@@ -18,7 +18,7 @@
     "ecarts": {
       "devcopy": {
         "derriere": 0,
-        "devant": 75,
+        "devant": 76,
         "aJour": false
       },
       "origin": {
@@ -225,7 +225,7 @@
       "poids-notes",
       "audit-fiche"
     ],
-    "harnaisSurDisque": 52,
+    "harnaisSurDisque": 53,
     "orphelins": [
       "a11y",
       "bar-panel-mesure",
@@ -244,6 +244,7 @@
       "live-profile",
       "live-recycle",
       "metrics-offline",
+      "nav-course",
       "nav-monde",
       "nav-recon",
       "nav-routeur",
@@ -259,7 +260,7 @@
       "translit-reel",
       "translit-source"
     ],
-    "nbOrphelins": 31,
+    "nbOrphelins": 32,
     "note": "Les portes live ouvrent un navigateur sur kick.com et ne sont dans aucun runner. Un orphelin n est pas forcement un defaut ; un orphelin qui couvre du code livre en est un."
   },
   "releaseGithub": {
