@@ -3,7 +3,7 @@
 État vivant de ce chantier, mis à jour dès qu'un artefact est créé.
 **Écrit pour être repris par une autre session Claude, sur un autre compte, sur la même machine.** Tout ce qui est nécessaire est ici ou référencé par chemin absolu. Rien n'est supposé connu.
 
-Dernière mise à jour : 2026-09-21. Dernier commit de **code** : `4e0395b`. Les commits qui ne touchent que ce fichier sont des mises à jour du document.
+Dernière mise à jour : 2026-09-21. Dernier commit de **code** : `f2ed62f`. Les commits qui ne touchent que ce fichier sont des mises à jour du document.
 
 ---
 
@@ -21,7 +21,7 @@ skill     .claude/skills/add-language/SKILL.md   (la checklist, lire en premier)
 cd "C:/Users/user/Downloads/kick-chat-translator"
 git checkout feat/lang-matrix
 npm ci                 # seulement si node_modules absent
-npm run release:check  # 69 fichiers, 1132 tests, doit sortir en 0
+npm run release:check  # 70 fichiers, 1139 tests, doit sortir en 0
 ```
 
 **Avertissement sur l'arbre de travail.** Il contient un WIP de kilworks sans rapport avec ce chantier, un redesign d'UI de chat : `src/content/inject.css`, `src/content/langMenu.ts`, `src/options/styles.css`, `src/popup/styles.css`, `tailwind.config.ts`, `src/content/chatStyles.test.ts`, `src/content/injector.test.ts`, `scratchpad/audit_da.py`, plus trois fichiers non suivis `src/shared/theme.css`, `src/shared/theme.test.ts`, `src/content/langPanelGeometry.test.ts`.
@@ -49,45 +49,46 @@ Ce qui a été découvert en cours de route et qui n'était pas dans le diagnost
 Corpus : 42 langues, 5040 lignes, Tatoeba CC-BY 2.0 FR, 120 lignes par langue.
 Trois issues, **jamais additionnées** : `right` la bonne langue, `silent` le détecteur a refusé de répondre ce qui est l'issue SÛRE, `wrong` une autre langue.
 
-| chemin | portée | départ `ec9e02d` | aujourd'hui `4e0395b` |
+| chemin | portée | départ `ec9e02d` | aujourd'hui `f2ed62f` |
 |---|---|---|---|
-| `confidentLanguage` | toutes | 1262 r / 3688 s / **90 w** | 2332 r / 2693 s / **15 w** |
-| `confidentLanguage` | court ≤20 car. | 415 / 1213 / **52** | 728 / 940 / **12** |
-| `detectLanguage` | toutes | 3019 / 804 / **1217** | 3384 / 717 / **939** |
-| `detectLanguage` | court | 837 / 364 / **479** | 964 / 346 / **370** |
+| `confidentLanguage` | toutes | 1262 r / 3688 s / **90 w** | 2503 r / 2522 s / **15 w** |
+| `confidentLanguage` | court ≤20 car. | 415 / 1213 / **52** | 769 / 899 / **12** |
+| `detectLanguage` | toutes | 3019 / 804 / **1217** | 3510 / 661 / **869** |
+| `detectLanguage` | court | 837 / 364 / **479** | 1002 / 326 / **352** |
 
-Le chemin sûr **répond 85 % plus souvent et se trompe 83 % moins**. C'est le seul mouvement qui compte vraiment : `wrong` sur ce chemin veut dire qu'on demande au moteur de traduire depuis une langue dans laquelle le texte n'est pas.
+Le chemin sûr **répond deux fois plus souvent et se trompe 83 % moins**. C'est le seul mouvement qui compte vraiment : `wrong` sur ce chemin veut dire qu'on demande au moteur de traduire depuis une langue dans laquelle le texte n'est pas.
 
 Le chemin brut a perdu 278 erreurs. Sa part reste haute parce qu'il inclut franc par construction.
 
-**Il existe maintenant un second banc, en registre chat, et il ne dit pas la même chose.** Section 2bis, et c'est celui qui décrit le régime réel du produit.
+**Il existe maintenant DEUX autres bancs** : le registre chat en 2bis, qui décrit le régime réel du produit, et les lignes mélangées en 2ter, qui garde la borne de longueur. Les trois se lisent ensemble et aucun ne se suffit.
 
 Ces quatre chiffres sont **assertés** dans `src/content/langMatrix.test.ts`. Les bouger est normal ; les bouger sans dire dans quel sens et pourquoi ne l'est pas.
 
 ### Les langues qui ne marquent jamais un seul point
 
 ```
-detect     AUCUNE      (0, contre 10 au départ)
-confident  es fr id    (3, contre 26)
+detect     AUCUNE   (0, contre 10 au départ)
+confident  AUCUNE   (0, contre 26 au départ)
 ```
 
-**La liste du chemin brut est vide, et c'est devenu l'assertion** : une langue qui y retombe est une régression, pas un point de départ. Les trois dernières, `et fi sl`, sont sorties par le lexique de chat, la seule chose capable de les atteindre puisqu'elles partagent chacune de leurs lettres avec un voisin et n'ont pas de marqueur de paire.
+**Les deux listes sont vides, et c'est devenu l'assertion** : une langue qui y retombe est une régression, pas un point de départ. C'est toute la phase 2 fermée sur les deux chemins.
 
-`es fr id` restent muettes sur le chemin sûr **chez Tatoeba seulement**, et ce n'est plus une supposition : le banc de chat les mesure à 3, 1 et 6 sur 15. C'est un artefact du corpus, pas du détecteur.
+Les trois dernières du chemin brut, `et fi sl`, sont sorties par le lexique de chat. Les deux dernières du chemin sûr, `es` et `fr`, sont sorties sur **quatre caractères qui étaient sous les yeux depuis le début** : `ñ`, `ß`, `œ`, `û`. Voir 5.10.
 
 ### Rappel du chemin sûr, par langue
 
 ```
 120  ar bn el he hi ja ko ta th     (écritures sans ambiguïté)
-113  fa    112 yue   105 zh-tw   97 uk   89 ru   87 zh
-86   tr     81 vi     75 cs      74 bg   70 pl   61 ro   53 lt
-34   lv     25 hu     14 de      14 no   12 sk   11 da    9 pt
-6    sv      6 tl      4 ms       4 nl    3 ca    3 it     1 en
-1    et      1 fi      1 sl
-0    es fr id
+113  fa    112 yue   108 lv    105 zh-tw   97 uk   89 ru   87 zh
+86   tr     81 vi     75 cs     74 bg      70 pl   61 ro   53 lt
+34   sv     27 fi     25 hu     20 de      16 no   13 ms   12 da
+12   sk     11 pt      6 ca      6 es       6 et    6 tl    5 fr
+4    id      4 nl      3 it      1 en       1 sl
 ```
 
-**Ne pas lire `ca=3` ou `et=1` comme des langues réglées.** Elles sont sorties de la liste à zéro et c'est tout. Ce tableau est celui de Tatoeba ; sur du chat le classement est différent, voir 2bis.
+**Ne pas lire `ca=6` ou `et=6` comme des langues réglées.** Elles sont sorties de la liste à zéro et c'est tout. Ce tableau est celui de Tatoeba ; sur du chat le classement est différent, voir 2bis.
+
+Les deux vraiment bloquées sont **`sl` à 1 et `en` à 1**, et pour des raisons opposées : le slovène partage `č š ž` avec quatre voisins et n'a ni lettre ni séquence à lui ; l'anglais n'a rien parce qu'il est le fond sur lequel tout le reste se détache, et c'est la ligne `ignoreEnglish` de la section 10.
 
 ### Les paires qui volent le plus, chemin brut
 
@@ -118,17 +119,43 @@ Mesuré **deux fois**, tel quel et diacritiques retirées, parce qu'un chat cont
 
 | | right | silent | wrong | muet |
 |---|---:|---:|---:|---:|
-| chemin sûr, tel quel | 101 | 289 | **0** | 74 % |
-| chemin sûr, sans diacritiques | 63 | 327 | **0** | 84 % |
-| chemin brut, tel quel | 182 | 99 | 109 | 25 % |
-| chemin brut, sans diacritiques | 154 | 118 | 118 | 30 % |
+| chemin sûr, tel quel | 110 | 280 | **0** | 72 % |
+| chemin sûr, sans diacritiques | 65 | 325 | **0** | 83 % |
+| chemin brut, tel quel | 191 | 92 | 107 | 24 % |
+| chemin brut, sans diacritiques | 156 | 117 | 117 | 30 % |
 
 Quatre choses qu'il dit et que Tatoeba ne pouvait pas dire :
 
 1. **Le chemin sûr se trompe ZÉRO fois sur 390, dans les deux régimes.** Les règles écrites contre de la prose ne se mettent pas à mentir quand le registre change, elles se taisent. C'est l'invariant qui compte et il est asserté.
-2. **Il répond à la question de la phase 1, et la réponse est non.** Sur du chat latin le chemin sûr est muet 74 fois sur 100, donc donner sa réponse au moteur on-device enverrait les trois quarts de ce chat au cloud, avec sa latence et son quota. Le chiffre à faire baisser d'abord est le silence.
-3. **Les diacritiques valent un tiers du rappel**, 101 contre 63. C'est la fragilité de toute l'approche par lettre exclusive en un chiffre : une règle qui lit `ř` ou `ų` ne lit plus rien dès que l'utilisateur tape vite, ce qui est le cas majoritaire sur téléphone.
+2. **Il répond à la question de la phase 1, et la réponse est non.** Sur du chat latin le chemin sûr est muet 72 fois sur 100, donc donner sa réponse au moteur on-device enverrait les trois quarts de ce chat au cloud, avec sa latence et son quota. Le chiffre à faire baisser d'abord est le silence.
+3. **Les diacritiques valent 40 % du rappel**, 110 contre 65. C'est la fragilité de toute l'approche par lettre exclusive en un chiffre : une règle qui lit `ř` ou `ų` ne lit plus rien dès que l'utilisateur tape vite, ce qui est le cas majoritaire sur téléphone.
 4. **83 % des lignes de chat font ≤20 caractères**, médiane 16, contre 33 % chez Tatoeba. Le lexique de mots courts, borné à 20, a donc une portée bien plus grande sur le régime réel que sur le corpus qui sert à le mesurer.
+
+---
+
+## 2ter. Le banc des lignes mélangées, et la borne de 20 caractères
+
+`src/content/langMixedCorpus.ts` et `src/content/langMixed.test.ts`. 60 lignes qui changent de langue en cours de route, ce qu'un chat produit constamment et qu'**aucun des deux autres corpus ne contient**.
+
+**Il se lit à l'envers des autres** : sur une ligne à deux langues, la bonne réponse est le silence, donc le chiffre à faire baisser est celui des lignes NOMMÉES. Aujourd'hui 10 sur 60.
+
+Il existe pour une décision et une seule : peut-on lever `SHORT_TEXT_MAX` ? Le banc de chat dit ce que la levée rapporterait, celui-ci dit ce qu'elle coûterait, et **aucun des deux ne se suffit**.
+
+| borne | mélangées nommées | chat muet | chat justes | Tatoeba justes/faux |
+|---:|---:|---:|---:|---:|
+| **20** | **10 / 50** | 74 % | 103 | 2348 / **15** |
+| 25 | 16 / 50 | 71 % | 115 | 2367 / 17 |
+| 30 | 25 / 50 | 69 % | 121 | 2395 / 17 |
+| 40 | 34 / 50 | 69 % | 121 | 2455 / 17 |
+| ∞ | 34 / 50 | 69 % | 121 | 2587 / **24** |
+
+*(Relevé quand le corpus comptait 50 lignes. Les dix ajoutées depuis sont nommées à chaque cran, donc les écarts ne bougent pas.)*
+
+- 20 → 30 achète 18 lignes de chat contre 15 mélangées nommées à tort.
+- **30 → 40 ne rapporte RIEN et coûte 9 mélangées.** Perte sèche, invisible aux deux autres bancs.
+- Lever entièrement gagne beaucoup sur Tatoeba et rien sur le chat : le corpus de prose applaudit une décision que le registre réel paie.
+
+La borne reste à 20, et elle repose maintenant sur soixante lignes au lieu des huit citées par son commentaire d'origine.
 
 ---
 
@@ -301,6 +328,58 @@ Les variantes sans diacritiques sont là exprès : un téléphone écrit `czesc`
 
 Ce que le crible a rejeté est en 4.6. Deux rejets valent d'être retenus ici parce qu'ils éclairent d'autres règles : `mig dig sig`, proposés pour le danois, sont des mots **suédois** (9, 2 et 7 lignes) et ne fonctionnent que derrière la porte `ø æ` qui a déjà exclu le suédois, ce qui est exactement la raison d'être de la règle de paire ; et `meg`, proposé pour le norvégien, touche **neuf lignes hongroises**.
 
+### 5.10 Les quatre lettres que la table avait manquées (`aaf077e`)
+
+La table des lettres exclusives avait été conçue en cherchant les diacritiques **exotiques**, ceux qu'on remarque, et elle avait sauté les plus ordinaires parce qu'ils sont familiers. Quatre langues manquaient, une était à moitié servie :
+
+```
+ñ      espagnol seul          ß  allemand seul          œ û  français seuls
+ā ē ī  letton : 72, 45 et 52 lignes sur 120, contre 33 pour le jeu ģķļņ
+       qui était déjà là
+```
+
+Le letton était la langue la moins bien servie de la table **parce qu'on avait pris ses lettres rares et laissé ses lettres fréquentes**. Ces quatre entrées ont vidé la liste des langues que le chemin sûr ne sait jamais nommer, +91 justes, zéro erreur nouvelle.
+
+**Leçon transférable : chercher ce qui manque dans une table vaut mieux que raffiner ce qui y est déjà.** Trois passes ont été dépensées à affiner des règles existantes pendant que `ñ` était absent.
+
+Une réserve écrite dans le fichier : `ñ` est la seule entrée dont l'exclusivité repose sur un **usage** et non sur un alphabet, le tagalog l'admettant officiellement dans les emprunts espagnols. Zéro ligne mesurée, mais une ligne tagalog parlant d'un niño reviendrait espagnole.
+
+### 5.11 La porte à trois du scandinave (`a3f9332`)
+
+`ø` et `æ` nomment la paire danois-norvégien parce que le suédois ne les écrit pas. **`å` est écrit par les trois, donc il nomme le trio**, et le même mécanisme monte d'un cran.
+
+Deux étages, et l'ordre est ce qui le fait marcher. Une ligne portant `ø` ou `æ` n'est pas suédoise quoi qu'elle porte d'autre, donc elle va directement au tri danois-norvégien où `mig dig sig` sont sûrs. Une ligne qui n'a que `å` peut être suédoise, donc il faut sortir le suédois d'abord, et seulement ensuite se servir de mots qui lui seraient ambigus.
+
+Ce qui sépare le suédois est une orthographe différente du même mot : `jag`/`jeg`, `inte`/`ikke`, `och`/`og`, `är`/`er`, `från`/`fra`. Le suédois passe de 3 à 20 lignes justes sur la moitié tenue à l'écart.
+
+DEHORS pour une ligne comme pour dix-neuf : `og` prend une ligne suédoise, `er` en prend dix-neuf, `till` prend une norvégienne.
+
+### 5.12 L'harmonie vocalique finnoise, et trois séquences (`f2ed62f`)
+
+Quatre des cinq langues les moins servies n'avaient aucune lettre exclusive et stagnaient à une ligne sur 120. Deux sont atteignables :
+
+```
+yy  finnois, l'estonien n'a pas de y du tout, il écrit ü
+öö  estonien, le finnois dit yö pour la même chose
+ção portugais, la terminaison n'existe nulle part ailleurs dans les 43
+```
+
+Puis ce qui bouge vraiment le finnois, et c'est de la **morphologie** et non du lexique. L'harmonie vocalique met un `ä` dans les terminaisons là où l'estonien ne le fait pas : `-ssä -llä -ttä -vät -istä`, exclusives sur les deux corpus.
+
+**La morphologie atteint n'importe quelle phrase, là où une liste de mots n'atteint que celles qui emploient un mot connu.** C'est exactement ce qui manque à une langue agglutinante, et c'est la piste à suivre pour le slovène et l'estonien. Finnois 1 -> 27, estonien 1 -> 6, portugais 9 -> 11.
+
+DEHORS : `-ään` prend une ligne estonienne, `-nud` et `-maks` proposés pour l'estonien prennent une turque et une finnoise. La porte `ää`, qui nomme la paire finnois-estonien, a été mesurée et écartée : 35 lignes seulement, dont huit séparables.
+
+### 5.13 Compter les mots du lexique : résultat NÉGATIF (`0d40173`)
+
+La borne de 20 caractères remplace de la **confiance**, donc exiger DEUX mots du lexique s'accordant devrait permettre de s'en passer : `merci bro that was insane` n'a qu'un mot français, une vraie phrase française en a plusieurs.
+
+Mesurée : Tatoeba 2348 -> 2382 justes avec ses erreurs inchangées, chat 103 -> 107, chemin brut 932 -> 925 erreurs, et une seule ligne mélangée de plus. **Ces chiffres-là disaient oui.**
+
+Écartée parce qu'un test qui existait déjà disait non : `tamam kanka good game` porte DEUX mots turcs et deux mots anglais. Un chat écrit `tamam kanka`, `muchas gracias` et `vielen dank` aussi naturellement qu'un mot seul. Dix lignes de cette famille ont été ajoutées au corpus mélangé : la règle les nommait toutes.
+
+Une variante écartant d'abord les mots **sociaux**, sur l'idée qu'eux seuls se font code-switcher, a été mesurée aussi. L'idée est fausse : une vraie ligne mélangée porte des mots de structure dans sa moitié étrangère, `niet te geloven`, `bardzo dobrze`, `vraiment dommage`. Elle faisait passer les mélangées de 10 à 22.
+
 ### 5.9 L'ordre des étages de `detectByLookup`, résultat NÉGATIF
 
 Quatre étages s'y suivent. Les sept ordres qui ont un sens ont été mesurés :
@@ -325,27 +404,34 @@ Les étages sont **disjoints** sauf lettres-contre-lexique, qui se croisent sur 
 | 0 | banc 43x43 + corpus + chiffre de référence, zéro correction | **FAIT** |
 | 0b | corpus chat pour le rappel en registre court | **FAIT**, 390 lignes, 26 langues, section 2bis |
 | 1 | plomberie : `confidentLanguage` là où la réponse brute sert | **1 des 3 faits**, et le 2e est TRANCHÉ NON par 0b, voir section 10 |
-| 2 | combler les langues sans règle | **FAIT** : plus aucune langue à zéro sur le chemin brut |
-| 3 | clusters de confusion, classés par la matrice | **commencée** : cyrillique fermé, nordique entamé, `id`/`ms` intact |
-| 4 | barrière anti-régression en CI | **FAIT** : les deux bancs tournent dans `vitest run` |
+| 2 | combler les langues sans règle | **FAIT sur les DEUX chemins** : plus aucune langue à zéro |
+| 3 | clusters de confusion, classés par la matrice | **commencée** : cyrillique fermé ; nordique, `id`/`ms` et catalan nommés mais pas fermés |
+| 4 | barrière anti-régression en CI | **FAIT** : les TROIS bancs tournent dans `vitest run` |
 
 ---
 
 ## 7. La file de travail, par valeur décroissante
 
-1. **`id` contre `ms`, 49 et 38 lignes**, la plus grosse paire restante de la matrice et la seule jamais traitée. Les deux langues sont proches au point que le banc de chat les sépare surtout par de l'argot, `banget gak nih` d'un côté, `macam betul sikit` de l'autre. La forme à essayer est celle de 5.5 : chercher d'abord un marqueur qui nomme la PAIRE contre le reste du monde, puis trancher dedans, plutôt qu'un marqueur par langue contre les 42.
+**Le paysage a changé.** Les deux listes de langues à zéro sont vides, la phase 2 est fermée, et le chemin sûr est à 15 erreurs sur 5040 et **zéro sur 390 lignes de chat**. Ce qui reste n'est plus "des langues sans règle" mais du rappel, et le rappel se heurte à une borne.
 
-2. **Faire baisser le silence sur le chat, de 74 % vers 50 %.** C'est le seul chiffre qui débloque la phase 1, et la méthode est connue et mesurée : plus d'entrées de lexique, criblées contre les deux corpus. Le plafond est à 83 %, la part des lignes de chat qui font ≤20 caractères. **Attention à la circularité** : ajouter des mots pris dans le corpus de chat gonfle le chiffre sans rien améliorer. Régler sur les indices pairs, valider sur les impairs, et vérifier que l'écart entre les deux moitiés reste nul.
+1. **La morphologie, pour les langues que le lexique n'atteint pas.** C'est la piste la plus prometteuse et elle vient d'être validée sur le finnois : `-ssä -llä -ttä -vät` l'ont fait passer de 1 à 27 lignes, là où un lexique de mots aurait rendu une poignée. **Une terminaison atteint n'importe quelle phrase, un mot n'atteint que les phrases qui l'emploient.** Candidats immédiats : le slovène, qui est à 1 sur 120 et partage toutes ses lettres, et l'estonien à 6. Chercher des suites de fin de mot, pas des mots.
 
-3. **Le catalan**, 3 points sur 120 chez Tatoeba, 42 lignes en espagnol et 29 en français. `l·l` est certain mais rare. Ce qui reste demande du lexique : `-ació`, `ny` là où l'espagnol écrit `ñ`, `això`, `perquè`, `amb` (déjà entrés), et surtout de la morphologie.
+2. **Baisser le silence du chat, 72 % aujourd'hui.** C'est le seul chiffre qui rouvrirait la phase 1. Plafond mesuré à 83 %, la part des lignes de chat qui font ≤20 caractères. **Attention à la circularité** : ajouter des mots pris dans le corpus de chat gonfle le chiffre sans rien améliorer. Régler sur les indices pairs, valider sur les impairs, exiger que l'écart entre les deux moitiés reste nul.
 
-4. **Fermer la paire nordique.** La porte `ø æ` ne voit que 26 lignes danoises sur 60 et 18 norvégiennes. Élargir demande des marqueurs sans `ø` ni `æ`, donc exposés au suédois, à l'allemand et au néerlandais. À mesurer en exposition complète.
+3. **Les paires qui restent, par taille** : `id -> ms` 48, `ca -> es` 42, `da -> sv` 41, `no -> sv` 41, `ms -> id` 35, `da -> nl` 31, `ca -> fr` 28, `sk -> cs` 27. Toutes ont désormais une règle qui les nomme sans les fermer. Les fermer demande d'atteindre les lignes qui ne portent AUCUN marqueur, ce que seule la morphologie peut faire.
 
-5. **Les trois lignes jawi sans lettre jawi** et les 7 `fa->ar`, qui sont ensemble 10 des 15 erreurs restantes du chemin sûr. Les deux cas sont de la même nature : une ligne écrite entièrement avec ce que l'extension partage avec sa base. Fermer ça demande de sortir du niveau de la lettre.
+4. **Les 15 erreurs restantes du chemin sûr**, et elles sont toutes de la même nature : une ligne écrite entièrement avec ce que l'extension partage avec sa base. `fa -> ar` 7, les trois lignes jawi sans lettre jawi, `yue -> zh` 2. Fermer ça demande de sortir du niveau du caractère.
 
-6. **Finir la phase 1.** Le drapeau à `pipeline.ts:256` reste à traiter et il est cosmétique. Le moteur on-device à `:255` est **tranché : ne pas basculer**, voir section 10.
+5. **`sl` et `en`, les deux dernières à 1 sur 120**, et pour des raisons opposées. Le slovène n'a rien à lui, c'est le point 1. L'anglais n'a rien parce qu'il est le fond : voir section 10, ligne `ignoreEnglish`.
 
-7. **`mano` dans `SHORT_WORD_LANG` coûte deux lignes** (`es->pt` et `lt->pt`) et c'est un vrai mot espagnol (la main) et lituanien (mon). Maintenant que le banc de chat existe, la question est mesurable : il suffit d'ajouter des lignes brésiliennes qui l'emploient et de comparer.
+6. **`mano` coûte deux lignes** (`es->pt` et `lt->pt`) et c'est un vrai mot espagnol et lituanien. Mesurable maintenant : ajouter des lignes brésiliennes qui l'emploient au corpus de chat et comparer.
+
+### Ce qu'il ne faut PAS refaire
+
+- **Lever `SHORT_TEXT_MAX`.** Mesuré trois fois, section 2ter. 30 → 40 est une perte sèche.
+- **Compter les mots du lexique pour se passer de la borne.** Mesuré, section 5.13, cassé par `tamam kanka good game`.
+- **Trier les mots en "sociaux" et "structurels".** Mesuré, l'idée est fausse.
+- **Basculer le moteur on-device sur `confidentLanguage`.** Section 10, tranché sur le chiffre de silence.
 
 ---
 
@@ -383,6 +469,8 @@ tl tgl   pt-br aucun (partage por)   zh-tw aucun (partage cmn)
 | `src/content/langMatrix.test.ts` | les assertions Tatoeba, tourne en CI | oui |
 | `src/content/langChatCorpus.ts` | **écrit à la main**, 26 langues, 390 lignes de chat | oui |
 | `src/content/langChat.test.ts` | les assertions du registre chat, tourne en CI | oui |
+| `src/content/langMixedCorpus.ts` | **écrit à la main**, 60 lignes qui changent de langue | oui |
+| `src/content/langMixed.test.ts` | le banc qui garde la borne de 20 caractères | oui |
 | `src/content/langDetect.dix.test.ts` | le banc de chat des 5 langues non latines | oui |
 | `scratchpad/harness/lang-matrix.mjs` | écrit le rapport lisible | oui |
 | `scratchpad/harness/lang-matrix.md` | le rapport | non, régénérable |
@@ -392,6 +480,7 @@ node scratchpad/harness/build-lang-corpus.mjs          # régénérer le corpus 
 node --import tsx scratchpad/harness/lang-matrix.mjs   # régénérer le rapport
 npx vitest run src/content/langMatrix.test.ts          # le banc Tatoeba
 npx vitest run src/content/langChat.test.ts            # le banc de chat latin
+npx vitest run src/content/langMixed.test.ts           # le banc des lignes melangees
 npx vitest run src/content/langDetect.dix.test.ts      # le banc de chat non latin
 npm run release:check                                  # la gate complète
 ```
@@ -419,6 +508,14 @@ Commits, du plus ancien au plus récent :
 | `1425c03` | Count Greek, the eleventh script and the fourth time this hole appeared |
 | `476fa5f` | Measure the detector on chat, which is the register the product runs in |
 | `4e0395b` | Give the chat lexicon the twenty Latin languages it never had |
+| `08e7153` | Bring the handoff up to the chat bench and the five commits after it |
+| `e93c596` | Separate Malay from Indonesian, the last pair with no rule at all |
+| `84b0ba2` | Give Catalan the words its middle dot cannot reach |
+| `c42ce80` | Measure what raising SHORT_TEXT_MAX would cost, not just what it would buy |
+| `0d40173` | Reject counting lexicon words as a substitute for the length bound |
+| `aaf077e` | Add the four exclusive letters the table had walked past |
+| `a3f9332` | Let the ring above the a name the Scandinavian trio, not just the pair |
+| `f2ed62f` | Read Finnish off its vowel harmony, and three more exclusive sequences |
 
 ---
 
@@ -440,7 +537,7 @@ Commits, du plus ancien au plus récent :
 
 - Commits : sujet à l'impératif, corps expliquant la cause, le correctif, et **comment il a été constaté**. Terminer par `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`.
 - Gate : `npm run release:check`, jamais seulement `typecheck` et `test`. Il lance aussi `lint`.
-- Poids du bundle content relevé avant et après toute modification du content script. **Mesurer les deux bouts soi-même**, la méthode des relevés anciens n'est pas écrite et ils ne se raccordent pas. Repère en `gzip -9` : 91484 avant les lettres exclusives, **92860 aujourd'hui**, soit +1376 octets pour sept règles et 155 entrées de lexique. Les deux corpus ne pèsent rien dans le bundle, un garde statique de `langMatrix.test.ts` le vérifie à chaque passe.
+- Poids du bundle content relevé avant et après toute modification du content script. **Mesurer les deux bouts soi-même**, la méthode des relevés anciens n'est pas écrite et ils ne se raccordent pas. Repère en `gzip -9` : 91484 avant les lettres exclusives, **93196 aujourd'hui**, soit +1712 octets pour l'ensemble des règles et 175 entrées de lexique. Les deux corpus ne pèsent rien dans le bundle, un garde statique de `langMatrix.test.ts` le vérifie à chaque passe.
 - Pas de nom de streamer ou de chaîne en dur, nulle part.
 - Pas d'emoji dans le code.
 - Les données de test vivent **inline dans le fichier de test**, pas dans une fixture séparée.
