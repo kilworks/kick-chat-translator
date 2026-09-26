@@ -1,0 +1,37 @@
+Paste each one into the matching field. Every claim here is checkable in the
+source at github.com/kilworks/kick-chat-translator.
+
+storage
+Keeps the user's own settings and nothing else: reading language, display style,
+provider order, filters, and the per-day counters the popup shows
+(kt.settings.v2, kt.stats.v1, kt.update.v1). A DeepL API key, if the user
+chooses to add one, is held in local storage (kt.deeplKey.v1) rather than synced
+storage, so it stays on the machine it was typed on instead of travelling to
+every Chrome signed into the same account. None of it is transmitted anywhere.
+
+alarms
+One periodic alarm, kt.keepalive, which touches chrome.storage.session so the
+MV3 service worker is not evicted between bursts of chat. Without it the first
+messages after an idle gap wait for the worker to cold-start. The alarm makes no
+network request and carries no data.
+
+Host permission: https://kick.com/*
+The only site the extension acts on. The content script reads chat messages
+there, renders their translations in place, and adds the language control to the
+chat's own action bar.
+
+Host permission: https://api.github.com/*
+A single GET to the project's own releases/latest, so the user can be told a
+newer version exists. No query parameters, no body, no header identifying the
+user, and nothing about their browsing is sent with it.
+
+Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
+api.mymemory.translated.net, lingva.ml, lingva.lunar.icu
+The five translation engines the user picks between. Only the chat text being
+translated is sent, and only to the engine selected at that moment. On Chrome
+138 and later the built-in on-device translator can be used instead, in which
+case no text leaves the machine at all.
+
+Remote code
+None. All JavaScript ships inside the package. Nothing is fetched and executed
+at runtime, and there is no eval, no remote script tag and no hosted module.
