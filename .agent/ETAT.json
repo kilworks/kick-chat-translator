@@ -1,182 +1,54 @@
 {
-  "genere": "2026-09-01T07:46:04.571Z",
+  "genere": "2026-10-07T01:38:02.914Z",
   "parQui": ".agent/state.mjs",
   "avertissement": "Genere. Ne pas editer a la main : la prochaine passe ecrase. La version commitee decrit l'etat d'AVANT le commit qui la porte, puisque la fin de passe genere puis commite : git.head y pointe le commit precedent et git.arbrePropre y est faux. Relancer `node .agent/state.mjs` avant de lire, ce que le prompt demande deja en premier.",
   "git": {
     "remotesEnDouble": [],
-    "branche": "master",
-    "head": "109a3be6fc9cd12e06d28340ae9136143f8fe808",
-    "sujet": "Make the one check I cannot run cost a paste instead of a chore",
+    "branche": "feat/ergonomics",
+    "head": "3d40d91bb130ebfdd386aaabf3705704f693da47",
+    "sujet": "Merge pull request #5 from kilworks/feat/store-seo",
     "arbrePropre": false,
-    "fichiersModifies": 2,
-    "dernierTag": "v2.10.0",
-    "decrit": "v2.10.0-16-g109a3be",
+    "fichiersModifies": 6,
+    "dernierTag": "v3.0.1",
+    "decrit": "v3.0.1-8-g3d40d91",
     "remotes": {
-      "devcopy": "https://github.com/kilworks/kick-chat-translator-dev.git",
       "origin": "https://github.com/kilworks/kick-chat-translator.git"
     },
     "ecarts": {
-      "devcopy": {
-        "derriere": 0,
-        "devant": 78,
-        "aJour": false
-      },
       "origin": {
-        "derriere": 0,
-        "devant": 0,
-        "aJour": true
+        "note": "pas de origin/feat/ergonomics connu localement"
       }
     }
   },
   "versions": {
-    "packageJson": "2.10.0",
-    "distManifest": "2.10.0",
+    "packageJson": "3.0.1",
+    "distManifest": "3.0.1",
     "accordent": true,
     "note": null
   },
   "paquets": [
     {
-      "fichier": "kick-chat-translator-2.10.0-chromium.zip",
-      "octets": 286213,
-      "versionDuNom": "2.10.0",
-      "versionDuManifest": "2.10.0",
+      "fichier": "kick-chat-translator-3.0.0-chromium.zip",
+      "octets": 320917,
+      "versionDuNom": "3.0.0",
+      "versionDuManifest": "3.0.0",
       "accordent": true,
       "erreur": null
     },
     {
-      "fichier": "kick-chat-translator-2.10.0-firefox.zip",
-      "octets": 286145,
-      "versionDuNom": "2.10.0",
-      "versionDuManifest": "2.10.0",
+      "fichier": "kick-chat-translator-3.0.0-firefox.zip",
+      "octets": 320846,
+      "versionDuNom": "3.0.0",
+      "versionDuManifest": "3.0.0",
       "accordent": true,
       "erreur": null
     },
     {
-      "fichier": "kick-chat-translator-2.7.0-chromium.zip",
-      "octets": 276567,
-      "versionDuNom": "2.7.0",
-      "versionDuManifest": "2.7.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.7.0-firefox.zip",
-      "octets": 276491,
-      "versionDuNom": "2.7.0",
-      "versionDuManifest": "2.7.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.8.0-chromium.zip",
-      "octets": 277034,
-      "versionDuNom": "2.8.0",
-      "versionDuManifest": "2.8.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.8.0-firefox.zip",
-      "octets": 276960,
-      "versionDuNom": "2.8.0",
-      "versionDuManifest": "2.8.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.8.1-chromium.zip",
-      "octets": 277034,
-      "versionDuNom": "2.8.1",
-      "versionDuManifest": "2.8.1",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.8.1-firefox.zip",
-      "octets": 276959,
-      "versionDuNom": "2.8.1",
-      "versionDuManifest": "2.8.1",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.0-chromium.zip",
-      "octets": 294983,
-      "versionDuNom": "2.9.0",
-      "versionDuManifest": "2.9.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.0-firefox.zip",
-      "octets": 294909,
-      "versionDuNom": "2.9.0",
-      "versionDuManifest": "2.9.0",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.1-chromium.zip",
-      "octets": 294358,
-      "versionDuNom": "2.9.1",
-      "versionDuManifest": "2.9.1",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.1-firefox.zip",
-      "octets": 294282,
-      "versionDuNom": "2.9.1",
-      "versionDuManifest": "2.9.1",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.2-chromium.zip",
-      "octets": 294379,
-      "versionDuNom": "2.9.2",
-      "versionDuManifest": "2.9.2",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.2-firefox.zip",
-      "octets": 294511,
-      "versionDuNom": "2.9.2",
-      "versionDuManifest": "2.9.2",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.3-chromium.zip",
-      "octets": 277958,
-      "versionDuNom": "2.9.3",
-      "versionDuManifest": "2.9.3",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.3-firefox.zip",
-      "octets": 277890,
-      "versionDuNom": "2.9.3",
-      "versionDuManifest": "2.9.3",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.4-chromium.zip",
-      "octets": 283447,
-      "versionDuNom": "2.9.4",
-      "versionDuManifest": "2.9.4",
-      "accordent": true,
-      "erreur": null
-    },
-    {
-      "fichier": "kick-chat-translator-2.9.4-firefox.zip",
-      "octets": 283381,
-      "versionDuNom": "2.9.4",
-      "versionDuManifest": "2.9.4",
-      "accordent": true,
+      "fichier": "kick-chat-translator-3.0.0-source.zip",
+      "octets": 1565158,
+      "versionDuNom": "3.0.0",
+      "versionDuManifest": null,
+      "accordent": false,
       "erreur": null
     }
   ],
@@ -188,6 +60,7 @@
       "names",
       "chip-live",
       "chat-live",
+      "flag-surfaces",
       "measure-popup",
       "emote-survival",
       "bar-live",
@@ -200,13 +73,12 @@
       "boundaries",
       "bar-panel-live",
       "bar-widths",
-      "flags-preview",
-      "lang-panel-measure",
       "extension-load",
       "translate-offline",
       "translate-repli",
       "translate-recyclage",
       "translate-navigation",
+      "nav-monde",
       "translate-survol",
       "translate-reglages",
       "translate-seventv",
@@ -225,29 +97,51 @@
       "poids-notes",
       "audit-fiche"
     ],
-    "harnaisSurDisque": 53,
+    "harnaisSurDisque": 78,
     "orphelins": [
       "a11y",
+      "anglais-essai",
+      "arabe-candidats",
+      "arabe-preuve",
       "bar-panel-mesure",
       "bar-select",
+      "build-lang-corpus",
+      "canto-bench",
+      "canto-candidats",
+      "collision-clavier",
       "compose-kick-live",
+      "feuille",
       "flag-render",
+      "flags-preview",
       "headless-probe",
       "kick-actions",
       "kick-dom-recon",
+      "lang-matrix",
       "lang-menu-live",
+      "lang-panel-measure",
       "lang-panel-shoot",
+      "lang-screen",
+      "langue-candidats",
       "latency",
+      "lexique-ablation",
       "live-fallback",
       "live-kick",
       "live-nav",
       "live-profile",
       "live-recycle",
       "metrics-offline",
+      "mot-ablation",
       "nav-course",
-      "nav-monde",
       "nav-recon",
       "nav-routeur",
+      "paire-declencheur",
+      "paire-sequences",
+      "porte-ablation",
+      "porte-candidats",
+      "porte-diagnostic",
+      "porte-diff",
+      "porte-mots-candidats",
+      "porte-partagee-diagnostic",
       "probe-row-space",
       "readme-rendu",
       "session-check",
@@ -255,32 +149,39 @@
       "shlyokavitsa-bout-en-bout",
       "store-shots",
       "store-shots-fixture",
+      "store-shots-lines",
       "translit-grille",
       "translit-horsdico",
       "translit-reel",
-      "translit-source"
+      "translit-source",
+      "unanimite",
+      "variante"
     ],
-    "nbOrphelins": 32,
+    "nbOrphelins": 57,
     "note": "Les portes live ouvrent un navigateur sur kick.com et ne sont dans aucun runner. Un orphelin n est pas forcement un defaut ; un orphelin qui couvre du code livre en est un."
   },
   "releaseGithub": {
     "depot": "kilworks/kick-chat-translator",
     "http": 200,
-    "tag": "v2.10.0",
-    "publiee": "2026-08-31T20:34:29Z",
+    "tag": "v3.0.1",
+    "publiee": "2026-09-27T16:18:20Z",
     "assets": [
       {
-        "nom": "kick-chat-translator-2.10.0-chromium.zip",
-        "octets": 286213
+        "nom": "kick-chat-translator-3.0.1-chromium.zip",
+        "octets": 322272
       },
       {
-        "nom": "kick-chat-translator-2.10.0-firefox.zip",
-        "octets": 286145
+        "nom": "kick-chat-translator-3.0.1-firefox.zip",
+        "octets": 322201
+      },
+      {
+        "nom": "kick-chat-translator-3.0.1-source.zip",
+        "octets": 1593990
       }
     ]
   },
   "paquetsContreRelease": {
-    "compares": 2,
+    "compares": 0,
     "ecarts": [],
     "note": null
   },
@@ -289,23 +190,23 @@
     "chrome": {
       "id": "nkkjmbkmacbdkboijmnhjnblcaiclhni",
       "http": 200,
-      "version": "2.9.2",
-      "maj": "August 30, 2026",
-      "utilisateurs": 75
+      "version": "3.0.1",
+      "maj": "September 29, 2026",
+      "utilisateurs": 150
     },
     "amo": {
       "slug": "kick-chat-translator",
       "http": 200,
-      "version": "2.7.0",
-      "relue": "2026-08-16T18:16:06Z",
-      "utilisateurs": 4,
+      "version": "3.0.1",
+      "relue": "2026-09-27T16:21:15Z",
+      "utilisateurs": 7,
       "statut": "public"
     }
   },
   "boutiquesContreVersion": {
-    "versionLocale": "2.10.0",
-    "chrome": "2.9.2 contre 2.10.0 ici",
-    "amo": "2.7.0 contre 2.10.0 ici",
+    "versionLocale": "3.0.1",
+    "chrome": "a jour",
+    "amo": "a jour",
     "note": "Un retard n'est pas un defaut : soumettre est du ressort de kilworks. Ce champ existe pour qu'on cesse de citer un chiffre de tete."
   },
   "file": {
@@ -319,6 +220,6 @@
     ],
     "nbBloques": 6,
     "nbOuverts": 7,
-    "nbFaits": 101
+    "nbFaits": 102
   }
 }
