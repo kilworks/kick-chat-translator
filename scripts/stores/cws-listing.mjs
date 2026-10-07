@@ -1,0 +1,472 @@
+/**
+ * The Chrome Web Store listing, driven from outside the browser.
+ *
+ * No API sets a Chrome description or a permission justification, and no
+ * extension may act on the dashboard: the Web Store is a protected page for
+ * every extension, Claude in Chrome included (measured on Chrome and on Brave).
+ * The Chrome DevTools Protocol is not an extension. This script speaks it
+ * directly over the WebSocket built into Node, with no dependency.
+ *
+ *   node scripts/stores/cws-listing.mjs launch     # Brave on a dedicated profile, debugging on
+ *   node scripts/stores/cws-listing.mjs inspect    # read-only: what the listing page holds
+ *   node scripts/stores/cws-listing.mjs paste      # store/chrome/description/<lang>.txt, every language
+ *
+ * Signing in is a person's job, once: `launch` opens the dashboard in a
+ * profile kept under ~/.config/kick-chat-translator/cws-browser, the person
+ * signs in by hand, and the profile stays signed in for every later run. This
+ * script never types a credential and stops if Google asks for one.
+ */
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const PORT = Number(process.env.CWS_CDP_PORT ?? 9222);
+const PROFILE = path.join(os.homedir(), '.config', 'kick-chat-translator', 'cws-browser');
+const PUBLISHER = '<publisher-id>';
+const ITEM = 'nkkjmbkmacbdkboijmnhjnblcaiclhni';
+// CWS_EDIT_URL points the script at a stand-in page for its own test.
+export const EDIT_URL = process.env.CWS_EDIT_URL ?? `https://chrome.google.com/webstore/devconsole/${PUBLISHER}/${ITEM}/edit`;
+const BROWSERS = [
+  process.env.CWS_BROWSER,
+  'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+].filter(Boolean);
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A minimal CDP session on one page target. */
+export class Cdp {
+  static async open(urlPart = '/devconsole/') {
+    const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
+    let t = targets.find((x) => x.type === 'page' && x.url.includes(urlPart));
+    if (!t) t = await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT_URL)}`, { method: 'PUT' })).json();
+    const cdp = new Cdp(t.webSocketDebuggerUrl);
+    await cdp.ready;
+    // A tab left in the background takes no synthetic clicks: verify opened no
+    // menu at all once the person had switched to another tab after paste.
+    await cdp.send('Page.bringToFront');
+    return cdp;
+  }
+  constructor(wsUrl) {
+    this.id = 0;
+    this.pending = new Map();
+    this.ws = new WebSocket(wsUrl);
+    this.ready = new Promise((ok, ko) => {
+      this.ws.onopen = ok;
+      this.ws.onerror = () => ko(new Error(`cannot reach ${wsUrl}`));
+    });
+    this.ws.onmessage = (ev) => {
+      const msg = JSON.parse(ev.data);
+      const p = this.pending.get(msg.id);
+      if (!p) return;
+      this.pending.delete(msg.id);
+      if (msg.error) p.ko(new Error(`${msg.error.message} ${msg.error.data ?? ''}`));
+      else p.ok(msg.result);
+    };
+  }
+  send(method, params = {}) {
+    const id = ++this.id;
+    this.ws.send(JSON.stringify({ id, method, params }));
+    return new Promise((ok, ko) => this.pending.set(id, { ok, ko }));
+  }
+  /** Evaluate an expression in the page and return its value. */
+  async eval(expression) {
+    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+    return r.result.value;
+  }
+  close() {
+    this.ws.close();
+  }
+}
+
+async function launch() {
+  const exe = BROWSERS.find((b) => fs.existsSync(b));
+  if (!exe) throw new Error('no Brave or Chrome found; set CWS_BROWSER');
+  fs.mkdirSync(PROFILE, { recursive: true });
+  const child = spawn(exe, [`--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', EDIT_URL], {
+    detached: true,
+    stdio: 'ignore',
+  });
+  child.unref();
+  for (let i = 0; i < 30; i++) {
+    try {
+      await fetch(`http://127.0.0.1:${PORT}/json/version`);
+      console.log(`browser up on ${PORT}, profile ${PROFILE}`);
+      console.log('First time only: sign in to the dashboard account in that window, by hand.');
+      return;
+    } catch {
+      await sleep(500);
+    }
+  }
+  throw new Error(`no debugging endpoint on ${PORT} after 15s`);
+}
+
+/** Read-only survey of the page, the basis for every selector `paste` uses. */
+const SURVEY = `(() => {
+  const vis = (e) => e.getClientRects().length > 0;
+  const label = (e) => (e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.getAttribute('placeholder') || e.name || e.id || '').trim().slice(0, 60);
+  return {
+    url: location.href,
+    title: document.title,
+    signIn: /accounts\\.google\\.com/.test(location.href),
+    textareas: [...document.querySelectorAll('textarea')].filter(vis).map((t) => ({ label: label(t), len: t.value.length, head: t.value.slice(0, 50) })),
+    combos: [...document.querySelectorAll('select, [role=combobox], [role=listbox], [aria-haspopup=listbox], [aria-haspopup=true]')].filter(vis).map((c) => ({ tag: c.tagName, label: label(c), text: c.textContent.trim().slice(0, 50) })),
+    buttons: [...new Set([...document.querySelectorAll('button, [role=button]')].filter(vis).map((b) => (b.getAttribute('aria-label') || b.textContent).trim().slice(0, 40)).filter(Boolean))].slice(0, 40),
+    nav: [...new Set([...document.querySelectorAll('a, [role=tab], [role=menuitem]')].filter(vis).map((a) => a.textContent.trim().slice(0, 40)).filter(Boolean))].slice(0, 40),
+  };
+})()`;
+
+/**
+ * A tab of the item, as the dashboard's own links spell it (read with `links`):
+ * the listing is `edit`, the others hang under it, `edit/privacy`.
+ */
+const pageUrl = (tab = 'edit') => (tab === 'edit' ? EDIT_URL : `${EDIT_URL}/${tab}`);
+
+async function inspect(tab = 'edit') {
+  const cdp = await Cdp.open();
+  const here = await cdp.eval('location.href');
+  if (!here.startsWith(pageUrl(tab))) {
+    await cdp.send('Page.navigate', { url: pageUrl(tab) });
+    await sleep(6000);
+  }
+  const info = await cdp.eval(SURVEY);
+  console.log(JSON.stringify(info, null, 1));
+  cdp.close();
+  if (info.signIn) {
+    console.error('Google is asking for a sign-in: do it by hand in that window, then run inspect again.');
+    process.exit(3);
+  }
+}
+
+/**
+ * The Chrome locale code of each listing language. The dashboard writes
+ * "<name> – <code>" with the name in its own interface language ("anglais –
+ * en" on a French dashboard), so the code after the dash is what is matched,
+ * as a whole word: `fr` must not pick `fr_CA`.
+ */
+export const LANG_CODES = {
+  en: 'en', fr: 'fr', es: 'es', 'pt-BR': 'pt-BR', tr: 'tr', ru: 'ru',
+  ar: 'ar', ja: 'ja', ko: 'ko', zh: 'zh-CN', cs: 'cs',
+};
+/** Source of the in-page test for one option's text. */
+const matcher = (lang) => `((t) => new RegExp('–\\\\s*${LANG_CODES[lang]}(?![A-Za-z_])').test(t))`;
+
+/** Runs in the page: the description field, the language picker, the save button. */
+const LOCATE = `(() => {
+  const vis = (e) => e.getClientRects().length > 0;
+  const text = (e) => (e.getAttribute('aria-label') || e.labels?.[0]?.textContent || e.closest('label, [class*=field]')?.textContent || '').toLowerCase();
+  const areas = [...document.querySelectorAll('textarea')].filter(vis);
+  const desc = areas.find((t) => /description/.test(text(t))) ?? areas.sort((a, b) => b.value.length - a.value.length)[0];
+  const picker = [...document.querySelectorAll('select, [role=combobox], [aria-haspopup=listbox]')].filter(vis)
+    .find((c) => /lang/.test(text(c) + ' ' + (c.id || '') + ' ' + (c.getAttribute('aria-labelledby') || '')) || /^\s*(langue|language)/i.test(c.textContent));
+  const save = [...document.querySelectorAll('button, [role=button]')].filter(vis)
+    .find((b) => /save draft|enregistrer le brouillon|^save$|^enregistrer$/i.test(b.textContent.trim()));
+  for (const [k, e] of Object.entries({ desc, picker, save })) if (e) e.setAttribute('data-kt-cws', k);
+  return { desc: !!desc, picker: picker ? picker.tagName + ':' + picker.textContent.trim().slice(0, 40) : null, save: save ? save.textContent.trim() : null };
+})()`;
+
+/** Center of a marked element, for real mouse input. */
+// Scrolled into view first: a click outside the viewport lands on nothing,
+// which is what a fresh load (scrolled to the top) did to the language picker.
+const centre = (key) => `(() => { const e = document.querySelector('[data-kt-cws=${key}]'); e.scrollIntoView({ block: 'center', behavior: 'instant' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`;
+
+async function click(cdp, { x, y }) {
+  await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+  for (const type of ['mousePressed', 'mouseReleased'])
+    await cdp.send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+}
+
+/** Switch the listing to a language, through the page's own picker. */
+async function chooseLanguage(cdp, lang) {
+  const is = matcher(lang);
+  const native = await cdp.eval(`(() => {
+    const p = document.querySelector('[data-kt-cws=picker]');
+    if (p?.tagName !== 'SELECT') return null;
+    const o = [...p.options].find((o) => ${is}(o.textContent));
+    if (!o) return false;
+    p.value = o.value; p.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  })()`);
+  if (native !== null) return native;
+  await click(cdp, await cdp.eval(centre('picker')));
+  await sleep(800);
+  if (process.env.CWS_DEBUG)
+    console.log(lang, JSON.stringify(await cdp.eval(`(() => {
+      const p = document.querySelector('[data-kt-cws=picker]');
+      const opts = [...document.querySelectorAll('[role=option], mat-option, li')].filter((e) => e.getClientRects().length);
+      return { picker: p?.textContent.trim().slice(0, 40), expanded: p?.getAttribute('aria-expanded'), options: opts.length, first: opts.slice(0, 3).map((o) => o.textContent.trim().slice(0, 30)) };
+    })()`)));
+  const at = await cdp.eval(`(() => {
+    const o = [...document.querySelectorAll('[role=option], mat-option, li')].filter((e) => e.getClientRects().length)
+      .find((e) => ${is}(e.textContent));
+    if (!o) return null;
+    o.scrollIntoView({ block: 'center' });
+    const r = o.getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  })()`);
+  if (!at) return false;
+  await click(cdp, at);
+  await sleep(1500);
+  return true;
+}
+
+/** Replace the description with real keyboard input, then read it back. */
+async function writeDescription(cdp, text) {
+  await click(cdp, await cdp.eval(centre('desc')));
+  await cdp.eval(`document.querySelector('[data-kt-cws=desc]').select()`);
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+  await cdp.send('Input.insertText', { text });
+  await sleep(300);
+  const back = await cdp.eval(`document.querySelector('[data-kt-cws=desc]').value`);
+  return back.replace(/\r\n/g, '\n').trim() === text.replace(/\r\n/g, '\n').trim();
+}
+
+async function paste(dry) {
+  const dir = path.join(ROOT, 'store/chrome/description');
+  const langs = fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
+  const cdp = await Cdp.open();
+  const here = await cdp.eval('location.href');
+  if (/accounts\.google\.com/.test(here)) throw new Error('Google is asking for a sign-in: do it by hand, then rerun.');
+  if (!here.startsWith(EDIT_URL)) {
+    await cdp.send('Page.navigate', { url: EDIT_URL });
+    await sleep(6000);
+  }
+  const found = await cdp.eval(LOCATE);
+  console.log(`page: description ${found.desc ? 'found' : 'MISSING'}, language picker ${found.picker ?? 'MISSING'}, save ${found.save ?? 'MISSING'}`);
+  if (!found.desc || !found.picker || !found.save) {
+    console.error('Not every piece was found: run inspect and adjust LOCATE before writing anything.');
+    process.exit(4);
+  }
+  const done = [];
+  const failed = [];
+  for (const lang of langs) {
+    if (!LANG_CODES[lang]) {
+      failed.push(`${lang} (no name mapping)`);
+      continue;
+    }
+    if (!(await chooseLanguage(cdp, lang))) {
+      failed.push(`${lang} (language not offered by the picker)`);
+      continue;
+    }
+    await cdp.eval(LOCATE);
+    if (dry) {
+      done.push(lang);
+      continue;
+    }
+    const text = fs.readFileSync(path.join(dir, `${lang}.txt`), 'utf8').trim();
+    if (!(await writeDescription(cdp, text))) {
+      failed.push(`${lang} (read-back differs)`);
+      continue;
+    }
+    await click(cdp, await cdp.eval(centre('save')));
+    await sleep(2500);
+    done.push(lang);
+  }
+  cdp.close();
+  console.log(`${dry ? 'located' : 'pasted and saved'}: ${done.length}/${langs.length} ${done.join(' ')}`);
+  if (failed.length) {
+    console.error(`not done: ${failed.join(', ')}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * Read-only: reload the listing from the server and compare, language by
+ * language, what the dashboard kept with store/chrome/description/<lang>.txt.
+ * `paste` reads each field back before saving; this reads what was saved.
+ */
+async function verify() {
+  const dir = path.join(ROOT, 'store/chrome/description');
+  const langs = fs.readdirSync(dir).filter((f) => f.endsWith('.txt')).map((f) => f.slice(0, -4));
+  const cdp = await Cdp.open();
+  await cdp.send('Page.navigate', { url: EDIT_URL });
+  await sleep(7000);
+  const found = await cdp.eval(LOCATE);
+  if (!found.desc || !found.picker) throw new Error('listing page not as expected: run inspect');
+  const same = [];
+  const differ = [];
+  for (const lang of langs) {
+    if (!(await chooseLanguage(cdp, lang))) {
+      differ.push(`${lang} (not offered)`);
+      continue;
+    }
+    await cdp.eval(LOCATE);
+    const live = (await cdp.eval(`document.querySelector('[data-kt-cws=desc]').value`)).replace(/\r\n/g, '\n').trim();
+    const want = fs.readFileSync(path.join(dir, `${lang}.txt`), 'utf8').replace(/\r\n/g, '\n').trim();
+    if (live === want) same.push(lang);
+    else differ.push(`${lang} (${live.slice(0, 30).replace(/\n/g, ' ')}...)`);
+  }
+  cdp.close();
+  console.log(`saved and identical: ${same.length}/${langs.length} ${same.join(' ')}`);
+  if (differ.length) {
+    console.error(`differ: ${differ.join(', ')}`);
+    process.exit(1);
+  }
+}
+
+/**
+ * Read-only: what the dashboard says blocks the submission. The API only ever
+ * answers INVALID_ITEM_METADATA; the "why can't I submit" panel names the field.
+ */
+async function why() {
+  const cdp = await Cdp.open();
+  const at = await cdp.eval(`(() => {
+    const b = [...document.querySelectorAll('button, [role=button]')].find((e) => /pourquoi ne puis-je pas|why can.t i submit/i.test(e.textContent));
+    if (!b) return null;
+    b.setAttribute('data-kt-cws', 'why');
+    return true;
+  })()`);
+  if (!at) {
+    console.log('no "why can not I submit" button: the dashboard sees nothing blocking');
+    cdp.close();
+    return;
+  }
+  await click(cdp, await cdp.eval(centre('why')));
+  await sleep(1500);
+  const said = await cdp.eval(`(() => {
+    const box = [...document.querySelectorAll('[role=dialog], [role=tooltip], [role=alertdialog], .mdc-dialog, mat-dialog-container, [class*=popup], [class*=dialog]')]
+      .filter((e) => e.getClientRects().length).map((e) => e.innerText.trim()).filter(Boolean);
+    return box.length ? box : [document.body.innerText.slice(0, 0)];
+  })()`);
+  console.log(said.join('\\n---\\n') || '(no panel text found)');
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  cdp.close();
+}
+
+/**
+ * The Privacy tab's permission justifications, from the repository's text.
+ *
+ * Each dashboard field is "Justification de l'autorisation <name>", one per
+ * permission, plus one for all host permissions together. In 3.0.2 the
+ * scripting text was pasted by hand into the host field, which left scripting
+ * empty, overwrote the host justification, and kept Chrome refusing the
+ * submission. This writes each field from its own block, only where it differs.
+ */
+function justificationTexts() {
+  const raw = fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8');
+  const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const body = (b) => b.split('\n').slice(1).join(' ').replace(/\s+/g, ' ').trim();
+  const byName = {};
+  const hosts = [];
+  for (const b of blocks) {
+    const head = b.split('\n')[0].trim();
+    if (/^host permissions?:/i.test(head)) hosts.push(`${head.replace(/^host permissions?:\s*/i, '')}: ${body(b)}`);
+    else if (/^[a-z]+$/.test(head)) byName[head] = body(b);
+  }
+  return { byName, host: hosts.join('\n\n') };
+}
+
+async function justify(dry) {
+  const { byName, host } = justificationTexts();
+  for (const [k, v] of Object.entries({ ...byName, host }))
+    if (v.length > 1000) throw new Error(`${k}: ${v.length} characters, the field takes 1000`);
+  const cdp = await Cdp.open();
+  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
+  await sleep(6000);
+  // Mark each justification field with the permission it belongs to.
+  const NAMES_JS = JSON.stringify(Object.keys(byName));
+  const fields = await cdp.eval(`(() => {
+    const NAMES = ${NAMES_JS};
+    const out = {};
+    for (const t of document.querySelectorAll('textarea')) {
+      if (!t.getClientRects().length) continue;
+      const l = (t.getAttribute('aria-label') || t.labels?.[0]?.textContent || t.closest('[class*=field]')?.textContent || '').replace(/\\s+/g, ' ');
+      const m = l.match(/justification de l.autorisation (\\S+)|permission justification (\\S+)/i);
+      if (!m) continue;
+      // The label runs into the field's own text ("alarmsto keep..."): match
+      // the permission names the repository knows rather than cut the label.
+      const name = /h[oô]te|host/i.test(l) ? 'host' : NAMES.find((n) => new RegExp('autorisation ' + n + '|justification ' + n, 'i').test(l));
+      if (!name) continue;
+      t.setAttribute('data-kt-cws', 'j-' + name);
+      out[name] = t.value;
+    }
+    return out;
+  })()`);
+  const want = { ...Object.fromEntries(Object.keys(fields).filter((n) => n !== 'host' && byName[n]).map((n) => [n, byName[n]])), host };
+  const todo = Object.keys(want).filter((n) => n in fields && fields[n].trim() !== want[n].trim());
+  const missing = Object.keys(fields).filter((n) => !(n in want));
+  console.log(`fields: ${Object.keys(fields).join(', ')} | to write: ${todo.join(', ') || 'none'}${missing.length ? ' | no text for: ' + missing.join(', ') : ''}`);
+  if (dry || !todo.length) return cdp.close();
+  for (const n of todo) {
+    await click(cdp, await cdp.eval(centre('j-' + n)));
+    await cdp.eval(`document.querySelector('[data-kt-cws="j-${n}"]').select()`);
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+    await cdp.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Delete', code: 'Delete', windowsVirtualKeyCode: 46 });
+    await cdp.send('Input.insertText', { text: want[n] });
+    await sleep(300);
+    const back = await cdp.eval(`document.querySelector('[data-kt-cws="j-${n}"]').value`);
+    if (back.trim() !== want[n].trim()) throw new Error(`${n}: read-back differs, nothing saved`);
+  }
+  if (process.argv.includes('--nosave')) {
+    // Diagnosis: what the form says once the fields are written, before any save.
+    console.log(JSON.stringify(await cdp.eval(`(() => {
+      const vis = (e) => e.getClientRects().length > 0;
+      const saves = [...document.querySelectorAll('button, [role=button]')].filter(vis).filter((e) => /enregistrer|save/i.test(e.textContent));
+      return {
+        save: saves.map((b) => ({ text: b.textContent.trim().slice(0, 30), disabled: b.disabled || b.getAttribute('aria-disabled') === 'true' })),
+        errors: [...document.querySelectorAll('[role=alert], [class*=error], [aria-invalid=true]')].filter(vis).map((e) => (e.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 90)).filter(Boolean).slice(0, 10),
+        emptyRequired: [...document.querySelectorAll('textarea[required], textarea[aria-required=true]')].filter((t) => vis(t) && !t.value.trim()).map((t) => {
+          const box = t.closest('section, fieldset, [class*=card], [class*=section]');
+          return (t.getAttribute('aria-label') || box?.innerText || '').replace(/\\s+/g, ' ').slice(0, 160);
+        }),
+        radios: [...document.querySelectorAll('input[type=radio], [role=radio]')].filter(vis).map((r) => {
+          const lab = (r.labels?.[0]?.textContent || r.getAttribute('aria-label') || r.closest('label, [class*=radio]')?.textContent || '').trim().slice(0, 50);
+          return (r.checked || r.getAttribute('aria-checked') === 'true' ? '[x] ' : '[ ] ') + lab;
+        }),
+      };
+    })()`), null, 1));
+    return cdp.close();
+  }
+  // Visible only: a hidden copy of the button took the first click and saved nothing.
+  const saveFound = await cdp.eval(`(() => { const b = [...document.querySelectorAll('button, [role=button]')].filter((e) => e.getClientRects().length).find((e) => /enregistrer le brouillon|save draft/i.test(e.textContent)); if (!b) return false; b.setAttribute('data-kt-cws', 'save'); return true; })()`);
+  if (!saveFound) throw new Error('no visible save button on the Privacy tab');
+  await click(cdp, await cdp.eval(centre('save')));
+  await sleep(4000);
+  // Read back from the server, not from the field just typed into.
+  await cdp.send('Page.navigate', { url: pageUrl('privacy') });
+  await sleep(6000);
+  const after = await cdp.eval(`(() => {
+    const NAMES = ${NAMES_JS};
+    const out = {};
+    for (const t of document.querySelectorAll('textarea')) {
+      const l = (t.getAttribute('aria-label') || t.labels?.[0]?.textContent || t.closest('[class*=field]')?.textContent || '').replace(/\\s+/g, ' ');
+      const m = l.match(/justification de l.autorisation (\\S+)|permission justification (\\S+)/i);
+      const name = m && (/h[oô]te|host/i.test(l) ? 'host' : NAMES.find((n) => new RegExp('autorisation ' + n + '|justification ' + n, 'i').test(l)));
+      if (name) out[name] = t.value;
+    }
+    return out;
+  })()`);
+  cdp.close();
+  const ok = todo.filter((n) => (after[n] ?? '').trim() === want[n].trim());
+  console.log(`saved and read back: ${ok.length}/${todo.length} ${ok.join(' ')}`);
+  if (ok.length !== todo.length) process.exit(1);
+}
+
+/** Read-only: the dashboard's own links, so no tab URL is guessed. */
+async function links() {
+  const cdp = await Cdp.open();
+  await cdp.send('Page.navigate', { url: EDIT_URL });
+  await sleep(6000);
+  const found = await cdp.eval(`[...document.querySelectorAll('a[href]')].filter((a) => a.getClientRects().length && a.href.includes('/devconsole/')).map((a) => a.textContent.trim().slice(0, 40) + ' -> ' + a.getAttribute('href'))`);
+  console.log([...new Set(found)].join('\n'));
+  cdp.close();
+}
+
+const cmd = process.argv[2];
+if (cmd === 'links') await links();
+else if (cmd === 'justify') await justify(process.argv.includes('--dry'));
+else if (cmd === 'why') await why();
+else if (cmd === 'launch') await launch();
+else if (cmd === 'inspect') await inspect(process.argv[3]);
+else if (cmd === 'paste') await paste(process.argv.includes('--dry'));
+else if (cmd === 'verify') await verify();
+else {
+  console.error('usage: cws-listing.mjs launch | inspect | paste [--dry] | verify');
+  process.exit(2);
+}
