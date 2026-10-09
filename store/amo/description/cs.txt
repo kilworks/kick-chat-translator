@@ -1,29 +1,34 @@
-Otevřete na Kicku vysílání, kde chat běží v jazyce, který neumíte přečíst. Každá zpráva dostane svůj překlad přímo pod sebou, jakmile dorazí. Zelený pruh nahoře v chatu ukazuje, že to běží.
+Kick Chat Translator je bezplatný překladač chatu pro Kick v reálném čase. Čtěte chat jakéhokoli streamu ve svém jazyce a odpovídejte v jazyce kanálu, přímo v chatu.
 
-Napíšete odpověď a nad polem chatu se objeví náhled v jazyce kanálu. Klikněte na náhled nebo stiskněte Tab a tato verze nahradí to, co jste napsali, připravená k odeslání.
+Díváte se na turecký, španělský, ruský nebo arabský stream a nestíháte chat sledovat? Nainstalujte, otevřete stream a každá zpráva ukáže svůj překlad přímo pod sebou, jakmile dorazí. Žádný účet, žádný API klíč, nic k nastavování.
 
-Není co nastavovat. Příchozí chat se překládá do jazyka vašeho prohlížeče a to, co píšete, odchází v jazyce, ve kterém kanál vysílá, načteném přímo z Kicku. Obojí lze změnit v nastavení. Funguje na živých vysíláních i na záznamech VOD a zvládá emotikony 7TV.
+JAK TO FUNGUJE
 
-ENGINY
+1. Otevřete libovolný stream na Kicku. Zelený pruh nahoře v chatu ukazuje, že překladač běží.
+2. Každá nová zpráva dostane pod sebe překlad do jazyka vašeho prohlížeče.
+3. Napište odpověď ve svém jazyce. Náhled ji ukáže v jazyce kanálu: stiskněte Tab nebo na něj klikněte a pak odešlete.
 
-Google funguje rovnou, bez klíče a bez účtu. Přidejte vlastní bezplatný klíč DeepL (bezplatný tarif pokrývá milion znaků měsíčně bez karty) a kvalita u evropských jazyků výrazně stoupne. DeepL navíc dostává poslední řádky kanálu jako kontext, takže formulace sedí do konverzace, a je požádán o zdvořilý registr tam, kde jej jazyk má: keigo v japonštině, vous místo tu ve francouzštině. Aby bezplatná kvóta vydržela, DeepL se spotřebovává jen na dvojicích, kde skutečně překonává bezplatné enginy. MyMemory a Lingva čekají vzadu jako záloha, a když jeden engine selže, převezme to další. Pořadí určujete vy.
-
-ZOBRAZENÍ
-
-Překlad pod originálem, na stejném řádku, za ním menší kurzívou, nebo jen při najetí myší. Režim najetí myší si nic nevyžádá, dokud na zprávu neukážete, což v rychlém chatu sníží spotřebu zhruba desetkrát.
-
-FILTRY
-
-Přeskočit boty, blokovat uživatele nebo kanály, nebo omezit, které zdrojové jazyky se vůbec překládají. Emotikony, zmínky, odkazy a záplavy emoji se odstraní před odesláním, takže neplatíte za překlad „kkkkkk“. Panely na pozadí se samy pozastaví.
-
-42 jazyků, včetně písma zprava doleva (arabština, hebrejština, perština), s odděleně vedenými regionálními variantami (pt-BR, zh-TW). Rozhraní samotného rozšíření existuje v 10 jazycích: angličtina, španělština, francouzština, portugalština, turečtina, ruština, arabština, čínština, japonština a korejština.
-
-CO OPOUŠTÍ VÁŠ PROHLÍŽEČ
-
-Text zprávy z chatu, a nic jiného, jde do překladového enginu, který jste zvolili. Ne vaše uživatelské jméno, ne kanál, ne kdo co řekl. To je to, co znamená řádek „obsah webu“ v oprávněních výše, a je to vše, co znamená. Žádný účet, žádná analytika, žádný můj server: rozšíření komunikuje s Kickem, s enginem, který jste zvolili, a se stránkou vydání na GitHubu, aby oznámilo novější verzi, přičemž s tímto posledním požadavkem neposílá nic.
-
-Firefox zatím nenabízí překladové API na úrovni prohlížeče, které mají Chrome a Edge 138 a novější, takže tato verze vždy používá enginy výše. Pokud jej Mozilla přidá, rozšíření už ví, jak jej použít, a bude překládat přímo ve vašem zařízení, offline a bez limitů.
+Jazyk kanálu se načítá přímo z Kicku a oba jazyky lze změnit v nastavení. Funguje na živých vysíláních i na záznamech VOD, nechává emotikony 7TV tak, jak jsou, a v kartách na pozadí se samo pozastaví.
 
 Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=NoGJeUrwy9o
 
-Otevřený zdrojový kód, MIT: github.com/kilworks/kick-chat-translator
+CO ZÍSKÁTE
+
+• 43 jazyků včetně písma zprava doleva (arabština, hebrejština, perština), s odděleně vedenými regionálními variantami (brazilská portugalština, tradiční čínština).
+• Zdarma hned po instalaci s Google Translate, bez klíče a bez účtu.
+• Lepší evropské jazyky s vlastním bezplatným klíčem DeepL (milion znaků měsíčně, bez karty). DeepL dostává poslední řádky chatu jako kontext, takže formulace sedí do konverzace.
+• Automatická záloha: když jeden engine selže, převezme to MyMemory nebo Lingva. Pořadí určujete vy.
+• Čtyři styly zobrazení: pod zprávou, na stejném řádku, za ní menší kurzívou, nebo jen při najetí myší. Režim najetí myší nepřekládá nic, dokud na zprávu neukážete, což v rychlém chatu sníží spotřebu zhruba desetkrát.
+• Filtry: přeskočit boty, ztlumit uživatele nebo kanály, skrýt řádky se slovem podle vaší volby (hodí se proti spamu příkazů typu !command), nebo překládat jen jazyky, které chcete.
+• Emotikony, zmínky, odkazy a záplavy emoji se odstraní dřív, než se cokoli odešle, takže se nic nespotřebuje na překlad „kkkkkk“.
+• Přizpůsobte si ho: velikost textu, řádkování, písmo, barva zvýraznění, tmavý nebo světlý chat, jazyk čtení zapamatovaný pro každý kanál, klávesové zkratky.
+• Rozhraní v 10 jazycích: angličtina, španělština, francouzština, portugalština, turečtina, ruština, arabština, čínština, japonština a korejština.
+
+CO OPOUŠTÍ VÁŠ PROHLÍŽEČ
+
+Text zprávy z chatu, a jen ten, jde do překladového enginu, který jste zvolili. Ne vaše uživatelské jméno, ne kanál, ne kdo co napsal. Právě to znamená řádek „obsah webu“ v oprávněních výše, a nic víc. Žádný účet, žádná analytika, žádný můj server: rozšíření komunikuje s Kickem, s enginem, který jste zvolili, a se stránkou vydání na GitHubu, aby vám oznámilo novější verzi, přičemž s tímto posledním požadavkem neposílá nic.
+
+ZDARMA A S OTEVŘENÝM KÓDEM
+
+Licence MIT, každý řádek kódu je veřejný: github.com/kilworks/kick-chat-translator
+Hlášení chyb a žádosti o nové jazyky tam uvítáme.
