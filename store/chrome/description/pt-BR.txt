@@ -1,43 +1,35 @@
-Um tradutor de chat em tempo real para a Kick: leia o chat de qualquer live no seu idioma e responda na língua do canal.
+Kick Chat Translator é um tradutor de chat ao vivo gratuito para a Kick. Leia o chat de qualquer live no seu idioma e responda na língua do canal, direto no próprio chat.
 
-Abra uma transmissão na Kick onde o chat está num idioma que você não lê. Cada mensagem recebe sua tradução logo abaixo, conforme chega. Uma barra verde no topo do chat mostra que está funcionando.
+Assistindo a uma live em turco, espanhol, russo ou árabe e não consegue acompanhar o chat? Instale, abra a transmissão, e cada mensagem mostra sua tradução logo abaixo, conforme chega. Sem conta, sem chave de API, nada para configurar.
 
-Digite uma resposta e uma prévia a mostra no idioma do canal, acima da caixa de chat. Clique na prévia ou pressione Tab e essa versão substitui o que você digitou, pronta para enviar.
+COMO FUNCIONA
 
-Nada para configurar. O chat que chega é traduzido para o idioma do seu navegador, e o que você escreve sai no idioma em que o canal transmite, lido da própria Kick. Os dois podem ser trocados nas configurações. Funciona em transmissões ao vivo e em replays VOD, e lida com os emotes do 7TV.
+1. Abra qualquer transmissão na Kick. Uma barra verde no topo do chat mostra que o tradutor está ligado.
+2. Cada mensagem nova recebe a tradução embaixo, no idioma do seu navegador.
+3. Digite uma resposta no seu idioma. Uma prévia a mostra no idioma do canal: pressione Tab ou clique nela, depois envie.
 
-MOTORES
+O idioma do canal é lido da própria Kick, e os dois idiomas podem ser trocados nas configurações. Funciona em transmissões ao vivo e em replays VOD, mantém os emotes do 7TV como estão e se pausa sozinho em abas em segundo plano.
 
-O Google funciona de cara, sem chave e sem conta. Adicione sua própria chave gratuita da DeepL (o plano gratuito cobre um milhão de caracteres por mês sem cartão) e a qualidade sobe bastante nos idiomas europeus. A DeepL também recebe as linhas recentes do canal como contexto, então o texto acompanha a conversa, e é pedido o registro formal onde o idioma tem um: keigo em japonês, vous em vez de tu em francês. Para a cota gratuita durar, a DeepL só é gasta nos pares em que ela realmente supera os motores gratuitos. MyMemory e Lingva ficam atrás como reserva, e quando um motor falha o seguinte assume. A ordem é sua.
+O QUE VOCÊ GANHA
 
-Chrome e Edge 138+ também traduzem no próprio aparelho, se o hardware permitir. O modelo é baixado uma vez por par de idiomas e depois tudo roda localmente: sem conexão, sem limite, e nenhum texto de chat sai da sua máquina. Brave e Firefox ainda não trazem essa API, então usam os motores acima.
+• 43 idiomas, incluindo escrita da direita para a esquerda (árabe, hebraico, persa), com as variantes regionais mantidas separadas (português do Brasil, chinês tradicional).
+• Gratuito logo de cara com o Google Tradutor, sem chave e sem conta.
+• Idiomas europeus melhores com sua própria chave de API da DeepL. A DeepL recebe as linhas recentes do chat como contexto, então o texto combina com a conversa.
+• Tradução no próprio aparelho no Chrome e no Edge 138+, quando o seu computador permite: offline, ilimitada, e o chat nunca sai da sua máquina.
+• Reserva automática: quando um motor falha, o MyMemory ou o Lingva assume. A ordem é você quem escolhe.
+• Quatro estilos de exibição: abaixo da mensagem, na mesma linha, depois dela em itálico menor, ou só ao passar o mouse. O modo ao passar o mouse não traduz nada até você apontar para uma mensagem, o que corta o uso em cerca de dez vezes num chat rápido.
+• Filtros: pular bots, silenciar usuários ou canais, esconder linhas que contenham uma palavra escolhida por você (útil contra spam de !comandos), ou traduzir só os idiomas que você quiser.
+• Emotes, menções, links e enxurradas de emoji são removidos antes de qualquer envio, então nada é gasto traduzindo "kkkkkk".
+• Do seu jeito: tamanho do texto, entrelinha, fonte, cor de destaque, chat escuro ou claro, um idioma de leitura lembrado por canal, atalhos de teclado.
+• Interface em 10 idiomas: inglês, espanhol, francês, português, turco, russo, árabe, chinês, japonês e coreano.
 
-EXIBIÇÃO
+PRIVACIDADE
 
-Tradução abaixo do original, na mesma linha, depois dele em itálico menor, ou só ao passar o mouse. O modo ao passar o mouse não busca nada até você apontar para uma mensagem, o que corta o uso em cerca de 10 vezes num chat rápido.
+Sem conta, sem analytics, sem servidor meu. O texto do chat vai só para o motor de tradução que você escolheu. Com Google, MyMemory ou Lingva, é o texto de cada mensagem e nada mais. Com a DeepL, as últimas linhas do chat vão junto como contexto, com os nomes de quem as escreveu, para que a tradução combine com a conversa. O canal que você assiste nunca é enviado, e com a tradução no próprio aparelho nada sai do seu computador.
 
-FILTROS
+As permissões, em palavras simples: armazenamento para as suas configurações e o cache de traduções; acesso à kick.com para mostrar as traduções no chat; acesso aos motores que ela pode chamar (Google, DeepL, MyMemory e Lingva); um temporizador para o tradutor ficar pronto enquanto você assiste; e o direito de recarregar o próprio script nas abas da Kick já abertas quando você a instala ou atualiza, para que continuem traduzindo sem atualizar a página. Ela também lê a página de versões do GitHub para avisar quando existe uma versão mais nova, sem enviar nada nessa requisição.
 
-Pular bots, bloquear usuários ou canais, ou limitar quais idiomas de origem são traduzidos. Emotes, menções, links e enxurradas de emoji são removidos antes de qualquer envio, então você não paga para traduzir "kkkkkk". Abas em segundo plano se pausam sozinhas.
+GRATUITO E DE CÓDIGO ABERTO
 
-42 idiomas, incluindo escrita da direita para a esquerda (árabe, hebraico, persa), com as variantes regionais mantidas separadas (pt-BR, zh-TW). A interface da extensão existe em 10: inglês, espanhol, francês, português, turco, russo, árabe, chinês, japonês e coreano.
-
-Sem conta, sem analytics, sem servidor meu. Ela pede armazenamento, um temporizador para o tradutor ficar pronto enquanto você assiste, e acesso à kick.com mais os motores de tradução que pode chamar: Google, DeepL, MyMemory e Lingva. Na instalação e a cada atualização, ela também recarrega o próprio script nas abas da Kick já abertas, para que continuem traduzindo sem atualizar a página. Também lê a página de versões do GitHub para avisar que existe uma mais nova, sem enviar nada nessa requisição. O texto do seu chat vai para o motor que você escolheu e para nenhum outro lugar, e no modo local nem para lá.
-
-NOVIDADES
-
-Esconda as linhas do chat que contêm uma palavra que você escolher. Adicione suas palavras-chave nas configurações de filtros, uma por linha: uma linha que contenha uma delas, em maiúsculas ou não, some do chat em vez de ser traduzida. Útil contra comandos de bots como !fish que inundam alguns canais.
-
-Nove coisas que a extensão decidia por você agora são suas: tamanho do texto, entrelinha e fonte da linha traduzida, o ar em volta do bloco, a cor de destaque entre quatro medidas por contraste, o tema do chat fixado em escuro ou claro em vez de seguir o canal, um idioma de leitura lembrado por canal, e dois atalhos de teclado. Cada padrão é o que a extensão já fazia: nada muda até você mudar.
-
-Tab troca o que você digitou pela tradução. A tecla só é tomada enquanto a prévia está na tela, então uma caixa vazia nunca a perde, e Shift+Tab continua sempre sendo navegação.
-
-A barra no topo do chat traduz o que os outros escrevem; o botão embaixo traduz o que você escreve. Nada na tela separava os dois, e agora uma seta em cada um diz isso.
-
-Bandeiras em vez de códigos de duas letras em cada linha traduzida, nas duas barras e na lista de idiomas. O painel de idiomas mostra qual está selecionado, o que antes ficava num fundo que não dava para distinguir do cursor por cima. E "Chinese (Taiwan)" parou de aparecer como "Chinese (...", indistinguível de "Chinese".
-
-A página de configurações mostra o que cada opção faz: o cache diz quantas entradas guarda, o limite por canal diz se já segurou alguma coisa, e a lista de idiomas mostra quanto cada um representou.
-
-O cantonês é o 43º idioma. O idioma de origem enviado ao tradutor acerta três vezes mais e erra 97 por cento menos, medido em 5040 frases de 42 idiomas, e nenhum idioma fica sem detecção: vinte e seis ficavam. O cirílico não identificado era chamado de russo e a escrita árabe de árabe; búlgaro, ucraniano e persa são lidos como eles mesmos. O chinês tradicional era lido como simplificado sempre.
-
-Código aberto, MIT: github.com/kilworks/kick-chat-translator
+Licença MIT, cada linha de código pública: github.com/kilworks/kick-chat-translator
+Relatos de bugs e pedidos de idiomas são bem-vindos lá, e o que mudou em cada versão está na página de versões.
