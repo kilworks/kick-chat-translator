@@ -5,12 +5,12 @@
 # Kick Chat Translator
 
 Kick のどの配信のチャットも自分の言語で読み、チャンネルの言語で返信できます。<br>
-無料、アカウント不要、設定も不要。43 言語に対応。
+無料、アカウント不要、設定も不要。チャットでも拡張機能の画面でも、43 言語に対応。
 
 **[Chrome、Brave、Edge に追加](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)** &nbsp;·&nbsp; **[Firefox に追加](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)**
 
 [![Chrome Web Store](https://img.shields.io/chrome-web-store/v/nkkjmbkmacbdkboijmnhjnblcaiclhni?label=Chrome%20Web%20Store&color=53fc18)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
-[![Chrome のユーザー数](https://img.shields.io/chrome-web-store/users/nkkjmbkmacbdkboijmnhjnblcaiclhni?label=users&color=53fc18)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
+[![Chrome users](https://img.shields.io/chrome-web-store/users/nkkjmbkmacbdkboijmnhjnblcaiclhni?label=users&color=53fc18)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![Firefox Add-on](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -23,18 +23,24 @@ Kick のどの配信のチャットも自分の言語で読み、チャンネル
 
 </div>
 
-## できること
+## 使い方
 
-読めない言語でチャットが流れている Kick の配信を開いてください。メッセージが届くたびに、そのすぐ下に訳が表示されます。ライブ配信でも VOD のアーカイブでも同じです。返信を入力すると、チャット欄の上にチャンネルの言語でプレビューが表示されます。Tab を押すかプレビューをクリックすると、入力した文がその訳に置き換わります。
+1. インストールして、Kick の配信を開きます。チャット上部の緑のバーが、動作中であることを示します。
+2. メッセージが届くたびに、そのすぐ下にブラウザの言語で訳が表示されます。ライブ配信でも VOD のアーカイブでも同じです。
+3. 返信は自分の言語で入力します。チャット欄の上にチャンネルの言語でプレビューが表示され、Tab を押すかクリックすると、入力した文がその訳に置き換わります。
 
-設定は要りません。届くチャットはブラウザの言語に訳され、あなたが書く文は Kick から読み取ったチャンネルの配信言語で送られます。どちらも設定で変更できます。
+チャンネルの言語は Kick から直接読み取るので、設定は要りません。どちらの言語も設定で変更でき、読む言語はチャンネルごとに記憶させることもできます。
 
-- 43 言語。右から左に書く言語（アラビア語、ヘブライ語、ペルシア語）と地域の変種（ブラジル・ポルトガル語、繁体字中国語、広東語）も含みます
-- Google は鍵もアカウントも不要ですぐに使えます。品質を上げるなら自分の無料 DeepL キーを。MyMemory と Lingva が予備です
-- ブラウザが提供する場合、Chrome と Edge では端末内で翻訳します。1.6 秒かかるところが 22 ms になり、テキストはマシンの外に出ません
-- 7TV のエモート、ボットとユーザーのフィルター、キーワードフィルター、エンジンが崩す名前のための用語集
-- チャットバーから一つのチャンネルだけを一時停止でき、ほかのチャンネルは止まりません。チャンネルを
-  切り替えても、拡張機能を更新しても、開いているタブは再読み込みなしで翻訳を続けます
+## 主な機能
+
+- **43 言語**。右から左に書く言語（アラビア語、ヘブライ語、ペルシア語）も含み、地域の変種は別扱いです（ブラジル・ポルトガル語とヨーロッパ・ポルトガル語、簡体字と繁体字の中国語、広東語）
+- **拡張機能自体も 43 言語で表示**: 設定、ポップアップ、チャットのバーが対応し、国旗つきのメニューから選べます
+- **そのまま無料**で使える Google 翻訳。ヨーロッパ言語の品質を上げたいなら、自分の無料 DeepL キーを追加できます。エンジンが失敗したときは MyMemory と Lingva が引き継ぎます
+- **端末内翻訳**: ブラウザが提供する場合、Chrome と Edge で使えます。1.6 秒かかるところが 22 ms になり、テキストはマシンの外に出ません
+- **フィルター**: ボットを飛ばす、ユーザーやチャンネルをミュート、特定の単語を含む行を隠す、選んだ言語だけを翻訳
+- **流れの速いチャット向け**: 7TV のエモートはそのまま残し、絵文字の連投とリンクは送信前に取り除きます。エンジンが崩す名前のための用語集と、翻訳キャッシュもあります
+- **四つの表示スタイル**: メッセージの下、同じ行、メッセージと置き換え、ホバー時のみ
+- **一つのチャンネルだけ一時停止**: チャットバーから操作でき、ほかのチャンネルは止まりません。チャンネルを切り替えても、拡張機能を更新しても、開いているタブは再読み込みなしで翻訳を続けます
 - Chrome、Brave、Edge、Firefox
 
 | 流れるチャットをそのまま翻訳 | ツールバーのポップアップ |
@@ -53,7 +59,7 @@ Kick のどの配信のチャットも自分の言語で読み、チャンネル
 &nbsp;·&nbsp;
 [Firefox: Mozilla Add-ons](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 
-Kick の配信を開くと、チャット上部の緑のバーが動作中であることを示します。ストア版は自動で更新されます。
+ストア版は自動で更新されます。
 
 <details>
 <summary>リリースの zip から手動でインストール</summary>
@@ -63,7 +69,7 @@ Kick の配信を開くと、チャット上部の緑のバーが動作中であ
 - Chrome、Brave、Edge（`…-chromium.zip`）: `chrome://extensions` を開き、デベロッパーモードをオンにして「パッケージ化されていない拡張機能を読み込む」からフォルダを選びます。
 - Firefox 121 以降（`…-firefox.zip`）: `about:debugging#/runtime/this-firefox` を開き、「一時的なアドオンを読み込む」から `manifest.json` を選びます。
 
-この方法で入れたものは自動更新されません。新しいバージョンがあるとアイコンにバッジが付き、ポップアップからストアに移動できます。
+ストア版も入っている場合は先にオフにしてください。そうしないと、すべてのメッセージが二重に翻訳されます。この方法で入れたものは自動更新されません。新しいバージョンがあるとアイコンにバッジが付き、ポップアップからストアに移動できます。
 
 </details>
 
@@ -84,22 +90,19 @@ Chromium 内蔵の翻訳機はどれよりも速く動きます。ライブ配�
 
 チャットのバーの歯車をクリックするか、拡張機能のアイコンを右クリックして「オプション」を選びます。
 
-- 翻訳先の言語。オンにすればチャンネルごとに読む言語を記憶します
-- プロバイダーの順番、DeepL キー、エンジンのモード（端末内を優先、クラウドを優先、端末内のみ）
-- 表示: メッセージの下（推奨）、メッセージのあとに同じ行で、原文と置き換え、ホバー時のみ。原文と翻訳元言語のバッジは任意
+- **プロバイダー**: エンジンの順番、DeepL キー、モード（端末内を優先、クラウドを優先、端末内のみ）
+- **表示**: 翻訳先の言語、表示スタイル、原文と翻訳元言語のバッジ、文字サイズ、行間、書体、アクセントカラー、チャットのテーマ、入力プレビューとそのクリック時の動作
+- **フィルター**: ボット、ユーザー、チャンネル、キーワード、翻訳元の言語、置換の用語集
+- **詳細**: キャッシュのサイズと期限、同時リクエスト数、チャンネルごとのレート制限、バックアップと復元
+- **アクティビティ**: 翻訳したメッセージ数、キャッシュのヒット、チャットで見かけた全言語、直近 50 行それぞれを訳した理由と訳さなかった理由
+- **キーボード**: Alt+T でチャット翻訳、Alt+W で入力プレビューをオン・オフ
 - チャットのアクションバーにある言語ボタン: クリックでチャンネルの言語と直前の選択を切り替え、長押しで一覧、二文字入力で絞り込み
-- 入力プレビュー: オンかオフ、翻訳先の言語、クリックでチャット欄に入れるかコピーするか
-- フィルター: ボットを飛ばす、ユーザー・チャンネル・キーワードをブロック、翻訳元の言語を限定
-- 用語集: 訳文に適用する検索と置換の組
-- 予算: DeepL のクォータ配分、チャンネルごとの上限、キャッシュのサイズと期限
-- 読みやすさと外観: 文字サイズ、行間、書体、アクセントカラー、チャットのテーマ
-- キーボード: Alt+T でチャット翻訳、Alt+W で入力プレビューをオン・オフ
-- アクティビティ: 翻訳したメッセージ数、キャッシュのヒット、チャットで見かけた全言語、直近 50 行それぞれを訳した理由と訳さなかった理由
-- 拡張機能自体の表示言語: 翻訳先と同じ43言語のどれでも。国旗つきのメニューから選べます
 
 ## 対応言語
 
 英語 · フランス語 · スペイン語 · ポルトガル語 · ポルトガル語（ブラジル） · ドイツ語 · イタリア語 · オランダ語 · ポーランド語 · スウェーデン語 · チェコ語 · スロバキア語 · ルーマニア語 · ロシア語 · ウクライナ語 · トルコ語 · アラビア語 · ヘブライ語 · 日本語 · 韓国語 · 中国語（簡体字） · 中国語（繁体字） · タイ語 · ベトナム語 · インドネシア語 · ヒンディー語 · フィンランド語 · ノルウェー語 · デンマーク語 · ギリシャ語 · ハンガリー語 · ブルガリア語 · カタルーニャ語 · スロベニア語 · エストニア語 · リトアニア語 · ラトビア語 · ペルシア語 · ベンガル語 · タミル語 · マレー語 · フィリピン語 · 広東語
+
+チャットはどの言語にも翻訳でき、拡張機能自体の画面もそれぞれの言語で表示できます。
 
 ## プライバシー
 
@@ -108,7 +111,7 @@ Chromium 内蔵の翻訳機はどれよりも速く動きます。ライブ配�
 ## よくある質問
 
 **メッセージが翻訳されない。**
-設定のアクティビティタブで「決定を読む」を押してください。直近 50 行と、それぞれを訳した理由、訳さなかった理由が表示されます。飛ばされた行のほとんどは意図的です。あるライブ配信では、飛ばされた 234 行のうち 213 行が同じユーザーの繰り返し、9 行が短すぎ、7 行が絵文字や笑いだけ、1 行がすでに読む言語でした。タブに何も表示されない場合は拡張機能がチャットを見つけられていないので、issue を開いてください。
+設定のアクティビティタブで「決定を読む」を押してください。直近 50 行と、それぞれを訳した理由、訳さなかった理由が表示されます。飛ばされた行のほとんどは意図的です。あるライブ配信では、234 行のうち 213 行が同じユーザーの繰り返し、9 行が短すぎ、7 行が絵文字や笑いだけ、1 行がすでに読む言語でした。タブに何も表示されない場合は拡張機能がチャットを見つけられていないので、issue を開いてください。
 
 **緑のバーが消えた。**
 ページを再読み込みしてください。また起きたら、チャンネルとその前にしたことを添えて [issue](https://github.com/kilworks/kick-chat-translator/issues) を開いてください。
@@ -118,6 +121,9 @@ Chromium 内蔵の翻訳機はどれよりも速く動きます。ライブ配�
 
 **どの表示スタイルを使えばいい？**
 メッセージの下です。ほかの三つも動きますが、まだ調整中です。
+
+**拡張機能を自分の言語で使える？**
+はい。ブラウザの言語に合わせて表示され、設定の上部にあるメニューから 43 言語のどれにも切り替えられます。
 
 **VOD のアーカイブでも動く？**
 はい、ライブ配信と同じように動きます。
@@ -145,30 +151,32 @@ Kick はときどきチャットの構造を変えます。[issue](https://githu
 git clone https://github.com/kilworks/kick-chat-translator.git
 cd kick-chat-translator
 npm ci
-npm run release:check    # 型チェック、lint、ユニットテスト、ビルド: どのパッケージも通るチェック
-npm run build:firefox    # Firefox 用ビルド、同じ dist/ フォルダ
-npm run package:all      # 二つの zip を release/ に
+npm run release:check    # typecheck, lint, unit tests, build: the gate every package goes through
+npm run build:firefox    # Firefox build, same dist/ folder
+npm run package:all      # both zips, in release/
 npm run dev              # HMR
 ```
 
-ビルドは再現可能です。同じコミットからはどのマシンでもバイト単位で同一の zip ができます。タグの `git archive` を空のフォルダでビルドしてハッシュを比べて確認しています。
+ビルドは再現可能です。同じコミットからは、どのマシンでもバイト単位で同一の zip ができます。確認は、タグの `git archive` を空のフォルダでビルドしてハッシュを比べて行います。
 
-ユニットテストのほかに、ネットワークを使わない 41 のゲートがあります。ビルドした拡張機能を実際のブラウザに読み込んで操作し、その動作を検証します。ページも翻訳エンジンもローカルで応答します。Playwright が必要ですが、意図的に依存関係には入れていません。`UX_KIT` を Playwright の入った `node_modules` を持つフォルダに向けるか、`npm i -D playwright` を実行してください。
+ユニットテストに加えて、42 のオフラインゲートがビルド済みの拡張機能を実際のブラウザに読み込み、操作して、その動作を検証します。ページはローカルで配信し、翻訳エンジンの応答もローカルです。Playwright が必要ですが、意図的に依存関係には入れていません。`node_modules` に Playwright が入っているフォルダを `UX_KIT` で指定するか、`npm i -D playwright` を実行してください。
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # 41 すべて、ウィンドウなし
-node test/e2e/store-shots-fixture.mjs --lang=ja         # ストアのスクリーンショットを一つの掲載言語で
-node test/e2e/store-shots-fixture.mjs --gif             # 英語のスクリーンショット、README の画像、この GIF
+node test/e2e/run-gates.mjs --headless                  # all 42, no window
+node test/e2e/store-shots-fixture.mjs --lang=ja         # the store screenshots, in one listing language
+node test/e2e/store-shots-fixture.mjs --gif             # English store screenshots, the README images and this GIF
 ```
 
-構成: Manifest V3、Vite、TypeScript、Preact、Tailwind。ストアの文面は [store/](store/) にあります。リリースはバージョンのタグで、CI がビルド、検証し、両方のストアに公開します。
+インターフェースの文字列は `src/shared/i18n/`（ポップアップとオプション、英語の文をキーにしています）と `src/content/i18n/`（チャットのバー、id をキーにして英語の文を代替とします）にあり、言語ごとに 1 ファイルです。テストはすべてのファイルに完全なキーの集合を求めます。ストア向けの文章は [store/](store/) にあり、リリースはバージョンタグです。CI がビルドと検査を行い、両方のストアに公開します。
+
+技術スタック: Manifest V3、Vite、TypeScript、Preact、Tailwind。
 
 ## 関連プロジェクト
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker): Kick のプレロール広告とオーバーレイ広告をブロック
-- [kick-core](https://github.com/kilworks/kick-core): これらの拡張機能が共有するリアルタイムゲートウェイのクライアント
-- [kickbus](https://github.com/kilworks/kickbus): Kick の公式 webhook を SSE でローカルのボットに中継
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner): Kick のドロップの視聴時間を進める Windows アプリ
+- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker)、Kick のプレロール広告とオーバーレイ広告をブロック
+- [kick-core](https://github.com/kilworks/kick-core)、これらの拡張機能で共有するリアルタイムゲートウェイのクライアント
+- [kickbus](https://github.com/kilworks/kickbus)、Kick の公式 Webhook を SSE でローカルのボットに中継
+- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner)、Kick のドロップの視聴時間を進める Windows アプリ
 
 ## ライセンス
 
