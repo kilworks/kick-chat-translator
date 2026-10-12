@@ -1,0 +1,34 @@
+Kick Chat Translator är en gratis chattöversättare för Kick. Läs chatten i vilken stream som helst på ditt eget språk och svara på kanalens språk, direkt i chatten.
+
+Tittar du på en turkisk, spansk, rysk eller arabisk stream och hänger inte med i chatten? Installera, öppna streamen, så visas varje meddelande med sin översättning precis under, i samma stund som det kommer in. Inget konto, ingen API-nyckel, inget att ställa in.
+
+SÅ HÄR FUNGERAR DET
+
+1. Öppna vilken Kick-stream som helst. Ett grönt fält högst upp i chatten visar att översättaren är på.
+2. Varje nytt meddelande får sin översättning under sig, på webbläsarens språk.
+3. Skriv ett svar på ditt eget språk. En förhandsvisning visar det på kanalens språk: tryck på Tab eller klicka på den och skicka sedan.
+
+Kanalens språk läses av från Kick själv, och båda språken kan ändras i inställningarna. Fungerar på livestreamar och VOD-repriser, låter 7TV-emotes vara som de är och pausar sig själv i bakgrundsflikar.
+
+Se den i gång i en riktig chatt: https://www.youtube.com/watch?v=NoGJeUrwy9o
+
+DET HÄR FÅR DU
+
+• 43 språk, inklusive höger till vänster (arabiska, hebreiska, persiska), med regionala varianter hållna isär (brasiliansk portugisiska, traditionell kinesiska).
+• Gratis direkt med Google Translate, utan nyckel och utan konto.
+• Bättre europeiska språk med din egen DeepL API-nyckel. DeepL får de senaste chattraderna som sammanhang, så formuleringarna passar samtalet.
+• Automatisk reserv: när en motor strular tar MyMemory eller Lingva över. Du väljer ordningen.
+• Fyra visningsstilar: under meddelandet, på samma rad, i liten kursiv stil efter det, eller bara när du håller muspekaren över. Hovringsläget översätter inget förrän du pekar på ett meddelande, vilket minskar användningen ungefär tio gånger i en snabb chatt.
+• Filter: hoppa över botar, tysta användare eller kanaler, dölj rader som innehåller ett ord du väljer (praktiskt mot !command-spam), eller översätt bara de språk du vill ha.
+• Emotes, omnämnanden, länkar och emoji-spam tas bort innan något skickas, så ingenting går åt till att översätta "kkkkkk".
+• Gör det till ditt: textstorlek, radavstånd, typsnitt, accentfärg, mörk eller ljus chatt, ett språk att läsa på som kommer ihåg varje kanal, kortkommandon.
+• Gränssnitt på 10 språk: engelska, spanska, franska, portugisiska, turkiska, ryska, arabiska, kinesiska, japanska och koreanska.
+
+VAD SOM LÄMNAR DIN WEBBLÄSARE
+
+Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande och inget annat: inte kanalen, inte vem som skrev. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Det är vad raden "webbplatsinnehåll" i behörigheterna ovan syftar på, och det är allt. Det finns inget konto, ingen analys och ingen egen server: tillägget pratar med Kick, med den motor du valt och med GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den sista förfrågan.
+
+GRATIS OCH ÖPPEN KÄLLKOD
+
+MIT-licens, varje kodrad är offentlig: github.com/kilworks/kick-chat-translator
+Felrapporter och önskemål om språk är välkomna där.

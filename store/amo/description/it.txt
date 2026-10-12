@@ -1,0 +1,34 @@
+Kick Chat Translator è un traduttore chat live gratuito per Kick. Leggi la chat di qualsiasi stream nella tua lingua e rispondi nella lingua del canale, direttamente nella chat.
+
+Stai guardando uno stream in turco, spagnolo, russo o arabo e non riesci a seguire la chat? Installa, apri lo stream e ogni messaggio mostra la sua traduzione subito sotto, appena arriva. Nessun account, nessuna chiave API: non c'è niente da configurare.
+
+COME FUNZIONA
+
+1. Apri qualsiasi stream di Kick. Una barra verde in cima alla chat indica che il traduttore è attivo.
+2. Ogni nuovo messaggio riceve la sua traduzione sotto, nella lingua del tuo browser.
+3. Scrivi una risposta nella tua lingua. Un'anteprima la mostra nella lingua del canale: premi Tab o cliccaci sopra, poi invia.
+
+La lingua del canale viene letta da Kick stesso, ed entrambe le lingue si possono cambiare nelle impostazioni. Funziona sulle dirette e sui replay VOD, lascia le emote 7TV così come sono e si mette in pausa da solo nelle schede in background.
+
+Guardalo in azione su una chat vera: https://www.youtube.com/watch?v=NoGJeUrwy9o
+
+COSA OTTIENI
+
+• 43 lingue, comprese quelle da destra a sinistra (arabo, ebraico, persiano), con le varianti regionali tenute separate (portoghese brasiliano, cinese tradizionale).
+• Gratis fin da subito con Google Translate, senza chiave e senza account.
+• Lingue europee migliori con la tua chiave API DeepL. DeepL riceve le ultime righe della chat come contesto, così la formulazione si adatta alla conversazione.
+• Ripiego automatico: quando un motore fallisce, subentra MyMemory o Lingva. Scegli tu l'ordine.
+• Quattro stili di visualizzazione: sotto il messaggio, sulla stessa riga, in piccolo corsivo dopo di esso, oppure solo al passaggio del mouse. La modalità al passaggio non traduce nulla finché non punti un messaggio, il che riduce il consumo di circa dieci volte su una chat veloce.
+• Filtri: ignora i bot, silenzia utenti o canali, nascondi le righe che contengono una parola a tua scelta (utile contro lo spam di !command), oppure traduci solo le lingue che vuoi.
+• Emote, menzioni, link e spam di emoji vengono eliminati prima di inviare qualsiasi cosa, così non si spende nulla per tradurre "kkkkkk".
+• Rendilo tuo: dimensione del testo, interlinea, carattere, colore di accento, chat scura o chiara, una lingua di lettura ricordata per canale, scorciatoie da tastiera.
+• Interfaccia in 10 lingue: inglese, spagnolo, francese, portoghese, turco, russo, arabo, cinese, giapponese e coreano.
+
+COSA ESCE DAL TUO BROWSER
+
+Il testo della chat va solo al motore di traduzione che hai scelto. Con Google, MyMemory o Lingva è il testo di ogni messaggio e nient'altro: non il canale, non chi l'ha scritto. Con DeepL, le ultime righe della chat vanno come contesto, con i nomi di chi le ha scritte, così la traduzione si adatta alla conversazione. È a questo che si riferisce la voce "contenuto del sito web" nei permessi qui sopra, ed è tutto. Non ci sono account, analitiche né un server mio: l'estensione parla con Kick, con il motore che hai scelto e con la pagina delle versioni su GitHub per avvisarti quando ne esiste una più recente, senza inviare nulla con quest'ultima richiesta.
+
+GRATUITO E OPEN SOURCE
+
+Licenza MIT, ogni riga di codice è pubblica: github.com/kilworks/kick-chat-translator
+Segnalazioni di bug e richieste di lingue sono benvenute lì.
