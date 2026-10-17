@@ -7,6 +7,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Less chat noise reaches the translation engine.** Measured on 15,155
+  live Kick lines in 31 languages, 7.4% of the characters sent carried
+  nothing to translate. A phrase pasted over and over goes out once,
+  laughter and emoji at either end of a sentence are left out, and so is
+  the junk added after an emoji to get past Kick's duplicate check
+  ("👺 qqqq"). Links written without "https://" are no longer translated.
+  What you see in the chat is unchanged: only what is sent is shorter.
+- **Bot commands are skipped** (`!points`, `!slots 332`), with their own
+  reason in the Debug tab. A command carrying a sentence still has the
+  sentence translated.
+- **More laughter is recognised**: mistyped (`hahhahaha`, `jJAAJAJJA`) and
+  the Brazilian forms seen on live channels (`kkkj`, `KAKAKA`, `kqkqkq`).
+
+### Fixed
+
+- **Real words are no longer thrown away as keyboard mashing.** A message
+  made of a single word typed on one keyboard row (`quiero`, `porque`,
+  `primeiro`, `portugal`, `inshallah`) was skipped as noise.
+- **The source languages allowlist no longer loses allowed lines.** With
+  languages picked in Filters, 17% of lines in those languages were never
+  translated because the quick language guess was unsure or wrong. Lines
+  are now judged on the translation service's own detection when the guess
+  is unsure.
+- **Arrow keys in the language list** move straight down a column, also
+  from a tile clicked with the mouse, instead of drifting around the
+  "Auto" entry and the favourites.
+
 ## [3.3.0] - 2026-10-16
 
 ### Added
