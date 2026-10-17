@@ -25,7 +25,6 @@ export const ja: Record<string, string> = {
   dropChannelBlocked: 'このチャンネルはブロックリストに入っています',
   dropChannelNotAllowed: 'このチャンネルは許可リストにありません',
   dropLangNotAllowed: 'この言語は許可リストにありません',
-  dropLangUnknown: '言語を判別できませんでした',
   dropUserBlocked: 'このユーザーはブロックリストに入っています',
   errTranslateFailed: '翻訳に失敗しました',
   flagFrom: '$LANG$ から',

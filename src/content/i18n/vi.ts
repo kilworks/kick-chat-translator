@@ -25,7 +25,6 @@ export const vi: Record<string, string> = {
   dropChannelBlocked: 'kênh này nằm trong danh sách kênh chặn của bạn',
   dropChannelNotAllowed: 'kênh này không có trong danh sách kênh cho phép của bạn',
   dropLangNotAllowed: 'ngôn ngữ của tin nhắn không có trong danh sách cho phép của bạn',
-  dropLangUnknown: 'không nhận diện được ngôn ngữ của tin nhắn',
   dropUserBlocked: 'người dùng này nằm trong danh sách chặn của bạn',
   errTranslateFailed: 'Dịch không thành công',
   flagFrom: 'từ $LANG$',

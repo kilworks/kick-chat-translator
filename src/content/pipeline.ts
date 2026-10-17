@@ -66,7 +66,6 @@ const DROP_REASON: Record<string, string> = {
   user_blacklisted: localised('dropUserBlocked', 'this user is on your blocked list'),
   channel_blacklisted: localised('dropChannelBlocked', 'this channel is on your blocked list'),
   channel_not_whitelisted: localised('dropChannelNotAllowed', 'this channel is not on your allowed list'),
-  lang_unknown: localised('dropLangUnknown', 'its language could not be identified'),
   lang_not_allowed: localised('dropLangNotAllowed', 'its language is not on your allowed list'),
 };
 
@@ -232,14 +231,14 @@ export class TranslationPipeline {
     //   send two thirds of a genuinely English chat to the engine to save the 48
     //   foreign lines franc miscalls English. Bad trade, and revisit it when the
     //   short-word table covers more than six languages.
-    //   shouldDropBySourceLang, because it drops on `lang_unknown`, so feeding it
-    //   a quieter detector makes it delete MORE for anyone who set an allowlist.
-    //   That one needs its semantics rethought, not its input swapped.
+    // The allowlist below used to be the third, fed `detected` and dropping on an
+    // unknown language. Its semantics changed instead (filters.ts says why): it
+    // takes the looked-up answer here and the engine's answer after the call.
     const hint = confidentLanguage(realText);
     if (isSameLanguageAsTarget(hint, this.effTarget)) {
       return localised('skipSameLang', 'it is already in your language');
     }
-    const byLang = shouldDropBySourceLang(detected, this.settings);
+    const byLang = shouldDropBySourceLang(hint, this.settings);
     if (byLang) return DROP_REASON[byLang] ?? byLang;
 
     // "ngl", "idc", "lmk" reach a reader in another language as they are, or as
@@ -544,6 +543,14 @@ export class TranslationPipeline {
       return;
     }
     if (!opts.force) {
+      // The second half of the allowlist: a line that went out with no looked-up
+      // language is judged on what the engine detected.
+      const late = shouldDropBySourceLang(result.detectedLang, this.settings);
+      if (late) {
+        this.skip(msg, DROP_REASON[late] ?? late);
+        removeAllArtifacts(msg.injectionTarget);
+        return;
+      }
       if (isSameLanguageAsTarget(result.detectedLang, this.effTarget) && this.settings.ignoreEnglish) {
         this.skip(msg, localised('skipDetected', 'the translation service found it was already in your language'));
         removeAllArtifacts(msg.injectionTarget);

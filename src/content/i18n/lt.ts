@@ -25,7 +25,6 @@ export const lt: Record<string, string> = {
   dropChannelBlocked: 'šis kanalas yra tavo blokuojamų sąraše',
   dropChannelNotAllowed: 'šio kanalo nėra tavo leidžiamų sąraše',
   dropLangNotAllowed: 'žinutės kalbos nėra tavo leidžiamų kalbų sąraše',
-  dropLangUnknown: 'nepavyko nustatyti žinutės kalbos',
   dropUserBlocked: 'šis naudotojas yra tavo blokuojamų sąraše',
   errTranslateFailed: 'Išversti nepavyko',
   flagFrom: 'iš kalbos: $LANG$',

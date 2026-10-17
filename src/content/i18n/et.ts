@@ -25,7 +25,6 @@ export const et: Record<string, string> = {
   dropChannelBlocked: 'see kanal on sinu blokeeritud kanalite hulgas',
   dropChannelNotAllowed: 'see kanal pole sinu lubatud kanalite hulgas',
   dropLangNotAllowed: 'selle keel pole sinu lubatud keelte hulgas',
-  dropLangUnknown: 'selle keelt ei õnnestunud tuvastada',
   dropUserBlocked: 'see kasutaja on sinu blokeeritud kasutajate hulgas',
   errTranslateFailed: 'Tõlkimine ebaõnnestus',
   flagFrom: 'lähtekeel: $LANG$',

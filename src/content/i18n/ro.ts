@@ -25,7 +25,6 @@ export const ro: Record<string, string> = {
   dropChannelBlocked: 'acest canal este în lista ta de canale blocate',
   dropChannelNotAllowed: 'acest canal nu este în lista ta de canale permise',
   dropLangNotAllowed: 'limba lui nu este în lista ta de limbi permise',
-  dropLangUnknown: 'limba lui nu a putut fi identificată',
   dropUserBlocked: 'acest utilizator este în lista ta de utilizatori blocați',
   errTranslateFailed: 'Traducerea a eșuat',
   flagFrom: 'din $LANG$',

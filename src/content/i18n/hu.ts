@@ -25,7 +25,6 @@ export const hu: Record<string, string> = {
   dropChannelBlocked: 'ez a csatorna a letiltottak listáján van',
   dropChannelNotAllowed: 'ez a csatorna nincs az engedélyezettek listáján',
   dropLangNotAllowed: 'a nyelve nincs az engedélyezettek listáján',
-  dropLangUnknown: 'a nyelvét nem sikerült azonosítani',
   dropUserBlocked: 'ez a felhasználó a letiltottak listáján van',
   errTranslateFailed: 'A fordítás nem sikerült',
   flagFrom: 'nyelv: $LANG$',

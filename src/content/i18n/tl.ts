@@ -25,7 +25,6 @@ export const tl: Record<string, string> = {
   dropChannelBlocked: 'nasa blocklist mo ang channel na ito',
   dropChannelNotAllowed: 'wala sa allowlist mo ang channel na ito',
   dropLangNotAllowed: 'wala sa allowlist mo ang wika nito',
-  dropLangUnknown: 'hindi matukoy ang wika nito',
   dropUserBlocked: 'nasa blocklist mo ang user na ito',
   errTranslateFailed: 'Hindi naisalin',
   flagFrom: 'mula sa $LANG$',

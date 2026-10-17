@@ -25,7 +25,6 @@ export const id: Record<string, string> = {
   dropChannelBlocked: 'channel ini ada di daftar blokir Anda',
   dropChannelNotAllowed: 'channel ini tidak ada di daftar izin Anda',
   dropLangNotAllowed: 'bahasanya tidak ada di daftar izin Anda',
-  dropLangUnknown: 'bahasanya tidak dapat dikenali',
   dropUserBlocked: 'pengguna ini ada di daftar blokir Anda',
   errTranslateFailed: 'Terjemahan gagal',
   flagFrom: 'dari $LANG$',

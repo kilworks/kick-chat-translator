@@ -25,7 +25,6 @@ export const bg: Record<string, string> = {
   dropChannelBlocked: 'този канал е във вашия списък с блокирани',
   dropChannelNotAllowed: 'този канал не е във вашия списък с разрешени',
   dropLangNotAllowed: 'езикът му не е във вашия списък с разрешени',
-  dropLangUnknown: 'езикът му не можа да бъде разпознат',
   dropUserBlocked: 'този потребител е във вашия списък с блокирани',
   errTranslateFailed: 'Преводът не успя',
   flagFrom: 'от $LANG$',

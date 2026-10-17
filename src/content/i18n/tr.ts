@@ -25,7 +25,6 @@ export const tr: Record<string, string> = {
   dropChannelBlocked: 'bu kanal engellenen kanallar listende',
   dropChannelNotAllowed: 'bu kanal izin verilen kanallar listende yok',
   dropLangNotAllowed: 'mesajın dili izin verilen diller listende yok',
-  dropLangUnknown: 'mesajın dili belirlenemedi',
   dropUserBlocked: 'bu kullanıcı engellenen kullanıcılar listende',
   errTranslateFailed: 'Çeviri başarısız oldu',
   flagFrom: '$LANG$ dilinden',

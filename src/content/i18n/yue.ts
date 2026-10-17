@@ -25,7 +25,6 @@ export const yue: Record<string, string> = {
   dropChannelBlocked: '呢個頻道喺你嘅封鎖清單入面',
   dropChannelNotAllowed: '呢個頻道唔喺你嘅允許清單入面',
   dropLangNotAllowed: '佢嘅語言唔喺你嘅允許清單入面',
-  dropLangUnknown: '認唔出佢係咩語言',
   dropUserBlocked: '呢位使用者喺你嘅封鎖清單入面',
   errTranslateFailed: '翻譯失敗',
   flagFrom: '來自 $LANG$',

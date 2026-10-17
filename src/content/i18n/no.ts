@@ -25,7 +25,6 @@ export const no: Record<string, string> = {
   dropChannelBlocked: 'denne kanalen står på blokkeringslisten din',
   dropChannelNotAllowed: 'denne kanalen står ikke på listen over tillatte',
   dropLangNotAllowed: 'språket står ikke på listen over tillatte',
-  dropLangUnknown: 'språket kunne ikke identifiseres',
   dropUserBlocked: 'denne brukeren står på blokkeringslisten din',
   errTranslateFailed: 'Oversettelsen mislyktes',
   flagFrom: 'fra $LANG$',

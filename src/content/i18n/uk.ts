@@ -25,7 +25,6 @@ export const uk: Record<string, string> = {
   dropChannelBlocked: 'цей канал у вашому списку заблокованих',
   dropChannelNotAllowed: 'цього каналу немає у вашому списку дозволених',
   dropLangNotAllowed: 'його мови немає у вашому списку дозволених',
-  dropLangUnknown: 'не вдалося визначити його мову',
   dropUserBlocked: 'цей користувач у вашому списку заблокованих',
   errTranslateFailed: 'Не вдалося перекласти',
   flagFrom: 'з $LANG$',

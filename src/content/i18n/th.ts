@@ -25,7 +25,6 @@ export const th: Record<string, string> = {
   dropChannelBlocked: 'ช่องนี้อยู่ในรายการที่บล็อกไว้',
   dropChannelNotAllowed: 'ช่องนี้ไม่อยู่ในรายการที่อนุญาต',
   dropLangNotAllowed: 'ภาษาของข้อความไม่อยู่ในรายการที่อนุญาต',
-  dropLangUnknown: 'ตรวจไม่พบว่าเป็นภาษาอะไร',
   dropUserBlocked: 'ผู้ใช้นี้อยู่ในรายการที่บล็อกไว้',
   errTranslateFailed: 'แปลไม่สำเร็จ',
   flagFrom: 'จาก $LANG$',

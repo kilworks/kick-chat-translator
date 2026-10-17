@@ -25,7 +25,6 @@ export const nl: Record<string, string> = {
   dropChannelBlocked: 'dit kanaal staat op je lijst met geblokkeerde kanalen',
   dropChannelNotAllowed: 'dit kanaal staat niet op je lijst met toegestane kanalen',
   dropLangNotAllowed: 'de taal staat niet op je lijst met toegestane talen',
-  dropLangUnknown: 'de taal is niet herkend',
   dropUserBlocked: 'deze gebruiker staat op je lijst met geblokkeerde gebruikers',
   errTranslateFailed: 'Vertalen mislukt',
   flagFrom: 'uit het $LANG$',

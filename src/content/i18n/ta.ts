@@ -25,7 +25,6 @@ export const ta: Record<string, string> = {
   dropChannelBlocked: 'இந்தச் சேனல் உங்கள் தடுப்புப்பட்டியலில் உள்ளது',
   dropChannelNotAllowed: 'இந்தச் சேனல் உங்கள் அனுமதிப்பட்டியலில் இல்லை',
   dropLangNotAllowed: 'இதன் மொழி உங்கள் அனுமதிப்பட்டியலில் இல்லை',
-  dropLangUnknown: 'இதன் மொழியைக் கண்டறிய முடியவில்லை',
   dropUserBlocked: 'இந்தப் பயனர் உங்கள் தடுப்புப்பட்டியலில் உள்ளார்',
   errTranslateFailed: 'மொழிபெயர்ப்பு தோல்வியடைந்தது',
   flagFrom: '$LANG$ மொழியிலிருந்து',

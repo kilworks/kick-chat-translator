@@ -25,7 +25,6 @@ export const fa: Record<string, string> = {
   dropChannelBlocked: 'این کانال در فهرست مسدودشده‌های شماست',
   dropChannelNotAllowed: 'این کانال در فهرست مجاز شما نیست',
   dropLangNotAllowed: 'زبان آن در فهرست مجاز شما نیست',
-  dropLangUnknown: 'زبان آن تشخیص داده نشد',
   dropUserBlocked: 'این کاربر در فهرست مسدودشده‌های شماست',
   errTranslateFailed: 'ترجمه انجام نشد',
   flagFrom: 'از $LANG$',

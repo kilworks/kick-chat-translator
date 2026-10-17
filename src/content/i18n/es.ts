@@ -25,7 +25,6 @@ export const es: Record<string, string> = {
   dropChannelBlocked: 'este canal está en tu lista de bloqueo',
   dropChannelNotAllowed: 'este canal no está en tu lista de permitidos',
   dropLangNotAllowed: 'su idioma no está en tu lista de permitidos',
-  dropLangUnknown: 'no se pudo identificar su idioma',
   dropUserBlocked: 'este usuario está en tu lista de bloqueo',
   errTranslateFailed: 'Error al traducir',
   flagFrom: 'Idioma de origen: $LANG$',

@@ -25,7 +25,6 @@ export const bn: Record<string, string> = {
   dropChannelBlocked: 'চ্যানেলটি আপনার ব্লক তালিকায় আছে',
   dropChannelNotAllowed: 'চ্যানেলটি আপনার অনুমোদিত তালিকায় নেই',
   dropLangNotAllowed: 'এর ভাষা আপনার অনুমোদিত তালিকায় নেই',
-  dropLangUnknown: 'এর ভাষা শনাক্ত করা যায়নি',
   dropUserBlocked: 'এই ব্যবহারকারী আপনার ব্লক তালিকায় আছে',
   errTranslateFailed: 'অনুবাদ ব্যর্থ হয়েছে',
   flagFrom: '$LANG$ থেকে',

@@ -193,6 +193,38 @@ describe('TranslationPipeline, a dropped line says why', () => {
     expect(reasonsGiven().join(' ')).toMatch(/already/i);
   });
 
+  // The allowlist. franc calls this Spanish line Portuguese, and with Spanish
+  // allowed it used to be dropped before the call: 17 percent of allowed lines
+  // were lost that way on the Tatoeba bench. Now it goes out and the engine's
+  // detection decides. The row is in the page, or the answer is dropped as a
+  // recycled row before any check runs.
+  const SPANISH = 'Ese que te dijo eso es ateo';
+  const inPage = (text: string) => {
+    const m = domMsg(text);
+    const span = document.createElement('span');
+    span.className = 'font-normal';
+    span.textContent = text;
+    m.injectionTarget.appendChild(span);
+    document.body.appendChild(m.rowElement);
+    return m;
+  };
+  it('sends an allowed-language line franc misreads, and keeps it on the engine s word', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'es', provider: 'google' } } });
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, sourceLangAllowlist: ['es'] });
+    await p.onDomMessage(inPage(SPANISH));
+    await flush();
+    expect(sendMock).toHaveBeenCalled();
+    expect(reasonsGiven().join(' ')).not.toMatch(/allowed list/i);
+  });
+
+  it('drops after the call a line the engine finds off the allowlist', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'pt', provider: 'google' } } });
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, sourceLangAllowlist: ['es'] });
+    await p.onDomMessage(inPage(SPANISH));
+    await flush();
+    expect(reasonsGiven().join(' ')).toMatch(/allowed list/i);
+  });
+
   // The chat recycles its rows. A row that carried a reason and is reused for a
   // message that DOES translate has to lose it, or it explains another message.
   it('clears the reason on a line it is going to translate', async () => {

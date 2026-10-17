@@ -25,7 +25,6 @@ export const el: Record<string, string> = {
   dropChannelBlocked: 'αυτό το κανάλι βρίσκεται στη λίστα αποκλεισμένων σου',
   dropChannelNotAllowed: 'αυτό το κανάλι δεν βρίσκεται στη λίστα επιτρεπόμενων σου',
   dropLangNotAllowed: 'η γλώσσα του δεν βρίσκεται στη λίστα επιτρεπόμενων σου',
-  dropLangUnknown: 'δεν ήταν δυνατή η αναγνώριση της γλώσσας του',
   dropUserBlocked: 'αυτός ο χρήστης βρίσκεται στη λίστα αποκλεισμένων σου',
   errTranslateFailed: 'Η μετάφραση απέτυχε',
   flagFrom: 'από $LANG$',

@@ -25,7 +25,6 @@ export const fi: Record<string, string> = {
   dropChannelBlocked: 'kanava on estolistallasi',
   dropChannelNotAllowed: 'kanava ei ole sallittujen listallasi',
   dropLangNotAllowed: 'sen kieli ei ole sallittujen listallasi',
-  dropLangUnknown: 'sen kieltä ei voitu tunnistaa',
   dropUserBlocked: 'käyttäjä on estolistallasi',
   errTranslateFailed: 'Käännös epäonnistui',
   flagFrom: 'lähdekieli: $LANG$',

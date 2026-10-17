@@ -25,7 +25,6 @@ export const ru: Record<string, string> = {
   dropChannelBlocked: 'этот канал в вашем списке заблокированных',
   dropChannelNotAllowed: 'этого канала нет в вашем списке разрешённых',
   dropLangNotAllowed: 'его языка нет в вашем списке разрешённых',
-  dropLangUnknown: 'не удалось определить его язык',
   dropUserBlocked: 'этот пользователь в вашем списке заблокированных',
   errTranslateFailed: 'Не удалось перевести',
   flagFrom: 'с $LANG$',

@@ -25,7 +25,6 @@ export const he: Record<string, string> = {
   dropChannelBlocked: 'הערוץ הזה ברשימת הערוצים החסומים שלך',
   dropChannelNotAllowed: 'הערוץ הזה לא ברשימת הערוצים המותרים שלך',
   dropLangNotAllowed: 'שפת ההודעה לא ברשימת השפות המותרות שלך',
-  dropLangUnknown: 'לא ניתן היה לזהות את שפת ההודעה',
   dropUserBlocked: 'המשתמש הזה ברשימת המשתמשים החסומים שלך',
   errTranslateFailed: 'התרגום נכשל',
   flagFrom: 'מ$LANG$',

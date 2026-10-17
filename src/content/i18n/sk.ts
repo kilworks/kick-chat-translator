@@ -25,7 +25,6 @@ export const sk: Record<string, string> = {
   dropChannelBlocked: 'tento kanál je na tvojom zozname blokovaných',
   dropChannelNotAllowed: 'tento kanál nie je na tvojom zozname povolených',
   dropLangNotAllowed: 'jazyk správy nie je na tvojom zozname povolených',
-  dropLangUnknown: 'jazyk správy sa nepodarilo rozpoznať',
   dropUserBlocked: 'tento používateľ je na tvojom zozname blokovaných',
   errTranslateFailed: 'Preklad zlyhal',
   flagFrom: 'z jazyka $LANG$',

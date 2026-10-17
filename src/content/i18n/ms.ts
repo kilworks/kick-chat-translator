@@ -25,7 +25,6 @@ export const ms: Record<string, string> = {
   dropChannelBlocked: 'saluran ini ada dalam senarai sekat anda',
   dropChannelNotAllowed: 'saluran ini tiada dalam senarai dibenarkan anda',
   dropLangNotAllowed: 'bahasanya tiada dalam senarai dibenarkan anda',
-  dropLangUnknown: 'bahasanya tidak dapat dikenal pasti',
   dropUserBlocked: 'pengguna ini ada dalam senarai sekat anda',
   errTranslateFailed: 'Terjemahan gagal',
   flagFrom: 'daripada $LANG$',

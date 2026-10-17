@@ -25,7 +25,6 @@ export const zh_tw: Record<string, string> = {
   dropChannelBlocked: '此頻道在你的封鎖清單中',
   dropChannelNotAllowed: '此頻道不在你的允許清單中',
   dropLangNotAllowed: '它的語言不在你的允許清單中',
-  dropLangUnknown: '無法辨識它的語言',
   dropUserBlocked: '此使用者在你的封鎖清單中',
   errTranslateFailed: '翻譯失敗',
   flagFrom: '來自 $LANG$',

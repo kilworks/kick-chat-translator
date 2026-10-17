@@ -25,7 +25,6 @@ export const ko: Record<string, string> = {
   dropChannelBlocked: '이 채널은 차단 목록에 있습니다',
   dropChannelNotAllowed: '이 채널은 허용 목록에 없습니다',
   dropLangNotAllowed: '이 언어는 허용 목록에 없습니다',
-  dropLangUnknown: '언어를 판별하지 못했습니다',
   dropUserBlocked: '이 사용자는 차단 목록에 있습니다',
   errTranslateFailed: '번역하지 못했습니다',
   flagFrom: '원문 언어: $LANG$',

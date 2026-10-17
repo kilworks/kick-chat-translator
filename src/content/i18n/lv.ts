@@ -25,7 +25,6 @@ export const lv: Record<string, string> = {
   dropChannelBlocked: 'šis kanāls ir tavā bloķēto sarakstā',
   dropChannelNotAllowed: 'šī kanāla nav tavā atļauto sarakstā',
   dropLangNotAllowed: 'ziņas valodas nav tavā atļauto valodu sarakstā',
-  dropLangUnknown: 'ziņas valodu neizdevās noteikt',
   dropUserBlocked: 'šis lietotājs ir tavā bloķēto sarakstā',
   errTranslateFailed: 'Tulkošana neizdevās',
   flagFrom: 'no valodas: $LANG$',

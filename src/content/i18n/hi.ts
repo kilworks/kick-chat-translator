@@ -25,7 +25,6 @@ export const hi: Record<string, string> = {
   dropChannelBlocked: 'यह चैनल आपकी ब्लॉक सूची में है',
   dropChannelNotAllowed: 'यह चैनल आपकी अनुमति सूची में नहीं है',
   dropLangNotAllowed: 'इसकी भाषा आपकी अनुमति सूची में नहीं है',
-  dropLangUnknown: 'इसकी भाषा पहचानी नहीं जा सकी',
   dropUserBlocked: 'यह यूज़र आपकी ब्लॉक सूची में है',
   errTranslateFailed: 'अनुवाद नहीं हो सका',
   flagFrom: '$LANG$ से',

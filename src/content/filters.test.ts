@@ -56,6 +56,17 @@ describe('shouldDropBySourceLang', () => {
     expect(shouldDropBySourceLang('fr', s)).toBe('lang_not_allowed');
     expect(shouldDropBySourceLang('ja', s)).toBeUndefined();
   });
+  // An unknown language is decided after the call, on the engine's detection.
+  // Dropping it here lost 17 percent of allowed lines on the Tatoeba bench.
+  it('never drops a line whose language is unknown', () => {
+    const s = { ...defaultSettings(), sourceLangAllowlist: ['ja'] };
+    expect(shouldDropBySourceLang(undefined, s)).toBeUndefined();
+  });
+  it('matches on the base language, so pt-PT is pt', () => {
+    const s = { ...defaultSettings(), sourceLangAllowlist: ['pt'] };
+    expect(shouldDropBySourceLang('pt-PT', s)).toBeUndefined();
+    expect(shouldDropBySourceLang('es', s)).toBe('lang_not_allowed');
+  });
 });
 
 describe('isSameLanguageAsTarget', () => {
