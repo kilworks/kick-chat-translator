@@ -301,6 +301,28 @@ async function worker() {
 
 await Promise.all(Array.from({ length: Math.min(jobs, chosen.length) }, worker));
 
+/**
+ * A red gate is replayed once, alone, before it counts.
+ *
+ * Measured on kilworks's PC, 5 full runs at 24 in parallel: 2 came back red, never on
+ * the same gate (extension-load with no content script, translate-cache whose
+ * first translation had not landed when the repeat arrived, nav-monde with a
+ * silent probe). Each passed alone. Same verdicts as compose-scenarios: green on
+ * the replay is INS, listed and not failing; red twice is a failure.
+ */
+const insta = [];
+for (const r of results.filter((x) => x.code !== 0)) {
+  const [, cmd, args] = chosen.find(([n]) => n === r.name);
+  const again = await run(cmd, args);
+  process.stdout.write(`${again.code === 0 ? 'INS ' : 'KO  '} ${r.name.padEnd(19)} ${(again.ms / 1000).toFixed(1)}s (rejeu seul)\n`);
+  if (again.code === 0) {
+    insta.push(r.name);
+    Object.assign(r, again);
+  } else {
+    r.out += `\n--- rejeu seul ---\n${again.out}`;
+  }
+}
+
 const wall = (Date.now() - tGates) / 1000;
 const cpu = results.reduce((a, r) => a + r.ms, 0) / 1000;
 const failed = results.filter((r) => r.code !== 0);
@@ -327,6 +349,7 @@ console.log(
     `gain x${(cpu / wall).toFixed(2)}` +
     (build ? ` | + ${((tGates - t0) / 1000).toFixed(1)}s de build` : ''),
 );
+if (insta.length) console.log(`INS (rouge en parallele, vert seul) : ${insta.join(', ')}`);
 
 if (failed.length) {
   console.error();

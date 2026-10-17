@@ -637,7 +637,7 @@ if (OVERRIDE) {
 } else if (CACHE) {
   const REPETE = 'hola a todos como va la partida';
   await poserRangees([REPETE], 1);
-  await page
+  const premierVu = await page
     .waitForFunction(
       (src) =>
         [...document.querySelectorAll('#channel-chatroom [data-which="messages"] div[data-index]')]
@@ -649,7 +649,16 @@ if (OVERRIDE) {
       REPETE,
       { timeout: 25000 },
     )
-    .catch(() => {});
+    .then(() => true)
+    .catch(() => false);
+  // Nothing is cached until the first translation lands. Without this the
+  // repeat was sent while the first was still in flight, under 24 parallel
+  // browsers on kilworks's PC, and the gate blamed a cache it never measured.
+  if (!premierVu) {
+    console.error('SONDE MUETTE: le premier message n a jamais ete traduit, le cache n est pas mesure.');
+    await ctx.close();
+    process.exit(2);
+  }
   const apresPremier = vuParLeMoteur.length;
 
   // Le meme texte, un autre lecteur.
