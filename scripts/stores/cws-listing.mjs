@@ -149,7 +149,8 @@ async function inspect(tab = 'edit') {
  * en" on a French dashboard), so the code after the dash is what is matched,
  * as a whole word: `fr` must not pick `fr_CA`, nor `es` pick `es-419`.
  */
-export const LANG_CODES = Object.fromEntries(Object.keys(LISTINGS).map((l) => [l, chromeCode(l)]));
+// The dashboard's picker wrote Hebrew iw, then he (seen 2026-11-06): both match.
+export const LANG_CODES = Object.fromEntries(Object.keys(LISTINGS).map((l) => [l, l === 'he' ? '(?:he|iw)' : chromeCode(l)]));
 /** Source of the in-page test for one option's text. */
 const matcher = (lang) => `((t) => new RegExp('–\\\\s*${LANG_CODES[lang]}(?![A-Za-z0-9_-])').test(t))`;
 
