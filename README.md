@@ -107,11 +107,14 @@ the cloud chain takes over and nothing breaks.
 
 ## Settings
 
-Click the gear on the chat bar, or right-click the extension icon and choose Options.
+Click the gear on the chat bar, or right-click the extension icon and choose Options. The page opens on
+Display.
 
-- **Providers**: engine order, your DeepL key, and the mode: on-device first, cloud first, or on-device only
 - **Display**: target language, display style, original text and language badge, text size, line spacing,
-  typeface, accent colour, chat theme, the compose preview and what clicking it does
+  typeface, density, accent colour, chat theme, the compose preview, what clicking it does and which key
+  swaps in the translation
+- **Providers**: engine order with each engine's state, the mode (on-device first, cloud first, or
+  on-device only), and your DeepL key once DeepL is in the order
 - **Filters**: bots, users, channels, keywords, source languages, and a glossary of replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore
 - **Activity**: messages translated, cache hits, every language seen in chat, and why each of the last 50
@@ -170,11 +173,14 @@ No. It is an independent open-source project, not affiliated with Kick.
 
 ## What's new
 
-In 3.2.0:
+Coming in the next update:
 
-- The settings, the popup and the chat bar speak all 43 languages the extension translates into, not 10, with Hebrew and Persian right to left like Arabic
-- The ten languages it already spoke were rewritten to read as written in that language, not word for word from English
-- The interface language menu shows each language's flag and works with the keyboard
+- The settings open on Display, every on/off setting is a switch, and fonts, density, chat theme and accent colour show their choices as buttons and swatches
+- Each translation engine says whether it is ready or paused, and why
+- A channel your lists leave out says "Not translated here" instead of going quiet
+- The popup fits without a scrollbar in all 43 interface languages
+
+In 3.5.0, cloud first became the default engine mode, and lines the engine hands back unchanged are asked again with the channel's language.
 
 Every release, with what changed and the measurement behind it:
 [Releases](https://github.com/kilworks/kick-chat-translator/releases) and [CHANGELOG.md](CHANGELOG.md).
@@ -229,10 +235,6 @@ Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 ## Related projects
 
 - [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator), the same extension for Twitch chat
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), blocks Kick's pre-roll and overlay ads
-- [kick-core](https://github.com/kilworks/kick-core), the realtime gateway client shared across these extensions
-- [kickbus](https://github.com/kilworks/kickbus), official Kick webhooks relayed to local bots over SSE
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Windows app that progresses Kick drop watch-time
 
 ## License
 
