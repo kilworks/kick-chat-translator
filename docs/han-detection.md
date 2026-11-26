@@ -106,3 +106,16 @@ Lists: 506 Traditional and 592 Simplified characters, selected on train with a 0
 
 Limits: the Japanese side is Niconico comments, subtitles and Wikipedia; the Chinese sides are Common Voice sentences, Bilibili comments, forum posts and Wikipedia, not Twitch or Kick chat; Cantonese markers were not changed; the Hong Kong standard written set is mostly colloquial Cantonese in practice.
 
+
+## Pass A2, characters only Japanese writes: pre-registered rule
+
+Pre-registered before the chat-like fresh set `ds3` (lines of at most 20 characters, never used to select or tune anything; forum sentences, video comments, Cantonese and Japanese short lines) is read for this candidate. Candidate: a list of Han characters that occur in at least 10 Japanese train lines and in at most 1 Chinese train line (all origins, subtitles included). A Han-only line that the rules leave unanswered and that contains one of them is named `ja`. Reference: the lists of pull request 93.
+
+On `ds3`, read once, against the reference:
+
+1. Han-only Japanese lines named `ja` rise by at least 10 points.
+2. Chinese lines (Taiwan, Cantonese, mainland) named `ja` rise by at most 0.02 points each.
+3. No other answer changes (the candidate only turns no answer into `ja`).
+4. Weight: gzip at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
+
+A FAIL is published as it is. `ds3` is not read again for this candidate.
