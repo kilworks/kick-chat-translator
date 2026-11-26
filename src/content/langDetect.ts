@@ -1,4 +1,5 @@
 import { franc } from 'franc-min';
+import { bigramScript } from './hanBigrams';
 import { francToIso2, isSupportedLang, normalizeLang } from '~/shared/languages';
 import { isLaughter, laughterLanguage } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
@@ -2427,6 +2428,8 @@ function cantonaisOuChinois(text: string): string | undefined {
   // refusera sa reponse, ce qui est le comportement d'avant.
   if (traditionnel && !simplifie) return 'zh-tw';
   if (simplifie && !traditionnel) return 'zh';
+  // No character of either list: the bigrams chosen from lines of known origin are the last resort.
+  if (!traditionnel && !simplifie) return bigramScript(text);
   return undefined;
 }
 

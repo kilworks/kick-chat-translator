@@ -119,3 +119,21 @@ On `ds2`, read once, against the reference:
 4. Weight: `content.js` gzip at most 99,564 + 4,000 bytes in total, so at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
 
 A FAIL is published as it is. The set `ds2` is not read again for this candidate.
+
+## Pass A1, data-chosen bigrams: results (fresh set, read once): FAIL
+
+149 bigrams (110 Traditional, 39 Simplified) chosen on train lines that the lists leave unanswered, none of them seen in 8.5 million Japanese comments. Reference: the lists of pull request 93. Fresh set `ds2`, Han-only lines, first figure reference, second candidate.
+
+| Origin (lines) | zh-tw | zh | yue | none |
+|---|---|---|---|---|
+| Taiwan (338,867) | 91.92 to 92.71 | 0.09 to 0.19 | 0.01 to 0.01 | 7.97 to 7.09 |
+| Cantonese (46,130) | 21.35 to 22.16 | 0.10 to 0.10 | 72.35 to 72.35 | 6.21 to 5.39 |
+| Mainland (334,479) | 0.01 to 0.11 | 97.35 to 97.48 | 0.01 to 0.01 | 2.63 to 2.40 |
+| Japan (233,113), read as Chinese | 0.82 to 0.83 | 0.51 to 0.52 | 0.01 to 0.01 | |
+
+1. Japanese leak: 1.34 to 1.36 percent. FAIL (it rose by 0.02 points).
+2. Recall: Taiwan +0.79, mainland +0.13 points, below the 3 points asked. FAIL.
+3. Wrong script: +0.10 points for each. Cantonese read `yue` unchanged. PASS.
+4. Weight: gzip 102,839 to 103,747 bytes, +908 against a margin of 725. FAIL.
+
+Pinned tests had to be re-pinned and the sure-chat set went from 1 to 2 wrong answers, which pointed the same way. Not merged. Reading of the result: the fresh set is formal subtitles with long sentences, where the lists of pull request 93 already name 92 and 97 percent, so a pass that works on the rest has little headroom to show; a chat-like fresh set is built for the next passes.

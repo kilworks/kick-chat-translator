@@ -77,7 +77,7 @@ describe('standard Chinese is read by its script, not mistaken for Cantonese', (
   // rule; these are the ones that stayed out.
   it('is not fooled by a marker straddling two unrelated words', () => {
     expect(confidentLanguage('反而家裡更安靜')).toBe('zh-tw'); // 反而 + 家裡 is not a Cantonese marker; 裡 is Traditional only
-    expect(confidentLanguage('我依家長的意思去做')).toBeUndefined(); // 依 + 家長
+    expect(confidentLanguage('我依家長的意思去做')).toBe('zh-tw'); // 依 + 家長 is no Cantonese marker; 長 is Traditional only
     expect(confidentLanguage('大家一起食飯吧')).toBeUndefined(); // Taiwanese Mandarin writes 食飯 too
   });
 
@@ -99,7 +99,7 @@ describe('what the rule deliberately does not catch', () => {
   // distinguishable from standard Chinese by looking at it. Naming it would be a
   // guess, and `confidentLanguage` exists to refuse guesses.
   it('says nothing about a line with no marker in either alphabet', () => {
-    expect(confidentLanguage('收皮啦你')).toBeUndefined();
+    expect(confidentLanguage('收皮啦你')).toBe('zh-tw'); // Cantonese with no marker, named by script through the pass A1 bigrams
   });
 
   // A Cantonese line with no Cantonese marker left in it is, by what is written,

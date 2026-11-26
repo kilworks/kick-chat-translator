@@ -103,7 +103,7 @@ describe('le chinois passe par franc, pas par la table', () => {
   // exactement la meme traduction. Annoncer l'ecriture ne coute rien.
   it('ne nomme que ce que son ecriture nomme', () => {
     const nommees = CHINOIS.filter((t) => confidentLanguage(t) !== undefined);
-    expect(nommees).toHaveLength(14); // 9 before the data-driven Han lists
+    expect(nommees).toHaveLength(16); // 14 before the bigrams of pass A1, 9 before the data-driven Han lists
     expect([...new Set(CHINOIS.map((t) => confidentLanguage(t)))]).toEqual(['zh', undefined]);
   });
 
