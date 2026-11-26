@@ -119,3 +119,21 @@ On `ds3`, read once, against the reference:
 4. Weight: gzip at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
 
 A FAIL is published as it is. `ds3` is not read again for this candidate.
+
+## Pass A2, characters only Japanese writes: results (chat-like fresh set, read once): FAIL
+
+175 characters. Reference: the lists of pull request 93. Set `ds3`, Han-only lines of at most 20 characters, first figure reference, second candidate.
+
+| Origin (lines) | answer `ja` | other answers |
+|---|---|---|
+| Japan (203,812) | 0 to 20.09 | no answer 98.68 to 78.58, read as Chinese 1.29 to 1.29 |
+| Taiwan (15,383) | 0 to 0.07 | `zh-tw` 74.03 unchanged |
+| Cantonese (19,205) | 0 to 0.03 | `yue` 60.03 unchanged |
+| Mainland (270,309) | 0 to 0.01 | `zh` 78.98 unchanged |
+
+1. Japanese lines named `ja`: +20.09 points. PASS.
+2. Chinese lines named `ja`: Taiwan +0.07 (11 lines), Cantonese +0.03 (6 lines), mainland +0.01 (27 lines), against 0.02 allowed. FAIL for Taiwan and Cantonese.
+3. No other answer changed. PASS.
+4. Weight: gzip 102,839 to 103,446, +607 bytes against a margin of 725. PASS. Speed not measured for this record.
+
+A near miss on a small Taiwanese set (15,383 lines). By the rule it is a FAIL and the list is not tuned on this set. A stricter candidate (characters absent from every Chinese train line) is registered on its own branch with a new fresh set.
