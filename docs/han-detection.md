@@ -69,3 +69,16 @@ Reference: the extraction commit. Candidate: the engine-verdict guard and the me
 - Speed: median 0.96 and p95 1.02 times the reference (three alternated runs). Weight: content.js gzip 99,330 to 99,564 bytes.
 - Parity of the bench with the pipeline: 53 lines, identical decisions. Real Brave proof with a faked service: a traditional line answered `en` is skipped by the published build and translated by the candidate; an English line answered `en` is skipped by both.
 - Not proven: Kick chat (the sets are Twitch plus PC chat), Cantonese (no data), the held-out set, and the verdict gate on the 2,475 lines without a stored verdict.
+
+## Narrow candidate: remove the characters Japanese also writes
+
+Pre-registered before any scoring. The candidate keeps the current tables and removes five characters that ordinary Japanese or Japanese names write the same way: `開` and `萬` from the Traditional list, `声` and `湾` from the Simplified list, `嬲` from the Cantonese list. It adds nothing.
+
+Sets (none of them was used to choose the five characters; the characters come from the earlier Japanese-leak analysis): Common Voice sentence lists, subtitle files, Bilibili comments, Wikipedia articles in three variants, forum posts, and Japanese comments, with the origin known for each. A line counts only if it is made of Han characters, digits and punctuation.
+
+1. Japanese leak: among Han-only Japanese lines that contain at least one of the five characters (taken from every Japanese corpus), the number read as Chinese (`zh`, `zh-tw`, `yue`) must fall, and no Japanese line may newly read as Chinese.
+2. Chinese recall: on every Chinese set, the share of the expected answer (`zh-tw` for Taiwan and Hong Kong, `zh` for the mainland, `yue` for Cantonese) falls by at most 0.3 points, and the share of the wrong script (`zh` on Taiwan and Hong Kong sets, `zh-tw` on mainland sets) rises by at most 0.3 points.
+3. Weight: `content.js` gzip grows by at most 200 bytes. Speed: median at most 1.10 times, p95 at most 1.25 times.
+4. Tests that pin totals are re-pinned with the confusion diff, never copied.
+
+Outcomes: PASS, FAIL, or UNDERPOWERED (fewer than 50 Japanese lines for criterion 1). One reading only; a FAIL is published as it is.
