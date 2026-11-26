@@ -106,3 +106,16 @@ Lists: 506 Traditional and 592 Simplified characters, selected on train with a 0
 
 Limits: the Japanese side is Niconico comments, subtitles and Wikipedia; the Chinese sides are Common Voice sentences, Bilibili comments, forum posts and Wikipedia, not Twitch or Kick chat; Cantonese markers were not changed; the Hong Kong standard written set is mostly colloquial Cantonese in practice.
 
+
+## Pass A1, data-chosen bigrams: pre-registered rule
+
+Pre-registered before the fresh set `ds2` is read for this candidate. Candidate: a set of character bigrams, chosen on the train split of the labelled set, that names a Han-only line Traditional or Simplified only when the lists of pull request 93 name nothing and the line has no mixed-script evidence. Bigrams are chosen greedily by newly covered Chinese lines per flagged line, with a separate budget for Japanese train lines and for lines of the other script, and pruned by gain per byte until the weight fits. Reference: the branch of pull request 93.
+
+On `ds2`, read once, against the reference:
+
+1. Japanese leak (share of Han-only Japanese lines read as Chinese) does not rise.
+2. Recall: the share of Taiwanese lines read `zh-tw` or the share of mainland lines read `zh` rises by at least 3 points.
+3. Wrong script: Taiwanese lines read `zh` and mainland lines read `zh-tw` each rise by at most 0.3 points; the share of Cantonese lines read `yue` does not fall by more than 0.5 points.
+4. Weight: `content.js` gzip at most 99,564 + 4,000 bytes in total, so at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
+
+A FAIL is published as it is. The set `ds2` is not read again for this candidate.
