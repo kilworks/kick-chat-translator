@@ -137,3 +137,16 @@ A FAIL is published as it is. `ds3` is not read again for this candidate.
 4. Weight: gzip 102,839 to 103,446, +607 bytes against a margin of 725. PASS. Speed not measured for this record.
 
 A near miss on a small Taiwanese set (15,383 lines). By the rule it is a FAIL and the list is not tuned on this set. A stricter candidate (characters absent from every Chinese train line) is registered on its own branch with a new fresh set.
+
+## Pass A2b, stricter Japanese-only characters: pre-registered rule
+
+Pre-registered before the fresh set `ds4` is read (TED2020 lines of at most 20 characters for Taiwan and the mainland, Cantonese lines longer than 20 characters, Japanese Han-only lines longer than 20 characters; none used to select or tune anything). Candidate: the same wiring as pass A2 with the list of characters that occur in at least 10 Japanese train lines and in no Chinese train line (151 characters). Reference: the lists of pull request 93.
+
+On `ds4`, read once, against the reference:
+
+1. Han-only Japanese lines named `ja` rise by at least 10 points.
+2. Chinese lines (Taiwan, Cantonese, mainland) named `ja` rise by at most 0.02 points each.
+3. No other answer changes.
+4. Weight: gzip at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
+
+A FAIL is published as it is. `ds4` is not read again for this candidate.
