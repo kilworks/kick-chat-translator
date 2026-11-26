@@ -150,3 +150,21 @@ On `ds4`, read once, against the reference:
 4. Weight: gzip at most 725 bytes over pull request 93. Speed: median at most 1.10 times, p95 at most 1.25 times.
 
 A FAIL is published as it is. `ds4` is not read again for this candidate.
+
+## Pass A2b, stricter Japanese-only characters: results (fresh set, read once): PASS
+
+151 characters. Reference: the lists of pull request 93. Set `ds4`, Han-only lines, first figure reference, second candidate.
+
+| Origin (lines) | answer `ja` | other answers |
+|---|---|---|
+| Japan, longer than 20 characters (29,301) | 0 to 16.77 | no answer 97.04 to 80.27, read as Chinese 1.71 to 1.71 |
+| Taiwan, at most 20 characters (100,000) | 0 to 0.01 (1 line) | `zh-tw` 84.49 unchanged |
+| Cantonese, longer than 20 characters (26,925) | 0 to 0.00 | `yue` 81.14 unchanged |
+| Mainland, at most 20 characters (100,000) | 0 to 0.00 | `zh` 94.03 unchanged |
+
+1. Japanese lines named `ja`: +16.77 points. PASS.
+2. Chinese lines named `ja`: Taiwan +0.01, Cantonese and mainland +0.00, against 0.02 allowed. PASS.
+3. No other answer changed. PASS.
+4. Weight: gzip 102,839 to 103,378, +539 bytes against a margin of 725. Speed, three alternated runs: median 1.05 times, p95 1.03 times. PASS.
+
+Informational, not used to choose: on 33,852 real Twitch lines declared Chinese, 0.1 percent (about 34 lines) are now named `ja`; the benefit and this price are both small, and a Japanese reader would skip those lines as already in their language.
