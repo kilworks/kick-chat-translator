@@ -1,6 +1,6 @@
 A Kick Chat Translator egy ingyenes élő chat fordító a Kick számára. Olvasd bármely stream chatjét a saját nyelveden, és válaszolj a csatorna nyelvén, közvetlenül a chatben.
 
-Török, spanyol, orosz vagy arab streamet nézel, és nem tudod követni a chatet? Telepítsd, nyisd meg a streamet, és minden üzenet alatt megjelenik a fordítása, ahogy megérkezik. Fiók nélkül, API-kulcs nélkül, semmit nem kell beállítani.
+Telepítsd a bővítményt, nyiss meg egy streamet, és minden üzenet alatt megjelenik a fordítása, amint az üzenet megérkezik. Nem kell fiókot létrehoznod, és API-kulcsot sem kell beillesztened.
 
 HOGYAN MŰKÖDIK
 
@@ -10,25 +10,22 @@ HOGYAN MŰKÖDIK
 
 A csatorna nyelvét a Kicktől olvassa ki, és mindkét nyelv módosítható a beállításokban. Működik élő adásokban és VOD-visszajátszásokban is, a 7TV emote-okat érintetlenül hagyja, és a háttérben lévő lapokon magától szünetel.
 
-Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=NoGJeUrwy9o
+Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-MIT KAPSZ
+MOTOROK ÉS BEÁLLÍTÁSOK
 
-• 43 nyelv, a jobbról balra írtakat is beleértve (arab, héber, perzsa), a regionális változatok külön kezelve (brazil portugál, hagyományos kínai).
-• Ingyenes már telepítés után a Google Translate-tel, kulcs és fiók nélkül.
-• Jobb fordítás az európai nyelvekhez a saját DeepL API-kulcsoddal. A DeepL kontextusként megkapja a legutóbbi chatsorokat, így a megfogalmazás illik a beszélgetéshez.
-• Automatikus tartalék: ha egy motor kiesik, a MyMemory vagy a Lingva átveszi a helyét. A sorrendet te választod.
-• Négy megjelenítési stílus: az üzenet alatt, ugyanabban a sorban, apró dőlt betűvel utána, vagy csak ha föléje viszed az egeret. Az egérrel működő mód addig nem fordít semmit, amíg egy üzenetre nem mutatsz, ami gyors chaten nagyjából tizedére csökkenti a használatot.
-• Szűrők: botok kihagyása, felhasználók vagy csatornák némítása, az általad választott szót tartalmazó sorok elrejtése (hasznos a !command spam ellen), vagy csak a kívánt nyelvek fordítása.
-• Az emote-okat, említéseket, linkeket és az emoji spamet a rendszer eltávolítja, mielőtt bármit elküldene, így semmit nem költ arra, hogy a "kkkkkk"-t fordítsa.
-• Tedd a magadévá: szövegméret, sorköz, betűtípus, kiemelőszín, sötét vagy világos chat, csatornánként megjegyzett olvasási nyelv, billentyűparancsok.
-• A felület ugyanazon a 43 nyelven érhető el, a jobbról balra írottakon is, és egy olyan menüből választható, amely minden nyelv zászlaját mutatja.
+43 nyelv, köztük az arab, a héber és a perzsa, amelyek jobbról balra jelennek meg, a regionális változatok, például a brazil portugál és a hagyományos kínai pedig külön szerepelnek. A Google Translate kulcs nélkül működik. Ha van DeepL API-kulcsod, a DeepL jobban boldogul az európai nyelvekkel, és kontextusként megkapja az utolsó néhány chatsort, hogy a megfogalmazás illjen a beszélgetéshez. Ha az egyik motor kiesik, a MyMemory vagy a Lingva veszi át a helyét, az általad beállított sorrendben.
+
+Négy megjelenítési stílus van: az üzenet alatt, ugyanabban a sorban, apró dőlt betűvel utána, vagy csak ha föléje viszed az egeret. Egérrel működő módban addig nem fordít semmit, amíg egy üzenetre nem mutatsz, ami gyors chaten sok kérést megspórol.
+
+A szűrők kihagyják a botokat, elnémítják a felhasználókat vagy csatornákat, elrejtik az általad választott szót tartalmazó sorokat (hasznos a !command spam ellen), vagy csak a kívánt nyelveket fordítják. Az emote-okat, említéseket, linkeket és az emoji spamet a rendszer eltávolítja, mielőtt bármit elküldene, így semmi nem megy el a "kkkkkk" fordítására.
+
+A beállításokban a szövegméret, a sorköz, a betűtípus, a kiemelőszín, a sötét vagy világos chat, a csatornánként megjegyzett olvasási nyelv és a billentyűparancsok is állíthatók. A felület ugyanazon a 43 nyelven érhető el, és egy olyan menüből választható, amely minden nyelv zászlaját mutatja.
 
 MI HAGYJA EL A BÖNGÉSZŐDET
 
-A chat szövege csak az általad választott fordítómotorhoz jut el. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, és semmi más: sem a csatorna, sem az, hogy ki írta. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyeknél a "weboldal tartalma" sor, és ennyi az egész. Nincs fiók, és nincs saját szerverem: a bővítmény a Kickkel, az általad választott motorral és a GitHub kiadási oldalával beszél, hogy jelezze, ha új verzió érhető el, és ezzel az utolsó kéréssel semmit nem küld. Ha bejelölöd a választható "technikai és interakciós adatok" lehetőséget, a Google Analyticsnek is elküld naponta egy névtelen számlálást a használt motorokról, hibákról és sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
+A chat szövege csak az általad választott fordítómotorhoz jut el. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és az általad választott motorral kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
 
 INGYENES ÉS NYÍLT FORRÁSKÓDÚ
 
-MIT licenc, a kód minden sora nyilvános: github.com/kilworks/kick-chat-translator
-Hibajelentéseket és nyelvi kéréseket szívesen fogadunk ott.
+A kód nyilvános, MIT licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz.

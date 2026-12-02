@@ -1,6 +1,6 @@
 Kick Chat Translator är en gratis chattöversättare för Kick. Läs chatten i vilken stream som helst på ditt eget språk och svara på kanalens språk, direkt i chatten.
 
-Tittar du på en turkisk, spansk, rysk eller arabisk stream och hänger inte med i chatten? Installera, öppna streamen, så visas varje meddelande med sin översättning precis under, i samma stund som det kommer in. Inget konto, ingen API-nyckel, inget att ställa in.
+Installera tillägget, öppna en stream, så visas översättningen av varje meddelande direkt under det så fort det kommer in. Du behöver inget konto och ingen API-nyckel.
 
 SÅ HÄR FUNGERAR DET
 
@@ -8,28 +8,24 @@ SÅ HÄR FUNGERAR DET
 2. Varje nytt meddelande får sin översättning under sig, på webbläsarens språk.
 3. Skriv ett svar på ditt eget språk. En förhandsvisning visar det på kanalens språk: tryck på Tab eller klicka på den och skicka sedan.
 
-Kanalens språk läses av från Kick själv, och båda språken kan ändras i inställningarna. Fungerar på livestreamar och VOD-repriser, låter 7TV-emotes vara som de är och pausar sig själv i bakgrundsflikar.
+Kanalens språk hämtar tillägget från Kick själv, och du kan ändra båda språken i inställningarna. Det fungerar på livestreamar och VOD-repriser, låter 7TV-emotes vara som de är och pausar i bakgrundsflikar.
 
-DET HÄR FÅR DU
+MOTORER OCH INSTÄLLNINGAR
 
-• 43 språk, inklusive höger till vänster (arabiska, hebreiska, persiska), med regionala varianter hållna isär (brasiliansk portugisiska, traditionell kinesiska).
-• Gratis direkt med Google Translate, utan nyckel och utan konto.
-• Bättre europeiska språk med din egen DeepL API-nyckel. DeepL får de senaste chattraderna som sammanhang, så formuleringarna passar samtalet.
-• Översättning på enheten i Chrome och Edge 138+ när din dator klarar det: offline, obegränsat, och chatten lämnar aldrig din dator.
-• Automatisk reserv: när en motor strular tar MyMemory eller Lingva över. Du väljer ordningen.
-• Fyra visningsstilar: under meddelandet, på samma rad, i liten kursiv stil efter det, eller bara när du håller muspekaren över. Hovringsläget översätter inget förrän du pekar på ett meddelande, vilket minskar användningen ungefär tio gånger i en snabb chatt.
-• Filter: hoppa över botar, tysta användare eller kanaler, dölj rader som innehåller ett ord du väljer (praktiskt mot !command-spam), eller översätt bara de språk du vill ha.
-• Emotes, omnämnanden, länkar och emoji-spam tas bort innan något skickas, så ingenting går åt till att översätta "kkkkkk".
-• Gör det till ditt: textstorlek, radavstånd, typsnitt, accentfärg, mörk eller ljus chatt, ett språk att läsa på som kommer ihåg varje kanal, kortkommandon.
-• Gränssnitt på samma 43 språk, även de som skrivs från höger till vänster, valt i en meny som visar varje flagga.
+43 språk, där arabiska, hebreiska och persiska visas från höger till vänster och regionala varianter som brasiliansk portugisiska och traditionell kinesiska hålls isär. Google Translate fungerar utan nyckel. Har du en DeepL API-nyckel hanterar DeepL europeiska språk bättre och får de senaste chattraderna som sammanhang, så att formuleringen passar samtalet. Chrome och Edge 138 och senare kan översätta på din dator när den klarar det: översättningen fungerar då offline och utan gräns, och chatten lämnar aldrig din dator. Om en motor fallerar tar MyMemory eller Lingva över, i den ordning du ställer in.
+
+Det finns fyra visningsstilar: under meddelandet, på samma rad, i liten kursiv stil efter det, eller bara när du håller muspekaren över. I hovringsläget översätts inget förrän du pekar på ett meddelande, vilket sparar många anrop i en snabb chatt.
+
+Filter hoppar över botar, tystar användare eller kanaler, döljer varje rad som innehåller ett ord du väljer (praktiskt mot !command-spam) eller begränsar översättningen till de språk du vill ha. Emotes, omnämnanden, länkar och emoji-spam tas bort innan något skickas, så ingenting går åt till att översätta "kkkkkk".
+
+Inställningarna omfattar dessutom textstorlek, radavstånd, typsnitt, accentfärg, mörk eller ljus chatt, ett läsespråk som kommer ihåg varje kanal och kortkommandon. Gränssnittet finns på samma 43 språk, valda i en meny som visar varje flagga.
 
 INTEGRITET
 
-Inget konto, ingen egen server och ingen analys, om du inte säger ja till en daglig anonym räkning av använda tjänster, fel och hastighet, aldrig dina meddelanden, namn eller kanaler. Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande och inget annat. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Kanalen du tittar på skickas aldrig, och med översättning på enheten lämnar ingenting din dator.
+Det finns inget konto och ingen server av mig. Analys är avstängd om du inte säger ja till en daglig anonym räkning av använda motorer, fel och hastighet, som aldrig innehåller dina meddelanden, namn eller kanaler. Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande och inget annat. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Kanalen du tittar på skickas aldrig, och med översättning på enheten lämnar ingenting din dator.
 
-Behörigheterna, med enkla ord: lagring för dina inställningar och översättningscachen; åtkomst till kick.com för att visa översättningar i chatten; åtkomst till de motorer den kan anropa (Google, DeepL, MyMemory och Lingva); en väckningstimer så att översättaren är redo medan du tittar; och rätten att ladda om sitt eget skript i Kick-flikar som redan är öppna när du installerar eller uppdaterar, så att de fortsätter översätta utan omladdning. Den läser också GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den förfrågan.
+Vad varje behörighet är till för: lagring för dina inställningar och översättningscachen; kick.com, för att visa översättningar i chatten; de motorer det kan anropa (Google, DeepL, MyMemory och Lingva); en väckningstimer, så att översättaren är redo medan du tittar; och att ladda om sitt eget skript i Kick-flikar som redan är öppna när du installerar eller uppdaterar, så att de fortsätter översätta utan omladdning. Tillägget läser också GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den förfrågan.
 
 GRATIS OCH ÖPPEN KÄLLKOD
 
-MIT-licens, varje kodrad är offentlig: github.com/Pkkls/kick-chat-translator
-Felrapporter och önskemål om språk är välkomna där, och vad som ändrats i varje version finns på releasesidan.
+Koden är öppen under MIT-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där; releasesidan listar vad som ändrats i varje version.

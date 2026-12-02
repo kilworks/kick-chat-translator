@@ -1,6 +1,6 @@
 Kick Chat Translator to darmowy tłumacz czatu na żywo dla Kick. Czytaj czat każdego streama w swoim języku i odpisuj w języku kanału, prosto w czacie.
 
-Oglądasz stream po turecku, hiszpańsku, rosyjsku albo arabsku i nie nadążasz za czatem? Zainstaluj, otwórz stream, a przy każdej wiadomości od razu pod nią pojawi się tłumaczenie. Bez konta, bez klucza API, bez konfiguracji.
+Zainstaluj rozszerzenie, otwórz stream, a tłumaczenie każdej wiadomości pojawi się tuż pod nią, gdy tylko wiadomość nadejdzie. Nie trzeba zakładać konta ani wklejać klucza API.
 
 JAK TO DZIAŁA
 
@@ -10,25 +10,22 @@ JAK TO DZIAŁA
 
 Język kanału jest odczytywany z samego Kick, a oba języki możesz zmienić w ustawieniach. Działa na streamach na żywo i na powtórkach VOD, zostawia emotki 7TV bez zmian i sam się wstrzymuje w kartach w tle.
 
-Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=NoGJeUrwy9o
+Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-CO DOSTAJESZ
+SILNIKI I USTAWIENIA
 
-• 43 języki, także pisane od prawej do lewej (arabski, hebrajski, perski), z osobno traktowanymi wariantami regionalnymi (portugalski brazylijski, chiński tradycyjny).
-• Za darmo od razu po instalacji dzięki Google Translate, bez klucza i bez konta.
-• Lepsze tłumaczenia języków europejskich z własnym kluczem API DeepL. DeepL dostaje ostatnie linijki czatu jako kontekst, więc sformułowania pasują do rozmowy.
-• Automatyczna rezerwa: gdy jeden silnik zawiedzie, przejmuje MyMemory albo Lingva. Kolejność ustalasz ty.
-• Cztery style wyświetlania: pod wiadomością, w tej samej linii, małą kursywą po niej albo tylko po najechaniu myszą. Tryb najechania nie tłumaczy niczego, dopóki nie wskażesz wiadomości, co na szybkim czacie zmniejsza zużycie mniej więcej dziesięciokrotnie.
-• Filtry: pomijanie botów, wyciszanie użytkowników lub kanałów, ukrywanie linijek ze słowem, które wybierzesz (przydatne przeciw spamowi z komendami typu !command), albo tłumaczenie tylko wybranych języków.
-• Emotki, wzmianki, linki i spam emoji są usuwane, zanim cokolwiek zostanie wysłane, więc nic nie jest wydawane na tłumaczenie „kkkkkk”.
-• Dopasuj do siebie: rozmiar tekstu, odstęp między wierszami, krój pisma, kolor akcentu, ciemny lub jasny czat, język czytania zapamiętany osobno dla każdego kanału, skróty klawiszowe.
-• Interfejs w tych samych 43 językach, także pisanych od prawej do lewej, wybierany z menu pokazującego każdą flagę.
+43 języki, w tym arabski, hebrajski i perski wyświetlane od prawej do lewej, a warianty regionalne, takie jak portugalski brazylijski i chiński tradycyjny, są traktowane osobno. Google Translate działa bez klucza. Jeśli masz klucz API DeepL, DeepL lepiej radzi sobie z językami europejskimi i dostaje ostatnie linijki czatu jako kontekst, żeby sformułowania pasowały do rozmowy. Gdy jeden silnik zawiedzie, przejmuje MyMemory albo Lingva, w kolejności, którą ustawisz.
+
+Dostępne są cztery style wyświetlania: pod wiadomością, w tej samej linii, małą kursywą po niej albo tylko po najechaniu myszą. W trybie najechania nic nie jest tłumaczone, dopóki nie wskażesz wiadomości, co na szybkim czacie oszczędza mnóstwo zapytań.
+
+Filtry pomijają boty, wyciszają użytkowników lub kanały, ukrywają każdą linijkę zawierającą wybrane przez ciebie słowo (przydatne przeciw spamowi komendami typu !command) albo ograniczają tłumaczenie do wybranych języków. Emotki, wzmianki, linki i spam emoji są usuwane, zanim cokolwiek zostanie wysłane, więc nic nie idzie na tłumaczenie „kkkkkk”.
+
+W ustawieniach znajdziesz też rozmiar tekstu, odstęp między wierszami, krój pisma, kolor akcentu, ciemny lub jasny czat, język czytania zapamiętany osobno dla każdego kanału i skróty klawiszowe. Interfejs jest w tych samych 43 językach, a język wybiera się z menu pokazującego każdą flagę.
 
 CO OPUSZCZA TWOJĄ PRZEGLĄDARKĘ
 
-Tekst czatu trafia tylko do silnika tłumaczącego, który wybierzesz. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości i nic więcej: ani kanał, ani autor. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej i to jest całość. Nie ma konta ani mojego serwera: rozszerzenie łączy się z Kick, z wybranym przez ciebie silnikiem i ze stroną wydań na GitHubie, żeby dać ci znać o nowszej wersji, a przy tym ostatnim zapytaniu nie wysyła niczego. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
+Tekst czatu trafia tylko do wybranego przez ciebie silnika. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości, bez kanału i bez nazwy autora. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej. Nie ma konta ani mojego serwera, a rozszerzenie łączy się tylko z Kick i z wybranym przez ciebie silnikiem. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
 
 ZA DARMO I Z OTWARTYM KODEM
 
-Licencja MIT, każda linijka kodu jest publiczna: github.com/kilworks/kick-chat-translator
-Zgłoszenia błędów i prośby o nowe języki są tam mile widziane.
+Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam.

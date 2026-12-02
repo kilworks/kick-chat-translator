@@ -1,6 +1,6 @@
 Kick Chat Translator ist ein kostenloser Chat-Übersetzer für Kick. Lies den Chat jedes Streams in deiner eigenen Sprache und antworte direkt im Chat in der Sprache des Kanals.
 
-Du schaust einen türkischen, spanischen, russischen oder arabischen Stream und kannst dem Chat nicht folgen? Installieren, Stream öffnen, und jede Nachricht zeigt ihre Übersetzung direkt darunter an, sobald sie eintrifft. Ohne Konto, ohne API-Schlüssel, ohne Einrichtung.
+Installiere die Erweiterung, öffne einen Stream, und die Übersetzung jeder Nachricht erscheint direkt darunter, sobald die Nachricht eintrifft. Du brauchst kein Konto und keinen API-Schlüssel.
 
 SO FUNKTIONIERT ES
 
@@ -8,27 +8,24 @@ SO FUNKTIONIERT ES
 2. Jede neue Nachricht bekommt ihre Übersetzung darunter, in der Sprache deines Browsers.
 3. Schreib eine Antwort in deiner Sprache. Eine Vorschau zeigt sie in der Sprache des Kanals: Drück Tab oder klick darauf, dann sende sie ab.
 
-Die Sprache des Kanals wird von Kick selbst übernommen, und beide Sprachen lassen sich in den Einstellungen ändern. Funktioniert bei Live-Streams und bei VOD-Wiederholungen, lässt 7TV-Emotes unverändert und pausiert sich selbst in Hintergrund-Tabs.
+Die Sprache des Kanals übernimmt die Erweiterung von Kick, und du kannst beide Sprachen in den Einstellungen ändern. Sie funktioniert bei Live-Streams und bei VOD-Wiederholungen, lässt 7TV-Emotes unverändert und pausiert sich in Hintergrund-Tabs.
 
-So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=NoGJeUrwy9o
+So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-DAS BEKOMMST DU
+ENGINES UND EINSTELLUNGEN
 
-• 43 Sprachen, auch Rechts-nach-links-Sprachen (Arabisch, Hebräisch, Persisch), mit getrennten regionalen Varianten (brasilianisches Portugiesisch, traditionelles Chinesisch).
-• Kostenlos direkt nach der Installation mit Google Translate, ohne Schlüssel und ohne Konto.
-• Bessere europäische Sprachen mit deinem eigenen DeepL-API-Schlüssel. DeepL bekommt die letzten Chatzeilen als Kontext, damit die Formulierung zum Gespräch passt.
-• Automatischer Ersatz: Fällt eine Engine aus, übernimmt MyMemory oder Lingva. Die Reihenfolge bestimmst du.
-• Vier Anzeigearten: unter der Nachricht, in derselben Zeile, kleiner und kursiv dahinter oder nur beim Darüberfahren. Im Hover-Modus wird nichts übersetzt, bis du auf eine Nachricht zeigst, was die Nutzung in einem schnellen Chat etwa um das Zehnfache senkt.
-• Filter: Bots überspringen, Nutzer oder Kanäle stumm schalten, Zeilen mit einem Wort deiner Wahl ausblenden (praktisch gegen !command-Spam) oder nur die gewünschten Sprachen übersetzen.
-• Emotes, Erwähnungen, Links und Emoji-Spam werden vor dem Senden entfernt, damit nichts für die Übersetzung von "kkkkkk" draufgeht.
-• Mach es zu deinem: Textgröße, Zeilenabstand, Schriftart, Akzentfarbe, dunkler oder heller Chat, eine pro Kanal gemerkte Lesesprache, Tastenkürzel.
-• Oberfläche in denselben 43 Sprachen, auch von rechts nach links, auswählbar in einem Menü, das jede Flagge zeigt.
+43 Sprachen, wobei Arabisch, Hebräisch und Persisch von rechts nach links dargestellt werden und regionale Varianten wie brasilianisches Portugiesisch und traditionelles Chinesisch getrennt bleiben. Google Translate funktioniert ohne Schlüssel. Wenn du einen DeepL-API-Schlüssel hast, kommt DeepL mit europäischen Sprachen besser zurecht und bekommt die letzten Chatzeilen als Kontext, damit die Formulierung zum Gespräch passt. Fällt eine Engine aus, übernimmt MyMemory oder Lingva, in der Reihenfolge, die du festlegst.
+
+Es gibt vier Anzeigearten: unter der Nachricht, in derselben Zeile, kleiner und kursiv dahinter oder nur beim Darüberfahren. Im Hover-Modus wird erst übersetzt, wenn du auf eine Nachricht zeigst, was in einem schnellen Chat viele Anfragen spart.
+
+Filter überspringen Bots, schalten Nutzer oder Kanäle stumm, blenden jede Zeile mit einem Wort deiner Wahl aus (praktisch gegen !command-Spam) oder beschränken die Übersetzung auf die gewünschten Sprachen. Emotes, Erwähnungen, Links und Emoji-Spam werden entfernt, bevor etwas gesendet wird, damit keine Anfrage für die Übersetzung von "kkkkkk" draufgeht.
+
+In den Einstellungen findest du außerdem Textgröße, Zeilenabstand, Schriftart, Akzentfarbe, dunklen oder hellen Chat, eine pro Kanal gemerkte Lesesprache und Tastenkürzel. Die Oberfläche gibt es in denselben 43 Sprachen, auswählbar über ein Menü, das jede Flagge zeigt.
 
 WAS DEINEN BROWSER VERLÄSST
 
-Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht und sonst nichts: nicht der Kanal, nicht wer geschrieben hat. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben, und das ist alles. Es gibt kein Konto und keinen Server von mir: Die Erweiterung spricht mit Kick, mit der Engine, die du gewählt hast, und mit der GitHub-Releases-Seite, um dir zu sagen, wenn es eine neuere Version gibt, wobei sie bei dieser letzten Anfrage nichts mitsendet. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
+Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir, und die Erweiterung spricht nur mit Kick und mit der Engine, die du gewählt hast. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
 KOSTENLOS UND OPEN SOURCE
 
-MIT-Lizenz, jede Codezeile ist öffentlich: github.com/kilworks/kick-chat-translator
-Fehlerberichte und Sprachwünsche sind dort willkommen.
+Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten.
