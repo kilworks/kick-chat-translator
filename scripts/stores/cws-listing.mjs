@@ -180,7 +180,9 @@ async function inspect(tab = 'edit') {
  */
 export const LANG_CODES = Object.fromEntries(Object.keys(LISTINGS).map((l) => [l, chromeCode(l)]));
 /** Source of the in-page test for one option's text. */
-const matcher = (lang) => `((t) => new RegExp('–\\\\s*${LANG_CODES[lang]}(?![A-Za-z0-9_-])').test(t))`;
+// Hebrew: the picker said iw until December 2026 and says he since (as Twitch's did from the start).
+const pickerCode = (lang) => (LANG_CODES[lang] === 'iw' ? '(?:he|iw)' : LANG_CODES[lang]);
+const matcher = (lang) => `((t) => new RegExp('\\u2013\\\\s*${pickerCode(lang)}(?![A-Za-z0-9_-])').test(t))`;
 
 /** Runs in the page: the description field, the language picker, the save button. */
 const LOCATE = `(() => {
