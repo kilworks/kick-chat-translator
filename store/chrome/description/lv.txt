@@ -1,6 +1,6 @@
 Kick Chat Translator ir bezmaksas čata tulkotājs reāllaikā platformai Kick. Lasi jebkuras straumes čatu savā valodā un atbildi kanāla valodā, tieši čatā.
 
-Skaties turku, spāņu, krievu vai arābu straumi un neizproti čatu? Instalē, atver straumi, un katra ziņa uzreiz zem sevis parāda savu tulkojumu, tiklīdz tā ienāk. Bez konta, bez API atslēgas, bez iestatīšanas.
+Instalē paplašinājumu, atver straumi, un katras ziņas tulkojums parādīsies tieši zem tās, tiklīdz ziņa ienāk. Konts nav jāveido, un API atslēga nav jāievada.
 
 KĀ TAS DARBOJAS
 
@@ -10,26 +10,22 @@ KĀ TAS DARBOJAS
 
 Kanāla valoda tiek nolasīta no paša Kick, un abas valodas var mainīt iestatījumos. Darbojas tiešraides straumēs un VOD ierakstos, atstāj 7TV emocijzīmes tādas, kādas tās ir, un fona cilnēs pats apstājas.
 
-KO TU SAŅEMI
+DZINĒJI UN IESTATĪJUMI
 
-• 43 valodas, arī rakstāmas no labās uz kreiso pusi (arābu, ivrits, persiešu), ar atsevišķi turētiem reģionālajiem variantiem (Brazīlijas portugāļu, tradicionālā ķīniešu).
-• Bez maksas uzreiz pēc instalēšanas ar Google Translate, bez atslēgas un bez konta.
-• Labākas Eiropas valodas ar savu DeepL API atslēgu. DeepL kā kontekstu saņem pēdējās čata rindas, tāpēc formulējumi iet kopā ar sarunu.
-• Tulkošana ierīcē pārlūkos Chrome un Edge 138+, ja tavs dators to atbalsta: bezsaistē, bez ierobežojuma, un čats nekad neatstāj tavu datoru.
-• Automātiska rezerve: kad viens dzinējs atsakās, pārņem MyMemory vai Lingva. Secību nosaki tu.
-• Četri attēlošanas stili: zem ziņas, tajā pašā rindā, aiz tās mazākā kursīvā vai tikai tad, kad virzi virsū peli. Peles režīms netulko neko, kamēr nenorādi uz ziņu, kas ātrā čatā samazina patēriņu apmēram desmit reizes.
-• Filtri: izlaist botus, apklusināt lietotājus vai kanālus, paslēpt rindas ar vārdu, ko izvēlies (noder pret !command surogātpastu), vai tulkot tikai tās valodas, kuras vēlies.
-• Emocijzīmes, pieminējumi, saites un emocijzīmju plūdi tiek izņemti, pirms kaut kas tiek nosūtīts, tāpēc nekas netiek tērēts, tulkojot „kkkkkk“.
-• Pielāgo pēc sevis: teksta izmērs, rindstarpas, burtveidols, akcenta krāsa, tumšs vai gaišs čats, lasīšanas valoda, kas atcerēta katram kanālam, īsinājumtaustiņi.
-• Saskarne tajās pašās 43 valodās, arī rakstāmajās no labās uz kreiso pusi, izvēlama no izvēlnes, kurā redzams katras valodas karogs.
+43 valodas, tostarp arābu, ivrits un persiešu, kas tiek rādītas no labās uz kreiso pusi; reģionālie varianti, piemēram, Brazīlijas portugāļu un tradicionālā ķīniešu valoda, tiek turēti atsevišķi. Google Translate darbojas bez atslēgas. Ja tev ir DeepL API atslēga, DeepL labāk tulko Eiropas valodas un kā kontekstu saņem pēdējās čata rindas, lai formulējumi atbilstu sarunai. Chrome un Edge no 138. versijas var tulkot tavā datorā, ja tas to atbalsta: tad tulkošana darbojas bezsaistē, bez ierobežojuma, un čats datoru neatstāj. Kad viens dzinējs atsakās, pārņem MyMemory vai Lingva tādā secībā, kādu iestatīsi.
+
+Ir četri attēlošanas stili: zem ziņas, tajā pašā rindā, aiz tās mazākā kursīvā vai tikai tad, kad virzi virsū peli. Peles režīmā netiek tulkots nekas, kamēr nenorādi uz ziņu, un ātrā čatā tas ietaupa daudz pieprasījumu.
+
+Filtri izlaiž botus, apklusina lietotājus vai kanālus, paslēpj katru rindu ar tavu izvēlēto vārdu (noder pret !command surogātpastu) vai ierobežo tulkošanu ar valodām, kuras vēlies. Emocijzīmes, pieminējumi, saites un emoji plūdi tiek izņemti, pirms kaut kas tiek nosūtīts, tāpēc nekas netiek tērēts, tulkojot „kkkkkk“.
+
+Iestatījumos vēl var mainīt teksta izmēru, rindstarpas, burtveidolu, akcenta krāsu, tumšu vai gaišu čatu, lasīšanas valodu, kas tiek atcerēta katram kanālam, un īsinājumtaustiņus. Saskarne ir tajās pašās 43 valodās, un valodu izvēlas izvēlnē, kurā redzams katras valodas karogs.
 
 PRIVĀTUMS
 
-Bez konta, bez mana servera un bez analītikas, ja vien nepiekrīti ikdienas anonīmai izmantoto dzinēju, kļūdu un ātruma uzskaitei, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies. Izmantojot Google, MyMemory vai Lingva, tas ir katras ziņas teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, netiek sūtīts nekad, un, tulkojot ierīcē, nekas neatstāj tavu datoru.
+Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēdz: tad reizi dienā tiek nosūtīta anonīma izmantoto dzinēju, kļūdu un ātruma uzskaite, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies. Izmantojot Google, MyMemory vai Lingva, tas ir katras ziņas teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, netiek sūtīts nekad, un, tulkojot ierīcē, nekas neatstāj tavu datoru.
 
-Atļaujas vienkāršos vārdos: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; piekļuve kick.com, lai čatā parādītu tulkojumus; piekļuve dzinējiem, ko tas var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; un tiesības instalēšanas vai atjaunināšanas laikā atkārtoti ielādēt savu skriptu jau atvērtajās Kick cilnēs, lai tās turpinātu tulkot bez atsvaidzināšanas. Tas arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
+Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; kick.com, lai čatā parādītu tulkojumus; dzinēji, ko paplašinājums var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; un sava skripta atkārtota ielāde Kick cilnēs, kas instalēšanas vai atjaunināšanas brīdī jau ir atvērtas, lai tās turpinātu tulkot bez atsvaidzināšanas. Paplašinājums arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
 
 BEZMAKSAS UN AR ATVĒRTO KODU
 
-MIT licence, katra koda rindiņa ir publiska: github.com/kilworks/kick-chat-translator
-Kļūdu ziņojumi un jaunu valodu pieprasījumi tur ir gaidīti, un to, kas mainījies katrā versijā, vari redzēt laidienu lapā.
+Kods ir publisks ar MIT licenci vietnē github.com/kilworks/kick-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā.
