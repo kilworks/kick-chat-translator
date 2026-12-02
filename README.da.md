@@ -19,7 +19,7 @@ Gratis, uden konto, intet at sætte op. 43 sprog, i chatten og i selve udvidelse
 
 <img src="screenshots/demo.gif" alt="Spanske chatbeskeder dukker op én ad gangen, hver med sin engelske oversættelse nedenunder; derefter skrives et engelsk svar, en spansk forhåndsvisning vises over chatfeltet, og Tab sætter den ind" width="360">
 
-[Se det i en rigtig chat](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Se det i en rigtig chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

@@ -19,7 +19,7 @@ Gratis, sin cuenta, nada que configurar. 43 idiomas, en el chat y en la propia e
 
 <img src="screenshots/demo.gif" alt="Mensajes de chat en español llegan uno a uno, cada uno con su traducción al inglés debajo; luego se escribe una respuesta en inglés, aparece una vista previa en español sobre la caja de chat y Tab la sustituye" width="360">
 
-[Mírala en un chat real](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Mírala en un chat real](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

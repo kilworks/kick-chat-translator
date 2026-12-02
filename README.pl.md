@@ -19,7 +19,7 @@ Za darmo, bez konta, bez konfiguracji. 43 języki, w czacie i w samym rozszerzen
 
 <img src="screenshots/demo.gif" alt="Hiszpańskie wiadomości z czatu wpadają jedna po drugiej, każda z angielskim tłumaczeniem pod spodem; potem ktoś pisze odpowiedź po angielsku, nad polem czatu pojawia się hiszpański podgląd, a Tab go wstawia" width="360">
 
-[Zobacz to na prawdziwym czacie](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Zobacz to na prawdziwym czacie](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

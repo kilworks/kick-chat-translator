@@ -19,7 +19,7 @@ Kostenlos, ohne Konto, nichts einzurichten. 43 Sprachen, im Chat und in der Erwe
 
 <img src="screenshots/demo.gif" alt="Spanische Chatnachrichten kommen nacheinander an, jede mit ihrer englischen Übersetzung darunter; dann wird eine englische Antwort getippt, über dem Chatfeld erscheint eine spanische Vorschau, und Tab setzt sie ein" width="360">
 
-[Im echten Chat ansehen](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Im echten Chat ansehen](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

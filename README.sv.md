@@ -19,7 +19,7 @@ Gratis, utan konto, inget att ställa in. 43 språk, i chatten och i själva til
 
 <img src="screenshots/demo.gif" alt="Spanska chattmeddelanden dyker upp ett i taget, vart och ett med sin engelska översättning under; sedan skrivs ett engelskt svar, en spansk förhandsvisning visas ovanför chattrutan och Tab byter in den" width="360">
 
-[Se det i en riktig chatt](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Se det i en riktig chatt](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

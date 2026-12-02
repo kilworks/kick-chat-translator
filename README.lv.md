@@ -19,7 +19,7 @@ Bez maksas, bez konta, nekas nav jāiestata. 43 valodas, gan čatā, gan pašā 
 
 <img src="screenshots/demo.gif" alt="Spāņu valodas čata ziņas ierodas pa vienai, katrai apakšā ir tulkojums angļu valodā; pēc tam tiek uzrakstīta atbilde angļu valodā, virs čata lodziņa parādās priekšskatījums spāņu valodā, un Tab to ieliek lodziņā" width="360">
 
-[Noskaties, kā tas strādā īstā čatā](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Noskaties, kā tas strādā īstā čatā](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

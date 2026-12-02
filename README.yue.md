@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="西班牙文聊天訊息一條接一條出現，每條下面都有英文翻譯；跟住打一條英文回覆，輸入框上面出現西班牙文預覽，㩒 Tab 就會換咗入去" width="360">
 
-[睇下佢喺真實聊天室點運作](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[睇下佢喺真實聊天室點運作](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

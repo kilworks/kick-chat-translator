@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="رسائل دردشة إسبانية تصل واحدة تلو الأخرى، وتحت كل منها ترجمتها الإنجليزية؛ ثم يُكتب رد بالإنجليزية فتظهر معاينة إسبانية فوق مربع الدردشة، ويستبدلها مفتاح Tab" width="360">
 
-[شاهدها تعمل في دردشة حقيقية](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[شاهدها تعمل في دردشة حقيقية](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

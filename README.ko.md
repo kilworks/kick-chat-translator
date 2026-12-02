@@ -19,7 +19,7 @@ Kick의 어떤 방송 채팅이든 자기 언어로 읽고, 채널의 언어로 
 
 <img src="screenshots/demo.gif" alt="스페인어 채팅 메시지가 하나씩 도착하고 각각 아래에 영어 번역이 붙습니다. 이어서 영어 답장을 입력하면 채팅창 위에 스페인어 미리보기가 나타나고 Tab으로 바꿔 넣습니다" width="360">
 
-[실제 채팅에서 작동하는 모습 보기](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[실제 채팅에서 작동하는 모습 보기](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

@@ -19,7 +19,7 @@ Miễn phí, không cần tài khoản, không phải cài đặt gì. 43 ngôn 
 
 <img src="screenshots/demo.gif" alt="Tin nhắn chat tiếng Tây Ban Nha lần lượt hiện ra, mỗi tin kèm bản dịch tiếng Anh ngay bên dưới; sau đó gõ một câu trả lời bằng tiếng Anh, bản xem trước tiếng Tây Ban Nha hiện phía trên ô chat, và nhấn Tab để thay vào" width="360">
 
-[Xem trên một khung chat thật](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Xem trên một khung chat thật](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

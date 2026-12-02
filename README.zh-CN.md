@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="西班牙语聊天消息逐条到达，每条下方都有英文译文；随后输入一条英文回复，聊天框上方出现西班牙语预览，按 Tab 即替换进去" width="360">
 
-[观看它在真实聊天中运行](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[观看它在真实聊天中运行](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

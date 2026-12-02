@@ -19,7 +19,7 @@ Grátis, sem conta, nada para configurar. 43 idiomas, no chat e na própria exte
 
 <img src="screenshots/demo.gif" alt="Mensagens de chat em espanhol chegam uma a uma, cada uma com a tradução em inglês logo abaixo; depois uma resposta em inglês é digitada, uma prévia em espanhol aparece acima da caixa de chat e o Tab a coloca no lugar" width="360">
 
-[Veja funcionando em um chat de verdade](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Veja funcionando em um chat de verdade](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

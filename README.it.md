@@ -19,7 +19,7 @@ Gratis, senza account, niente da configurare. 43 lingue, nella chat e nell'esten
 
 <img src="screenshots/demo.gif" alt="I messaggi della chat in spagnolo arrivano uno a uno, ciascuno con la traduzione in inglese sotto; poi si scrive una risposta in inglese, sopra la casella della chat compare un'anteprima in spagnolo e Tab la sostituisce" width="360">
 
-[Guardala su una chat vera](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Guardala su una chat vera](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

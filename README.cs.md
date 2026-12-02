@@ -19,7 +19,7 @@ Zdarma, bez účtu, nic se nenastavuje. 43 jazyků, v chatu i v samotném rozš�
 
 <img src="screenshots/demo.gif" alt="Španělské zprávy v chatu přicházejí jedna po druhé, každá s anglickým překladem pod sebou; pak se píše anglická odpověď, nad polem chatu se objeví španělský náhled a Tab ho vloží" width="360">
 
-[Podívejte se, jak běží ve skutečném chatu](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Podívejte se, jak běží ve skutečném chatu](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 
