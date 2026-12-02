@@ -19,7 +19,7 @@ Brezplačno, brez računa, nič ni treba nastavljati. 43 jezikov, v klepetu in v
 
 <img src="screenshots/demo.gif" alt="Španska sporočila v klepetu prihajajo eno za drugim, vsako z angleškim prevodom pod seboj; nato se vpiše odgovor v angleščini, nad poljem za klepet se pojavi španski predogled in Tab ga vstavi" width="360">
 
-[Oglejte si to v pravem klepetu](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Oglejte si to v pravem klepetu](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

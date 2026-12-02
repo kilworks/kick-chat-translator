@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="Μηνύματα chat στα ισπανικά φτάνουν ένα ένα, με τη μετάφρασή τους στα αγγλικά από κάτω· μετά πληκτρολογείται μια απάντηση στα αγγλικά, εμφανίζεται προεπισκόπηση στα ισπανικά πάνω από το πλαίσιο του chat και το Tab την εισάγει" width="360">
 
-[Δες το σε πραγματικό chat](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Δες το σε πραγματικό chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

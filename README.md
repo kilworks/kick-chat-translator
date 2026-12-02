@@ -20,7 +20,7 @@ Free, no account, nothing to set up. 43 languages, in the chat and in the extens
 
 <img src="screenshots/demo.gif" alt="Spanish chat messages arrive one by one, each with its English translation underneath; then an English reply is typed, a Spanish preview appears above the chat box, and Tab swaps it in" width="360">
 
-[Watch it on a real chat](https://www.youtube.com/watch?v=NoGJeUrwy9o) &nbsp;·&nbsp; Watching Twitch too? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) does the same there.
+[Watch it on a real chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY) &nbsp;·&nbsp; Watching Twitch too? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) does the same there.
 
 <details>
 <summary>Read this page in another language</summary>
