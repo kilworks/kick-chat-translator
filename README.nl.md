@@ -19,7 +19,7 @@ Gratis, zonder account, niets in te stellen. 43 talen, in de chat en in de exten
 
 <img src="screenshots/demo.gif" alt="Spaanse chatberichten komen één voor één binnen, elk met de Engelse vertaling eronder; daarna wordt een Engels antwoord getypt, verschijnt er een Spaanse voorvertoning boven het chatvak en wisselt Tab die in" width="360">
 
-[Bekijk het in een echte chat](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Bekijk het in een echte chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="پیام‌های اسپانیایی چت یکی‌یکی می‌رسند و زیر هر کدام ترجمه انگلیسی‌اش است؛ بعد یک جواب انگلیسی تایپ می‌شود، پیش‌نمایش اسپانیایی بالای کادر چت ظاهر می‌شود و Tab آن را جایگزین می‌کند" width="360">
 
-[روی یک چت واقعی ببینش](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[روی یک چت واقعی ببینش](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

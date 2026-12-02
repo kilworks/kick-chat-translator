@@ -19,7 +19,7 @@ Gratis, tanpa akun, tanpa setelan apa pun. 43 bahasa, di chat maupun di ekstensi
 
 <img src="screenshots/demo.gif" alt="Pesan chat berbahasa Spanyol masuk satu per satu, masing-masing dengan terjemahan bahasa Inggris di bawahnya; lalu sebuah balasan bahasa Inggris diketik, pratinjau bahasa Spanyol muncul di atas kolom chat, dan Tab menukarnya masuk" width="360">
 
-[Lihat di chat sungguhan](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Lihat di chat sungguhan](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

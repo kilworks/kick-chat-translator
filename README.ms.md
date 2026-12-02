@@ -19,7 +19,7 @@ Percuma, tanpa akaun, tiada apa-apa untuk disediakan. 43 bahasa, dalam sembang d
 
 <img src="screenshots/demo.gif" alt="Mesej sembang bahasa Sepanyol tiba satu demi satu, setiap satu dengan terjemahan bahasa Inggerisnya di bawah; kemudian satu balasan bahasa Inggeris ditaip, pratonton bahasa Sepanyol muncul di atas kotak sembang, dan Tab menukarkannya masuk" width="360">
 
-[Tonton pada sembang sebenar](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Tonton pada sembang sebenar](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

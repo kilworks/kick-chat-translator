@@ -19,7 +19,7 @@ Nemokama, be paskyros, nieko nereikia nustatinėti. 43 kalbos, ir pokalbyje, ir 
 
 <img src="screenshots/demo.gif" alt="Ispaniškos pokalbio žinutės atkeliauja po vieną, po kiekviena matosi vertimas į anglų kalbą; tada parašomas atsakymas angliškai, virš pokalbio laukelio atsiranda peržiūra ispaniškai, o Tab ją įterpia" width="360">
 
-[Pažiūrėk tai tikrame pokalbyje](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Pažiūrėk tai tikrame pokalbyje](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

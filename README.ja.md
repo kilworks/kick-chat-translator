@@ -19,7 +19,7 @@ Kick のどの配信のチャットも自分の言語で読み、チャンネル
 
 <img src="screenshots/demo.gif" alt="スペイン語のチャットが一件ずつ届き、それぞれの下に英語の訳が付く。続いて英語の返信を入力すると、チャット欄の上にスペイン語のプレビューが現れ、Tab で置き換わる" width="360">
 
-[実際のチャットで動いている様子を見る](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[実際のチャットで動いている様子を見る](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

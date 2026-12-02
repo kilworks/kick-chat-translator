@@ -19,7 +19,7 @@
 
 <img src="screenshots/demo.gif" alt="הודעות צ'אט בספרדית מגיעות אחת אחרי השנייה, ומתחת לכל אחת התרגום שלה לאנגלית. אחר כך נכתבת תגובה באנגלית, מעל תיבת הצ'אט מופיעה תצוגה מקדימה בספרדית, ו-Tab מחליף אותה" width="360">
 
-[צפה בה בצ'אט אמיתי](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[צפה בה בצ'אט אמיתי](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 
