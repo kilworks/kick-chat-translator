@@ -1,6 +1,6 @@
 Kick Chat Translator on tasuta chati tõlkija Kickile. Loe mis tahes voo chatti oma keeles ja vasta kanali keeles, otse chatis.
 
-Vaatad türgi, hispaania, vene või araabia keeles voogu ja chatist ei saa aru? Paigalda, ava voog ning iga sõnumi tõlge ilmub kohe selle alla, niipea kui sõnum saabub. Ei mingit kontot, ei API võtit, pole midagi seadistada.
+Paigalda laiendus, ava voog, ja iga sõnumi tõlge ilmub kohe selle alla, niipea kui sõnum saabub. Kontot ei pea looma ega API võtit sisestama.
 
 NII SEE TÖÖTAB
 
@@ -8,28 +8,24 @@ NII SEE TÖÖTAB
 2. Iga uus sõnum saab oma tõlke alla, sinu brauseri keeles.
 3. Kirjuta vastus oma keeles. Eelvaade näitab seda kanali keeles: vajuta Tab või klõpsa sellel ja saada siis ära.
 
-Kanali keel loetakse otse Kickist ning mõlemat keelt saab seadetes muuta. Töötab otse-eetris ja VOD-i kordustel, jätab 7TV emote'id puutumata ning peatab end taustalehtedel.
+Kanali keele võtab laiendus otse Kickist ning mõlemat keelt saab seadetes muuta. See töötab otse-eetris ja VOD-i kordustel, jätab 7TV emote'id puutumata ning peatab end taustalehtedel.
 
-MIDA SA SAAD
+MOOTORID JA SEADED
 
-• 43 keelt, sealhulgas paremalt vasakule kirjutatavad (araabia, heebrea, pärsia), regionaalsed variandid hoitakse lahus (Brasiilia portugali, traditsiooniline hiina).
-• Kohe tasuta Google Translate'iga, ilma võtme ja kontota.
-• Paremad Euroopa keeled sinu enda DeepL API võtmega. DeepL saab viimased chati read kontekstiks, et sõnastus sobiks vestlusega.
-• Seadmesisene tõlge Chrome'is ja Edge'is 138+, kui sinu arvuti seda toetab: võrguühenduseta, piiranguteta ning chat ei lahku sinu arvutist.
-• Automaatne varuvariant: kui üks mootor kukub läbi, võtab üle MyMemory või Lingva. Järjekorra valid sina.
-• Neli kuvastiili: sõnumi all, samal real, väikeses kursiivis selle järel või ainult siis, kui hiirega peale lähed. Hover-režiim ei tõlgi midagi enne, kui sõnumile osutad, mis vähendab kasutust kiires chatis umbes kümme korda.
-• Filtrid: jäta botid vahele, vaigista kasutajaid või kanaleid, peida read, mis sisaldavad sinu valitud sõna (kasulik !command-rämpsu vastu), või tõlgi ainult soovitud keeli.
-• Emote'id, mainimised, lingid ja emoji-rämps eemaldatakse enne mis tahes saatmist, nii et "kkkkkk" tõlkimiseks ei kulu midagi.
-• Tee see enda moodi: teksti suurus, reavahe, kirjatüüp, rõhuvärv, tume või hele chat, kanalipõhiselt meelde jääv lugemiskeel, kiirklahvid.
-• Liides samades 43 keeles, sealhulgas paremalt vasakule kirjutatavates, valitav menüüst, mis näitab iga keele lippu.
+43 keelt, millest araabia, heebrea ja pärsia kuvatakse paremalt vasakule ning regionaalsed variandid, näiteks Brasiilia portugali ja traditsiooniline hiina, hoitakse lahus. Google Translate töötab ilma võtmeta. Kui sul on DeepL API võti, saab DeepL Euroopa keeltega paremini hakkama ja saab viimased chati read kontekstiks, et sõnastus sobiks vestlusega. Chrome ja Edge 138 ning uuemad oskavad tõlkida sinu arvutis, kui see seda toetab: tõlge töötab siis võrguühenduseta ja piiranguteta ning chat ei lahku sinu arvutist. Kui üks mootor kukub läbi, võtab selle koha üle MyMemory või Lingva, sinu määratud järjekorras.
+
+Kuvastiile on neli: sõnumi all, samal real, väikeses kursiivis selle järel või ainult siis, kui hiirega peale lähed. Hover-režiimis ei tõlgita midagi enne, kui sõnumile osutad, mis säästab kiires chatis palju päringuid.
+
+Filtrid jätavad botid vahele, vaigistavad kasutajaid või kanaleid, peidavad iga rea, milles on sinu valitud sõna (kasulik !command-rämpsu vastu), või piiravad tõlke soovitud keeltega. Emote'id, mainimised, lingid ja emoji-rämps eemaldatakse enne mis tahes saatmist, nii et "kkkkkk" tõlkimiseks ei kulu midagi.
+
+Seadetes saab lisaks muuta teksti suurust, reavahet, kirjatüüpi, rõhuvärvi, tumedat või heledat chati, kanalipõhiselt meelde jäävat lugemiskeelt ja kiirklahve. Liides on samades 43 keeles ning keele valid menüüst, mis näitab iga lippu.
 
 PRIVAATSUS
 
-Ei mingit kontot, ei oma serverit ega analüütikat, kui sa just ei nõustu igapäevase anonüümse loendusega kasutatud teenuste, vigade ja kiiruse kohta, mitte kunagi sinu sõnumid, nimed ega kanalid. Chati tekst läheb ainult sinu valitud tõlkemootorile. Google'i, MyMemory või Lingva puhul on see iga sõnumi tekst ja mitte midagi muud. DeepL-i puhul lähevad kaasa viimased chati read kontekstina koos kirjutajate nimedega, et tõlge sobiks vestlusega. Kanalit, mida vaatad, ei saadeta kunagi ning seadmesisese tõlke puhul ei lahku sinu arvutist midagi.
+Kontot ei ole ja minu serverit ei ole. Analüütika püsib väljas, kui sa just ei nõustu igapäevase anonüümse loendusega kasutatud mootorite, vigade ja kiiruse kohta, mis ei sisalda kunagi sinu sõnumeid, nimesid ega kanaleid. Chati tekst läheb ainult sinu valitud tõlkemootorile. Google'i, MyMemory või Lingva puhul on see iga sõnumi tekst ja mitte midagi muud. DeepL-i puhul lähevad kaasa viimased chati read kontekstina koos kirjutajate nimedega, et tõlge sobiks vestlusega. Kanalit, mida vaatad, ei saadeta kunagi ning seadmesisese tõlke puhul ei lahku sinu arvutist midagi.
 
-Load lihtsate sõnadega: salvestusruum sinu seadetele ja tõlkevahemälule; juurdepääs kick.com-ile, et näidata tõlkeid chatis; juurdepääs mootoritele, mida see võib kutsuda (Google, DeepL, MyMemory ja Lingva); ärkamistaimer, et tõlkija püsiks valmis, kui vaatad; ning õigus laadida oma skript uuesti juba avatud Kicki lehtedele paigaldamisel või uuendamisel, et need tõlgiksid edasi ilma lehte värskendamata. Samuti loeb see GitHubi väljalaskelehte, et anda teada uuema versiooni olemasolust, saatmata selle päringuga midagi kaasa.
+Milleks iga luba on: salvestusruum sinu seadetele ja tõlkevahemälule; kick.com, et näidata tõlkeid chatis; mootorid, mida laiendus võib kutsuda (Google, DeepL, MyMemory ja Lingva); ärkamistaimer, et tõlkija püsiks valmis, kui vaatad; ning oma skripti uuesti laadimine juba avatud Kicki lehtedele paigaldamisel või uuendamisel, et need tõlgiksid edasi ilma lehte värskendamata. Laiendus loeb ka GitHubi väljalaskelehte, et anda teada uuema versiooni olemasolust, saatmata selle päringuga midagi kaasa.
 
 TASUTA JA AVATUD LÄHTEKOODIGA
 
-MIT-litsents, iga koodirida on avalik: github.com/Pkkls/kick-chat-translator
-Veateated ja keelesoovid on seal teretulnud ning iga versiooni muudatused leiad väljalaskelehelt.
+Kood on avalik MIT-litsentsi all aadressil github.com/kilworks/kick-chat-translator. Seal saad teatada vigadest või paluda keelt; väljalaskelehel on kirjas, mis igas versioonis muutus.

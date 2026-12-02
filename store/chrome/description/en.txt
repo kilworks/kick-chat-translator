@@ -1,35 +1,31 @@
 Kick Chat Translator is a free live chat translator for Kick. Read any stream's chat in your own language, and reply in the channel's language, right inside the chat.
 
-Watching a Turkish, Spanish, Russian or Arabic stream and can't follow the chat? Install, open the stream, and every message shows its translation right under it as it arrives. No account, no API key, nothing to set up.
+Install it, open a stream, and the translation of each message shows up right under it as the message arrives. There is no account to create and no API key to paste.
 
 HOW IT WORKS
 
-1. Open any Kick stream. A green bar at the top of the chat shows the translator is on.
+1. Open a Kick stream. A green bar at the top of the chat means the translator is on.
 2. Each new message gets its translation underneath, in your browser's language.
-3. Type a reply in your own language. A preview shows it in the channel's language: press Tab or click it, then send.
+3. Type a reply in your own language. A preview shows it in the channel's language: press Tab or click the preview, then send.
 
-The channel's language is read from Kick itself, and both languages can be changed in settings. Works on live streams and on VOD replays, keeps 7TV emotes as they are, and pauses itself in background tabs.
+The channel's language comes from Kick itself, and you can change both languages in the settings. It works on live streams and on VOD replays, keeps 7TV emotes as they are, and pauses in background tabs.
 
-WHAT YOU GET
+ENGINES AND SETTINGS
 
-• 43 languages, right to left included (Arabic, Hebrew, Persian), with regional variants kept apart (Brazilian Portuguese, Traditional Chinese).
-• Free out of the box with Google Translate, no key and no account.
-• Better European languages with your own DeepL API key. DeepL gets the recent chat lines as context, so the wording fits the conversation.
-• On-device translation in Chrome and Edge 138+ when your computer supports it: offline, unlimited, and the chat never leaves your machine.
-• Automatic fallback: when one engine fails, MyMemory or Lingva takes over. You choose the order.
-• Four display styles: under the message, on the same line, in small italics after it, or only when you hover. Hover mode translates nothing until you point at a message, which cuts usage about ten times on a fast chat.
-• Filters: skip bots, mute users or channels, hide lines that contain a word you choose (handy against !command spam), or translate only the languages you want.
-• Emotes, mentions, links and emoji spam are stripped before anything is sent, so nothing is spent translating "kkkkkk".
-• Make it yours: text size, line spacing, typeface, accent colour, dark or light chat, a reading language remembered per channel, keyboard shortcuts.
-• Interface in the same 43 languages, right to left included, picked from a menu that shows each flag.
+43 languages, with Arabic, Hebrew and Persian shown right to left, and regional variants kept apart, such as Brazilian Portuguese and Traditional Chinese. Google Translate works with no key. If you have a DeepL API key, DeepL handles European languages better, and it gets the last few chat lines as context so the wording fits the conversation. Chrome and Edge 138 and later can translate on your computer when it supports it: the translation then works offline, without a limit, and the chat never leaves your machine. If one engine fails, MyMemory or Lingva takes over, in the order you set.
+
+There are four display styles: under the message, on the same line, in small italics after it, or only when you hover. In hover mode nothing is translated until you point at a message, which saves a lot of requests on a fast chat.
+
+Filters skip bots, mute users or channels, hide any line that contains a word you choose (useful against !command spam), or limit translation to the languages you want. Emotes, mentions, links and emoji spam are taken out before anything is sent, so nothing is spent translating "kkkkkk".
+
+The settings also cover text size, line spacing, typeface, accent colour, dark or light chat, a reading language remembered per channel, and keyboard shortcuts. The interface comes in the same 43 languages, picked from a menu that shows each flag.
 
 PRIVACY
 
-No account, no server of mine, and no analytics unless you opt in to a daily anonymous count of engines used, errors and speed, never your messages, names or channels. Chat text goes only to the translation engine you picked. With Google, MyMemory or Lingva, that is the text of each message and nothing else. With DeepL, the last few chat lines go along as context, with the names of whoever wrote them, so the translation fits the conversation. The channel you watch is never sent, and with on-device translation nothing leaves your computer.
+There is no account and no server of mine. Analytics stay off unless you opt in to a daily anonymous count of engines used, errors and speed, which never includes your messages, names or channels. Chat text goes only to the translation engine you picked. With Google, MyMemory or Lingva, that is the text of each message and nothing else. With DeepL, the last few chat lines go along as context, with the names of whoever wrote them, so the translation fits the conversation. The channel you watch is never sent, and with on-device translation nothing leaves your computer.
 
-The permissions, in plain words: storage for your settings and its translation cache; access to kick.com to show translations in the chat; access to the engines it can call (Google, DeepL, MyMemory and Lingva); a wake-up timer so the translator stays ready while you watch; and the right to reload its own script into Kick tabs already open when you install or update it, so they keep translating without a refresh. It also reads the GitHub releases page to tell you when a newer version exists, sending nothing with that request.
+What each permission is for: storage, for your settings and the translation cache; kick.com, to show translations in the chat; the engines it can call (Google, DeepL, MyMemory and Lingva); a wake-up timer, so the translator stays ready while you watch; and reloading its own script into Kick tabs that are already open when you install or update it, so they keep translating without a refresh. It also reads the GitHub releases page to tell you when a newer version exists, and sends nothing with that request.
 
 FREE AND OPEN SOURCE
 
-MIT licence, every line of code public: github.com/Pkkls/kick-chat-translator
-Bug reports and language requests are welcome there, and what changed in each version is on the releases page.
+The code is public under the MIT licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there; the releases page lists what changed in each version.

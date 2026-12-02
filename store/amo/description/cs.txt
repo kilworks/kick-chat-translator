@@ -1,6 +1,6 @@
 Kick Chat Translator je bezplatný překladač chatu pro Kick v reálném čase. Čtěte chat jakéhokoli streamu ve svém jazyce a odpovídejte v jazyce kanálu, přímo v chatu.
 
-Díváte se na turecký, španělský, ruský nebo arabský stream a nestíháte chat sledovat? Nainstalujte, otevřete stream a každá zpráva ukáže svůj překlad přímo pod sebou, jakmile dorazí. Žádný účet, žádný API klíč, nic k nastavování.
+Nainstalujte rozšíření, otevřete stream a překlad každé zprávy se objeví přímo pod ní, jakmile zpráva dorazí. Nemusíte zakládat účet ani vkládat API klíč.
 
 JAK TO FUNGUJE
 
@@ -10,25 +10,22 @@ JAK TO FUNGUJE
 
 Jazyk kanálu se načítá přímo z Kicku a oba jazyky lze změnit v nastavení. Funguje na živých vysíláních i na záznamech VOD, nechává emotikony 7TV tak, jak jsou, a v kartách na pozadí se samo pozastaví.
 
-Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=NoGJeUrwy9o
+Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-CO ZÍSKÁTE
+ENGINY A NASTAVENÍ
 
-• 43 jazyků včetně písma zprava doleva (arabština, hebrejština, perština), s odděleně vedenými regionálními variantami (brazilská portugalština, tradiční čínština).
-• Zdarma hned po instalaci s Google Translate, bez klíče a bez účtu.
-• Lepší evropské jazyky s vlastním API klíčem DeepL. DeepL dostává poslední řádky chatu jako kontext, takže formulace sedí do konverzace.
-• Automatická záloha: když jeden engine selže, převezme to MyMemory nebo Lingva. Pořadí určujete vy.
-• Čtyři styly zobrazení: pod zprávou, na stejném řádku, za ní menší kurzívou, nebo jen při najetí myší. Režim najetí myší nepřekládá nic, dokud na zprávu neukážete, což v rychlém chatu sníží spotřebu zhruba desetkrát.
-• Filtry: přeskočit boty, ztlumit uživatele nebo kanály, skrýt řádky se slovem podle vaší volby (hodí se proti spamu příkazů typu !command), nebo překládat jen jazyky, které chcete.
-• Emotikony, zmínky, odkazy a záplavy emoji se odstraní dřív, než se cokoli odešle, takže se nic nespotřebuje na překlad „kkkkkk“.
-• Přizpůsobte si ho: velikost textu, řádkování, písmo, barva zvýraznění, tmavý nebo světlý chat, jazyk čtení zapamatovaný pro každý kanál, klávesové zkratky.
-• Rozhraní ve stejných 43 jazycích včetně těch psaných zprava doleva, vybírané z nabídky, která ukazuje každou vlajku.
+43 jazyků, z toho arabština, hebrejština a perština se zobrazují zprava doleva a regionální varianty, například brazilská portugalština a tradiční čínština, se vedou zvlášť. Google Translate funguje bez klíče. Pokud máte API klíč DeepL, DeepL si s evropskými jazyky poradí lépe a jako kontext dostane posledních několik řádků chatu, aby formulace seděly do konverzace. Když jeden engine selže, převezme to MyMemory nebo Lingva, v pořadí, které nastavíte.
+
+Překlad lze zobrazit čtyřmi způsoby: pod zprávou, na stejném řádku, za ní menší kurzívou nebo jen při najetí myší. V režimu najetí myší se nepřekládá nic, dokud na zprávu neukážete, což v rychlém chatu ušetří spoustu požadavků.
+
+Filtry přeskočí boty, ztlumí uživatele nebo kanály, skryjí každý řádek obsahující slovo podle vaší volby (hodí se proti spamu příkazů typu !command) nebo omezí překlad na vybrané jazyky. Emotikony, zmínky, odkazy a záplavy emoji se odstraní dřív, než se cokoli odešle, takže se nic neutratí za překlad „kkkkkk“.
+
+V nastavení najdete také velikost textu, řádkování, písmo, barvu zvýraznění, tmavý nebo světlý chat, jazyk čtení zapamatovaný pro každý kanál a klávesové zkratky. Rozhraní je ve stejných 43 jazycích a vybírá se z nabídky, která ukazuje každou vlajku.
 
 CO OPOUŠTÍ VÁŠ PROHLÍŽEČ
 
-Text z chatu jde jen do překladového enginu, který jste zvolili. U Googlu, MyMemory nebo Lingvy je to text každé zprávy a nic jiného: ne kanál, ne kdo co napsal. U DeepL jde jako kontext i několik posledních řádků chatu se jmény těch, kdo je napsali, aby překlad seděl do konverzace. Právě to znamená řádek „obsah webu“ v oprávněních výše, a nic víc. Žádný účet a žádný můj server: rozšíření komunikuje s Kickem, s enginem, který jste zvolili, a se stránkou vydání na GitHubu, aby vám oznámilo novější verzi, přičemž s tímto posledním požadavkem neposílá nic. Pokud zaškrtnete volitelnou položku "technická data a data o interakcích", posílá navíc do Google Analytics denní anonymní počet použitých enginů, chyb a rychlosti, nikdy vaše zprávy, jména ani kanály.
+Text z chatu jde jen do překladového enginu, který jste zvolili. U Googlu, MyMemory nebo Lingvy je to text každé zprávy, bez kanálu a bez jména autora. U DeepL jde jako kontext i několik posledních řádků chatu se jmény těch, kdo je napsali, aby překlad seděl do konverzace. Právě to znamená řádek „obsah webu“ v oprávněních výše. Neexistuje žádný účet ani můj server a rozšíření komunikuje jen s Kickem a s enginem, který jste zvolili. Pokud zaškrtnete volitelnou položku "technická data a data o interakcích", posílá navíc do Google Analytics denní anonymní počet použitých enginů, chyb a rychlosti, nikdy vaše zprávy, jména ani kanály.
 
 ZDARMA A S OTEVŘENÝM KÓDEM
 
-Licence MIT, každý řádek kódu je veřejný: github.com/kilworks/kick-chat-translator
-Hlášení chyb a žádosti o nové jazyky tam uvítáme.
+Kód je veřejný pod licencí MIT na github.com/kilworks/kick-chat-translator. Chyby a žádosti o nové jazyky hlaste tam.

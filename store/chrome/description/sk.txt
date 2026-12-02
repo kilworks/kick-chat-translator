@@ -1,6 +1,6 @@
 Kick Chat Translator je bezplatný prekladač chatu naživo pre Kick. Čítajte chat akéhokoľvek streamu vo svojom jazyku a odpovedajte v jazyku kanála, priamo v chate.
 
-Pozeráte turecký, španielsky, ruský alebo arabský stream a chat vám uniká? Nainštalujte, otvorte stream a každá správa ukáže svoj preklad hneď pod sebou, len čo príde. Žiadny účet, žiadny API kľúč, nič na nastavovanie.
+Nainštalujte rozšírenie, otvorte stream a preklad každej správy sa objaví hneď pod ňou, len čo správa príde. Netreba zakladať účet ani vkladať API kľúč.
 
 AKO TO FUNGUJE
 
@@ -10,26 +10,22 @@ AKO TO FUNGUJE
 
 Jazyk kanála sa načítava priamo z Kicku a oba jazyky sa dajú zmeniť v nastaveniach. Funguje na živých vysielaniach aj na záznamoch VOD, emotikony 7TV nechá tak, ako sú, a na kartách na pozadí sa sám pozastaví.
 
-ČO ZÍSKATE
+ENGINY A NASTAVENIA
 
-• 43 jazykov vrátane písma sprava doľava (arabčina, hebrejčina, perzština), s oddelene vedenými regionálnymi variantmi (brazílska portugalčina, tradičná čínština).
-• Zadarmo hneď po inštalácii s Google Translate, bez kľúča a bez účtu.
-• Lepšie európske jazyky s vlastným API kľúčom DeepL. DeepL dostáva posledné riadky chatu ako kontext, takže formulácie zapadnú do konverzácie.
-• Preklad priamo v zariadení v Chrome a Edge 138+, ak to váš počítač podporuje: offline, bez limitu a chat nikdy neopustí váš počítač.
-• Automatická záloha: keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva. Poradie určujete vy.
-• Štyri štýly zobrazenia: pod správou, na tom istom riadku, za ňou menšou kurzívou, alebo len po nabehnutí myšou. Režim nabehnutia myšou nepreloží nič, kým na správu neukážete, čo v rýchlom chate zníži spotrebu zhruba desaťkrát.
-• Filtre: preskočiť botov, stíšiť používateľov alebo kanály, skryť riadky so slovom podľa vášho výberu (hodí sa proti spamu príkazov typu !command), alebo prekladať len jazyky, ktoré chcete.
-• Emotikony, zmienky, odkazy a záplavy emoji sa odstránia skôr, než sa čokoľvek odošle, takže sa nič nespotrebuje na preklad „kkkkkk“.
-• Prispôsobte si ho: veľkosť textu, riadkovanie, písmo, farba zvýraznenia, tmavý alebo svetlý chat, jazyk čítania zapamätaný pre každý kanál, klávesové skratky.
-• Rozhranie v rovnakých 43 jazykoch vrátane tých písaných sprava doľava, vyberané z ponuky, ktorá zobrazuje každú vlajku.
+43 jazykov, z toho arabčina, hebrejčina a perzština sa zobrazujú sprava doľava a regionálne varianty, napríklad brazílska portugalčina a tradičná čínština, sa vedú osobitne. Google Translate funguje bez kľúča. Ak máte API kľúč DeepL, DeepL si s európskymi jazykmi poradí lepšie a ako kontext dostane posledných niekoľko riadkov chatu, aby formulácie zapadli do konverzácie. Chrome a Edge od verzie 138 vedia prekladať priamo vo vašom počítači, ak to podporuje: preklad potom funguje offline, bez limitu a chat počítač neopustí. Keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva, v poradí, ktoré nastavíte.
+
+Preklad sa dá zobraziť štyrmi spôsobmi: pod správou, na tom istom riadku, za ňou menšou kurzívou alebo len po nabehnutí myšou. V režime nabehnutia myšou sa nepreloží nič, kým na správu neukážete, čo v rýchlom chate ušetrí veľa požiadaviek.
+
+Filtre preskočia botov, stíšia používateľov alebo kanály, skryjú každý riadok obsahujúci slovo podľa vášho výberu (hodí sa proti spamu príkazov typu !command) alebo obmedzia preklad na vybrané jazyky. Emotikony, zmienky, odkazy a záplavy emoji sa odstránia skôr, než sa čokoľvek odošle, takže sa nič nespotrebuje na preklad „kkkkkk“.
+
+V nastaveniach nájdete aj veľkosť textu, riadkovanie, písmo, farbu zvýraznenia, tmavý alebo svetlý chat, jazyk čítania zapamätaný pre každý kanál a klávesové skratky. Rozhranie je v rovnakých 43 jazykoch a vyberá sa z ponuky, ktorá zobrazuje každú vlajku.
 
 SÚKROMIE
 
-Žiadny účet, žiadny môj server a žiadna analytika, pokiaľ nesúhlasíš s denným anonymným počtom použitých služieb, chýb a rýchlosti, nikdy tvoje správy, mená ani kanály. Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy a nič iné. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Kanál, ktorý sledujete, sa nikdy neposiela, a pri preklade v zariadení nič neopustí váš počítač.
+Neexistuje žiadny účet ani môj server. Analytika je vypnutá, kým ju sami nezapnete: potom raz denne odošle anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály. Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy a nič iné. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Kanál, ktorý sledujete, sa nikdy neposiela, a pri preklade v zariadení nič neopustí váš počítač.
 
-Povolenia jednoducho povedané: úložisko pre vaše nastavenia a vyrovnávaciu pamäť prekladov; prístup ku kick.com, aby sa preklady zobrazili v chate; prístup k enginom, ktoré môže volať (Google, DeepL, MyMemory a Lingva); časovač, aby prekladač zostal pripravený, kým pozeráte; a právo znova načítať vlastný skript do už otvorených kariet Kick pri inštalácii alebo aktualizácii, aby ďalej prekladali bez obnovenia stránky. Číta aj stránku vydaní na GitHub, aby vám oznámilo novšiu verziu, a s touto požiadavkou nič neposiela.
+Na čo slúži každé povolenie: úložisko pre vaše nastavenia a vyrovnávaciu pamäť prekladov; kick.com, aby sa preklady zobrazili v chate; enginy, ktoré môže volať (Google, DeepL, MyMemory a Lingva); časovač, aby prekladač zostal pripravený, kým pozeráte; a opätovné načítanie vlastného skriptu do kariet Kick, ktoré sú pri inštalácii alebo aktualizácii už otvorené, aby ďalej prekladali bez obnovenia stránky. Číta aj stránku vydaní na GitHub, aby vám oznámilo novšiu verziu, a s touto požiadavkou nič neposiela.
 
 ZADARMO A S OTVORENÝM KÓDOM
 
-Licencia MIT, každý riadok kódu je verejný: github.com/Pkkls/kick-chat-translator
-Hlásenia chýb a žiadosti o nové jazyky tam radi privítame a čo sa v ktorej verzii zmenilo, nájdete na stránke vydaní.
+Kód je verejný pod licenciou MIT na github.com/kilworks/kick-chat-translator. Chyby a žiadosti o nové jazyky hláste tam; stránka vydaní uvádza, čo sa v ktorej verzii zmenilo.

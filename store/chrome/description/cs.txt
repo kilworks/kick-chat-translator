@@ -1,6 +1,6 @@
 Kick Chat Translator je bezplatný překladač chatu pro Kick v reálném čase. Čtěte chat jakéhokoli streamu ve svém jazyce a odpovídejte v jazyce kanálu, přímo v chatu.
 
-Díváte se na turecký, španělský, ruský nebo arabský stream a nestíháte chat sledovat? Nainstalujte, otevřete stream a každá zpráva ukáže svůj překlad přímo pod sebou, jakmile dorazí. Žádný účet, žádný API klíč, nic k nastavování.
+Nainstalujte rozšíření, otevřete stream a překlad každé zprávy se objeví přímo pod ní, jakmile zpráva dorazí. Nemusíte zakládat účet ani vkládat API klíč.
 
 JAK TO FUNGUJE
 
@@ -10,26 +10,22 @@ JAK TO FUNGUJE
 
 Jazyk kanálu se načítá přímo z Kicku a oba jazyky lze změnit v nastavení. Funguje na živých vysíláních i na záznamech VOD, nechává emotikony 7TV tak, jak jsou, a v kartách na pozadí se samo pozastaví.
 
-CO ZÍSKÁTE
+ENGINY A NASTAVENÍ
 
-• 43 jazyků včetně písma zprava doleva (arabština, hebrejština, perština), s odděleně vedenými regionálními variantami (brazilská portugalština, tradiční čínština).
-• Zdarma hned po instalaci s Google Translate, bez klíče a bez účtu.
-• Lepší evropské jazyky s vlastním API klíčem DeepL. DeepL dostává poslední řádky chatu jako kontext, takže formulace sedí do konverzace.
-• Překlad přímo v zařízení v Chrome a Edge 138+, pokud to váš počítač podporuje: offline, bez limitu, a chat nikdy neopustí váš počítač.
-• Automatická záloha: když jeden engine selže, převezme to MyMemory nebo Lingva. Pořadí určujete vy.
-• Čtyři styly zobrazení: pod zprávou, na stejném řádku, za ní menší kurzívou, nebo jen při najetí myší. Režim najetí myší nepřekládá nic, dokud na zprávu neukážete, což v rychlém chatu sníží spotřebu zhruba desetkrát.
-• Filtry: přeskočit boty, ztlumit uživatele nebo kanály, skrýt řádky se slovem podle vaší volby (hodí se proti spamu příkazů typu !command), nebo překládat jen jazyky, které chcete.
-• Emotikony, zmínky, odkazy a záplavy emoji se odstraní dřív, než se cokoli odešle, takže se nic nespotřebuje na překlad „kkkkkk“.
-• Přizpůsobte si ho: velikost textu, řádkování, písmo, barva zvýraznění, tmavý nebo světlý chat, jazyk čtení zapamatovaný pro každý kanál, klávesové zkratky.
-• Rozhraní ve stejných 43 jazycích včetně těch psaných zprava doleva, vybírané z nabídky, která ukazuje každou vlajku.
+43 jazyků, z toho arabština, hebrejština a perština se zobrazují zprava doleva a regionální varianty, například brazilská portugalština a tradiční čínština, se vedou zvlášť. Google Translate funguje bez klíče. Pokud máte API klíč DeepL, DeepL si s evropskými jazyky poradí lépe a jako kontext dostane posledních několik řádků chatu, aby formulace seděly do konverzace. Chrome a Edge od verze 138 umějí překládat přímo ve vašem počítači, pokud to podporuje: překlad pak funguje offline, bez limitu a chat počítač neopustí. Když jeden engine selže, převezme to MyMemory nebo Lingva, v pořadí, které nastavíte.
+
+Překlad lze zobrazit čtyřmi způsoby: pod zprávou, na stejném řádku, za ní menší kurzívou nebo jen při najetí myší. V režimu najetí myší se nepřekládá nic, dokud na zprávu neukážete, což v rychlém chatu ušetří spoustu požadavků.
+
+Filtry přeskočí boty, ztlumí uživatele nebo kanály, skryjí každý řádek obsahující slovo podle vaší volby (hodí se proti spamu příkazů typu !command) nebo omezí překlad na vybrané jazyky. Emotikony, zmínky, odkazy a záplavy emoji se odstraní dřív, než se cokoli odešle, takže se nic neutratí za překlad „kkkkkk“.
+
+V nastavení najdete také velikost textu, řádkování, písmo, barvu zvýraznění, tmavý nebo světlý chat, jazyk čtení zapamatovaný pro každý kanál a klávesové zkratky. Rozhraní je ve stejných 43 jazycích a vybírá se z nabídky, která ukazuje každou vlajku.
 
 SOUKROMÍ
 
-Žádný účet, žádný můj server a žádná analytika, pokud nesouhlasíš s denním anonymním počtem použitých služeb, chyb a rychlosti, nikdy tvoje zprávy, jména ani kanály. Text z chatu jde jen do překladového enginu, který jste zvolili. U Googlu, MyMemory nebo Lingvy je to text každé zprávy a nic jiného. U DeepL jde jako kontext i několik posledních řádků chatu se jmény těch, kdo je napsali, aby překlad seděl do konverzace. Kanál, který sledujete, se nikdy neposílá, a při překladu v zařízení nic neopustí váš počítač.
+Neexistuje žádný účet ani můj server. Analytika je vypnutá, dokud ji sami nezapnete: pak jednou denně odešle anonymní počet použitých enginů, chyb a rychlosti, nikdy vaše zprávy, jména ani kanály. Text z chatu jde jen do překladového enginu, který jste zvolili. U Googlu, MyMemory nebo Lingvy je to text každé zprávy a nic jiného. U DeepL jde jako kontext i několik posledních řádků chatu se jmény těch, kdo je napsali, aby překlad seděl do konverzace. Kanál, který sledujete, se nikdy neposílá, a při překladu v zařízení nic neopustí váš počítač.
 
-Oprávnění jednoduše řečeno: úložiště pro vaše nastavení a mezipaměť překladů; přístup ke kick.com, aby se překlady zobrazily v chatu; přístup k enginům, které může volat (Google, DeepL, MyMemory a Lingva); časovač, aby překladač zůstal připravený, zatímco se díváte; a právo znovu načíst vlastní skript do již otevřených karet Kick při instalaci nebo aktualizaci, aby dál překládaly bez obnovení stránky. Čte také stránku vydání na GitHubu, aby vám oznámilo novější verzi, a s tímto požadavkem neposílá nic.
+K čemu slouží jednotlivá oprávnění: úložiště pro vaše nastavení a mezipaměť překladů; kick.com, aby se překlady zobrazily v chatu; enginy, které může volat (Google, DeepL, MyMemory a Lingva); časovač, aby překladač zůstal připravený, zatímco se díváte; a opětovné načtení vlastního skriptu do karet Kick, které jsou při instalaci nebo aktualizaci už otevřené, aby dál překládaly bez obnovení stránky. Čte také stránku vydání na GitHubu, aby vám oznámilo novější verzi, a s tímto požadavkem neposílá nic.
 
 ZDARMA A S OTEVŘENÝM KÓDEM
 
-Licence MIT, každý řádek kódu je veřejný: github.com/Pkkls/kick-chat-translator
-Hlášení chyb a žádosti o nové jazyky tam uvítáme a co se v které verzi změnilo, najdete na stránce vydání.
+Kód je veřejný pod licencí MIT na github.com/kilworks/kick-chat-translator. Chyby a žádosti o nové jazyky hlaste tam; stránka vydání uvádí, co se v které verzi změnilo.
