@@ -1,34 +1,31 @@
 Kick Chat Translator é um tradutor de chat ao vivo gratuito para a Kick. Leia o chat de qualquer live no seu idioma e responda na língua do canal, direto no próprio chat.
 
-Assistindo a uma live em turco, espanhol, russo ou árabe e não consegue acompanhar o chat? Instale, abra a transmissão, e cada mensagem mostra sua tradução logo abaixo, conforme chega. Sem conta, sem chave de API, nada para configurar.
+Instale a extensão, abra uma live e a tradução de cada mensagem aparece logo abaixo dela, assim que ela chega. Não é preciso criar conta nem colar chave de API.
 
 COMO FUNCIONA
 
-1. Abra qualquer transmissão na Kick. Uma barra verde no topo do chat mostra que o tradutor está ligado.
+1. Abra uma transmissão na Kick. Uma barra verde no topo do chat mostra que o tradutor está ligado.
 2. Cada mensagem nova recebe a tradução embaixo, no idioma do seu navegador.
 3. Digite uma resposta no seu idioma. Uma prévia a mostra no idioma do canal: pressione Tab ou clique nela, depois envie.
 
-O idioma do canal é lido da própria Kick, e os dois idiomas podem ser trocados nas configurações. Funciona em transmissões ao vivo e em replays VOD, mantém os emotes do 7TV como estão e se pausa sozinho em abas em segundo plano.
+O idioma do canal vem da própria Kick, e você pode trocar os dois idiomas nas configurações. A extensão funciona em transmissões ao vivo e em replays VOD, mantém os emotes do 7TV como estão e se pausa em abas em segundo plano.
 
-Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=NoGJeUrwy9o
+Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-O QUE VOCÊ GANHA
+MOTORES E CONFIGURAÇÕES
 
-• 43 idiomas, incluindo escrita da direita para a esquerda (árabe, hebraico, persa), com as variantes regionais mantidas separadas (português do Brasil, chinês tradicional).
-• Gratuito logo de cara com o Google Tradutor, sem chave e sem conta.
-• Idiomas europeus melhores com sua própria chave de API da DeepL. A DeepL recebe as linhas recentes do chat como contexto, então o texto combina com a conversa.
-• Reserva automática: quando um motor falha, o MyMemory ou o Lingva assume. A ordem é você quem escolhe.
-• Quatro estilos de exibição: abaixo da mensagem, na mesma linha, depois dela em itálico menor, ou só ao passar o mouse. O modo ao passar o mouse não traduz nada até você apontar para uma mensagem, o que corta o uso em cerca de dez vezes num chat rápido.
-• Filtros: pular bots, silenciar usuários ou canais, esconder linhas que contenham uma palavra escolhida por você (útil contra spam de !comandos), ou traduzir só os idiomas que você quiser.
-• Emotes, menções, links e enxurradas de emoji são removidos antes de qualquer envio, então nada é gasto traduzindo "kkkkkk".
-• Do seu jeito: tamanho do texto, entrelinha, fonte, cor de destaque, chat escuro ou claro, um idioma de leitura lembrado por canal, atalhos de teclado.
-• Interface nos mesmos 43 idiomas, inclusive os da direita para a esquerda, escolhida num menu que mostra cada bandeira.
+43 idiomas, com árabe, hebraico e persa exibidos da direita para a esquerda e com as variantes regionais mantidas separadas, como o português do Brasil e o chinês tradicional. O Google Tradutor funciona sem chave. Se você tiver uma chave de API da DeepL, a DeepL lida melhor com os idiomas europeus e recebe as últimas linhas do chat como contexto, para que o texto combine com a conversa. Se um motor falhar, o MyMemory ou o Lingva assume, na ordem que você definir.
+
+Há quatro estilos de exibição: abaixo da mensagem, na mesma linha, depois dela em itálico menor, ou só ao passar o mouse. No modo ao passar o mouse, nada é traduzido até você apontar para uma mensagem, o que economiza muitas requisições num chat rápido.
+
+Os filtros permitem pular bots, silenciar usuários ou canais, esconder qualquer linha que contenha uma palavra escolhida por você (útil contra spam de !comandos) ou limitar a tradução aos idiomas que você quiser. Emotes, menções, links e enxurradas de emoji são removidos antes de qualquer envio, então nada é gasto traduzindo "kkkkkk".
+
+As configurações cobrem ainda o tamanho do texto, a entrelinha, a fonte, a cor de destaque, o chat escuro ou claro, um idioma de leitura lembrado por canal e os atalhos de teclado. A interface vem nos mesmos 43 idiomas, escolhidos num menu que mostra cada bandeira.
 
 O QUE SAI DO SEU NAVEGADOR
 
-O texto do chat vai só para o motor de tradução que você escolheu. Com Google, MyMemory ou Lingva, é o texto de cada mensagem e nada mais: nem o canal, nem quem disse o quê. Com a DeepL, as últimas linhas do chat vão junto como contexto, com os nomes de quem as escreveu, para que a tradução combine com a conversa. É isso que a linha “conteúdo do site” nas permissões acima designa, e é tudo o que ela designa. Não há conta nem servidor meu: a extensão fala com a Kick, com o motor que você escolheu, e com a página de versões do GitHub para avisar quando existe uma versão mais nova, sem enviar nada nessa última requisição. Se você marcar a opção opcional "dados técnicos e de interação", ela também envia ao Google Analytics uma contagem diária anônima de motores usados, erros e velocidade, nunca suas mensagens, nomes ou canais.
+O texto do chat vai só para o motor de tradução que você escolheu. Com Google, MyMemory ou Lingva, é o texto de cada mensagem, sem o canal e sem o nome de quem a escreveu. Com a DeepL, as últimas linhas do chat vão junto como contexto, com os nomes de quem as escreveu, para que a tradução combine com a conversa. É a isso que se refere a linha “conteúdo do site” nas permissões acima. Não há conta nem servidor meu, e a extensão só fala com a Kick e com o motor que você escolheu. Se você marcar a opção opcional "dados técnicos e de interação", ela também envia ao Google Analytics uma contagem diária anônima de motores usados, erros e velocidade, nunca suas mensagens, nomes ou canais.
 
 GRATUITO E DE CÓDIGO ABERTO
 
-Licença MIT, cada linha de código pública: github.com/kilworks/kick-chat-translator
-Relatos de bugs e pedidos de idiomas são bem-vindos lá.
+O código é público, sob a licença MIT, em github.com/kilworks/kick-chat-translator. Lá você pode relatar bugs ou pedir um idioma.

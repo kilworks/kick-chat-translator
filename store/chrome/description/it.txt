@@ -1,35 +1,31 @@
 Kick Chat Translator è un traduttore chat live gratuito per Kick. Leggi la chat di qualsiasi stream nella tua lingua e rispondi nella lingua del canale, direttamente nella chat.
 
-Stai guardando uno stream in turco, spagnolo, russo o arabo e non riesci a seguire la chat? Installa, apri lo stream e ogni messaggio mostra la sua traduzione subito sotto, appena arriva. Nessun account, nessuna chiave API: non c'è niente da configurare.
+Installa l'estensione, apri uno stream e la traduzione di ogni messaggio compare subito sotto, appena il messaggio arriva. Non c'è nessun account da creare e nessuna chiave API da incollare.
 
 COME FUNZIONA
 
-1. Apri qualsiasi stream di Kick. Una barra verde in cima alla chat indica che il traduttore è attivo.
+1. Apri uno stream di Kick. Una barra verde in cima alla chat indica che il traduttore è attivo.
 2. Ogni nuovo messaggio riceve la sua traduzione sotto, nella lingua del tuo browser.
 3. Scrivi una risposta nella tua lingua. Un'anteprima la mostra nella lingua del canale: premi Tab o cliccaci sopra, poi invia.
 
-La lingua del canale viene letta da Kick stesso, ed entrambe le lingue si possono cambiare nelle impostazioni. Funziona sulle dirette e sui replay VOD, lascia le emote 7TV così come sono e si mette in pausa da solo nelle schede in background.
+La lingua del canale viene letta da Kick stesso, e puoi cambiare entrambe le lingue nelle impostazioni. Funziona sulle dirette e sui replay VOD, lascia le emote 7TV così come sono e si mette in pausa nelle schede in background.
 
-COSA OTTIENI
+MOTORI E IMPOSTAZIONI
 
-• 43 lingue, comprese quelle da destra a sinistra (arabo, ebraico, persiano), con le varianti regionali tenute separate (portoghese brasiliano, cinese tradizionale).
-• Gratis fin da subito con Google Translate, senza chiave e senza account.
-• Lingue europee migliori con la tua chiave API DeepL. DeepL riceve le ultime righe della chat come contesto, così la formulazione si adatta alla conversazione.
-• Traduzione sul dispositivo in Chrome ed Edge 138+ quando il tuo computer la supporta: offline, illimitata, e la chat non lascia mai la tua macchina.
-• Ripiego automatico: quando un motore fallisce, subentra MyMemory o Lingva. Scegli tu l'ordine.
-• Quattro stili di visualizzazione: sotto il messaggio, sulla stessa riga, in piccolo corsivo dopo di esso, oppure solo al passaggio del mouse. La modalità al passaggio non traduce nulla finché non punti un messaggio, il che riduce il consumo di circa dieci volte su una chat veloce.
-• Filtri: ignora i bot, silenzia utenti o canali, nascondi le righe che contengono una parola a tua scelta (utile contro lo spam di !command), oppure traduci solo le lingue che vuoi.
-• Emote, menzioni, link e spam di emoji vengono eliminati prima di inviare qualsiasi cosa, così non si spende nulla per tradurre "kkkkkk".
-• Rendilo tuo: dimensione del testo, interlinea, carattere, colore di accento, chat scura o chiara, una lingua di lettura ricordata per canale, scorciatoie da tastiera.
-• Interfaccia nelle stesse 43 lingue, comprese quelle da destra a sinistra, da scegliere in un menu che mostra ogni bandiera.
+43 lingue, con arabo, ebraico e persiano mostrati da destra a sinistra e con le varianti regionali tenute separate, come il portoghese brasiliano e il cinese tradizionale. Google Translate funziona senza chiave. Se hai una chiave API DeepL, DeepL gestisce meglio le lingue europee e riceve le ultime righe della chat come contesto, così la formulazione si adatta alla conversazione. Chrome ed Edge 138 e successivi possono tradurre sul tuo computer quando lo supporta: la traduzione funziona allora offline, senza limiti, e la chat non lascia mai la tua macchina. Se un motore fallisce, subentra MyMemory o Lingva, nell'ordine che hai impostato.
+
+Gli stili di visualizzazione sono quattro: sotto il messaggio, sulla stessa riga, in piccolo corsivo dopo di esso, oppure solo al passaggio del mouse. Nella modalità al passaggio non si traduce nulla finché non punti un messaggio, il che fa risparmiare molte richieste su una chat veloce.
+
+I filtri permettono di ignorare i bot, silenziare utenti o canali, nascondere qualsiasi riga che contenga una parola a tua scelta (utile contro lo spam di !command) oppure limitare la traduzione alle lingue che vuoi. Emote, menzioni, link e spam di emoji vengono eliminati prima di inviare qualsiasi cosa, così non si spende nulla per tradurre "kkkkkk".
+
+Le impostazioni comprendono anche dimensione del testo, interlinea, carattere, colore di accento, chat scura o chiara, una lingua di lettura ricordata per canale e scorciatoie da tastiera. L'interfaccia è disponibile nelle stesse 43 lingue, da scegliere in un menu che mostra ogni bandiera.
 
 PRIVACY
 
-Nessun account, nessun server mio e nessuna analitica, a meno che tu non accetti un conteggio giornaliero anonimo di motori usati, errori e velocità, mai i tuoi messaggi, nomi o canali. Il testo della chat va solo al motore di traduzione che hai scelto. Con Google, MyMemory o Lingva è il testo di ogni messaggio e nient'altro. Con DeepL, le ultime righe della chat vanno come contesto, con i nomi di chi le ha scritte, così la traduzione si adatta alla conversazione. Il canale che guardi non viene mai inviato, e con la traduzione sul dispositivo nulla lascia il tuo computer.
+Non c'è nessun account né un server mio. Le analitiche restano disattivate, a meno che tu non accetti un conteggio giornaliero anonimo di motori usati, errori e velocità, che non include mai i tuoi messaggi, nomi o canali. Il testo della chat va solo al motore di traduzione che hai scelto. Con Google, MyMemory o Lingva è il testo di ogni messaggio e nient'altro. Con DeepL, le ultime righe della chat vanno come contesto, con i nomi di chi le ha scritte, così la traduzione si adatta alla conversazione. Il canale che guardi non viene mai inviato, e con la traduzione sul dispositivo nulla lascia il tuo computer.
 
-I permessi, in parole semplici: archiviazione per le tue impostazioni e la cache delle traduzioni; accesso a kick.com per mostrare le traduzioni nella chat; accesso ai motori che può chiamare (Google, DeepL, MyMemory e Lingva); un timer di risveglio perché il traduttore resti pronto mentre guardi; e il diritto di ricaricare il proprio script nelle schede Kick già aperte quando lo installi o lo aggiorni, così continuano a tradurre senza ricaricare la pagina. Legge anche la pagina delle versioni su GitHub per avvisarti quando ne esiste una più recente, senza inviare nulla con quella richiesta.
+A cosa serve ogni permesso: archiviazione, per le tue impostazioni e la cache delle traduzioni; kick.com, per mostrare le traduzioni nella chat; i motori che può chiamare (Google, DeepL, MyMemory e Lingva); un timer di risveglio, perché il traduttore resti pronto mentre guardi; e il ricaricamento del proprio script nelle schede Kick già aperte quando lo installi o lo aggiorni, così continuano a tradurre senza ricaricare la pagina. Legge anche la pagina delle versioni su GitHub per avvisarti quando ne esiste una più recente, e con quella richiesta non invia nulla.
 
 GRATUITO E OPEN SOURCE
 
-Licenza MIT, ogni riga di codice è pubblica: github.com/kilworks/kick-chat-translator
-Segnalazioni di bug e richieste di lingue sono benvenute lì, e cosa è cambiato in ogni versione si trova nella pagina delle versioni.
+Il codice è pubblico, con licenza MIT, su github.com/kilworks/kick-chat-translator. Lì puoi segnalare bug o chiedere una lingua; la pagina delle versioni elenca cosa è cambiato in ognuna.

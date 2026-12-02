@@ -1,34 +1,31 @@
 Kick Chat Translator, Kick için ücretsiz bir canlı sohbet çevirici. Herhangi bir yayının sohbetini kendi dilinde oku, kanalın dilinde yanıt ver, hepsi doğrudan sohbetin içinde.
 
-İngilizce, İspanyolca, Rusça ya da Arapça bir yayın izliyorsun ama sohbeti takip edemiyor musun? Eklentiyi kur, yayını aç: her mesaj geldiği anda hemen altında çevirisiyle görünür. Hesap yok, API anahtarı yok, ayarlanacak bir şey yok.
+Kur, bir yayın aç, her mesajın çevirisi mesaj geldiği anda hemen altında belirir. Hesap açmana ya da API anahtarı yapıştırmana gerek yok.
 
 NASIL ÇALIŞIR
 
-1. Herhangi bir Kick yayınını aç. Sohbetin üstündeki yeşil çubuk çevirmenin açık olduğunu gösterir.
+1. Bir Kick yayını aç. Sohbetin üstündeki yeşil çubuk çevirmenin açık olduğunu gösterir.
 2. Her yeni mesajın altında, tarayıcının dilinde çevirisi belirir.
 3. Yanıtını kendi dilinde yaz. Bir önizleme onu kanalın dilinde gösterir: Tab'a bas ya da önizlemeye tıkla, sonra gönder.
 
-Kanalın dili doğrudan Kick'ten okunur, iki dil de ayarlardan değiştirilebilir. Canlı yayınlarda da VOD tekrarlarında da çalışır, 7TV emotelerini olduğu gibi bırakır ve arka plandaki sekmelerde kendiliğinden duraklar.
+Kanalın dilini Kick'in kendisi verir, iki dili de ayarlardan değiştirebilirsin. Canlı yayınlarda ve VOD tekrarlarında çalışır, 7TV emotelerini olduğu gibi bırakır ve arka plandaki sekmelerde duraklar.
 
-Gerçek bir sohbette çalışırken izle: https://www.youtube.com/watch?v=NoGJeUrwy9o
+Gerçek bir sohbette çalışırken izle: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
-NELER SUNUYOR
+MOTORLAR VE AYARLAR
 
-• 43 dil, sağdan sola yazılanlar dahil (Arapça, İbranice, Farsça), bölgesel varyantlar ayrı tutulur (Brezilya Portekizcesi, Geleneksel Çince).
-• Kurar kurmaz Google Translate ile ücretsiz, anahtar yok, hesap yok.
-• Kendi DeepL API anahtarınla Avrupa dillerinde daha iyi çeviri. DeepL sohbetin son satırlarını bağlam olarak alır, böylece ifade konuşmaya oturur.
-• Otomatik yedek: bir motor başarısız olursa MyMemory ya da Lingva devralır. Sırayı sen belirlersin.
-• Dört görünüm: mesajın altında, aynı satırda, ardından küçük italikle ya da yalnızca üzerine gelince. Üzerine gelme modu sen bir mesajı işaret edene kadar hiçbir şey çevirmez, bu da hızlı bir sohbette kullanımı yaklaşık on kat azaltır.
-• Filtreler: botları atla, kullanıcıları veya kanalları sustur, seçtiğin bir kelimeyi içeren satırları gizle (!komut spamına karşı işe yarar) ya da yalnızca istediğin dilleri çevir.
-• Emoteler, bahsetmeler, bağlantılar ve emoji spamı gönderilmeden önce ayıklanır, yani "kkkkkk" çevirmek için hiçbir şey harcanmaz.
-• Sana göre ayarla: yazı boyutu, satır aralığı, yazı tipi, vurgu rengi, koyu ya da açık sohbet, kanal başına hatırlanan bir okuma dili, klavye kısayolları.
-• Arayüz aynı 43 dilde, sağdan sola yazılanlar dahil, her dilin bayrağını gösteren bir menüden seçiliyor.
+43 dil var; Arapça, İbranice ve Farsça sağdan sola gösterilir, bölgesel varyantlar ayrı tutulur, örneğin Brezilya Portekizcesi ve Geleneksel Çince. Google Translate anahtar istemeden çalışır. Bir DeepL API anahtarın varsa DeepL Avrupa dillerini daha iyi çevirir ve sohbetin son birkaç satırını bağlam olarak alır, böylece ifade konuşmaya oturur. Bir motor başarısız olursa MyMemory ya da Lingva, belirlediğin sırayla devralır.
+
+Dört görünüm var: mesajın altında, aynı satırda, mesajdan sonra küçük italikle ya da yalnızca üzerine gelince. Üzerine gelme modunda sen bir mesajı işaret edene kadar hiçbir şey çevrilmez, bu da hızlı bir sohbette çok sayıda isteği önler.
+
+Filtrelerle botları atlayabilir, kullanıcıları veya kanalları susturabilir, seçtiğin bir kelimeyi içeren satırları gizleyebilir (!command spamına karşı işe yarar) ya da yalnızca istediğin dilleri çevirebilirsin. Emoteler, bahsetmeler, bağlantılar ve emoji spamı bir şey gönderilmeden önce ayıklanır, yani "kkkkkk" çevirmek için hiçbir şey harcanmaz.
+
+Ayarlar ayrıca yazı boyutunu, satır aralığını, yazı tipini, vurgu rengini, koyu ya da açık sohbeti, kanal başına hatırlanan bir okuma dilini ve klavye kısayollarını kapsar. Arayüz aynı 43 dilde gelir, dil her birinin bayrağını gösteren bir menüden seçilir.
 
 TARAYICINDAN NE ÇIKIYOR
 
-Sohbet metni yalnızca seçtiğin çeviri motoruna gider. Google, MyMemory ya da Lingva ile giden yalnızca her mesajın metnidir, başka hiçbir şey değil: ne kanal ne de mesajı kimin yazdığı. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder ve kastettiği bundan ibarettir. Hesap yok, bana ait sunucu yok: eklenti Kick ile, seçtiğin motorla ve daha yeni bir sürüm olduğunu haber vermek için GitHub sürümler sayfasıyla konuşur, o son isteğe hiçbir şey koymadan. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
+Sohbet metni yalnızca seçtiğin çeviri motoruna gider. Google, MyMemory ya da Lingva ile giden, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnidir. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve seçtiğin motorla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
 
 ÜCRETSİZ VE AÇIK KAYNAK
 
-MIT lisansı, kodun her satırı herkese açık: github.com/kilworks/kick-chat-translator
-Hata bildirimleri ve dil istekleri orada memnuniyetle karşılanır.
+Kod MIT lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin.

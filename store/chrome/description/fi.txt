@@ -1,6 +1,6 @@
 Kick Chat Translator on ilmainen chat kääntäjä Kickille. Lue minkä tahansa streamin chat omalla kielelläsi ja vastaa kanavan kielellä suoraan chatissa.
 
-Katsotko turkin-, espanjan-, venäjän- tai arabiankielistä streamia etkä pysy chatin mukana? Asenna, avaa stream, ja jokaisen viestin käännös näkyy heti sen alla, kun viesti saapuu. Ei tiliä, ei API-avainta, ei mitään säädettävää.
+Asenna laajennus, avaa stream, ja jokaisen viestin käännös näkyy heti viestin alla sen saapuessa. Tiliä ei tarvitse luoda eikä API-avainta liittää.
 
 NÄIN SE TOIMII
 
@@ -8,28 +8,24 @@ NÄIN SE TOIMII
 2. Jokainen uusi viesti saa käännöksensä alleen selaimesi kielellä.
 3. Kirjoita vastaus omalla kielelläsi. Esikatselu näyttää sen kanavan kielellä: paina Tab tai klikkaa sitä ja lähetä sitten.
 
-Kanavan kieli luetaan suoraan Kickistä, ja molempia kieliä voi muuttaa asetuksissa. Toimii suorissa lähetyksissä ja VOD-uusinnoissa, jättää 7TV-emotet ennalleen ja pysäyttää itsensä taustavälilehdissä.
+Kanavan kielen laajennus saa suoraan Kickistä, ja molempia kieliä voi muuttaa asetuksissa. Se toimii suorissa lähetyksissä ja VOD-uusinnoissa, jättää 7TV-emotet ennalleen ja pysäyttää itsensä taustavälilehdissä.
 
-MITÄ SAAT
+MOOTTORIT JA ASETUKSET
 
-• 43 kieltä, myös oikealta vasemmalle kirjoitettavat (arabia, heprea, persia), ja alueelliset muunnelmat pidetään erillään (brasilianportugali, perinteinen kiina).
-• Ilmainen heti Google Translaten kanssa, ilman avainta ja ilman tiliä.
-• Parempi käännös eurooppalaisille kielille omalla DeepL API -avaimellasi. DeepL saa viimeisimmät chat-rivit asiayhteydeksi, jotta sanavalinnat sopivat keskusteluun.
-• Laitteella tapahtuva käännös Chromessa ja Edgessä 138+, kun tietokoneesi tukee sitä: offline, rajoituksetta, eikä chat poistu koneeltasi.
-• Automaattinen varavaihtoehto: kun yksi moottori pettää, MyMemory tai Lingva ottaa vallan. Järjestyksen valitset itse.
-• Neljä näyttötapaa: viestin alla, samalla rivillä, pienellä kursiivilla sen perässä tai vain kun viet hiiren päälle. Hover-tila ei käännä mitään ennen kuin osoitat viestiä, mikä vähentää käyttöä noin kymmenesosaan nopeassa chatissa.
-• Suodattimet: ohita botit, mykistä käyttäjiä tai kanavia, piilota rivit, joissa on valitsemasi sana (kätevä !command-roskaviestejä vastaan), tai käännä vain haluamasi kielet.
-• Emotet, maininnat, linkit ja emoji-spämmi poistetaan ennen kuin mitään lähetetään, joten "kkkkkk" ei kuluta käännöksiä.
-• Tee siitä omasi: tekstin koko, riviväli, kirjasin, korostusväri, tumma tai vaalea chat, kanavakohtaisesti muistettava lukukieli, pikanäppäimet.
-• Käyttöliittymä samoilla 43 kielellä, oikealta vasemmalle kirjoitettavat mukaan lukien, valittavissa valikosta, joka näyttää jokaisen lipun.
+43 kieltä, joista arabia, heprea ja persia näytetään oikealta vasemmalle ja alueelliset muunnelmat, kuten brasilianportugali ja perinteinen kiina, pidetään erillään. Google Translate toimii ilman avainta. Jos sinulla on DeepL API -avain, DeepL käsittelee eurooppalaisia kieliä paremmin ja saa viimeisimmät chat-rivit asiayhteydeksi, jotta sanavalinnat sopivat keskusteluun. Chrome ja Edge 138 ja uudemmat voivat kääntää tietokoneellasi, jos se tukee sitä: käännös toimii silloin offline-tilassa ja ilman rajoitusta, eikä chat poistu koneeltasi. Jos yksi moottori pettää, MyMemory tai Lingva ottaa sen paikan, siinä järjestyksessä kuin olet asettanut.
+
+Näyttötapoja on neljä: viestin alla, samalla rivillä, pienellä kursiivilla viestin perässä tai vain kun viet hiiren viestin päälle. Hover-tilassa mitään ei käännetä, ennen kuin osoitat viestiä, mikä säästää paljon pyyntöjä nopeassa chatissa.
+
+Suodattimet ohittavat botit, mykistävät käyttäjiä tai kanavia, piilottavat jokaisen rivin, jossa on valitsemasi sana (kätevä !command-roskaviestejä vastaan), tai rajaavat käännöksen haluamiisi kieliin. Emotet, maininnat, linkit ja emoji-spämmi poistetaan ennen kuin mitään lähetetään, joten "kkkkkk" ei kuluta käännöksiä.
+
+Asetuksista löytyvät lisäksi tekstin koko, riviväli, kirjasin, korostusväri, tumma tai vaalea chat, kanavakohtaisesti muistettava lukukieli ja pikanäppäimet. Käyttöliittymä on samoilla 43 kielellä, ja kielen valitset valikosta, joka näyttää jokaisen lipun.
 
 YKSITYISYYS
 
-Ei tiliä, ei omaa palvelinta eikä analytiikkaa, ellet hyväksy päivittäistä nimetöntä laskentaa käytetyistä palveluista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia. Chatin teksti menee vain valitsemallesi käännösmoottorille. Googlen, MyMemoryn tai Lingvan kanssa se on jokaisen viestin teksti eikä mitään muuta. DeepLin kanssa viimeiset chat-rivit lähtevät mukana asiayhteytenä kirjoittajien nimineen, jotta käännös sopii keskusteluun. Katsomaasi kanavaa ei koskaan lähetetä, eikä laitteella tapahtuvassa käännöksessä mikään poistu tietokoneeltasi.
+Tiliä ei ole, eikä minulla ole palvelinta. Analytiikka pysyy pois päältä, ellet suostu päivittäiseen nimettömään laskentaan käytetyistä moottoreista, virheistä ja nopeudesta, johon ei koskaan sisälly viestejäsi, nimiä tai kanavia. Chatin teksti menee vain valitsemallesi käännösmoottorille. Googlen, MyMemoryn tai Lingvan kanssa se on jokaisen viestin teksti eikä mitään muuta. DeepLin kanssa viimeiset chat-rivit lähtevät mukana asiayhteytenä kirjoittajien nimineen, jotta käännös sopii keskusteluun. Katsomaasi kanavaa ei koskaan lähetetä, eikä laitteella tapahtuvassa käännöksessä mikään poistu tietokoneeltasi.
 
-Käyttöoikeudet selkokielellä: tallennustila asetuksillesi ja käännösvälimuistille; pääsy kick.com-sivustoon käännösten näyttämiseksi chatissa; pääsy moottoreihin, joita se voi kutsua (Google, DeepL, MyMemory ja Lingva); herätysajastin, jotta kääntäjä pysyy valmiina katsoessasi; sekä oikeus ladata oma skriptinsä uudelleen jo avoimiin Kick-välilehtiin asennuksen tai päivityksen yhteydessä, jotta ne jatkavat kääntämistä ilman sivun päivitystä. Se myös lukee GitHubin julkaisusivua kertoakseen, kun uudempi versio on olemassa, eikä lähetä pyynnön mukana mitään.
+Mihin kukin käyttöoikeus on tarkoitettu: tallennustila asetuksillesi ja käännösvälimuistille; kick.com, jotta käännökset näkyvät chatissa; moottorit, joita laajennus voi kutsua (Google, DeepL, MyMemory ja Lingva); herätysajastin, jotta kääntäjä pysyy valmiina katsoessasi; ja oman skriptin lataaminen uudelleen jo avoimiin Kick-välilehtiin asennuksen tai päivityksen yhteydessä, jotta ne jatkavat kääntämistä ilman sivun päivitystä. Laajennus lukee myös GitHubin julkaisusivua kertoakseen, kun uudempi versio on olemassa, eikä lähetä pyynnön mukana mitään.
 
 ILMAINEN JA AVOIN LÄHDEKOODI
 
-MIT-lisenssi, jokainen koodirivi on julkinen: github.com/kilworks/kick-chat-translator
-Virheraportit ja kielitoiveet ovat tervetulleita sinne, ja jokaisen version muutokset löytyvät julkaisusivulta.
+Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut.
