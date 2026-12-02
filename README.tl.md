@@ -19,7 +19,7 @@ Libre, walang account, walang kailangang i-set up. 43 wika, sa chat at pati sa m
 
 <img src="screenshots/demo.gif" alt="Isa-isang dumarating ang mga mensahe sa chat na Spanish, bawat isa ay may English na salin sa ilalim; tapos may tina-type na sagot sa English, lumalabas ang Spanish na preview sa ibabaw ng chat box, at pinapalitan ito ng Tab" width="360">
 
-[Panoorin sa totoong chat](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Panoorin sa totoong chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

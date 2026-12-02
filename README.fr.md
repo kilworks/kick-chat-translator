@@ -19,7 +19,7 @@ Gratuit, sans compte, rien à configurer. 43 langues, dans le chat et dans l'ext
 
 <img src="screenshots/demo.gif" alt="Des messages de chat en espagnol arrivent un à un, chacun avec sa traduction anglaise en dessous ; puis une réponse en anglais est tapée, un aperçu en espagnol apparaît au-dessus de la boîte de chat, et Tab le met à la place" width="360">
 
-[Voir sur un vrai chat](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Voir sur un vrai chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 

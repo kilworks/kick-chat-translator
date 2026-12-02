@@ -19,7 +19,7 @@ Herhangi bir Kick yayınının sohbetini kendi dilinde oku, kanalın dilinde yan
 
 <img src="screenshots/demo.gif" alt="İspanyolca sohbet mesajları tek tek geliyor, her birinin altında İngilizce çevirisi var; sonra İngilizce bir yanıt yazılıyor, sohbet kutusunun üstünde İspanyolca bir önizleme beliriyor ve Tab onu yerine geçiriyor" width="360">
 
-[Gerçek bir sohbette izle](https://www.youtube.com/watch?v=NoGJeUrwy9o)
+[Gerçek bir sohbette izle](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
 
 </div>
 
