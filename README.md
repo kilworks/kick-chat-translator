@@ -81,7 +81,7 @@ invented and the translations are answered locally, so no real person's handle e
 ## Privacy
 
 No account, no server of its own, and no analytics unless you opt in to a daily anonymous count sent to Google
-Analytics (engines used, errors, speed, never your messages, names or channels). Chat messages go to the
+Analytics (engines used, errors, speed, why lines were left alone, never your messages, names or channels). Chat messages go to the
 translation provider you picked and nowhere else, and in on-device mode not even there. A copy installed from
 a store makes no other request. A copy installed by hand asks GitHub for the latest release tag, at most every
 six hours, to know whether to show its update badge. [Details](PRIVACY.md)
@@ -242,13 +242,18 @@ No. It is an independent open-source project, not affiliated with Kick.
 
 ## What's new
 
-In 3.7.0:
+In 3.8.0, translations that hold up on fast chats and when Google is unavailable:
 
-- Start on demand: an option that keeps every channel untranslated until you switch it on from the chat bar or the popup
-- Chinese and Japanese lines written only with Han characters are no longer hidden or mistaken for the other language: the channel's language settles them, Traditional and Simplified are told apart far more often, and a mostly Cantonese chat is recognised
-- Your settings and DeepL key are closed to the scripts that run inside kick.com pages on Chrome, and importing a settings file can no longer change your usage statistics choice, MyMemory email or Lingva address
-- Failed lines say "Translation failed" in your language, and fast chats cost less to read (no heavy style search, hidden tabs left alone)
-- The options About tab explains the research behind the translator
+- **Lines in capitals read as sentences.** Google treats capitals as titles and acronyms ("TIKTOK LIVE" came back as "COchez EN DIRECT"). A line of two words or more in capitals now goes to the engine in lower case: judged blind on 170 real chat lines in six languages, the result was better 104 times and worse 32. One word alone stays as typed.
+- **The per-channel budget counts requests, as its label says.** It was charged for every line while lines leave in groups, so a fast Kick chat lost 173 of 818 lines to its own budget. A line that joins a group already on its way is now free; the overall ceiling still counts every line.
+- **Fallback engines without false errors.** A line Google leaves blank in a group goes to the next engine alone, instead of throwing away up to forty finished translations and putting Google on hold. MyMemory's "select two distinct languages" answer now means the line is already in your language: with Google unavailable, it used to turn 137 of 399 lines of a French chat into errors and put MyMemory itself on hold.
+- **Fewer lines read as the wrong language.** A few words in the channel's language that Google names as another one ("ja" on a German channel read as Estonian) are asked again in the channel's language: on 2,900 real lines from channels in the reader's own language, translations went from 598 to 310. A translation that only repeats the original is not shown, and a line with no named language loses its misleading "AU" badge.
+- **Kick's renumbered rows are no longer taken for repeats.** Once the chat list is full, Kick renumbers every row at each new message, which produced 132 false "the same user just sent this" in two and a half minutes on a busy channel. A line left untranslated by a pause is asked again.
+- **Anonymous statistics, asked where readers are.** The opt-in question shows once under the chat bar after twenty translated lines on Chromium browsers (Firefox keeps its install prompt). A second daily event, `daily_skips`, counts why lines were left alone: already in your language, answered unchanged, filtered, your own rules, no on-device model. A finished day is sent once, not once per line in flight. Every field is listed in [PRIVACY.md](PRIVACY.md).
+- **Keyboard and settings.** Arrow keys in the language grid follow the rows drawn on screen around the auto entry and the favourites, the on-device card shows a model's download percentage, the language picker stays open while you drag its scrollbar, and colour swatches keep their colour in Windows high contrast.
+- **Toolchain.** Node 26 in CI and the release build, Tailwind 4, Preact 11 and TypeScript 7, which type-checks six times faster; ESLint keeps the TypeScript 6 API through `@typescript/typescript6` until typescript-eslint supports 7. Chrome 111 or later is now required for Tailwind 4's `color-mix()` and `lab()`, Firefox stays at 121. 12 of 14 full-page captures of the popup and options are identical to 3.7.0 to the pixel, the other two differ by one pixel.
+
+In 3.7.0: start on demand, Chinese and Japanese lines written only with Han characters settled by the channel's language with Traditional and Simplified told apart, settings and DeepL key closed to the scripts of kick.com pages, "Translation failed" in your language, and an About tab on the research behind the translator.
 
 In 3.6.3, safer and lighter: your DeepL key stays on this device (never synced, never in a settings export), blocked words match whole words, Tab never inserts the translation of an older text, chat text no longer goes to lingva.ml, and the popup opens with 84 % less code.
 
@@ -300,7 +305,7 @@ tag: CI builds, checks and publishes it to both stores, and signs build provenan
 publish job, which installs nothing. Dependabot and OpenSSF Scorecard watch the dependencies and the
 workflows. To report a vulnerability, see [SECURITY.md](SECURITY.md).
 
-Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
+Stack: Manifest V3, Vite 8, TypeScript 7, Preact 11, Tailwind 4, built and released on Node 26.
 
 </details>
 

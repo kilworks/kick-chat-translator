@@ -1,13 +1,11 @@
-New option, off by default: translate a channel only after you switch it on. Turn on "Translate a channel only after I switch it on in the bar" in the Display tab. Every channel then stays untranslated until you press play on the bar, or Resume in the popup, and the choice lasts for that tab only.
+Lines typed all in capitals are translated as sentences. Google reads capitals as titles and acronyms, so a shouted line came back garbled; judged blind on 170 real chat lines in six languages, the new way was better 104 times and worse 32.
 
-Chinese and Japanese chat reads better. Short lines written only with Han characters are no longer hidden or mistaken for the other language, Taiwanese and mainland Chinese are told apart far more often, and a mostly Cantonese chat is recognised, so its lines are translated instead of skipped.
+Fast chats keep up. The per-channel budget was charged for every line although lines leave in groups, so a busy chat lost 173 of 818 lines to it. It now counts requests, as its label says.
 
-Safer on Chrome: your settings and your DeepL key are now closed to the scripts that run inside Kick pages, and importing a settings file can no longer change your usage statistics choice, your MyMemory email or your Lingva address.
+When Google is unavailable, the backup services no longer fill the chat with errors. MyMemory answered a line already in your language with a refusal that was read as a failure, which also paused MyMemory for the lines behind it: 137 of 399 lines of a test chat ended in an error. One line Google refuses no longer throws away the rest of its group either.
 
-Failed lines say "Translation failed" in your language instead of a code, and a translation service that is cooling down is no longer asked again on every batch. Notices are announced to screen readers and shown with reduced motion on.
+Fewer wrong translations. A few words in the channel's own language are no longer translated as if they were another language (598 such lines out of 2,900 before, 310 now), a translation that only repeats the original is hidden, the "AU" badge is gone, and on busy channels translated lines are no longer marked as repeats.
 
-Lighter on fast chats: translated lines are found without a heavy style search, a hidden paused tab is no longer read, and the background worker writes the cache once per batch.
+The anonymous statistics question now shows once under the chat bar after twenty translated lines on Chrome, Brave and Edge, with the same two answers. If you say yes, a second daily count says why lines were left untranslated; no message, name or channel is ever sent.
 
-The About tab now explains the research behind the translator and links the public repositories.
-
-Also in this version: the new About card is translated into the 42 interface languages, the options lists keep a readable line length, the popup stays under 600 px in every language, and the build dependencies are up to date.
+Also in this version: arrow keys in the language grid follow the rows on screen, the on-device card shows the model download percentage, the language picker in the settings stays open while you drag its scrollbar, and the extension now needs Chrome 111 or later.
