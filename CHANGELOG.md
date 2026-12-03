@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.8.0] - 2026-12-03
+
 ### Fixed
 
 - **Lines typed all in capitals are translated as sentences.** Google reads capitals as titles and acronyms: "ALL U, WE BALL" came back as "TOUS VOUS", "TIKTOK LIVE" as "COchez EN DIRECT". A line of two words or more in capitals now goes to the engine in lower case, the way it would be said. Judged blind on 170 real chat lines in six languages, the lowered translation was better 104 times and worse 32. One word alone stays as typed.
@@ -21,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **One refused line no longer costs the others.** When Google left a line of a group blank and then refused it alone, up to forty finished translations were thrown away and Google was put on hold. That line now goes to the next service by itself, and the chat stays with the service that was answering instead of following it there for a minute.
 - **The language picker in the settings stays open** while you drag its scrollbar.
 - **Text colour swatches keep their colour** in Windows high contrast.
+- **No error when MyMemory gets a line already in your language.** When Google is unavailable and MyMemory takes over, it answers such a line with "please select two distinct languages". That answer was taken for a failure: the line showed an error, MyMemory was put on hold, and the lines behind it fell through to errors too (137 of 399 lines on a French chat, measured on Twitch Chat Translator, which shares this code). It now means the line is already in your language, and the line is left alone.
+- **Arrow keys in the language grid follow the grid you see.** Down from a lone favourite jumped to the third language of the full list, because the keys moved by index while the auto entry spans the whole width and the favourites end their own row. Up and Down now go to the row drawn below or above and keep the column you last picked with Left and Right.
 
 ### Changed
 
