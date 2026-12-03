@@ -55,7 +55,7 @@ export const tr: Record<string, string> = {
   skipCommand: 'bir sohbet botu komutu',
   skipTooLong: 'boyut sınırını aşıyor',
   toastAllDown: 'Tüm çeviri hizmetleri çalışmıyor. Birazdan yeniden denenecek.',
-  toastChatNotFound: 'Kick Chat Translator: sohbet bulunamadı. Güncelleme gerekebilir.',
+  toastChatNotFound: '$NAME$: sohbet bulunamadı. Güncelleme gerekebilir.',
   toastCopied: 'Çeviri kopyalandı. Ctrl+V ile yapıştır.',
   toastQuota: '$PROVIDER$ kotası doldu. Sıradaki hizmete geçiliyor.',
   toastSwitched: '$PROVIDER$ hizmetine geçildi',

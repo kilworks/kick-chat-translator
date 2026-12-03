@@ -55,7 +55,7 @@ export const ta: Record<string, string> = {
   skipCommand: 'இது அரட்டை பாட்டுக்கான கட்டளை',
   skipTooLong: 'அளவு வரம்பை மீறுகிறது',
   toastAllDown: 'எல்லா மொழிபெயர்ப்புச் சேவைகளும் இயங்கவில்லை. சிறிது நேரத்தில் மீண்டும் முயலும்.',
-  toastChatNotFound: 'Kick Chat Translator: அரட்டை கிடைக்கவில்லை. புதுப்பிப்பு தேவைப்படலாம்.',
+  toastChatNotFound: '$NAME$: அரட்டை கிடைக்கவில்லை. புதுப்பிப்பு தேவைப்படலாம்.',
   toastCopied: 'மொழிபெயர்ப்பு நகலெடுக்கப்பட்டது. Ctrl+V மூலம் ஒட்டவும்.',
   toastQuota: '$PROVIDER$ ஒதுக்கீடு முடிந்தது. அடுத்த சேவைக்கு மாறுகிறது.',
   toastSwitched: '$PROVIDER$-க்கு மாறியது',

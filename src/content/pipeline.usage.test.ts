@@ -68,6 +68,10 @@ describe('skip counters', () => {
     expect(await counted('ok', { minTextLength: 5 })).toEqual(['skipped', 'skip_filter']);
   });
 
+  it('a command for a chat bot is filtered, not sent to the engine', async () => {
+    expect(await counted('!gamble all', {})).toEqual(['skipped', 'skip_filter']);
+  });
+
   it('English a reader asked to skip is already readable', async () => {
     expect(await counted('this is a simple test message for everyone here', { targetLang: 'en', ignoreEnglish: true })).toEqual([
       'skipped',

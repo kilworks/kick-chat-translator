@@ -1,3 +1,4 @@
+import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/constants';
 import { foldCase } from '~/shared/normalize';
 import type { Settings } from '~/shared/settings';
@@ -336,20 +337,6 @@ export function normalizeElongation(text: string): string {
 // was 4.3 percent of all the characters sent to the engine, laughter or emoji at
 // either end of a real sentence 1.7, bare bot commands 0.5, emoji runs 0.2. The
 // original line stays on screen untouched; only what goes to the engine shrinks.
-
-const COMMAND = /^[!/][\p{L}\d_]+/u;
-
-/**
- * `!points`, `!slots 332`, `!gamble all`: addressed to a bot, nothing to read.
- * A command carrying a sentence (`!tts eso te pasa por bocon...`, read aloud on
- * stream) is not bare: three words or more and the sentence is worth translating.
- */
-export function isBareCommand(text: string): boolean {
-  const t = text.trim();
-  const m = t.match(COMMAND);
-  if (!m) return false;
-  return t.slice(m[0].length).split(/\s+/).filter((w) => /\p{L}{2,}/u.test(w)).length < 3;
-}
 
 const EMO = String.raw`\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\uFE0F|\u200D\p{Extended_Pictographic})*`;
 const EMOJI_RUN = new RegExp(String.raw`(${EMO})(?:\s*${EMO})+`, 'gu');

@@ -12,6 +12,8 @@ permissions:
 jobs:
   shared-files:
     name: files shared with twitch-chat-translator
+    # Dependabot names its branch the same in both repositories and touches no listed file.
+    if: ${{ !startsWith(github.head_ref, 'dependabot/') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

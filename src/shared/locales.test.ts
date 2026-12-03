@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import pkg from '../../package.json' with { type: 'json' };
+import { EXT_NAME } from './constants';
 
 /**
  * Guards the store-listing translations in public/_locales.
@@ -60,7 +61,7 @@ describe('store listing locales', () => {
   // language; AMO refuses names over 50 characters.
   it.each(locales)('%s names the extension after its brand, in 45 characters at most', (locale) => {
     const name = read(locale).extName?.message ?? '';
-    expect(name.startsWith('Kick Chat Translator')).toBe(true);
+    expect(name.startsWith(EXT_NAME)).toBe(true);
     expect(name.length).toBeLessThanOrEqual(45);
   });
 
