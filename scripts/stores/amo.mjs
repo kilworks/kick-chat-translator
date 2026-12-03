@@ -2,9 +2,10 @@
  * addons.mozilla.org API v5: the same release as the browser walk in SKILL.md,
  * without a browser.
  *
- *   node .claude/skills/publish-stores/amo.mjs status
- *   node .claude/skills/publish-stores/amo.mjs release <firefox.zip> <source.zip> <amo-notes.json>
- *   node .claude/skills/publish-stores/amo.mjs listing <amo-listing.json>
+ *   node scripts/stores/amo.mjs status
+ *   node scripts/stores/amo.mjs release <firefox.zip> <source.zip> <amo-notes.json>
+ *   node scripts/stores/amo.mjs listing <amo-listing.json>
+ *   node scripts/stores/amo.mjs previews <dir> <previews.json>
  *
  * `release` uploads the package, waits for validation, creates the version
  * with its source archive, then sets the release notes and reviewer notes.
@@ -162,6 +163,6 @@ if (cmd === 'previews') {
   console.log(`fiche : ${same.length}/${Object.keys(sent).length} locales relues identiques`);
   if (same.length !== Object.keys(sent).length) die(`differentes : ${Object.keys(sent).filter((l) => !same.includes(l)).join(' ')}`);
 } else {
-  console.error('usage: amo.mjs status | release <firefox.zip> <source.zip> <amo-notes.json> | listing <amo-listing.json>');
+  console.error('usage: amo.mjs status | release <firefox.zip> <source.zip> <amo-notes.json> | listing <amo-listing.json> | previews <dir> <previews.json>');
   process.exit(2);
 }

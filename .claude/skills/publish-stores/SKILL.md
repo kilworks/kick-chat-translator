@@ -54,7 +54,7 @@ Never `prettier --write` a whole file here (master is not prettier-clean). If th
 ```bash
 npm run stores:payloads -- <dir>        # texts and reviewer notes for the current version
 node scripts/stores/cws.mjs status | upload <zip> [--publish] | publish | cancel
-node scripts/stores/amo.mjs status | release <firefox.zip> <source.zip> <amo-notes.json> | listing <amo-listing.json>
+node scripts/stores/amo.mjs status | release <firefox.zip> <source.zip> <amo-notes.json> | listing <amo-listing.json> | previews <dir> <previews.json>
 npm run stores:verify                   # what the stores serve against the repository
 npm run stores:selftest                 # after touching cws.mjs or amo.mjs
 ```
@@ -136,7 +136,7 @@ It signs an HS256 JWT per request with the key in `~/.config/kick-chat-translato
 
 When that file is missing, the browser walk below does the same through Claude in Chrome.
 
-Screenshots: `amo.mjs previews <dir> store/amo/previews.json` posts every image with its captions, then deletes the old ones. AMO caps API writes per account and per day, both add-ons together, DELETE included. Past the cap it asks for a wait of an hour or of 23 h, and `amo.mjs` now stops on any wait over 15 min (`AMO_MAXWAIT`). Never re-run `previews` after a partial run: it posts all the images again, which leaves duplicates on the public page and spends the cap. Use the developer hub, which the cap does not cover: `node scripts/stores/amo-previews-web.mjs <slug> <dir> <previews.json>` in the debug Brave (`cws-listing.mjs launch`, signed in to the Mozilla account since 2026-12-03). It replaces every screenshot and reads the public page back (exit 0 = exactly the new ones, every caption equal), and exits 2 when the session is gone. Signing in again needs the owner's two-step code. On 2026-12-02 a background run slept through the night on a 23 h wait while the page showed 16 screenshots; the hub did both add-ons in 5 minutes the next morning.
+Screenshots: `amo.mjs previews <dir> store/amo/previews.json` posts every image with its captions, then deletes the old ones. AMO caps API writes per account and per day, both add-ons together, DELETE included. Past the cap it asks for a wait of about an hour or a day (3069 s and 82673 s on 2026-12-02), and `amo.mjs` now stops on any wait over 15 min (`AMO_MAXWAIT`). Never re-run `previews` after a partial run: it posts all the images again, which leaves duplicates on the public page and spends the cap. Use the developer hub, which the cap does not cover: `node scripts/stores/amo-previews-web.mjs <slug> store/chrome/images store/amo/previews.json` from each repo, slug `kick-chat-translator` or `twitch-chat-translator-pkkls` (not `twitch-chat-translator`, another add-on). It runs in the debug Brave (`cws-listing.mjs launch`, signed in to the Mozilla account since 2026-12-03): signed-in store sessions are driven there over CDP, the exception to the CloakBrowser rule, which cannot reuse a session. It replaces every screenshot and reads the public page back (exit 0 = no old id left, same count, every caption equal; the images are not compared), and exits 2 when the session is gone. A plain GET of the public API can be 6 min stale (CDN `max-age=360`): add a query string (`?fresh=<time>`) before trusting a read-back; on 2026-12-03 the stale copy still showed the deleted ids. Signing in again needs the owner's two-step code. On 2026-12-02 a background run slept through the night on a 23 h wait while the page showed 16 screenshots; the hub did both add-ons in 5 minutes the next morning.
 
 ## 2b. AMO: new version, through the browser
 
@@ -243,7 +243,7 @@ Kept so the next release starts from what happened, not from what was assumed.
 - 2.13.0 (the blocked-keyword filter, visible to store users) went out the same way through the skill itself: section 0 checked (tag on origin, both zip hashes in the AMO notes, source archive present), then `cancel` of the 2.12.3 review, `upload`, `amo.mjs release`, `amo.mjs listing` (16/16), `publish`. The Chrome descriptions were left as pasted for 2.12.2 because the user asked for the upload at once.
 - 2.12.4 (the toolbar badge) only changes what copies installed by hand see: store copies never get the update notice. It shipped as a tag and a GitHub release, and was not submitted to either store, so the Chrome review of 2.12.3 was not restarted for nothing its users would notice. Rule: submit to the stores when store users would see the difference.
 - AMO 2.12.2 without a browser: `amo.mjs release` (upload 201, validation 0 errors and the usual 5 warnings, version created with its source, release notes in 16 locales) then `amo.mjs listing` (16/16 read back). The first real run of both scripts.
-- Every script has a check that fails when it should: `cws-selftest` and `amo-selftest` (5/5 each against fake stores), `payloads.mjs` rejecting a trapped copy, `locales.test.ts` failing on a bare `pt`, `flag-surfaces` failing on both reintroduced defects.
+- Every script has a check that fails when it should: `cws-selftest` and `amo-selftest` (against fake stores; amo-selftest 7/7 since 2026-12-03), `payloads.mjs` rejecting a trapped copy, `locales.test.ts` failing on a bare `pt`, `flag-surfaces` failing on both reintroduced defects.
 
 ### What stays manual, and why
 
