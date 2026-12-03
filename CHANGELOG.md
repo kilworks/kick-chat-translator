@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
+- **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
+
+### Changed
+
+- **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
+
 ## [3.7.0] - 2026-11-26
 
 ### Changed

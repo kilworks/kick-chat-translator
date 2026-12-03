@@ -4,7 +4,7 @@ import {
   GA_MEASUREMENT_ID,
   STORAGE_KEY_USAGE,
 } from '~/shared/constants';
-import { USAGE_COUNTERS, addCounts, percentile, type UsageCounts, type UsageEnv } from '~/shared/usage';
+import { SKIP_COUNTERS, USAGE_COUNTERS, addCounts, percentile, type UsageCounts, type UsageEnv } from '~/shared/usage';
 import type { Settings } from '~/shared/settings';
 
 /**
@@ -34,11 +34,20 @@ let state: Day | undefined;
 let getSettings: () => Settings;
 let writing: Promise<void> = Promise.resolve();
 
+let loading: Promise<unknown> | undefined;
+
+/**
+ * One read of storage per worker. Each line arriving while the worker woke used
+ * to read its own copy of the stored day and, on a new day, send it: 8 lines in
+ * flight, 8 events (TCT, 60 daily events from 7 readers on 2026-12-02).
+ */
 async function load(): Promise<Day> {
-  if (state) return state;
-  const got = await chrome.storage.local.get(STORAGE_KEY_USAGE);
-  state = (got[STORAGE_KEY_USAGE] as Day | undefined) ?? empty();
-  return state;
+  loading ??= chrome.storage.local
+    .get(STORAGE_KEY_USAGE)
+    .then((got) => (state ??= (got[STORAGE_KEY_USAGE] as Day | undefined) ?? empty()))
+    .catch(() => (state ??= empty()));
+  await loading;
+  return state as Day;
 }
 
 /** One write per few seconds of traffic, not one per translated line (the whole day each time). */
@@ -113,7 +122,9 @@ export async function recordProviderError(): Promise<void> {
 
 /** Today's bucket; a finished day is sent (or dropped) first. */
 async function rollover(): Promise<Day> {
-  const d = await load();
+  await load();
+  // Read after the wait, not from load(): the first line to resume may already have opened today.
+  const d = state as Day;
   if (d.day === today()) return d;
   const finished = d;
   state = empty();
@@ -167,6 +178,11 @@ export function buildEvent(
   return params;
 }
 
+/** The day's skipped lines by group, sent beside daily_usage. */
+export function buildSkipEvent(d: Day): Record<string, number> {
+  return Object.fromEntries(SKIP_COUNTERS.map((k) => [k, d.counts[k] ?? 0]));
+}
+
 async function send(d: Day): Promise<void> {
   if (!GA_MEASUREMENT_ID || !GA_API_SECRET || __KT_DEV__) return;
   const url = `${GA_ENDPOINT}?measurement_id=${encodeURIComponent(GA_MEASUREMENT_ID)}&api_secret=${encodeURIComponent(GA_API_SECRET)}`;
@@ -178,6 +194,7 @@ async function send(d: Day): Promise<void> {
         name: 'daily_usage',
         params: buildEvent(d, getSettings(), chrome.runtime.getManifest().version, browserName(), chrome.i18n.getUILanguage()),
       },
+      { name: 'daily_skips', params: buildSkipEvent(d) },
     ],
   });
   // no-cors: a write-only call needs no host permission, and adding one would
