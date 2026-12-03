@@ -42,7 +42,7 @@ export function installUpdateCheck(): void {
   // A store copy is updated by its store: no check, so no alarm to wake the worker
   // four times a day for nothing (and one a build ago left behind is taken away).
   if (fromStore()) {
-    void chrome.alarms.clear(ALARM);
+    void chrome.alarms.clear(ALARM).catch(() => undefined);
     void getUpdateStatus();
     return;
   }

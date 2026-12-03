@@ -25,7 +25,7 @@ interface Props {
 /**
  * A boolean setting on the options page.
  *
- * It was a checkbox while the popup and Kick itself used switches, for the same
+ * It was a checkbox while the popup and the chat site used switches, for the same
  * kind of setting, applied the same way: at once. Now it renders the shared
  * switch, and keeps its own name and props so no section had to change. The
  * mixed state is gone with the box: nothing outside this file ever set it.

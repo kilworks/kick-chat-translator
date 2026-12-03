@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runMatrix, type Cell } from './langMatrix';
 import { confidentLanguage, detectLanguage } from './langDetect';
-import { parseKickContent } from './emoteParser';
+import { parseChatContent } from './emoteParser';
 import { trimForEngine } from './filters';
 
 /**
@@ -36,7 +36,7 @@ const rows = (): Row[] =>
     .split('\n')
     .filter(Boolean)
     .map((l) => JSON.parse(l) as Row);
-const realText = (t: string) => trimForEngine(parseKickContent(t).realText);
+const realText = (t: string) => trimForEngine(parseChatContent(t).realText);
 const base = (det: (t: string) => string | undefined) => (t: string) => {
   const a = det(t);
   return a === 'zh-tw' ? 'zh' : a;

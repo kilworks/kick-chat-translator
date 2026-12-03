@@ -55,7 +55,7 @@ export const pl: Record<string, string> = {
   skipCommand: 'to polecenie dla bota czatu',
   skipTooLong: 'jest dłuższa niż dozwolony limit',
   toastAllDown: 'Wszyscy dostawcy tłumaczeń są niedostępni. Za chwilę spróbuję ponownie.',
-  toastChatNotFound: 'Kick Chat Translator: nie znaleziono czatu. Może być potrzebna aktualizacja.',
+  toastChatNotFound: '$NAME$: nie znaleziono czatu. Może być potrzebna aktualizacja.',
   toastCopied: 'Tłumaczenie skopiowane. Wklej je za pomocą Ctrl+V.',
   toastQuota: 'Limit u dostawcy $PROVIDER$ wyczerpany. Przełączam na następnego dostawcę.',
   toastSwitched: 'Przełączono na $PROVIDER$',

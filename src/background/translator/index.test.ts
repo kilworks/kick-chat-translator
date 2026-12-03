@@ -120,15 +120,14 @@ describe('the sticky provider expires', () => {
     vi.useRealTimers();
   });
 
-  // Before the expiry, one katakana answer from Google to `clutch` made MyMemory
-  // sticky, and MyMemory then resolved every later line for every target: Google
+  // Before the expiry, MyMemory resolved every later line for every target and Google
   // was never asked again. Witnessed red with the TTL check removed.
   it('hands the chain back to the user order after the TTL, and not before', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-03T12:00:00Z'));
-    let seen = stubFetch({ google: KATA, mymemory: SEMANTIC });
+    let seen = stubFetch({ google: '', mymemory: SEMANTIC });
     await translateGroup([req('s1', 'clutch')], settings(['google', 'mymemory']), 1);
-    expect(seen).toEqual(['google', 'mymemory']);
+    expect(seen.at(-1)).toBe('mymemory');
 
     // Inside the window the fallback keeps the lead: that is the anti-churn half.
     vi.setSystemTime(new Date('2026-11-03T12:00:30Z'));
@@ -140,6 +139,19 @@ describe('the sticky provider expires', () => {
     vi.setSystemTime(new Date('2026-11-03T12:01:01Z'));
     seen = stubFetch({ google: SEMANTIC, mymemory: SEMANTIC });
     await translateGroup([{ messageId: 's3', text: 'nice play', targetLang: 'fr' }], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['google']);
+  });
+
+  // `clutch` to ja comes back in katakana: the next service gets that line, not the next minute of chat.
+  it('keeps the lead of a provider that answered, when another finishes one line', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-03T13:00:00Z'));
+    let seen = stubFetch({ google: KATA, mymemory: SEMANTIC });
+    await translateGroup([req('k1', 'clutch')], settings(['google', 'mymemory']), 1);
+    expect(seen).toEqual(['google', 'mymemory']);
+
+    seen = stubFetch({ google: SEMANTIC, mymemory: SEMANTIC });
+    await translateGroup([{ messageId: 'k2', text: 'nice play', targetLang: 'fr' }], settings(['google', 'mymemory']), 1);
     expect(seen).toEqual(['google']);
   });
 });

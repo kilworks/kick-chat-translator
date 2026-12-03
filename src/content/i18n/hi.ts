@@ -55,7 +55,7 @@ export const hi: Record<string, string> = {
   skipCommand: 'यह चैट बॉट के लिए एक कमांड है',
   skipTooLong: 'यह तय सीमा से लंबा है',
   toastAllDown: 'सभी अनुवाद सेवाएँ बंद हैं। थोड़ी देर में फिर कोशिश होगी।',
-  toastChatNotFound: 'Kick Chat Translator: चैट नहीं मिली। शायद अपडेट की ज़रूरत है।',
+  toastChatNotFound: '$NAME$: चैट नहीं मिली। शायद अपडेट की ज़रूरत है।',
   toastCopied: 'अनुवाद कॉपी हो गया। Ctrl+V से पेस्ट करें।',
   toastQuota: '$PROVIDER$ का कोटा पूरा हो गया। अगली सेवा पर जा रहे हैं।',
   toastSwitched: '$PROVIDER$ पर स्विच हुआ',

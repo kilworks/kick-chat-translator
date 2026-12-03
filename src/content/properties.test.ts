@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
 import { protectNames, restoreNames } from '~/shared/glossary';
 import { foldCase } from '~/shared/normalize';
-import { parseKickContent } from './emoteParser';
+import { parseChatContent } from './emoteParser';
 import { hasBlockedKeyword, isNoise, trimForEngine } from './filters';
 
 /**
@@ -47,7 +47,7 @@ describe('the readers of chat text', () => {
   it('never throw, whatever the line', () => {
     fc.assert(
       fc.property(chatLine, fc.array(chatLine, { maxLength: 5 }), (text, words) => {
-        parseKickContent(text);
+        parseChatContent(text);
         trimForEngine(text);
         isNoise(text);
         hasBlockedKeyword(text, withKeywords(words));

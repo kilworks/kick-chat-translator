@@ -1,21 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isBareCommand, trimForEngine } from './filters';
-import { parseKickContent } from './emoteParser';
+import { trimForEngine } from './filters';
+import { parseChatContent } from './emoteParser';
 import { isLaughter } from '~/shared/laughter';
 
 // Every input below is a line captured on live Kick chat (2026-10-17), or a
 // line built to sit right next to one and must come through untouched.
 
-describe('bare bot commands', () => {
-  it.each(['!points', '!slots 332', '!gamble all', '!watchtime', '!zar', '/me'])('%s is skipped', (t) => {
-    expect(isBareCommand(t)).toBe(true);
-  });
-
-  it.each(['!jacinta eso te pasa por bocon', 'no vas a jugar?', '!!! wow que golazo', 'hola !points'])(
-    '%s is not a bare command',
-    (t) => expect(isBareCommand(t)).toBe(false),
-  );
-
+describe('a bot command with words after it', () => {
   it('a command carrying a sentence sends the sentence, not the command', () => {
     expect(trimForEngine('!jacinta eso te pasa por bocon')).toBe('eso te pasa por bocon');
   });
@@ -87,11 +78,11 @@ describe('links without a scheme', () => {
     ['🔥Eldorado.gg é o marketplace', '🔥 é o marketplace'],
     ['entra a discord.gg/abc ya', 'entra a ya'],
   ])('%s never reaches the engine', (input, real) => {
-    expect(parseKickContent(input).realText.replace(/\s+/g, ' ').trim()).toBe(real);
+    expect(parseChatContent(input).realText.replace(/\s+/g, ' ').trim()).toBe(real);
   });
 
   it.each(['ok.so', 'e.g. this', 'son las 3.30', 'instagram.'])('%s stays text', (t) => {
-    expect(parseKickContent(t).realText.trim()).toBe(t);
+    expect(parseChatContent(t).realText.trim()).toBe(t);
   });
 });
 

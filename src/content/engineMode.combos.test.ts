@@ -40,7 +40,9 @@ const LINE = 'これはテストメッセージです';
 const domMsg = () => {
   const rowElement = document.createElement('div');
   const injectionTarget = document.createElement('span');
+  // Kick's and Twitch's text markers both: the same test file runs in both extensions.
   injectionTarget.className = 'font-normal';
+  injectionTarget.setAttribute('data-a-target', 'chat-message-text');
   injectionTarget.textContent = LINE;
   rowElement.appendChild(injectionTarget);
   // Attached and holding its text, or applyTranslation reads the row as recycled.

@@ -40,7 +40,7 @@ import { logPlatform, refresh7TV } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
-import { PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
+import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
 
@@ -347,7 +347,8 @@ async function main(): Promise<void> {
         showToast(
           localised(
             'toastChatNotFound',
-            'Kick Chat Translator: chat not found. An update may be needed.',
+            '$NAME$: chat not found. An update may be needed.',
+            [EXT_NAME],
           ),
         );
       }
@@ -530,11 +531,6 @@ async function main(): Promise<void> {
     },
     { capture: true, passive: true, signal: vie.signal },
   );
-
-  // Note: the "pause when hidden" quota guard lives in the pipeline, which reads
-  // document.hidden live per message. The observer stays running (cheap when the
-  // tab is hidden since translation bails immediately) — this avoids any
-  // stuck-paused state from missed visibilitychange events.
 
   /**
    * Settings baked into a line at injection time.

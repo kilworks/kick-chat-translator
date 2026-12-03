@@ -2,8 +2,8 @@
  * Kick chat DOM selectors as of 2026.
  *
  * Modern Kick uses a virtualised list (react-virtuoso style) where each chat row
- * is an `<div data-index="N">` positioned absolutely. `data-index` is RECYCLED
- * by the virtualiser — it is not a stable message ID.
+ * is an `<div data-index="N">` positioned absolutely. `data-index` is RENUMBERED
+ * by the virtualiser: it is not a message ID.
  *
  * 7TV (a popular emote extension) wraps text tokens in `span.seventv-text-token`
  * and adds the class `seventv-chat-observer` to the scroll container.
@@ -151,6 +151,10 @@ export function findChatPanel(root: ParentNode = document): Element | null {
 
 export const CHAT_PANEL_SELECTOR = '#channel-chatroom';
 
+/** What the shared pipeline asks of a row. Kick marks neither: the Twitch extension answers for real. */
+export const isDeletedRow = (_row: Element): boolean => false;
+export const isReplayRow = (_row: Element): boolean => false;
+
 export function matchesMessageRow(el: Element): boolean {
   return el instanceof HTMLElement && el.hasAttribute('data-index');
 }
@@ -221,16 +225,24 @@ export function pickInjectionTarget(row: Element): Element {
   );
 }
 
+const rowSerial = new WeakMap<Element, number>();
+let nextSerial = 0;
+
 /**
- * Build a stable-enough ID for the row. `data-index` alone is reused by the
- * virtualiser, so we combine it with a hash of (username + text prefix).
+ * An id for the row: the element, and a hash of what it says. Never `data-index`: once the list
+ * is full Kick renumbers every row at every message, and each line came back as a new one
+ * (live, 2026-12-03: 2916 renumberings in 2.5 min, 159 lines handled twice).
  */
 export function buildSyntheticId(row: Element, username: string, text: string): string {
-  const idx = row.getAttribute('data-index') ?? 'x';
+  let serial = rowSerial.get(row);
+  if (serial === undefined) {
+    serial = nextSerial++;
+    rowSerial.set(row, serial);
+  }
   const seed = `${username}::${text}`;
   let h = 0;
   for (let i = 0; i < seed.length; i++) {
     h = (h * 31 + seed.charCodeAt(i)) | 0;
   }
-  return `r${idx}_h${(h >>> 0).toString(36)}`;
+  return `n${serial}_h${(h >>> 0).toString(36)}`;
 }

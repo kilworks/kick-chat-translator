@@ -55,7 +55,7 @@ export const cs: Record<string, string> = {
   skipCommand: 'je to příkaz pro chatovacího bota',
   skipTooLong: 'je delší než povolený limit',
   toastAllDown: 'Žádný poskytovatel překladu teď není dostupný. Brzy to zkusíme znovu.',
-  toastChatNotFound: 'Kick Chat Translator: chat nebyl nalezen. Možná je potřeba aktualizace.',
+  toastChatNotFound: '$NAME$: chat nebyl nalezen. Možná je potřeba aktualizace.',
   toastCopied: 'Překlad zkopírován. Vlož ho pomocí Ctrl+V.',
   toastQuota: 'Kvóta služby $PROVIDER$ vyčerpána. Přepínáme na dalšího poskytovatele.',
   toastSwitched: 'Přepnuto na $PROVIDER$',

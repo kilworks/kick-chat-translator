@@ -55,7 +55,7 @@ export const no: Record<string, string> = {
   skipCommand: 'det er en kommando til en chatbot',
   skipTooLong: 'den er lengre enn størrelsesgrensen',
   toastAllDown: 'Alle oversettelsestjenester er nede. Prøver igjen straks.',
-  toastChatNotFound: 'Kick Chat Translator: fant ikke chatten. Utvidelsen kan trenge en oppdatering.',
+  toastChatNotFound: '$NAME$: fant ikke chatten. Utvidelsen kan trenge en oppdatering.',
   toastCopied: 'Oversettelsen er kopiert. Lim den inn med Ctrl+V.',
   toastQuota: 'Kvoten hos $PROVIDER$ er nådd. Bytter til neste tjeneste.',
   toastSwitched: 'Byttet til $PROVIDER$',

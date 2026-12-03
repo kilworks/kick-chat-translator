@@ -53,7 +53,6 @@ export class ChatObserver {
   private containerWatcher: MutationObserver | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
-  private seenIds = new Set<string>();
   private cb: Callback;
   private running = false;
 
@@ -94,7 +93,6 @@ export class ChatObserver {
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
     this.container = undefined;
-    this.seenIds.clear();
   }
 
   private tryAttach(): void {
@@ -206,16 +204,8 @@ export class ChatObserver {
 
     // If the row already carries our id mark AND it matches, we already processed it.
     const mark = `${INSTANCE}:${id}`;
-    const prev = row.getAttribute(PROCESSED_MARK);
-    if (prev === mark) return;
-    if (this.seenIds.has(id)) {
-      row.setAttribute(PROCESSED_MARK, mark);
-      return;
-    }
-    this.seenIds.add(id);
+    if (row.getAttribute(PROCESSED_MARK) === mark) return;
     row.setAttribute(PROCESSED_MARK, mark);
-    // Bound memory on long sessions (hours of fast chat).
-    if (this.seenIds.size > 4000) this.cap(3000);
 
     this.cb({
       rowElement: row,
@@ -228,10 +218,4 @@ export class ChatObserver {
 
   /** Polls in a row that found no chat. */
   private misses = 0;
-
-  cap(maxSeen = 5000): void {
-    if (this.seenIds.size <= maxSeen) return;
-    const arr = Array.from(this.seenIds);
-    this.seenIds = new Set(arr.slice(-maxSeen));
-  }
 }

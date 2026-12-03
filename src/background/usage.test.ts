@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
-import { USAGE_COUNTERS, addCounts, percentile } from '~/shared/usage';
-import { buildEvent, type Day } from './usage';
+import { STORAGE_KEY_USAGE } from '~/shared/constants';
+import { SKIP_COUNTERS, USAGE_COUNTERS, addCounts, percentile } from '~/shared/usage';
+import { buildEvent, buildSkipEvent, type Day } from './usage';
 
 // Ce qui part chez GA, champ par champ. PRIVACY.md promet cette liste et rien
 // d'autre : un champ ajoute ici sans y etre ecrit fait rougir ce test.
@@ -41,6 +42,21 @@ describe('the daily usage event', () => {
   });
 });
 
+// Why lines were left alone goes out as a second event: daily_usage is at 21 of GA's 25 params.
+describe('the daily skips event', () => {
+  const ev = buildSkipEvent({ ...jour, counts: { skip_lang: 7, skip_filter: 3 } });
+
+  it('carries the skip groups and nothing else', () => {
+    expect(Object.keys(ev).sort()).toEqual([...SKIP_COUNTERS].sort());
+    expect(ev.skip_lang).toBe(7);
+    expect(ev.skip_no_model).toBe(0);
+  });
+
+  it('adds the groups to a day like any other count', () => {
+    expect(addCounts({ skip_rule: 1 }, { skip_rule: 2, skip_engine_same: 1 })).toEqual({ skip_rule: 3, skip_engine_same: 1 });
+  });
+});
+
 describe('usage helpers', () => {
   it('adds counts without inventing keys', () => {
     expect(addCounts({ skipped: 1 }, { skipped: 2, tr_local: 1 })).toEqual({ skipped: 3, tr_local: 1 });
@@ -71,7 +87,7 @@ describe('counts from a page', () => {
 // The worker wrote the whole day to storage.local on every translated line, and on
 // Firefox asked the browser for the consent each time.
 describe('worker usage counting, writes and consent', () => {
-  function setup(opts: { firefox?: boolean; consent: boolean }) {
+  function setup(opts: { firefox?: boolean; consent: boolean; stored?: Day }) {
     vi.resetModules();
     vi.useFakeTimers();
     const writes: unknown[] = [];
@@ -79,7 +95,15 @@ describe('worker usage counting, writes and consent', () => {
     const getAll = vi.fn(async () => ({ data_collection: opts.consent ? ['technicalAndInteraction'] : [] }));
     vi.stubGlobal('chrome', {
       runtime: { getURL: () => (opts.firefox ? 'moz-extension://x/' : 'chrome-extension://x/'), getManifest: () => ({ version: '1' }) },
-      storage: { local: { get: async () => ({}), set: async (o: unknown) => void writes.push(o), remove: async () => undefined } },
+      i18n: { getUILanguage: () => 'fr' },
+      storage: {
+        local: {
+          // A fresh copy per read, as storage.local gives.
+          get: async (k: string) => (k === STORAGE_KEY_USAGE && opts.stored ? { [k]: structuredClone(opts.stored) } : {}),
+          set: async (o: unknown) => void writes.push(o),
+          remove: async () => undefined,
+        },
+      },
       permissions: { getAll, onAdded: { addListener: () => undefined }, onRemoved: { addListener: () => undefined } },
       alarms: {
         get: async (n: string) => (alarms.has(n) ? { name: n } : undefined),
@@ -104,6 +128,20 @@ describe('worker usage counting, writes and consent', () => {
     expect(writes).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(6_000);
     expect(writes).toHaveLength(1);
+  });
+
+  // A worker woken on a new day by a busy chat: each line in flight read yesterday from storage
+  // on its own and sent it. TCT got 60 daily events from 7 readers on 2026-12-02 (GA).
+  it('sends a finished day once when a burst of lines wakes the worker on a new day', async () => {
+    setup({ consent: true, stored: { day: '2026-10-14', counts: { tr_google: 3 }, lat: [], seen: 0 } });
+    const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', sent);
+    const m = await import('./usage');
+    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined);
+    await Promise.all(Array.from({ length: 8 }, () => m.recordTranslation('google', false, 100)));
+    expect(sent).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(sent.mock.calls[0]?.[1].body as string) as { events: { name: string }[] };
+    expect(body.events.map((e) => e.name)).toEqual(['daily_usage', 'daily_skips']);
   });
 
   it('asks Firefox for its consent once, not once per line', async () => {

@@ -55,7 +55,7 @@ export const ru: Record<string, string> = {
   skipCommand: 'это команда для чат-бота',
   skipTooLong: 'оно длиннее допустимого',
   toastAllDown: 'Все сервисы перевода недоступны. Скоро повторим попытку.',
-  toastChatNotFound: 'Kick Chat Translator: чат не найден. Возможно, нужно обновление.',
+  toastChatNotFound: '$NAME$: чат не найден. Возможно, нужно обновление.',
   toastCopied: 'Перевод скопирован. Вставьте его с помощью Ctrl+V.',
   toastQuota: 'Квота $PROVIDER$ исчерпана. Переключаемся на следующий сервис.',
   toastSwitched: 'Переключено на $PROVIDER$',
