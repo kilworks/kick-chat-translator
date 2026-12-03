@@ -276,6 +276,11 @@ npm run dev              # HMR
 Builds are reproducible: the same commit yields byte-identical zips on any machine, checked by building a
 `git archive` of the tag in an empty folder and comparing hashes.
 
+The files listed in [sister.txt](sister.txt) are the same byte for byte in
+[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator): a fix to one of them is made once and
+copied with `node scripts/sister.mjs copy ../twitch-chat-translator`. The Sister check (`.github/workflows/sister.yml`) on every pull request
+compares them with the other repository's branch of the same name, or its master.
+
 Beyond the unit tests, 43 offline gates load the built extension into a real browser, drive it and assert
 what it does, with the page served locally and the translation engine answered locally. They need
 Playwright, which is deliberately not a dependency: point `UX_KIT` at a folder whose `node_modules` holds it,
