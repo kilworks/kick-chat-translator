@@ -103,4 +103,7 @@ export default defineManifest({
       },
     },
   }),
+  // Chrome 111+: the popup and options stylesheets (Tailwind 4) use color-mix() and
+  // lab(), which Chrome 110 and older drop, and every tinted background goes with them.
+  ...(!isFirefox && { minimum_chrome_version: '111' }),
 } as Parameters<typeof defineManifest>[0]);

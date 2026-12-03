@@ -91,7 +91,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
             onCommit={(v) => onPatch({ extraBots: v })}
           />
         )}
-        <div class="grid grid-cols-[1fr,140px] gap-3 items-start">
+        <div class="grid grid-cols-[1fr_140px] gap-3 items-start">
           <div>
             <div class="text-sm">{t('Minimum message length')}</div>
             <div class="text-xs text-kick-muted">
@@ -108,7 +108,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
 
       <section class="kt-card space-y-3">
         {/* The popup's allowlist line links here (#filters-langs). */}
-        <h2 id="filters-langs" tabIndex={-1} class="kt-section scroll-mt-4 focus:outline-none">
+        <h2 id="filters-langs" tabIndex={-1} class="kt-section scroll-mt-4 focus:outline-hidden">
           {t('Source languages allowlist')}
         </h2>
         <p class="text-xs text-kick-muted">
@@ -158,7 +158,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
                 // A name cut short by the three-column grid is read in full on hover.
                 title={l.name}
                 aria-pressed={checked}
-                class={`flex min-h-8 min-w-0 items-center gap-2 rounded border px-2 py-1 text-start text-xs transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary ${
+                class={`flex min-h-8 min-w-0 items-center gap-2 rounded border px-2 py-1 text-start text-xs transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary ${
                   checked
                     ? 'border-kick-primary bg-kick-primary/15 text-kick-text'
                     : 'border-kick-stroke text-kick-muted hover:bg-kick-dark/40'

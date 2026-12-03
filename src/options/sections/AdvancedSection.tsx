@@ -259,7 +259,7 @@ function Row({
   live?: string;
 }) {
   return (
-    <div class="grid grid-cols-[1fr,140px] gap-3 items-start">
+    <div class="grid grid-cols-[1fr_140px] gap-3 items-start">
       <div>
         <div class="text-sm">{label}</div>
         <div class="text-xs text-kick-muted">{hint}</div>

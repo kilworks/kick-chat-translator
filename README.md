@@ -96,7 +96,7 @@ Use the buttons at the top. Store copies update themselves.
 
 Download the zip for your browser from [Releases](https://github.com/kilworks/kick-chat-translator/releases/latest) and unzip it.
 
-- Chrome, Brave, Edge (`…-chromium.zip`): open `chrome://extensions`, turn on Developer mode, click Load unpacked, pick the folder.
+- Chrome, Brave, Edge 111+ (`…-chromium.zip`): open `chrome://extensions`, turn on Developer mode, click Load unpacked, pick the folder.
 - Firefox 121+ (`…-firefox.zip`): open `about:debugging#/runtime/this-firefox`, click Load Temporary Add-on, pick `manifest.json`.
 
 If the store version is installed too, turn it off first, or every message is translated twice. A copy

@@ -98,11 +98,16 @@ describe('provider rows (P2-10)', () => {
   it('keeps keyboard focus on the pressed arrow after a move', async () => {
     const { act } = await import('preact/test-utils');
     const order: Settings['providerOrder'] = ['google', 'mymemory', 'lingva'];
-    const el = mountFull({ providerOrder: order }, [], () => {});
+    // Mounted inside act(): Preact 11 leaves the mount's effects pending until an act() flushes
+    // them, and that first run took the refocus meant for the move. A real page ran them long before a click.
+    let el!: HTMLElement;
+    await act(() => {
+      el = mountFull({ providerOrder: order }, [], () => {});
+    });
     const up = () => rowOf(el, 'MyMemory').querySelector<HTMLButtonElement>('button[aria-label^="Move up"]')!;
     up().focus();
     up().click();
-    void act(() => {
+    await act(() => {
       render(
         <ProviderSection settings={{ ...defaultSettings(), providerOrder: ['mymemory', 'google', 'lingva'] }} providers={[]} onPatch={() => {}} />,
         el,

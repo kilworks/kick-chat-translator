@@ -231,13 +231,13 @@ src/shared/settings.test.ts
 src/shared/startedChannels.test.ts
 src/shared/startedChannels.ts
 src/shared/switch.css
+src/shared/tailwind.css
 src/shared/transliterationGuard.test.ts
 src/shared/transliterationGuard.ts
 src/shared/types.ts
 src/shared/uiLocaleMatch.ts
 src/shared/version.test.ts
 src/shared/version.ts
-tailwind.config.ts
 test/audits/audit_content_strings.py
 test/audits/audit_da.py
 test/audits/audit_i18n.py
