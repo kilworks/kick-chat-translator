@@ -136,6 +136,8 @@ It signs an HS256 JWT per request with the key in `~/.config/kick-chat-translato
 
 When that file is missing, the browser walk below does the same through Claude in Chrome.
 
+Screenshots: `amo.mjs previews <dir> store/amo/previews.json` posts every image with its captions, then deletes the old ones. AMO caps API writes per account and per day, both add-ons together, DELETE included. Past the cap it asks for a wait of an hour or of 23 h, and `amo.mjs` now stops on any wait over 15 min (`AMO_MAXWAIT`). Never re-run `previews` after a partial run: it posts all the images again, which leaves duplicates on the public page and spends the cap. Use the developer hub, which the cap does not cover: `node scripts/stores/amo-previews-web.mjs <slug> <dir> <previews.json>` in the debug Brave (`cws-listing.mjs launch`, signed in to the Mozilla account since 2026-12-03). It replaces every screenshot and reads the public page back (exit 0 = exactly the new ones, every caption equal), and exits 2 when the session is gone. Signing in again needs the owner's two-step code. On 2026-12-02 a background run slept through the night on a 23 h wait while the page showed 16 screenshots; the hub did both add-ons in 5 minutes the next morning.
+
 ## 2b. AMO: new version, through the browser
 
 Claude in Chrome, the user's session. Slug `kick-chat-translator`, default locale `fr`, AMO has no Arabic locale.

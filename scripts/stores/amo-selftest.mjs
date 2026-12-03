@@ -74,14 +74,15 @@ const srv = http.createServer(async (req, res) => {
       t.replace(/&/g, '&amp;').replace(/github\.com\/x/, '<a href="https://outgoing.example/v1/x" rel="nofollow">github.com/x</a>')]));
     return send(200, { status: 'public', current_version: { version: '9.9.9', file: { status: 'public' } }, ...stored, description: served });
   }
+  if (url === '/addons/addon/capped/') return send(429, { detail: 'Request was throttled. Expected available in 82673 seconds.' });
   send(404, { detail: `unexpected ${req.method} ${url}` });
 });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r));
 const API = `http://127.0.0.1:${srv.address().port}/api/v5`;
 
-const run = (args, keyFile = 'key.json') =>
+const run = (args, keyFile = 'key.json', env = {}) =>
   new Promise((resolve) => {
-    const p = spawn(process.execPath, [AMO, ...args], { env: { ...process.env, AMO_API_KEY: path.join(dir, keyFile), AMO_API: API } });
+    const p = spawn(process.execPath, [AMO, ...args], { env: { ...process.env, AMO_API_KEY: path.join(dir, keyFile), AMO_API: API, ...env } });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
@@ -102,6 +103,11 @@ expect(r.code === 0 && /2\/2 locales relues identiques/.test(r.out), 'listing : 
 seen.length = 0;
 r = await run(['status'], 'wrong.json');
 expect(r.code === 1 && seen.includes('auth:false'), 'mauvais secret : refuse, sortie en erreur');
+{
+  const t0 = Date.now();
+  r = await run(['status'], 'key.json', { AMO_SLUG: 'capped' });
+  expect(r.code === 1 && Date.now() - t0 < 10000 && /wait 82674s.*amo-previews-web/.test(r.out), 'plafond du compte (attente de 23 h) : arret immediat, voie du hub nommee');
+}
 
 // An override that points anywhere but this machine must stop the run before the JWT is built.
 {
@@ -121,4 +127,4 @@ if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('amo-selftest : 6/6');
+console.log('amo-selftest : 7/7');
