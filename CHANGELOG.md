@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A line left untranslated by a pause is asked again** even when it was the last thing its author wrote.
 - **A few words in the channel's language are no longer translated as if they were another one.** Google took "ja" on a German channel for Estonian, "banida" on a Brazilian one for Hausa, and translated accordingly. Such a line is now asked again in the channel's language, or left alone when that is the language you read. On 2,900 real lines the detector could not name, from channels in the reader's own language, 598 used to get a translation and 310 do now.
 - **A translation that says the same thing is not shown.** "mérité" under "merité", "DOPA-DOWN" under "DOPA DOWN", a stretched word with one letter more, or an empty answer.
+- **No more "AU" badge.** A line whose language the service did not name carried the first two letters of "auto", which read as Australia. It has no badge now.
 - **One refused line no longer costs the others.** When Google left a line of a group blank and then refused it alone, up to forty finished translations were thrown away and Google was put on hold. That line now goes to the next service by itself, and the chat stays with the service that was answering instead of following it there for a minute.
 - **The language picker in the settings stays open** while you drag its scrollbar.
 - **Text colour swatches keep their colour** in Windows high contrast.
