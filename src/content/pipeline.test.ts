@@ -30,12 +30,14 @@ import { detectLanguage, detectLanguageWithBrowser } from './langDetect';
 
 const JP = 'これはテストメッセージです';
 let lines = 0;
-/** A chat line as the DOM observer hands it over: a Kick-shaped row, attached, its own author. */
+/** A chat line as the DOM observer hands it over: a row with Kick's and Twitch's markers, attached, its own author. */
 const lineMsg = (text: string) => {
   const rowElement = document.createElement('div');
+  rowElement.className = 'chat-line__message';
   const injectionTarget = document.createElement('div');
   const span = document.createElement('span');
   span.className = 'font-normal';
+  span.setAttribute('data-a-target', 'chat-message-text');
   span.textContent = text;
   injectionTarget.appendChild(span);
   rowElement.appendChild(injectionTarget);
@@ -46,7 +48,7 @@ const lineMsg = (text: string) => {
 /** onDomMessage does not await the translate path, so let it settle before asserting. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-describe('TranslationPipeline — effTarget (regression)', () => {
+describe('TranslationPipeline: effTarget (regression)', () => {
   beforeEach(() => {
     sendMock.mockReset();
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
@@ -73,7 +75,7 @@ describe('TranslationPipeline — effTarget (regression)', () => {
   });
 });
 
-describe('TranslationPipeline — minTextLength', () => {
+describe('TranslationPipeline: minTextLength', () => {
   const SHORT_JP = 'おはよう';
 
   beforeEach(() => {
@@ -104,38 +106,53 @@ describe('TranslationPipeline — minTextLength', () => {
   });
 });
 
-describe('TranslationPipeline — a user repeating a line', () => {
-  const domMsg = (text: string, username = 'user') => {
-    const rowElement = document.createElement('div');
-    const injectionTarget = document.createElement('div');
-    rowElement.appendChild(injectionTarget);
-    return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username, isBot: false };
-  };
-
+describe('TranslationPipeline: a user repeating a line', () => {
   const makePipeline = () =>
     new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false });
+  const from = (username: string) => ({ ...lineMsg(JP), username });
+  const asked = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').length;
 
   beforeEach(() => {
+    document.body.innerHTML = '';
     sendMock.mockReset();
-    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'saturated', message: 'x' } } });
   });
 
-  it('still skips a message the same user just repeated', async () => {
+  it('skips a message the same user just repeated', async () => {
     const pipeline = makePipeline();
-    await pipeline.onDomMessage(domMsg(JP));
-    sendMock.mockClear();
+    await pipeline.onDomMessage(from('ana'));
+    await pipeline.onDomMessage(from('ana'));
+    await flush();
+    expect(asked()).toBe(1);
+  });
 
-    await pipeline.onDomMessage(domMsg(JP));
-    expect(sendMock).not.toHaveBeenCalled();
+  // The sweep at a scroll stop hands back the lines a cooldown left bare. The last line of each
+  // author came back as its own repeat and was never asked again.
+  it('asks again for the same row', async () => {
+    const pipeline = makePipeline();
+    const line = from('ana');
+    await pipeline.onDomMessage(line);
+    await pipeline.onDomMessage(line);
+    await flush();
+    expect(asked()).toBe(2);
+  });
+
+  it('asks again for a message drawn in a new row after a scroll', async () => {
+    const pipeline = makePipeline();
+    const line = from('ana');
+    await pipeline.onDomMessage(line);
+    line.rowElement.remove();
+    await pipeline.onDomMessage(from('ana'));
+    await flush();
+    expect(asked()).toBe(2);
   });
 
   it('keeps translating different users sending the same text', async () => {
     const pipeline = makePipeline();
-    await pipeline.onDomMessage(domMsg(JP, 'alice'));
-    sendMock.mockClear();
-
-    await pipeline.onDomMessage(domMsg(JP, 'bob'));
-    expect(sendMock).toHaveBeenCalled();
+    await pipeline.onDomMessage(from('alice'));
+    await pipeline.onDomMessage(from('bob'));
+    await flush();
+    expect(asked()).toBe(2);
   });
 });
 
@@ -148,6 +165,7 @@ describe('TranslationPipeline — a user repeating a line', () => {
 describe('TranslationPipeline, a dropped line says why', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -222,9 +240,11 @@ describe('TranslationPipeline, the last decisions are kept for the Debug tab', (
    *  recycled-row guard bails out before a translation is ever recorded. */
   const liveMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     const span = document.createElement('span');
     span.className = 'font-normal';
+    span.setAttribute('data-a-target', 'chat-message-text');
     span.textContent = text;
     injectionTarget.appendChild(span);
     rowElement.appendChild(injectionTarget);
@@ -349,6 +369,7 @@ describe('TranslationPipeline, the last decisions are kept for the Debug tab', (
 describe('TranslationPipeline, a spent channel budget is reported once', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -388,9 +409,10 @@ describe('TranslationPipeline, a spent channel budget is reported once', () => {
 // a source language franc had guessed wrong. Forcing that `sl` made Google hand
 // back the original text for 4 of the 11 Turkish lines probed, which the injector
 // then dropped in silence, and mistranslated most of the rest.
-describe('TranslationPipeline — source language handed to the engine', () => {
+describe('TranslationPipeline: source language handed to the engine', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -438,7 +460,7 @@ describe('TranslationPipeline — source language handed to the engine', () => {
  * them for English readers: 10 of 1085 foreign lines of the chat corpora.
  * A letter English does not write vetoes the skip.
  */
-describe('TranslationPipeline — the English skip', () => {
+describe('TranslationPipeline: the English skip', () => {
   beforeEach(() => {
     sendMock.mockReset();
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
@@ -465,7 +487,7 @@ describe('TranslationPipeline — the English skip', () => {
  * Google leaves "ngl" and "lmk" as they are and reads "idc" as "I don't know".
  * An English line going to a reader in another language is spelled out first.
  */
-describe('TranslationPipeline — English chat abbreviations', () => {
+describe('TranslationPipeline: English chat abbreviations', () => {
   beforeEach(() => {
     sendMock.mockReset();
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
@@ -536,9 +558,11 @@ describe('TranslationPipeline, the browser detector behind the raw answer', () =
     // Its own text: the browser's answer is remembered per line.
     const line = 'mano isso foi muito bom ontem tambem';
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     const body = document.createElement('span');
     body.className = 'font-normal';
+    body.setAttribute('data-a-target', 'chat-message-text');
     body.textContent = line;
     rowElement.append(body, injectionTarget);
     document.body.appendChild(rowElement);
@@ -558,6 +582,7 @@ describe('TranslationPipeline, the browser detector behind the raw answer', () =
 describe('TranslationPipeline, an on-device line handed back unchanged', () => {
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: 'd1', text, channel: 'chan', username: 'user', isBot: false };
@@ -628,10 +653,12 @@ describe('TranslationPipeline: names kept as they are', () => {
   let seq = 0;
   const domMsg = (text: string) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
-    // Attached and shaped like a Kick row, or the recycled-row guard paints nothing.
+    // Attached and shaped like a chat row, or the recycled-row guard paints nothing.
     const span = document.createElement('span');
     span.className = 'font-normal';
+    span.setAttribute('data-a-target', 'chat-message-text');
     span.textContent = text;
     injectionTarget.appendChild(span);
     rowElement.appendChild(injectionTarget);
@@ -705,12 +732,13 @@ describe('TranslationPipeline: the stream as the source language of a Han-only l
   const AMBIGUOUS = '\u4eca\u65e5'; // two Han characters shared by Chinese and Japanese
   const dom = (text: string, i: number) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');
     rowElement.appendChild(injectionTarget);
     return { rowElement, injectionTarget, id: `s${i}`, text, channel: 'chan', username: `user${i}`, isBot: false };
   };
   const make = () => new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', pauseWhenHidden: false, minTextLength: 2 });
-  const lastHint = () => sendMock.mock.calls[sendMock.mock.calls.length - 1]?.[0]?.payload?.sourceLangHint as string | undefined;
+  const lastHint = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').at(-1)?.[0]?.payload?.sourceLangHint as string | undefined;
 
   beforeEach(() => {
     sendMock.mockReset();

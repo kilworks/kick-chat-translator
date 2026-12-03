@@ -340,7 +340,8 @@ export function inject(
   onRetry?: () => void,
 ): void {
   removeAllArtifacts(targetEl);
-  const flag = settings.showSourceBadge ? result.detectedLang : '';
+  // An unknown source has no badge: cut to two letters, `auto` read as Australia.
+  const flag = settings.showSourceBadge && result.detectedLang !== 'auto' ? result.detectedLang : '';
   const provider = settings.showProviderBadge ? result.provider : '';
 
   const style = settings.displayStyle;

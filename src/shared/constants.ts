@@ -148,16 +148,6 @@ export const TWITCH_EXTENSION_URLS = {
 export const GITHUB_LATEST_RELEASE_API = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
 export const UPDATE_CHECK_TTL_MS = 6 * 60 * 60_000; // 6h
 
-/**
- * Chat bots that run on Kick, always ignored when "Ignore chat bots" is on.
- * This list came from the first version as StreamElements, Nightbot and Moobot,
- * which are Twitch bots and never post on Kick. Kept short on purpose: anything
- * else a channel uses goes in the user's own list (settings.extraBots), not
- * here. Shown in the options page as written.
- */
-export const KICK_BOTS = ['BotRix', 'Fossabot', 'KickBot', 'Sery_Bot', 'Kicklet'] as const;
-export const COMMON_BOTS = new Set<string>(KICK_BOTS.map((b) => b.toLowerCase()));
-
 /** How many languages the composer chip keeps pinned. Four fits 340px; five does not. */
 export const FAVORITE_LANGS_MAX = 4;
 

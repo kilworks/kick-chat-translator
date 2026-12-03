@@ -197,6 +197,9 @@ async function multiCall(reqs: TranslationRequest[], ctx: ProviderContext): Prom
  * round trips end to end, measured at 40 requests at a peak concurrency of 1.
  * Indexed writes, not pushes, or completion order would hand each translation
  * to the wrong chat line.
+ *
+ * A refused line stays blank, which the chain hands to the next provider: one
+ * refusal used to reject the answered lines with it. Nothing answered is a failure.
  */
 async function perLine(
   reqs: TranslationRequest[],
@@ -205,14 +208,19 @@ async function perLine(
   base: ProviderResult[],
 ): Promise<ProviderResult[]> {
   const results = [...base];
+  let refused: Error | undefined;
   const pool = new ConcurrencyQueue(Math.max(1, ctx.concurrency || 1));
   await Promise.all(
     which.map((i) =>
       pool.add(async () => {
-        results[i] = await call(reqs[i]!, ctx);
+        results[i] = await call(reqs[i]!, ctx).catch((err: unknown) => {
+          refused = err instanceof Error ? err : new ProviderError('google', 'unknown', String(err));
+          return { translatedText: '', detectedLang: 'auto' };
+        });
       }),
     ),
   );
+  if (refused && results.every((r) => !r.translatedText.trim())) throw refused;
   return results;
 }
 

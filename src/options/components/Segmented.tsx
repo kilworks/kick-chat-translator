@@ -94,7 +94,7 @@ export function Segmented({ label, value, options, onChange, swatch = false }: P
                 title={o.label}
                 tabIndex={i === stop ? 0 : -1}
                 onClick={() => onChange(o.value)}
-                class={`grid h-8 w-8 place-items-center rounded-lg border-2 text-kick-dark ${ring} ${
+                class={`kt-swatch grid h-8 w-8 place-items-center rounded-lg border-2 text-kick-dark ${ring} ${
                   on ? 'border-kick-text' : 'border-transparent hover:border-kick-stroke-strong'
                 }`}
                 style={{ backgroundColor: o.color }}

@@ -34,7 +34,7 @@ interface Marker {
   plain: string;
 }
 
-export function parseKickContent(content: string): ParsedContent {
+export function parseChatContent(content: string): ParsedContent {
   const markers: Marker[] = [];
 
   for (const match of content.matchAll(EMOTE_RE)) {

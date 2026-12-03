@@ -34,6 +34,14 @@ afterEach(() => {
 });
 
 describe('injector artifacts', () => {
+  it('draws no badge when the source language is unknown', () => {
+    const target = document.createElement('div');
+    inject(target, { ...result('hola'), detectedLang: 'auto' }, { ...settingsWith('below'), showSourceBadge: true });
+    expect(target.querySelector('.kt-src-flag')).toBeNull();
+    inject(target, { ...result('hola'), detectedLang: 'es' }, { ...settingsWith('below'), showSourceBadge: true });
+    expect(target.querySelector('.kt-src-flag')).not.toBeNull();
+  });
+
   it('shows the translated text', () => {
     const target = document.createElement('div');
     inject(target, result('hola'), settingsWith('below'));

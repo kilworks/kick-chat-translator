@@ -532,11 +532,6 @@ async function main(): Promise<void> {
     { capture: true, passive: true, signal: vie.signal },
   );
 
-  // Note: the "pause when hidden" quota guard lives in the pipeline, which reads
-  // document.hidden live per message. The observer stays running (cheap when the
-  // tab is hidden since translation bails immediately) — this avoids any
-  // stuck-paused state from missed visibilitychange events.
-
   /**
    * Settings baked into a line at injection time.
    *

@@ -7,7 +7,7 @@ import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { NumberInput } from '../components/NumberInput';
 import { flagClass } from '~/shared/flags';
-import { KICK_BOTS } from '~/shared/constants';
+import { KICK_BOTS } from '~/shared/bots';
 import { ignoredGlossaryLines } from '~/shared/glossary';
 
 interface Props {

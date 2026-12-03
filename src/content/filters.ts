@@ -1,6 +1,8 @@
 import { COMMAND } from './botCommand';
-import { COMMON_BOTS } from '~/shared/constants';
+import { COMMON_BOTS } from '~/shared/bots';
+import { isSupportedLang } from '~/shared/languages';
 import { foldCase } from '~/shared/normalize';
+import { NON_LATIN_TARGETS } from '~/shared/transliterationGuard';
 import type { Settings } from '~/shared/settings';
 import { familyOf, type Family } from './streamPrior';
 
@@ -108,7 +110,7 @@ export function hasNonEnglishLetter(text: string): boolean {
 
 /**
  * Same language as the target? Compares base languages so regional variants count
- * as a match (pt ≡ pt-BR, zh ≡ zh-TW) — no point translating a message that's
+ * as a match (pt ≡ pt-BR, zh ≡ zh-TW): no point translating a message that's
  * already in the reader's language.
  */
 export function isSameLanguageAsTarget(detected: string | undefined, target: string): boolean {
@@ -125,6 +127,30 @@ export function isSameLanguageAsTarget(detected: string | undefined, target: str
 export function trustedVerdict(verdict: string | undefined, text: string): string | undefined {
   if (verdict && baseLang(verdict) === 'en' && hasNonEnglishLetter(text)) return undefined;
   return verdict;
+}
+
+/**
+ * A few words in the channel's own alphabet that no detector names, and the engine picks a third
+ * language: nearly always chat of the channel misread ("ja" on a German channel as Estonian,
+ * "banida" on a Brazilian one as Hausa) and translated into something nobody wrote. Of 129 such
+ * lines on French, Spanish, German and Portuguese channels, 8 were really foreign. English
+ * channels hold every language: there, only a language outside our list is doubted.
+ */
+export function isDoubtfulVerdict(verdict: string, text: string, channelLang: string): boolean {
+  const said = baseLang(verdict);
+  const home = baseLang(channelLang);
+  if (said === 'auto' || said === 'en' || said === home || text.trim().split(/\s+/).length > 3) return false;
+  if (home === 'en' && isSupportedLang(verdict)) return false;
+  if (CYRILLIC.has(home)) return /^(\P{L}|\p{Script=Cyrillic})+$/u.test(text);
+  return !NON_LATIN_TARGETS.has(home) && /^(\P{L}|\p{Script=Latin})+$/u.test(text);
+}
+const CYRILLIC = new Set(['ru', 'uk', 'bg']);
+
+/** Case, accents, spacing and stretched letters aside, the reader would read the same line twice. */
+export function readsTheSame(translated: string, original: string): boolean {
+  const bare = (s: string) =>
+    s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]|[^\p{L}\p{M}\p{N}]/gu, '').replace(/(\p{L})\1{2,}/gu, '$1');
+  return /^[\s.…]*$/u.test(translated) || translated.trim() === original.trim() || (bare(translated) !== '' && bare(translated) === bare(original));
 }
 
 /** Gate 1: a confident local answer naming the reader's language ends the line before any request. */
@@ -260,7 +286,7 @@ export function isNoise(text: string): boolean {
   const t = text.trim();
   if (!t) return true;
 
-  // strip emoji/symbols/punct/space — if nothing meaningful remains, it's noise
+  // strip emoji/symbols/punct/space: if nothing meaningful remains, it's noise
   const stripped = [...t].filter((ch) => !EMOJI_OR_SYMBOL.test(ch)).join('');
   if (stripped.length === 0) return true;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { trimForEngine } from './filters';
-import { parseKickContent } from './emoteParser';
+import { parseChatContent } from './emoteParser';
 import { isLaughter } from '~/shared/laughter';
 
 // Every input below is a line captured on live Kick chat (2026-10-17), or a
@@ -78,11 +78,11 @@ describe('links without a scheme', () => {
     ['🔥Eldorado.gg é o marketplace', '🔥 é o marketplace'],
     ['entra a discord.gg/abc ya', 'entra a ya'],
   ])('%s never reaches the engine', (input, real) => {
-    expect(parseKickContent(input).realText.replace(/\s+/g, ' ').trim()).toBe(real);
+    expect(parseChatContent(input).realText.replace(/\s+/g, ' ').trim()).toBe(real);
   });
 
   it.each(['ok.so', 'e.g. this', 'son las 3.30', 'instagram.'])('%s stays text', (t) => {
-    expect(parseKickContent(t).realText.trim()).toBe(t);
+    expect(parseChatContent(t).realText.trim()).toBe(t);
   });
 });
 

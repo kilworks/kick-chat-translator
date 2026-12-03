@@ -172,9 +172,9 @@ Chat is translated into any of them, and the extension's own interface is availa
 <br>
 
 Open the Activity tab in the settings and press "Read decisions": it lists the last 50 lines and says why
-each one was translated or left alone. Most skipped lines are skipped on purpose. Over one live session, 213
-of 234 were the same user repeating themselves, 9 were too short, 7 were emoji or laughter only, and 1 was
-already in the reading language. A small filter mark in the chat bar means your source language allowlist
+each one was translated or left alone. Most skipped lines are skipped on purpose: the same user repeating
+themselves, commands for a chat bot, lines too short, only emoji or laughter, or already in your reading
+language. A small filter mark in the chat bar means your source language allowlist
 is holding lines back: the popup links straight to it. If the tab shows nothing at all, the extension is not
 seeing the chat: please open an issue.
 
