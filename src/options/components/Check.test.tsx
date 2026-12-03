@@ -39,7 +39,7 @@ describe('Check', () => {
     expect(input(el).type).toBe('checkbox');
   });
 
-  // Settings apply at once, like the popup's switches and Kick's own: the
+  // Settings apply at once, like the popup's switches and the chat site's: the
   // options page drew checkboxes for the same kind of setting.
   it('is a switch, the same control as the popup', () => {
     const el = mount(<Check checked={false} onChange={() => {}} label="Ignore bots" />);

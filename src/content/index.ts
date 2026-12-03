@@ -40,7 +40,7 @@ import { logPlatform, refresh7TV } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
-import { PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
+import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
 
@@ -347,7 +347,8 @@ async function main(): Promise<void> {
         showToast(
           localised(
             'toastChatNotFound',
-            'Kick Chat Translator: chat not found. An update may be needed.',
+            '$NAME$: chat not found. An update may be needed.',
+            [EXT_NAME],
           ),
         );
       }

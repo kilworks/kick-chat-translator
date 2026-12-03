@@ -55,7 +55,7 @@ export const et: Record<string, string> = {
   skipCommand: 'see on vestlusroboti käsk',
   skipTooLong: 'see ületab pikkusepiiri',
   toastAllDown: 'Kõik tõlketeenused on maas. Proovitakse varsti uuesti.',
-  toastChatNotFound: 'Kick Chat Translator: vestlust ei leitud. Võib vaja minna uuendust.',
+  toastChatNotFound: '$NAME$: vestlust ei leitud. Võib vaja minna uuendust.',
   toastCopied: 'Tõlge kopeeritud. Kleebi see Ctrl+V-ga.',
   toastQuota: '$PROVIDER$ kvoot on täis. Lülitatakse järgmisele teenusele.',
   toastSwitched: 'Lülitati teenusele $PROVIDER$',

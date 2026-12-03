@@ -55,7 +55,7 @@ export const yue: Record<string, string> = {
   skipCommand: '呢個係俾聊天機械人嘅指令',
   skipTooLong: '超過長度上限',
   toastAllDown: '所有翻譯服務都用唔到，稍後會自動重試。',
-  toastChatNotFound: 'Kick Chat Translator：搵唔到聊天室。可能需要更新。',
+  toastChatNotFound: '$NAME$：搵唔到聊天室。可能需要更新。',
   toastCopied: '譯文已複製，㩒 Ctrl+V 貼上。',
   toastQuota: '$PROVIDER$ 嘅額度用晒，改用下一個翻譯服務。',
   toastSwitched: '已切換到 $PROVIDER$',

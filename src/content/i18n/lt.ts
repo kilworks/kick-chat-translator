@@ -55,7 +55,7 @@ export const lt: Record<string, string> = {
   skipCommand: 'tai komanda pokalbių robotui',
   skipTooLong: 'ji ilgesnė už leidžiamą ribą',
   toastAllDown: 'Visos vertimo paslaugos neveikia. Netrukus bandoma dar kartą.',
-  toastChatNotFound: 'Kick Chat Translator: pokalbis nerastas. Gali reikėti atnaujinimo.',
+  toastChatNotFound: '$NAME$: pokalbis nerastas. Gali reikėti atnaujinimo.',
   toastCopied: 'Vertimas nukopijuotas. Įklijuok jį Ctrl+V.',
   toastQuota: '$PROVIDER$ kvota išnaudota. Pereinama prie kitos paslaugos.',
   toastSwitched: 'Perjungta į $PROVIDER$',

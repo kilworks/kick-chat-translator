@@ -55,7 +55,7 @@ export const pt: Record<string, string> = {
   skipCommand: 'é um comando para um bot do chat',
   skipTooLong: 'passa do limite de tamanho',
   toastAllDown: 'Todos os provedores de tradução estão fora do ar. Tentando de novo em instantes.',
-  toastChatNotFound: 'Kick Chat Translator: chat não encontrado. Pode ser preciso atualizar a extensão.',
+  toastChatNotFound: '$NAME$: chat não encontrado. Pode ser preciso atualizar a extensão.',
   toastCopied: 'Tradução copiada. Cole com Ctrl+V.',
   toastQuota: 'Cota do $PROVIDER$ atingida. Passando para o próximo provedor.',
   toastSwitched: 'Trocado para $PROVIDER$',
