@@ -3,7 +3,7 @@
  * wait for validation, the source archive, the locale codes and the listing
  * read-back. No network, no real key.
  *
- *   node .claude/skills/publish-stores/amo-selftest.mjs
+ *   node scripts/stores/amo-selftest.mjs   (or: npm run stores:selftest)
  */
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
