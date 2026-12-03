@@ -39,10 +39,11 @@ const readPort = () => {
   }
 };
 let PORT = Number(process.env.CWS_CDP_PORT) || readPort();
-const PUBLISHER = '<publisher-id>';
+// The publisher ID stays outside the repository, in the file cws.mjs reads.
+const publisher = () => process.env.CWS_PUBLISHER_ID || JSON.parse(fs.readFileSync(path.join(os.homedir(), '.config', 'kick-chat-translator', 'cws.json'), 'utf8')).publisherId;
 const ITEM = 'nkkjmbkmacbdkboijmnhjnblcaiclhni';
 // CWS_EDIT_URL points the script at a stand-in page for its own test.
-export const EDIT_URL = process.env.CWS_EDIT_URL ?? `https://chrome.google.com/webstore/devconsole/${PUBLISHER}/${ITEM}/edit`;
+export const EDIT_URL = process.env.CWS_EDIT_URL ?? `https://chrome.google.com/webstore/devconsole/${publisher()}/${ITEM}/edit`;
 const BROWSERS = [
   process.env.CWS_BROWSER,
   'C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe',

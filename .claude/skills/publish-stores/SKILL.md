@@ -76,7 +76,7 @@ One-time setup, done by the user (it creates credentials, never do it for them):
 
 `status` failing with `invalid_grant ... account not found` means the key is not the one registered; a 403 from the store means the email was not added in the dashboard.
 
-Found while setting it up for 2.12.1 (project `<project>`, account `<service-account>`, publisher `<publisher-id>`):
+Found while setting it up for 2.12.1 (the project and the account are in the key file, `project_id` and `client_email`; the publisher ID in `cws.json`, read by `cws-listing.mjs` too; none of them is written in the repository):
 - The publisher ID is the UUID in the dashboard's URL, `chrome.google.com/webstore/devconsole/<publisher>`. `tabs_context_mcp` shows the URL even though the page itself cannot be read.
 - Where to send the user, since the pages cannot be read: the service account field is on `devconsole/<publisher>/settings` (title "Paramètres", section "Compte de service"), the listing on `devconsole/<publisher>/<item>/edit` (title "Fiche Store"). `/account` is a 404. The user confused Google Cloud's service account pages with the dashboard twice: name the site, not just the section.
 - Registration takes effect at once: the first `status` after it returned 200.
