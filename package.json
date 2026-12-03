@@ -41,7 +41,7 @@
     "@eslint/js": "^10.0.1",
     "@preact/preset-vite": "^2.10.6",
     "@types/chrome": "^0.3.9",
-    "@types/node": "^22.20.7",
+    "@types/node": "^25.9.12",
     "@vitest/coverage-v8": "^5.1.2",
     "autoprefixer": "^10.7.1",
     "cross-env": "^10.1.0",
