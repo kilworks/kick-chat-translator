@@ -53,7 +53,7 @@ let added = 0, drafted = 0, files = 0;
 for (const loc of locales) {
   const p = join(dir, `${loc}.ts`);
   const src = readFileSync(p, 'utf8');
-  const missing = keys.filter((k) => !src.includes(JSON.stringify(k)) && !src.includes(`'${k.replace(/'/g, "\\'")}'`));
+  const missing = keys.filter((k) => !src.includes(JSON.stringify(k)) && !src.includes(`'${k.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`));
   if (missing.length === 0) continue;
   const toDraft = missing.filter((k) => !given[k]?.[loc]);
   const drafts = toDraft.length ? await draft(toDraft, loc) : [];

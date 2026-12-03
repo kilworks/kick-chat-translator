@@ -33,7 +33,7 @@ function isLatinInput(text: string): boolean {
   const stripped = text.replace(/[\s\p{P}\p{S}\d]/gu, '');
   if (stripped.length === 0) return false;
   // Basic Latin + Latin Extended-A/B + Latin Extended Additional
-  return /^[A-zÀ-ɏḀ-ỿ]+$/u.test(stripped);
+  return /^[A-Za-zÀ-ɏḀ-ỿ]+$/u.test(stripped);
 }
 
 function katakanaRatio(text: string): number {

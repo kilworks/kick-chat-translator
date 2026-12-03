@@ -34,7 +34,7 @@ const EDIT = `https://addons.mozilla.org/en-US/developers/addon/${slug}/edit`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const targets = await (await fetch(`http://127.0.0.1:${PORT}/json`)).json();
-const t = targets.find((x) => x.type === 'page' && x.url.includes('addons.mozilla.org')) ?? (await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT)}`, { method: 'PUT' })).json());
+const t = targets.find((x) => x.type === 'page' && x.url.startsWith('https://addons.mozilla.org/')) ?? (await (await fetch(`http://127.0.0.1:${PORT}/json/new?${encodeURIComponent(EDIT)}`, { method: 'PUT' })).json());
 const ws = new WebSocket(t.webSocketDebuggerUrl);
 await new Promise((ok, ko) => ((ws.onopen = ok), (ws.onerror = () => ko(new Error('cannot reach the debug browser')))));
 let id = 0;
