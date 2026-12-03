@@ -95,7 +95,7 @@ for (const [lang, { amo: locales }] of ON_AMO) {
   for (const loc of locales) (name[loc] = n), (summary[loc] = s), (description[loc] = d);
 }
 
-// Release notes in English only since 3.6.3 (kil): AMO shows the default
+// Release notes in English only since 3.6.3 (kilworks): AMO shows the default
 // locale's notes wherever a translation is missing.
 const notes = {};
 for (const [lang, { amo: locales }] of ON_AMO) {

@@ -213,10 +213,10 @@ Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 
 ## Související projekty
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), blokuje reklamy Kicku před přehráváním i překryvné reklamy
-- [kick-core](https://github.com/Pkkls/kick-core), klient realtime brány sdílený mezi těmito rozšířeními
-- [kickbus](https://github.com/Pkkls/kickbus), oficiální webhooky Kicku předávané lokálním botům přes SSE
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), aplikace pro Windows, která posouvá sledování pro dropy na Kicku
+- kick-ad-blocker, blokuje reklamy Kicku před přehráváním i překryvné reklamy
+- kick-core, klient realtime brány sdílený mezi těmito rozšířeními
+- kickbus, oficiální webhooky Kicku předávané lokálním botům přes SSE
+- kick-drops-miner, aplikace pro Windows, která posouvá sledování pro dropy na Kicku
 
 ## Licence
 

@@ -557,7 +557,7 @@ async function links() {
 /**
  * Read-only: what the dashboard says about the draft, and whether it still
  * offers "Envoyer pour examen". The API's PENDING_REVIEW is not enough: after
- * a listing change the dashboard kept the button live and kil had to click it.
+ * a listing change the dashboard kept the button live and kilworks had to click it.
  */
 async function status() {
   const cdp = await Cdp.open();

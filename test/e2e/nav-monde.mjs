@@ -2,7 +2,7 @@
  * Le changement de chaine sans rechargement : qui voit quoi, et depuis quel
  * monde.
  *
- * Ce qui a declenche cette sonde : kil rapporte que sur son Brave, changer de
+ * Ce qui a declenche cette sonde : kilworks rapporte que sur son Brave, changer de
  * stream demande un SECOND chargement de la page. La porte `translate-navigation`
  * est verte. L'une des deux se trompe.
  *
@@ -53,7 +53,7 @@ const FIXTURE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><tit
   <div contenteditable="true" role="textbox" data-testid="chat-input" class="editor-input" style="min-height:38px"></div>
 </div></body></html>`;
 
-// `KT_BROWSER` pointe sur un autre binaire Chromium, Brave par exemple. kil
+// `KT_BROWSER` pointe sur un autre binaire Chromium, Brave par exemple. kilworks
 // tourne sur Brave et tout ce qui precede a ete mesure sur le Chromium de
 // Playwright : tant que la sonde n'a pas tourne sur SON navigateur, "Brave" reste
 // une variable non testee et pas une hypothese eliminee. Profil neuf a chaque

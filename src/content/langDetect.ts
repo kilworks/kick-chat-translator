@@ -2068,7 +2068,7 @@ function arabeOuPersan(text: string): string | undefined {
 /**
  * L'ecriture cyrillique n'est pas une langue non plus.
  *
- * Signale par kil en testant sur une chaine mongole : le pre-controle rendait
+ * Signale par kilworks en testant sur une chaine mongole : le pre-controle rendait
  * `ru` pour tout ce qui s'ecrit en cyrillique, et le rendait comme une reponse
  * SURE. Mesure : vingt lignes mongoles sur vingt declarees russes avec `sl=ru`,
  * huit lignes ukrainiennes sur huit, huit bulgares sur huit. Le degat est le
@@ -2090,7 +2090,7 @@ function arabeOuPersan(text: string): string | undefined {
  * L'ukrainien, lui, est dans les 42, donc il prend son code. Ses lettres propres
  * sont i, yi, ye et ge, absentes du russe : 6 lignes sur 8 a la mesure.
  *
- * Le bulgare, signale lui aussi par kil, n'a pas de lettre exclusive : il
+ * Le bulgare, signale lui aussi par kilworks, n'a pas de lettre exclusive : il
  * partage l'alphabet russe. Ce qui le separe est l'inverse, une ABSENCE, plus
  * deux signaux positifs. Le russe ecrit ы, э et ё, le bulgare aucun des trois ;
  * le bulgare ecrit ъ comme une voyelle ordinaire la ou le russe l'emploie a

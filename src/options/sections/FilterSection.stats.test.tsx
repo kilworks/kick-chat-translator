@@ -109,7 +109,7 @@ describe('FilterSection, wired to what was actually seen', () => {
     expect(pleine.el.textContent).toContain('left alone');
   });
 
-  // La liste des chaines regardees a ete retiree a la demande de kil
+  // La liste des chaines regardees a ete retiree a la demande de kilworks
   // (2026-10-16) : elle n'apportait rien a qui regle ses filtres.
   it('no longer lists the channels watched', () => {
     const { el } = mount(stats({ byChannel: { 'un-canal': 2100 } }));

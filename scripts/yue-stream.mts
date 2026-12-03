@@ -1,12 +1,14 @@
 // Measures the Cantonese stream counter on labelled lines of known origin (ext/ds), simulating streams. node via tsx.
 //   npx tsx scripts/yue-stream.mts dev|test
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { confidentLanguage } from '../src/content/langDetect';
 import { skipOnHintForStream, sourceHintForStream } from '../src/content/filters';
 import { StreamPrior } from '../src/content/streamPrior';
 
 const SPLIT = process.argv[2] ?? 'dev';
-const DIR = 'C:/Users/kil/kct-data/han/ext/ds';
+const DIR = path.join(os.homedir(), 'kct-data', 'han', 'ext', 'ds');
 const HAN_ONLY = /^[\p{Script=Han}\s0-9\p{P}]+$/u;
 function load(name: string, max = 20000): string[] {
   const out: string[] = [];

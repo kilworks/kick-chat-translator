@@ -195,7 +195,7 @@ const COMPOSE = process.argv.includes('--compose');
  * Ce mode verifie le MECANISME, avec une superposition fabriquee qui repond a
  * ces criteres. Il ne dit rien de la question restee ouverte, qui est de savoir
  * si le vrai selecteur d'emotes de Kick correspond a l'un de ces selecteurs :
- * celle-la demande la page de kil, parce que Kick sert un `auth-modal` au
+ * celle-la demande la page de kilworks, parce que Kick sert un `auth-modal` au
  * contexte Playwright. La moitie verifiable l'est donc, et l'autre reste
  * nommee pour ce qu'elle est.
  */

@@ -1,6 +1,6 @@
 ---
 name: ga-usage-stats
-description: "Set up, wire and verify the Google Analytics 4 property that receives Kick Chat Translator's opt-in daily usage statistics (src/shared/usage.ts, event daily_usage), driven through Claude in Chrome. Use when kil asks to create or fix the GA account, property, stream or Measurement Protocol secret, to plug the measurement ID into the extension, to check that daily_usage events arrive, or to read what the statistics say."
+description: "Set up, wire and verify the Google Analytics 4 property that receives Kick Chat Translator's opt-in daily usage statistics (src/shared/usage.ts, event daily_usage), driven through Claude in Chrome. Use when kilworks asks to create or fix the GA account, property, stream or Measurement Protocol secret, to plug the measurement ID into the extension, to check that daily_usage events arrive, or to read what the statistics say."
 ---
 
 # GA4 for the opt-in usage statistics
@@ -12,25 +12,25 @@ What the extension sends is defined in `src/shared/usage.ts` and
 
 ## Who does what
 
-- **kil's clicks, never Claude's**: accepting Google's terms and the final
+- **kilworks's clicks, never Claude's**: accepting Google's terms and the final
   "Create" of a GA *account*. Claude fills every field up to that dialog, then
   stops and says exactly which button to press. Creating an account on a
   service is never done by Claude, even with permission.
-- **Claude, with kil's authorization of 2026-10-16**: property and stream
+- **Claude, with kilworks's authorization of 2026-10-16**: property and stream
   settings, the Measurement Protocol secret, custom definitions, wiring the ID
   into the code, verification. The secret's creation dialog has an
   acknowledgement checkbox: ask in chat before ticking it, each time.
 
 ## 0. Is there an editable property already?
 
-kil's only GA account until 2026-10-16 was "Chrome Web Store developer
+kilworks's only GA account until 2026-10-16 was "Chrome Web Store developer
 properties" (account 396987973, property 540541539), managed by the Web Store
 and **read-only**: "Ajouter un flux" greyed out, tooltip "Droits de
 modification requis". Nothing can be created there. Open the universal picker
 (top left, "Ouvrir le sélecteur universel") and look for an account named
 `Kick Chat Translator`; if it exists, skip to step 2.
 
-## 1. Account and property (kil validates at the end)
+## 1. Account and property (kilworks validates at the end)
 
 1. `analytics.google.com` > Admin (gear, bottom left) > "Créer" > "Compte".
 2. Account name `Kick Chat Translator`; leave the data-sharing boxes unticked
@@ -39,21 +39,21 @@ modification requis". Nothing can be created there. Open the universal picker
    EUR. "Suivant". Business details: small, "Obtenir des insights de
    référence" or the closest analytics-only goal. Stop on the button that
    opens the terms.
-4. **Hand over**: tell kil the form is filled and that the next click
+4. **Hand over**: tell kilworks the form is filled and that the next click
    ("Créer" / the terms dialog with its country and "J'accepte") is theirs.
    Wait for "fait".
 
 ## 2. Web stream
 
 Admin > Flux de données > "Ajouter un flux" > Web. URL
-`github.com/Pkkls/kick-chat-translator`, name `Kick Chat Translator extension`,
+`github.com/kilworks/kick-chat-translator`, name `Kick Chat Translator extension`,
 enhanced measurement off (there is no website). Read the measurement ID
 (`G-...`) from the stream details.
 
 ## 3. Measurement Protocol secret
 
 Stream details > "Codes secrets de l'API Measurement Protocol" > "Créer".
-Acknowledgement checkbox: ask kil first. Nickname `extension`. Read the value
+Acknowledgement checkbox: ask kilworks first. Nickname `extension`. Read the value
 from the table. It is write-only for this stream: it ships inside the
 extension bundle by design (constants.ts says why), so it is not a credential
 to hide, but never post it anywhere else.
@@ -65,7 +65,7 @@ to hide, but never post it anywhere else.
 
 ## 5. Verify that events arrive
 
-kil's PC resolves `www.google-analytics.com` to nothing (hosts blocklist) and
+kilworks's PC resolves `www.google-analytics.com` to nothing (hosts blocklist) and
 forcing the resolution was refused as a containment escape: do not retry it.
 Send from Oracle instead (`ssh oracle`), the payload built by `buildEvent`:
 
@@ -97,9 +97,9 @@ metrics and 50 dimensions per property; this uses 14 and 5.
 
 ## Journal
 
-- 2026-10-16: the Web Store property is read-only; account creation is kil's
-  click. This skill was written at kil's request to drive everything else.
-- 2026-10-16, first run, end to end: kil clicked "Créer" and accepted the
+- 2026-10-16: the Web Store property is read-only; account creation is kilworks's
+  click. This skill was written at kilworks's request to drive everything else.
+- 2026-10-16, first run, end to end: kilworks clicked "Créer" and accepted the
   terms; Claude filled the wizard (data-sharing boxes left unticked, objective
   "engagement et rétention"), created the stream (enhanced measurement off),
   asked before the secret's attestation ("Je confirme avoir informé les

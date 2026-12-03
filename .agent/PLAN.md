@@ -1,6 +1,6 @@
 # Work queue
 
-Marks: `- [ ]` open, `- [k]` waiting on kil, `- [x]` done. `state.mjs` counts
+Marks: `- [ ]` open, `- [k]` waiting on kilworks, `- [x]` done. `state.mjs` counts
 them and lifts the `[k]` lines into `ETAT.json`, so keep the marks exact.
 
 Every entry carries the number that justifies it. An entry without one is a
@@ -31,11 +31,11 @@ B. repository hygiene   .gitattributes, .nvmrc, package.json
 C. live verification    test/e2e/compose-kick-live.mjs
                         test/e2e/lang-menu-live.mjs
                         test/e2e/bar-panel-mesure.mjs
-   blocked on kil for the emote picker, open for the rest
+   blocked on kilworks for the emote picker, open for the rest
 
 D. store listing        store/
                         screenshots
-   blocked on kil for review and submission
+   blocked on kilworks for review and submission
 
 UI COMFORT PASS (feat/ui-comfort), phase 0, sets named before spawning
   P0-1 snapshots          test/e2e/snapshot.mjs (+ new test/e2e helper)
@@ -315,7 +315,7 @@ reads dist/, so it serialises behind any build. D touches no code.
 - [k] **The Persian split is measured but never observed running.** The rule
   changes what detection returns for an entire writing system, so the flag, the
   badge name and the right-to-left rendering of a Persian line all move, and
-  none of that has been looked at. kil's ruling: a Persian stream is too hard to
+  none of that has been looked at. kilworks's ruling: a Persian stream is too hard to
   find to make a live harness worth building, so this one stays theoretical, on
   tests and measurement only. Written down as a `[k]` rather than as done,
   because "never say done about behaviour you have not observed" does not stop
@@ -524,7 +524,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   reporting the length reason instead, which is what exposed the mistake. All of
   it reverted.
 - [x] **A hostname was read as Japanese laughter and declared Japanese to the
-  engine.** kil's remark, that `wwwww` and even `www` are laughter in Japanese
+  engine.** kilworks's remark, that `wwwww` and even `www` are laughter in Japanese
   chat, was aimed at the scheme-less domain idea below. It turned out to name a
   defect that was already live in the opposite direction. The laughter table
   carried `ja` on `/^w{3,}$/i` with the note "three or more, so it cannot be a
@@ -545,7 +545,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   at +0.35, and the build is what caught it. Moved into a `//` comment, which
   the minifier erases, and the notes are back to the length of their neighbours.
 - [x] **Switching stream needed a second page load, and the gate that watched it
-  was green.** Reported by kil on his own build. Root cause measured, not
+  was green.** Reported by kilworks on his own build. Root cause measured, not
   reasoned: `index.ts` had two triggers for re-attaching to a route, a patch of
   `history.pushState` and a `popstate` listener. `popstate` does not fire on a
   `pushState`, it is back and forward only. That leaves the patch, and a content
@@ -562,19 +562,19 @@ reads dist/, so it serialises behind any build. D touches no code.
   three after the fix, which is reading `location.pathname` twice a second: no
   world, no event the site chooses to emit, and it works on Firefox, which has no
   Navigation API. **On master**, 40/40 gates, four channels of four queried.
-  **Not established, and it is the part only kil can close:** his exact symptom.
+  **Not established, and it is the part only kilworks can close:** his exact symptom.
   This fixes the route re-attachment and everything it carries. The incoming
   translations survived a navigation in both simulated shapes, so if they do not
   survive on his Brave there is a third shape no fixture reproduces.
   `nav-recon.mjs` looked at the real site twice, the second time clicking a
-  channel link FROM a channel page, which is kil's own gesture: one main-frame
+  channel link FROM a channel page, which is kilworks's own gesture: one main-frame
   navigation, so a full reload, and the product recovers by itself, bar mounted
   and 24 rows back at two seconds. The remaining difference is the session. An
   app that server-renders for an anonymous visitor very ordinarily routes on the
   client for a signed-in one. Signing in is not something I do, so that half is
   his. What matters: the fix covers exactly the case I cannot observe.
   **Brave itself is no longer a variable.** `KT_BROWSER=<brave.exe>` runs the
-  probe on kil's own browser with a fresh profile and no session: identical to
+  probe on kilworks's own browser with a fresh profile and no session: identical to
   Chromium, four channels of four queried, so the fix works there. The same run
   reproduces his SECOND report in his own browser, pausing one channel turning
   off the next. What is left needs a signed-in session, and entering credentials
@@ -587,18 +587,18 @@ reads dist/, so it serialises behind any build. D touches no code.
   install: the extension simply is not CONNECTED, which is a click in its own UI.
   Once it is, a session can look at the signed-in site and this closes.
   **Six ways in were tried and the journal lists them** so nobody redoes it. The
-  only one that would have shown a signed-in client-side route is kil's real
+  only one that would have shown a signed-in client-side route is kilworks's real
   browser through claude-in-chrome, and it is shut: `list_connected_browsers`
   returns empty, which the Brave bridge note has said since 2026-08-16. The
   unblock is a native-messaging registry key copied from Chrome to Brave.
-  Touching the registry is not something I do, so that one is kil's, and it is
+  Touching the registry is not something I do, so that one is kilworks's, and it is
   worth more than this bug: it reopens the whole 'look at the real signed-in
   site' path for every future pass.
   **A seventh way was tried and it produced the direct proof.** On a real channel
   page in Brave, anonymously: Kick is Next, `window.next.router` is reachable, and
   `history.pushState` in the main world is NOT native. Kick's own router has
   already replaced it, so the content script's isolated-world patch could never
-  fire. That is the diagnosis read off the page kil opens rather than argued from
+  fire. That is the diagnosis read off the page kilworks opens rather than argued from
   how worlds work. Asking that router to navigate still produced a full document
   load, on every anonymous path measured.
   **An eighth eliminated the last cause I could test without him.** "Needing a
@@ -606,7 +606,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   in Brave were counted on `data-kt-id`, the mark the observer leaves on a row it
   saw: 3 of 3 attached first time, the other three being offline channels with no
   chat at all. No race on that path. What is left is one variable, the session.
-  **And the check that needs it is no longer tedious, which is what kil actually
+  **And the check that needs it is no longer tedious, which is what kilworks actually
   flagged.** `scripts/kick-switch-check.js` pastes into the console of a channel
   page, in his browser with his session, and prints a verdict across a switch. It
   reads only, and it tells a client route from a reload by whether a
@@ -620,7 +620,7 @@ reads dist/, so it serialises behind any build. D touches no code.
 - [x] **Per-channel pause: on master, all four quarters observed.** The bar's
   control wrote `settings.enabled`, which is global and synced, so pausing on one
   stream turned the product off on every other stream, in every tab, durably.
-  That was kil's second report. It writes `pausedChannels` now and one derived
+  That was kilworks's second report. It writes `pausedChannels` now and one derived
   view, `vueLocale`, is the single place the rule lives; the pipeline, the compose
   controller and the bar take that view and none of them changed. Ported from
   `feat/nav-monde-isole` onto 3.0.1, where the URL poll had already landed.
@@ -833,7 +833,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   field only one provider reads, into `deepl.ts`.
   Three witnesses, each seen red, including a new offline gate,
   `translate-override`, that drives the real extension with a Japanese target.
-- [x] **Both branches landed as 2.10.0, on kil's order, and the release is
+- [x] **Both branches landed as 2.10.0, on kilworks's order, and the release is
   published.** `feat/transliteration-guard` merged into `feat/metriques-hors-ligne`
   with no conflict, the pair verified as one tree, then merged into `master` as a
   single no-fast-forward commit. Minor and not a patch: the release adds
@@ -891,7 +891,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   taken, and what detection returned on those two before was `undefined` and
   `pl`. Not covered by anyone: shlyokavitsa substitutes digits for letters, 6 for
   sh and 4 for ch, so "6te" and "4ovek", and no marker sees it.
-- [ ] **The domain written without a scheme stays as it is, and kil's reason is
+- [ ] **The domain written without a scheme stays as it is, and kilworks's reason is
   better than the measurement.** `kick.com/somechannel` is detected Spanish and
   `www.example.com/watch` French, so both reach the engine as text, pay for a
   call and wear a wrong flag. The obvious half of the repair was to match `www.`
@@ -915,7 +915,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   was read, not measured. What that does to the item is remove its excuse. The
   40.5 percent was produced by a current listing, so it is a verdict on the text
   and not a baseline for a stale one, and the experiment is a rewrite rather than
-  a resubmission. Blocked on kil either way, since the accounts are his.
+  a resubmission. Blocked on kilworks either way, since the accounts are his.
 
 - [x] **The 2.9.2 archive divergence is closed by 2.9.3.** The branch carried
   four user-visible fixes past 2.9.2, so it is packaged as 2.9.3: chromium
@@ -962,7 +962,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   module, so the operation needs `pip install git-filter-repo` first;
   `filter-branch` over 324 commits is the slow fallback nobody should pick.
   Prepared and stopped here. Rewriting a public history and force-pushing is on
-  kil's explicit order, like merging and tagging, and "we should start cleaning
+  kilworks's explicit order, like merging and tagging, and "we should start cleaning
   this up" is a direction rather than that order.
 
 - [x] **The duplicate remote is gone.** `public` pointed at `origin`'s URL with
@@ -978,7 +978,7 @@ reads dist/, so it serialises behind any build. D touches no code.
 
 ---
 
-## Waiting on kil
+## Waiting on kilworks
 
 - [k] **A real chat capture, once, so the frequencies stop being guesses.**
   Three items now end on the same sentence: the damage is measured and the
@@ -997,7 +997,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   40 by 40 and sitting directly above the composer, moves the preview from
   625-663 to 403-441, clear of the overlay's top at 447, and disabling
   `findOverlayTopAbove` leaves all 621 unit tests green while turning that gate
-  red. What remains, and it genuinely needs kil's own Chrome, is whether Kick's
+  red. What remains, and it genuinely needs kilworks's own Chrome, is whether Kick's
   real emote picker matches any of the six selectors in `OVERLAY_SELECTORS`:
   Kick serves an `auth-modal` to the Playwright context, so the real picker
   cannot be opened here.
@@ -1008,7 +1008,7 @@ reads dist/, so it serialises behind any build. D touches no code.
 
 - [k] **Store submissions.** The 2.10.0 archives exist and are published on
   GitHub, listing text, dashboard fields and reviewer notes are ready; the
-  accounts are kil's.
+  accounts are kilworks's.
   **Where the two stores actually stand**, read off their own pages on
   2026-08-31 rather than taken from a note: Chrome Web Store **2.9.2**, updated
   2026-08-30, 75 users, 290 KiB, 8 languages. Firefox AMO **2.7.0**, reviewed
@@ -1025,7 +1025,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   from 340 to 1500 on the shipped build: the pause button was 26 by 18, the
   settings gear 25 by 19, and the retry arrow on every translated line 10 by 15,
   where WCAG 2.5.8 asks 24 by 24. Same defect as the language chip's caret, a 10
-  by 6 inside a 45 by 24, which was fixed on kil's report two days ago; these
+  by 6 inside a 45 by 24, which was fixed on kilworks's report two days ago; these
   had simply never been measured. All three are 24 tall now, the bar stays 37px
   and `chat-live` still passes on density, so nothing moved: negative block
   margins give the added height back to the line. `bar-widths` is a gate, and
@@ -1044,7 +1044,7 @@ reads dist/, so it serialises behind any build. D touches no code.
   content script arrives and the whole interface disappears. Anyone running
   `dist/` as an unpacked extension had a silent extension after a routine
   packaging run, and the symptom said nothing about the cause. This is what
-  broke kil's browser after the 2.9.3 packaging. The script ends on
+  broke kilworks's browser after the 2.9.3 packaging. The script ends on
   `npm run build` now, and `extension-load` names the cause before reporting
   the missing content script, so the next occurrence reads as itself. Two
   witnesses: building Firefox makes the gate say which build is in `dist/`, and
@@ -1649,7 +1649,7 @@ surfaces touched this pass. Counted in the pass report.
 - [x] Switch forced-colors and busy focus: not seen in a real browser.
 - [ ] Translations of the 27 phase 2 keys: model-written, no native review.
 - [ ] The 42 localised READMEs still list Providers first and the DeepL key as always there in their Settings section (English fixed in phase 3); left for the existing [k] entry on localised READMEs.
-- [x] `screenshots/japanese-chat.jpg` is tracked but shown nowhere (readme-drift HIDDEN, older than this pass): delete or show, kil's call.
+- [x] `screenshots/japanese-chat.jpg` is tracked but shown nowhere (readme-drift HIDDEN, older than this pass): delete or show, kilworks's call.
 - [x] **Live smoke of the UI comfort pass on kick.com was not run** (done 2026-11-19 in Chrome, see PR #58): Claude in Chrome was not connected in the session (2026-11-19). To do in Brave, read only: chat bar, language panel, one incoming translation, compose preview visible without sending; then the options (Display landing, switches, segmented controls) and the popup.
 - [x] P3-1 language panel: endonyms (Deutsch, Japanese in its own script) next to the localised name, and a filter that finds either. Not done in this pass (chat surface, P3 only if cheap).
 - [x] P3-2 compose preview: a first-use hint for Tab, the glyph alone announces it today. Not done.
@@ -1705,7 +1705,7 @@ File sets: root only on `src/content/injector.ts`, `src/content/inject.css`. Age
 - C, 3.6.1 with the real engine, 15 min: drift green. Display latency p50 about 800 ms, p95 1.2 to 2.3 s; chat lag p95 flat at about 500 ms; 480 of 486 sends answered ok.
 
 ### Phase 0 verdict
-- Symptom: a cost that grows with session length on kick.com, with or without the extension: Kick's virtualizer re-measures rows (`resizeItem`, `_measureElement`) at 6 times its starting cost after 18 min without the extension, 11 times with 3.6.1. The chat's own lag (frame to row) stayed flat at p95 about 510 ms over 20 min in every pass, so the visible "buffer" did not appear within 20 min; the growing cost is its likely start. The Brave copy kil runs is 3.3.0, not 3.6.1.
+- Symptom: a cost that grows with session length on kick.com, with or without the extension: Kick's virtualizer re-measures rows (`resizeItem`, `_measureElement`) at 6 times its starting cost after 18 min without the extension, 11 times with 3.6.1. The chat's own lag (frame to row) stayed flat at p95 about 510 ms over 20 min in every pass, so the visible "buffer" did not appear within 20 min; the growing cost is its likely start. The Brave copy kilworks runs is 3.3.0, not 3.6.1.
 - Attribution: root on Kick (K1), amplified by every row height change the extension makes. Nothing of the extension's own grows: heap, nodes, listeners, its script share (35 to 52 ms per 30 s live) are flat.
 - R1 to R6: fixed, red then green witnesses (commits ff4bed9, 85085a3, fd18046, 3376642). R4 measured: 2 language panels from the first minute on every offline pass; 1 live.
 - M1 refuted: sends per distinct row 1.001 to 1.002 on S1 to S5; live, no resend.
@@ -1727,7 +1727,7 @@ File sets: root only on `src/content/injector.ts`, `src/content/inject.css`. Age
 - [ ] `mountFloatingBar` in a second chat host detaches the first bar's outside-click listener and removes its panel (one module-level detach). Only matters if Kick shows a hidden chat copy again with its old bar; not reproduced, left open.
 - [ ] The local-first path and `forceRetranslate` still show "…" at once (not covered by M5, consistent with the CHANGELOG).
 
-### Waiting on kil (this pass)
+### Waiting on kilworks (this pass)
 - [k] Channel budget: at the default 200 a minute, 66 to 73 % of sends are refused at 20 to 25 msg/s (offline S1 to S5), so most lines of a fast chat stay untranslated by design. Raise, lower or leave it: a default the reader sees, not changed here.
 - [k] `anyProviderReady` semantics: untouched (M6 refuted under 429 bursts, one MyMemory call per line, no storm). Nothing to decide unless you want it revisited.
 - [k] Release: CHANGELOG [Unreleased] filled, version not changed. Merge, tag and stores are yours.

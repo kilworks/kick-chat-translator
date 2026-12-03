@@ -7,7 +7,7 @@
  * `--load-extension`. Use Playwright's bundled Chromium, never
  * `channel: 'chrome'`". Toutes les portes tournent donc en `headless: false`
  * avec `--window-position=-2400,-2400`, ce qui marche mais interdit une CI sans
- * serveur X et vole le focus sur la machine de kil.
+ * serveur X et vole le focus sur la machine de kilworks.
  *
  * Trois modes sont essayes sur le MEME build et la MEME page, et le verdict est
  * la seule chose qui compte : le content script est-il injecte, et le service

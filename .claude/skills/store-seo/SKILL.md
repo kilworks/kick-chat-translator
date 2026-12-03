@@ -17,9 +17,9 @@ stores show comes from this repository, so every change is a diff that can be re
 | Name | both | `public/_locales/<dir>/messages.json` → `extName` | 45 (test) | the package (Chrome); the package and `amo.mjs listing` (AMO) |
 | Short description | Chrome | same file → `extDescription` | 132 | the package |
 | Summary | AMO | `store/amo/summary/<lang>.txt` | 250 | `amo.mjs listing` |
-| Detailed description | Chrome | `store/chrome/description/<lang>.txt` | 16000 | kil pastes it in the dashboard, since no API can set it |
+| Detailed description | Chrome | `store/chrome/description/<lang>.txt` | 16000 | kilworks pastes it in the dashboard, since no API can set it |
 | Description | AMO | `store/amo/description/<lang>.txt` | 15000 | `amo.mjs listing` |
-| Screenshots | Chrome | `test/e2e/store-fixture/<lang>/01..05.png` | 1280x800 | kil uploads them in the dashboard, per language |
+| Screenshots | Chrome | `test/e2e/store-fixture/<lang>/01..05.png` | 1280x800 | kilworks uploads them in the dashboard, per language |
 | Target queries | both | `store/keywords.json` | | read by `rank.mjs` |
 
 The listing languages, 42 since 2026-10-12, are the keys of `scripts/stores/languages.mjs`, with their
@@ -40,7 +40,7 @@ both and writes the ranking table to the job summary, so the history lives in th
 
 Installs and impressions per country exist only in the dashboards: the Chrome Developer Dashboard (item >
 Analytics) and the AMO Developer Hub (the add-on's Statistics). Neither page can be scripted from here:
-Chrome forbids automation of the Web Store (see publish-stores). Ask kil for the figures, and name the
+Chrome forbids automation of the Web Store (see publish-stores). Ask kilworks for the figures, and name the
 site each time.
 
 Baseline, 2026-09-26, before the localised names shipped:
@@ -131,7 +131,7 @@ to a measurement. Do not make up claims, awards or superlatives ("best", "#1"), 
   the tone of the text around it: the Turkish description says "sen" while its blurb says "siz", as the
   blurb always has.
 - A change to the name or short description ships only with a release. That means a version tag and the
-  publish-stores workflow. The Chrome detailed descriptions and screenshots then wait for kil: regenerate
+  publish-stores workflow. The Chrome detailed descriptions and screenshots then wait for kilworks: regenerate
   the copy page (https://claude.ai/artifact/CZ28h6CwWsMeFVjUWFNNwu) from `payloads.mjs`'s
   `cws-description-<lang>.txt`, and give him the screenshot folder path.
 - After approval, `verify.mjs` must come back clean, and `rank.mjs` measures the effect a week later.

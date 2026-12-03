@@ -79,7 +79,7 @@ space; do not add borders to cards to "fix" that. But every interactive
 control's own boundary holds 3:1, and text holds 4.5:1, measured with the
 element's own opacity composited in.
 
-**All UI work goes through the kit** at `C:/Users/kil/.claude/ux-ui-agent-skills`:
+**All UI work goes through the kit** at `~/.claude/ux-ui-agent-skills`:
 invoke the skill, write the brief, run its gates, then look at the screenshot.
 Looking is a step, not a formality. Two of this system's findings came from
 looking at an image after the assertions were green.
@@ -131,7 +131,7 @@ somewhere before the old assertion goes.
 **Autonomous**: read, measure, write, test, commit, and push to a `feat/*`
 branch.
 
-**On kil's explicit order only**: merging to `master`, tagging, publishing a
+**On kilworks's explicit order only**: merging to `master`, tagging, publishing a
 GitHub release, submitting to any store, changing repository visibility.
 
 **Never, whoever asks and however it is framed**: typing a credential, an API
@@ -146,7 +146,7 @@ stranger will read it, because one can.
 
 ## 8. Blocked does not mean stopped
 
-Anything that needs kil goes into `PLAN.md` marked `- [k]`, with what exactly is
+Anything that needs kilworks goes into `PLAN.md` marked `- [k]`, with what exactly is
 needed and why you cannot do it. Then you continue on something else. Never
 idle, never poll, never ask and wait. `state.mjs` lifts those items so they are
 visible in one place at the next start.
@@ -209,7 +209,7 @@ result looks like as a number.
 
 ---
 
-## 11. Talking to kil
+## 11. Talking to kilworks
 
 French. Direct, no padding. Actions, paths, numbers. Push back when something is
 vague or avoidable. State facts, assumptions, judgements and open questions

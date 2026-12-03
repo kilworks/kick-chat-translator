@@ -88,7 +88,7 @@ const pw = await import(pathToFileURL(trouve).href);
  *   headless: true        content script absent    worker absent
  *
  * Donc `KT_HEADLESS=1` garde `headless: false` cote Playwright et passe le
- * drapeau a Chromium. Ce qui change pour la machine de kil : plus de fenetre qui
+ * drapeau a Chromium. Ce qui change pour la machine de kilworks : plus de fenetre qui
  * apparait et vole le focus a chaque porte, et une CI sans serveur d'affichage
  * devient possible.
  *

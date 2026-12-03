@@ -7,7 +7,7 @@ on branch `integration/2026-08-13`, released as 2.7.0.
 
 ## 1. Where things are
 
-Repo `C:\Users\kil\Downloads\kick-chat-translator`, branch `integration/2026-08-13`,
+Repo `~\Downloads\kick-chat-translator`, branch `integration/2026-08-13`,
 working tree clean, **nothing pushed**. Published version is 2.6.0; these commits
 are not released.
 
@@ -46,7 +46,7 @@ npm run build:metrics        # instrumented build into dist/
 ```
 
 Then load `dist/` unpacked in Chrome. Its id is derived from the install path;
-for `C:\Users\kil\Downloads\kick-chat-translator\dist` it is
+for `~\Downloads\kick-chat-translator\dist` it is
 `igdnhalokbeabohdmncbmogjakkgcheb`.
 
 **Chrome does not pick up a rebuild by itself.** After every `build:metrics`, click
@@ -231,7 +231,7 @@ trustworthy source, so it goes to the cloud which detects for itself.
 **An idea that was tried and rejected — do not re-propose it.** Using the channel's
 broadcast language (`livestream.lang_iso`, already fetched at `index.ts:179` for the
 compose path) as the source prior. It breaks on multilingual chats, which is exactly
-where a chat translator earns its keep. Counter-example: `kick.com/nanatty`, a
+where a chat translator earns its keep. Counter-example: `kick.com/somechannel`, a
 Japanese streamer whose chat runs in five languages at once. Every message must be
 judged on its own text.
 

@@ -5,7 +5,7 @@
  * Ce que sept sondes ont etabli : sur tous les chemins anonymes mesures, Kick
  * recharge le document quand on change de chaine, y compris par son propre
  * routeur. Le script de contenu est donc reinjecte a chaque switch, et
- * `attachForRoute` tourne au demarrage. Si malgre ca kil doit recharger une
+ * `attachForRoute` tourne au demarrage. Si malgre ca kilworks doit recharger une
  * seconde fois, ce n'est pas que le produit ne se raccroche jamais : c'est qu'il
  * ne s'y raccroche PAS TOUJOURS.
  *
@@ -104,7 +104,7 @@ for (let i = 0; i < TOURS; i++) {
   // Laisser au chat le temps d'arriver ET a l'observateur celui de le voir.
   await page.waitForTimeout(12000);
   const e = await accrochee();
-  // Le second chargement, celui que kil fait a la main, sur la MEME page.
+  // Le second chargement, celui que kilworks fait a la main, sur la MEME page.
   let apresRechargement = null;
   if (e.rangees > 0 && e.marquees === 0) {
     await page.reload({ waitUntil: 'domcontentloaded' });
@@ -149,7 +149,7 @@ console.log('');
 if (accrochees === utiles.length) {
   console.log(
     "VERDICT: accrochee a chaque arrivee. Pas de course visible sur ce chemin, donc le\n" +
-      "         symptome de kil ne se reproduit pas ici et vient d'ailleurs.",
+      "         symptome de kilworks ne se reproduit pas ici et vient d'ailleurs.",
   );
 } else if (reparees) {
   console.log(

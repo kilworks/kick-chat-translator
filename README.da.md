@@ -209,10 +209,10 @@ Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 
 ## Relaterede projekter
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), blokerer Kicks pre-roll- og overlay-reklamer
-- [kick-core](https://github.com/Pkkls/kick-core), realtime-gateway-klienten, som disse udvidelser deler
-- [kickbus](https://github.com/Pkkls/kickbus), officielle Kick-webhooks videresendt til lokale bots via SSE
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), Windows-app, der får Kick-drops' sendetid til at tælle op
+- kick-ad-blocker, blokerer Kicks pre-roll- og overlay-reklamer
+- kick-core, realtime-gateway-klienten, som disse udvidelser deler
+- kickbus, officielle Kick-webhooks videresendt til lokale bots via SSE
+- kick-drops-miner, Windows-app, der får Kick-drops' sendetid til at tælle op
 
 ## Licens
 

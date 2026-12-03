@@ -209,10 +209,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## مشاريع ذات صلة
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker)، يحجب إعلانات Kick قبل التشغيل وفوقه
-- [kick-core](https://github.com/Pkkls/kick-core)، عميل البوابة الفورية المشترك بين هذه الإضافات
-- [kickbus](https://github.com/Pkkls/kickbus)، webhooks الرسمية من Kick تُمرَّر إلى الروبوتات المحلية عبر SSE
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner)، تطبيق Windows يراكم وقت المشاهدة لهدايا Kick
+- kick-ad-blocker، يحجب إعلانات Kick قبل التشغيل وفوقه
+- kick-core، عميل البوابة الفورية المشترك بين هذه الإضافات
+- kickbus، webhooks الرسمية من Kick تُمرَّر إلى الروبوتات المحلية عبر SSE
+- kick-drops-miner، تطبيق Windows يراكم وقت المشاهدة لهدايا Kick
 
 ## الترخيص
 

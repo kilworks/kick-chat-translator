@@ -351,14 +351,14 @@ function boutiquesContreVersion(b, versionLocale) {
     chrome: ecart(b.chrome.version),
     amo: ecart(b.amo.version),
     note:
-      "Un retard n'est pas un defaut : soumettre est du ressort de kil. " +
+      "Un retard n'est pas un defaut : soumettre est du ressort de kilworks. " +
       "Ce champ existe pour qu'on cesse de citer un chiffre de tete.",
   };
 }
 
 // ─── la file ─────────────────────────────────────────────────────────────────
 
-/** Items PLAN.md marks as waiting on kil, lifted so they are visible at once. */
+/** Items PLAN.md marks as waiting on kilworks, lifted so they are visible at once. */
 function bloqueSurKil() {
   const p = path.join(HERE, 'PLAN.md');
   // Absent is a state, not a hole: the counters stay numbers so nothing
@@ -464,7 +464,7 @@ if (texte) {
     `amo          ${bq.amo.version ?? bq.amo.note ?? '?'}` +
       `${bq.amo.version ? `  (${bcv.amo}, ${bq.amo.utilisateurs ?? '?'} users, ${(bq.amo.relue ?? '').slice(0, 10)})` : ''}`,
   );
-  console.log(`file         ${etat.file.nbOuverts} ouvert(s), ${etat.file.nbBloques} bloque(s) sur kil, ${etat.file.nbFaits} fait(s)`);
+  console.log(`file         ${etat.file.nbOuverts} ouvert(s), ${etat.file.nbBloques} bloque(s) sur kilworks, ${etat.file.nbFaits} fait(s)`);
   for (const b of etat.file.bloques ?? []) console.log(`  bloque: ${b.slice(0, 90)}`);
 }
 

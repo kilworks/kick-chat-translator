@@ -59,7 +59,7 @@ const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-scenarios-'));
 const ctx = await chromium.launchPersistentContext(PROFILE, {
   headless: argv.includes('--headless'),
   viewport: { width: 1500, height: 950 },
-  // --mute-audio: every run lands on a live stream, and kil hears it otherwise.
+  // --mute-audio: every run lands on a live stream, and kilworks hears it otherwise.
   args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--mute-audio', '--no-first-run', '--no-default-browser-check'],
 });
 const page = ctx.pages()[0] ?? (await ctx.newPage());
@@ -84,7 +84,7 @@ async function fin(code, msg) {
   process.exit(code);
 }
 
-// --compte <cookies.json> : kil's own session, exported from the browser and
+// --compte <cookies.json> : kilworks's own session, exported from the browser and
 // kept in scratchpad/ (git-ignored). Signed in, a stray Enter would post, so
 // the Enter guard above is then the only thing between a test and the chat.
 const compte = argv.includes('--compte') ? argv[argv.indexOf('--compte') + 1] : null;

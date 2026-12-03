@@ -176,7 +176,7 @@ describe('un nom d hote n est pas du rire japonais', () => {
   });
 });
 
-// Signale par kil en testant sur une chaine mongole. Le cyrillique rendait `ru`
+// Signale par kilworks en testant sur une chaine mongole. Le cyrillique rendait `ru`
 // pour tout, et le rendait comme reponse SURE : vingt lignes mongoles sur vingt
 // partaient au moteur en `sl=ru`, c'est-a-dire en demandant de traduire du
 // mongol depuis le russe. franc ne peut rien y faire, franc-min ne porte pas le

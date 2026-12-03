@@ -210,10 +210,10 @@ Tehnoloģijas: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 
 ## Saistītie projekti
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), bloķē Kick pirms-ruļļa un pārklājuma reklāmas
-- [kick-core](https://github.com/Pkkls/kick-core), reāllaika vārtejas klients, ko izmanto šie paplašinājumi
-- [kickbus](https://github.com/Pkkls/kickbus), oficiālie Kick webhook, kas pa SSE tiek pārsūtīti lokāliem botiem
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), Windows lietotne, kas uzkrāj Kick drop skatīšanās laiku
+- kick-ad-blocker, bloķē Kick pirms-ruļļa un pārklājuma reklāmas
+- kick-core, reāllaika vārtejas klients, ko izmanto šie paplašinājumi
+- kickbus, oficiālie Kick webhook, kas pa SSE tiek pārsūtīti lokāliem botiem
+- kick-drops-miner, Windows lietotne, kas uzkrāj Kick drop skatīšanās laiku
 
 ## Licence
 

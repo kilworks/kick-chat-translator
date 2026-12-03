@@ -382,7 +382,7 @@ describe('TranslationPipeline, a spent channel budget is reported once', () => {
   });
 });
 
-// Measured on saved chat with kil's settings and an English target: the funnel
+// Measured on saved chat with kilworks's settings and an English target: the funnel
 // dropped almost nothing (51 of 52 Turkish lines survived every gate), but 21 of
 // 76 surviving Spanish lines and 11 of 51 Turkish ones reached the engine carrying
 // a source language franc had guessed wrong. Forcing that `sl` made Google hand

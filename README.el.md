@@ -216,10 +216,10 @@ store βρίσκονται στο [store/](store/) και μια έκδοση ε
 
 ## Σχετικά έργα
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), μπλοκάρει τις διαφημίσεις πριν το stream και τις επικαλυπτόμενες διαφημίσεις του Kick
-- [kick-core](https://github.com/Pkkls/kick-core), ο πελάτης της πύλης πραγματικού χρόνου που μοιράζονται αυτές οι επεκτάσεις
-- [kickbus](https://github.com/Pkkls/kickbus), τα επίσημα webhooks του Kick προωθημένα σε τοπικά bots μέσω SSE
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), εφαρμογή Windows που προχωρά τον χρόνο παρακολούθησης για τα drops του Kick
+- kick-ad-blocker, μπλοκάρει τις διαφημίσεις πριν το stream και τις επικαλυπτόμενες διαφημίσεις του Kick
+- kick-core, ο πελάτης της πύλης πραγματικού χρόνου που μοιράζονται αυτές οι επεκτάσεις
+- kickbus, τα επίσημα webhooks του Kick προωθημένα σε τοπικά bots μέσω SSE
+- kick-drops-miner, εφαρμογή Windows που προχωρά τον χρόνο παρακολούθησης για τα drops του Kick
 
 ## Άδεια
 

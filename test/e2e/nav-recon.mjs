@@ -2,7 +2,7 @@
  * Ce que le routeur de Kick fait VRAIMENT au DOM quand on change de chaine.
  *
  * La sonde `nav-monde.mjs` simule deux formes de navigation et le produit survit
- * aux deux. kil, lui, doit recharger. Il reste donc une troisieme forme que la
+ * aux deux. kilworks, lui, doit recharger. Il reste donc une troisieme forme que la
  * fixture ne reproduit pas, et la seule facon de la connaitre est de regarder le
  * vrai site.
  *
@@ -94,7 +94,7 @@ if (liens.length < 2) {
     2,
     'PREREQUIS: moins de deux liens de chaine sur la page. Kick sert probablement une page\n' +
       "d'authentification au contexte automatise, ce que le PLAN note deja pour le selecteur\n" +
-      "d'emotes. Ce chemin demande le navigateur de kil.",
+      "d'emotes. Ce chemin demande le navigateur de kilworks.",
   );
 }
 
@@ -130,12 +130,12 @@ if (!avant.present) {
   await fin(
     2,
     'PREREQUIS: pas de #channel-chatroom sur une page de chaine. Le contexte automatise ne\n' +
-      'recoit pas le chat ; ce chemin demande le navigateur de kil.',
+      'recoit pas le chat ; ce chemin demande le navigateur de kilworks.',
   );
 }
 
 // La navigation telle qu'un lecteur la fait DEPUIS une page de chaine : un lien
-// de la barre laterale. C'est le chemin que kil emprunte, et c'est celui qui a
+// de la barre laterale. C'est le chemin que kilworks emprunte, et c'est celui qui a
 // des chances d'etre une route d'application plutot qu'un chargement.
 //
 // Premiere version : le lien etait cherche par son href releve sur l'ACCUEIL, et
@@ -206,7 +206,7 @@ for (const r of rechargements) console.log(`    ${new URL(r.url).pathname.replac
 console.log(
   rechargements.length
     ? '\n  Une navigation de frame veut dire un CHARGEMENT COMPLET : le script de contenu est\n' +
-        "  reinjecte, et le probleme de kil n'est alors pas le re-attachement de route."
+        "  reinjecte, et le probleme de kilworks n'est alors pas le re-attachement de route."
     : '\n  Aucune : c est bien une navigation d application, le script de contenu survit et\n' +
         '  doit se raccrocher seul.',
 );

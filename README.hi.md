@@ -212,10 +212,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## जुड़े हुए प्रोजेक्ट
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), Kick के प्री-रोल और ओवरले विज्ञापन ब्लॉक करता है
-- [kick-core](https://github.com/Pkkls/kick-core), इन एक्सटेंशनों में साझा रियलटाइम गेटवे क्लाइंट
-- [kickbus](https://github.com/Pkkls/kickbus), Kick के आधिकारिक webhooks, SSE से लोकल बॉट तक पहुँचाए जाते हैं
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), Windows ऐप जो Kick drops का वॉच-टाइम आगे बढ़ाता है
+- kick-ad-blocker, Kick के प्री-रोल और ओवरले विज्ञापन ब्लॉक करता है
+- kick-core, इन एक्सटेंशनों में साझा रियलटाइम गेटवे क्लाइंट
+- kickbus, Kick के आधिकारिक webhooks, SSE से लोकल बॉट तक पहुँचाए जाते हैं
+- kick-drops-miner, Windows ऐप जो Kick drops का वॉच-टाइम आगे बढ़ाता है
 
 ## लाइसेंस
 

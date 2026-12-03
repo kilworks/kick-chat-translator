@@ -10,28 +10,28 @@ Dernière mise à jour : 2026-09-24. Dernier commit de **code** : `8bc1cbd`, ver
 ## 0. Reprendre en trente secondes
 
 ```
-repo      C:\Users\kil\Downloads\kick-chat-translator
+repo      ~\Downloads\kick-chat-translator
 branche   feat/lang-matrix
 base      f247d4b  (dernier commit du chantier cantonais, sur feat/cantonese-yue)
-plan      C:\Users\kil\.claude\plans\on-va-partir-sur-peppy-swan.md
+plan      ~\.claude\plans\on-va-partir-sur-peppy-swan.md
 skill     .claude/skills/add-language/SKILL.md   (la checklist, lire en premier)
 ```
 
 ```bash
-cd "C:/Users/kil/Downloads/kick-chat-translator"
+cd "~/Downloads/kick-chat-translator"
 git checkout feat/lang-matrix
 npm ci                 # seulement si node_modules absent
 npm run release:check  # 74 fichiers, 1164 tests, doit sortir en 0
 ```
 
-**Avertissement sur l'arbre de travail.** Il contient un WIP de kil sans rapport avec ce chantier, un redesign d'UI de chat : `src/content/inject.css`, `src/content/langMenu.ts`, `src/options/styles.css`, `src/popup/styles.css`, `tailwind.config.ts`, `src/content/chatStyles.test.ts`, `src/content/injector.test.ts`, `test/audits/audit_da.py`, plus trois fichiers non suivis `src/shared/theme.css`, `src/shared/theme.test.ts`, `src/content/langPanelGeometry.test.ts`.
+**Avertissement sur l'arbre de travail.** Il contient un WIP de kilworks sans rapport avec ce chantier, un redesign d'UI de chat : `src/content/inject.css`, `src/content/langMenu.ts`, `src/options/styles.css`, `src/popup/styles.css`, `tailwind.config.ts`, `src/content/chatStyles.test.ts`, `src/content/injector.test.ts`, `test/audits/audit_da.py`, plus trois fichiers non suivis `src/shared/theme.css`, `src/shared/theme.test.ts`, `src/content/langPanelGeometry.test.ts`.
 **Ne jamais faire `git add .` ni `git commit -a`.** Chaque commit de ce chantier stage ses fichiers un par un, par chemin.
 
 ---
 
 ## 1. Pourquoi ce chantier existe
 
-kil : "je remarque pas mal de faux positifs et ça peut souvent être vu comme une extension cheap. Ça arrive lorsque l'on sélectionne les options par défaut, sans sélectionner les langages que l'on souhaite."
+kilworks : "je remarque pas mal de faux positifs et ça peut souvent être vu comme une extension cheap. Ça arrive lorsque l'on sélectionne les options par défaut, sans sélectionner les langages que l'on souhaite."
 
 Le diagnostic initial était à moitié faux et la vraie cause était pire :
 
@@ -267,8 +267,8 @@ La borne reste à 20, et elle repose maintenant sur soixante lignes au lieu des 
 |---|---|---|
 | Corpus protecteur | Tatoeba, exports par langue | CC-BY, étiqueté par des humains, **écrit par personne dans ce projet donc non ajustable** |
 | Corpus de rappel chat | synthétique, phase 0b | mais il en existe déjà un partiel, voir 4.4 |
-| Politique de correctif | resserrer les règles | choix de kil, contre "se taire plus souvent" et "changer les défauts" |
-| Portée | matrice 43x43 | choix de kil, contre l'aller-retour de traduction et la couverture provider |
+| Politique de correctif | resserrer les règles | choix de kilworks, contre "se taire plus souvent" et "changer les défauts" |
+| Portée | matrice 43x43 | choix de kilworks, contre l'aller-retour de traduction et la couverture provider |
 | Où vit le banc | `src/content/langMatrix.test.ts`, vitest | Playwright est volontairement hors des dépendances ; la CI lance déjà `vitest run` |
 | Où vit le corpus | module `.ts` committé, **pas** de fixture JSON | un corpus mesuré en scratchpad a été perdu deux fois faute de commit |
 
@@ -1475,7 +1475,7 @@ sl slv   et est   lt lit   lv lvs   fa pes   bn ben   ta tam   ms zsm
 tl tgl   pt-br aucun (partage por)   zh-tw aucun (partage cmn)
 ```
 
-**Question ouverte, à trancher avec kil** : `pt-br` contre `pt`. Distinction lexicale fine, aucun corpus séparé. Proposition par défaut : ne pas écrire de règle, documenter que la détection rend `pt`.
+**Question ouverte, à trancher avec kilworks** : `pt-br` contre `pt`. Distinction lexicale fine, aucun corpus séparé. Proposition par défaut : ne pas écrire de règle, documenter que la détection rend `pt`.
 
 ---
 
@@ -1709,7 +1709,7 @@ Basculer coûterait 57 requêtes gaspillées sur 120 lignes anglaises de Tatoeba
 
 > Les lignes que franc appelle anglaises à tort sont **exactement** celles qui ne portent aucun marqueur. C'est pour ça que franc tombe sur l'anglais, et c'est pour ça que le chemin sûr s'y tait. Les deux échouent sur le même ensemble, donc l'un ne peut pas corriger l'autre.
 
-**L'arbitrage reste donc binaire, et c'est un choix de produit à laisser à kil :**
+**L'arbitrage reste donc binaire, et c'est un choix de produit à laisser à kilworks :**
 
 1. **Laisser sur la devinette.** Rapide et gratuit sur la majorité des messages, au prix d'un message effacé sur quatre qui n'est pas de l'anglais.
 2. **Basculer sur la réponse sûre.** Plus un seul message effacé à tort, au prix d'un aller-retour au moteur sur les deux tiers du chat anglophone.
@@ -1746,7 +1746,7 @@ Le drapeau ne prend la réponse brute que sur **un seul** chemin, `:287`, celui 
 
 Sur le chemin cloud, le drapeau ne vient pas d'ici du tout : c'est le fournisseur qui renvoie sa propre détection (`deepl.ts:118`, `google.ts:70`), et elle est meilleure que franc.
 
-Deux options, et **aucune mesure ne les départage**, donc c'est un choix de produit à laisser à kil :
+Deux options, et **aucune mesure ne les départage**, donc c'est un choix de produit à laisser à kilworks :
 
 1. **Laisser.** Le drapeau dit la vérité sur l'opération. Un lecteur qui voit un drapeau faux voit aussi une traduction fausse, et les deux se corrigent ensemble.
 2. **Afficher le drapeau seulement quand la réponse sûre confirme.** Moins mensonger pour le lecteur, mais le drapeau cesse alors de décrire ce que le moteur a fait, et le diagnostic disparaît de l'écran.

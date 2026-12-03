@@ -208,10 +208,10 @@ Yığın: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 
 ## İlgili projeler
 
-- [kick-ad-blocker](https://github.com/Pkkls/kick-ad-blocker), Kick'in pre-roll ve bindirme reklamlarını engeller
-- [kick-core](https://github.com/Pkkls/kick-core), bu uzantıların ortak kullandığı gerçek zamanlı ağ geçidi istemcisi
-- [kickbus](https://github.com/Pkkls/kickbus), resmi Kick webhook'larını SSE ile yerel botlara aktarır
-- [kick-drops-miner](https://github.com/Pkkls/kick-drops-miner), Kick drop izleme süresini ilerleten Windows uygulaması
+- kick-ad-blocker, Kick'in pre-roll ve bindirme reklamlarını engeller
+- kick-core, bu uzantıların ortak kullandığı gerçek zamanlı ağ geçidi istemcisi
+- kickbus, resmi Kick webhook'larını SSE ile yerel botlara aktarır
+- kick-drops-miner, Kick drop izleme süresini ilerleten Windows uygulaması
 
 ## Lisans
 
