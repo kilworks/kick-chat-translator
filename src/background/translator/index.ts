@@ -99,13 +99,14 @@ function markFailure(id: CloudProviderId, code: string, message: string): void {
   if (__KT_METRICS__) metrics.timing(`cooldown.ms.${id}`, backoffMs);
 }
 
-function markSuccess(id: CloudProviderId): void {
+/** `lead`: nobody answered before it in this group. Finishing one line another could not does not earn the next ones. */
+function markSuccess(id: CloudProviderId, lead: boolean): void {
   const h = health[id];
   h.consecutiveFailures = 0;
   h.cooldownUntilMs = 0;
   h.lastError = undefined;
   h.lastUsedMs = Date.now();
-  if (stickyProvider !== id) {
+  if (lead && stickyProvider !== id) {
     stickyProvider = id;
     stickySinceMs = Date.now();
   }
@@ -142,11 +143,10 @@ function isDeeplBudgetExhausted(ctx: ProviderContext): boolean {
 // Provider sticky: prefer the last provider that succeeded to avoid unnecessary
 // switching (and toast spam). Only overridden when that provider enters cooldown.
 //
-// It expires. Unbounded, one fallback was forever: Google answering `clutch` to
-// ja in katakana handed the line to MyMemory, MyMemory became sticky, resolved
-// everything after it, and Google was never asked again, for any target, until
-// MyMemory itself failed. The clock starts when the sticky provider changes, not
-// on each success, or a fallback that keeps answering would never expire.
+// It expires. Unbounded, one fallback was forever: Google was never asked again,
+// for any target, until MyMemory itself failed. The clock starts when the sticky
+// provider changes, not on each success, or a fallback that keeps answering would
+// never expire.
 // shortcut: 60 s is the longest network cooldown below, not a measured optimum;
 // revisit with the cooldown.trip metrics once a real session reads them.
 const STICKY_TTL_MS = 60_000;
@@ -214,6 +214,7 @@ export async function translateGroup(
   // stats.ts only ever counted the winner, so a first choice that fails on every
   // call and a first choice that always answers look identical there.
   let depth = 0;
+  let answered = false;
 
   // A provider that spelled the input's sounds in the target's script answered
   // successfully and answered nothing. The item stays unresolved so the next
@@ -248,10 +249,15 @@ export async function translateGroup(
         const runBatch = (): ReturnType<typeof batchFn> =>
           withDeadline(id, PROVIDER_BATCH_DEADLINE_MS, ctx, (c) => batchFn(batchReqs, c));
         const out = __KT_METRICS__ ? await metrics.measure(`provider.${id}.batch`, runBatch) : await runBatch();
-        markSuccess(id);
+        markSuccess(id, !answered);
+        answered = true;
         if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
         out.forEach((r, k) => {
           const idx = indices[k]!;
+          if (!r.translatedText.trim()) {
+            lastError = new ProviderError(id, 'empty', 'empty');
+            return;
+          }
           const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
           if (isTransliteration(reqs[idx]!.text, r.translatedText, reqs[idx]!.targetLang)) {
             if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
@@ -304,7 +310,8 @@ export async function translateGroup(
       ),
     );
     if (anySuccess) {
-      markSuccess(id);
+      markSuccess(id, !answered);
+      answered = true;
       if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
     } else if (anyFail) {
       markFailure(id, lastError?.code ?? 'unknown', lastError?.message ?? 'failed');

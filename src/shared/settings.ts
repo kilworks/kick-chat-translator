@@ -116,7 +116,7 @@ export const SettingsSchema = z.object({
   minTextLength: z.number().int().min(1).max(50).default(MIN_TEXT_LENGTH),
   ignoreEnglish: z.boolean().default(true),
   ignoreBots: z.boolean().default(true),
-  // Bots a channel uses beyond the built-in Kick list (constants KICK_BOTS).
+  // Bots a channel uses beyond the built-in Kick list (shared/bots KICK_BOTS).
   extraBots: z.array(z.string()).default([]),
   blacklistUsers: z.array(z.string()).default([]),
   // A line containing one of these is hidden from chat, not just left untranslated.

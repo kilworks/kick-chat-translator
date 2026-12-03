@@ -119,25 +119,44 @@ describe('localEngine', () => {
     await localEngine.probe('ko', 'zh-tw');
     expect(localEngine.downloadablePairs()).toContainEqual({ src: 'ko', tgt: 'zh-tw' });
   });
+});
 
-  // A burst arriving while the first create() loads the model used to start one
-  // creation per line.
-  it('creates the model of a pair once, however many lines arrive meanwhile', async () => {
-    let creates = 0;
-    let release: () => void = () => undefined;
-    const gate = new Promise<void>((r) => (release = r));
+// P06: every line of a burst loaded the model, and a stalled model held its line for good.
+describe('localEngine under a burst and a stall', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('creates one translator for the lines that arrive while it loads', async () => {
+    let created = 0;
+    let finish: (v: { translate: (t: string) => Promise<string> }) => void = () => undefined;
     vi.stubGlobal('Translator', {
       availability: () => Promise.resolve('available'),
-      create: async () => {
-        creates++;
-        await gate;
-        return { translate: (t: string) => Promise.resolve(`[${t}]`) };
+      create: () => {
+        created += 1;
+        return new Promise((r) => (finish = r));
       },
     });
-    await localEngine.probe('nl', 'da');
-    const lines = Promise.all(['een', 'twee', 'drie', 'vier'].map((w) => localEngine.translate('nl', 'da', w)));
-    release();
-    await lines;
-    expect(creates).toBe(1);
+    await localEngine.probe('it', 'en');
+    const lines = Array.from({ length: 12 }, (_, i) => localEngine.translate('it', 'en', `riga ${i}`));
+    finish({ translate: (t) => Promise.resolve(`[${t}]`) });
+    expect(await Promise.all(lines)).toHaveLength(12);
+    expect(created).toBe(1);
+  });
+
+  it('gives up on a model that never answers, so the line can fall back', async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('Translator', {
+      availability: () => Promise.resolve('available'),
+      create: () => Promise.resolve({ translate: () => new Promise<string>(() => undefined) }),
+    });
+    await localEngine.probe('nl', 'en');
+    const out = localEngine.translate('nl', 'en', 'hallo daar').then(
+      () => 'answered',
+      (e: Error) => e.message,
+    );
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(await out).toBe('local_timeout');
   });
 });

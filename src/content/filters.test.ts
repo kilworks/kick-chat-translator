@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { COMMON_BOTS } from '~/shared/bots';
 import { defaultSettings } from '~/shared/settings';
 import {
   chatLength,
@@ -15,16 +16,11 @@ import {
 } from './filters';
 
 describe('shouldDropByUserOrChannel', () => {
-  it('drops the Kick bots when ignoreBots is on, whatever the case', () => {
+  it('drops the chat bots of the site when ignoreBots is on, whatever the case', () => {
     const s = { ...defaultSettings(), ignoreBots: true };
-    expect(shouldDropByUserOrChannel({ username: 'BotRix', channel: 'foo', isBot: false }, s)).toBe('bot');
-    expect(shouldDropByUserOrChannel({ username: 'sery_bot', channel: 'foo', isBot: false }, s)).toBe('bot');
-  });
-
-  // Twitch bots: never on Kick, and a viewer named like one was silenced for nothing.
-  it('no longer treats Twitch bot names as bots', () => {
-    const s = { ...defaultSettings(), ignoreBots: true };
-    expect(shouldDropByUserOrChannel({ username: 'nightbot', channel: 'foo', isBot: false }, s)).toBeUndefined();
+    for (const bot of COMMON_BOTS) {
+      expect(shouldDropByUserOrChannel({ username: bot.toUpperCase(), channel: 'foo', isBot: false }, s)).toBe('bot');
+    }
   });
 
   it("drops the user's own bots, and nothing when the option is off", () => {

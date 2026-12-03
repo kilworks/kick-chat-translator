@@ -36,8 +36,10 @@ describe('TranslationPipeline, a line the engine hands back in another language'
   const LINE = 'gelirsin abi bence';
   const domMsg = (text: string, channel = 'chan') => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
     injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = text;
     rowElement.appendChild(injectionTarget);
     document.body.appendChild(rowElement);
@@ -103,5 +105,87 @@ describe('TranslationPipeline, a line the engine hands back in another language'
 
   it('is not asked on a line the detector leaves open', () => {
     expect(confidentLanguage(LINE)).toBeUndefined();
+  });
+});
+
+// Google read "banida" as Hausa and answered "Je ne peux pas", "wsh" as Hausa too and
+// answered "se laver". Of 4065 real Twitch lines no detector could name, 244 got such a verdict.
+describe('TranslationPipeline, a few words the engine takes for another language than the channel', () => {
+  let n = 0;
+  const line = (text: string) => {
+    const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
+    const injectionTarget = document.createElement('span');
+    injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
+    injectionTarget.textContent = text;
+    rowElement.appendChild(injectionTarget);
+    document.body.appendChild(rowElement);
+    n += 1;
+    return { rowElement, injectionTarget, id: `g${n}`, text, channel: 'chan', username: `user${n}`, isBot: false };
+  };
+  const answer = (translatedText: string, detectedLang: string) => ({
+    type: 'translate.result',
+    payload: { ok: true, result: { translatedText, detectedLang, provider: 'google', cached: false } },
+  });
+  const asked = () => sendMock.mock.calls.map((c) => c[0]).filter((m) => m?.type === 'translate').map((m) => m.payload.sourceLangHint);
+  const shown = () => vi.mocked(inject).mock.calls.map((c) => c[1].translatedText);
+  const read = async (text: string, channelLang: string | undefined, first: [string, string], then?: [string, string]) => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    sendMock.mockImplementation(async (m: { payload: { sourceLangHint?: string } }) =>
+      !m.payload?.sourceLangHint ? answer(...first) : then ? answer(...then) : { type: 'translate.result', payload: { ok: false, error: { code: 'channel_budget', message: '' } } },
+    );
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, localEnabled: false });
+    p.setChannelLang('chan', channelLang);
+    await p.onDomMessage(line(text));
+    await flush();
+    await flush();
+  };
+
+  it('asks in the language of the channel, one word included', async () => {
+    await read('banida', 'pt', ['Je ne peux pas', 'ha'], ['interdit', 'pt']);
+    expect(asked()).toEqual([undefined, 'pt']);
+    expect(shown()).toEqual(['interdit']);
+  });
+
+  it('leaves the line alone on a channel in the language of the reader', async () => {
+    await read('wsh', 'fr', ['se laver', 'ha']);
+    expect(shown()).toEqual([]);
+    await read('splendide', 'fr', ['magnifique', 'it']);
+    expect(asked()).toEqual([undefined]);
+    expect(shown()).toEqual([]);
+  });
+
+  it('keeps the first answer when the second request is refused', async () => {
+    await read('banida', 'pt', ['Je ne peux pas', 'ha']);
+    expect(shown()).toEqual(['Je ne peux pas']);
+  });
+
+  it.each([
+    ['an English channel, which holds every language', 'zaga', 'en', 'pt'],
+    ['English, whatever the channel', 'lucky', 'fr', 'en'],
+    ['a whole sentence', 'gde si ti danas brate moj', 'fr', 'sr'],
+    ['a script the channel does not write', '\u0c2c\u0c3e\u0c17\u0c41\u0c02\u0c26\u0c3f', 'fr', 'te'],
+    ['a channel whose language is unknown', 'wsh', undefined, 'ha'],
+  ])('shows the answer as it came: %s', async (_why, text, channelLang, detected) => {
+    await read(text, channelLang, ['une traduction', detected]);
+    expect(asked()).toEqual([undefined]);
+    expect(shown()).toEqual(['une traduction']);
+  });
+
+  it('does not show a blank answer', async () => {
+    await read('togli sta canzone', 'fr', ['  ', 'it']);
+    expect(shown()).toEqual([]);
+  });
+
+  it.each([
+    ['BOSTONNNN wow', 'BOSTONNNNNN wow'],
+    ['CINEMA', 'cin\u00e9ma'],
+    ['DOPA DOWN', 'DOPA-DOWN'],
+    ['samajwadi party', '...'],
+  ])('says nothing when the answer is the same words: %s', async (text, tr) => {
+    await read(text, undefined, [tr, 'en']);
+    expect(shown()).toEqual([]);
   });
 });

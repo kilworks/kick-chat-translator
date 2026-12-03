@@ -70,14 +70,11 @@ export function App() {
 
   async function refresh() {
     // Together: three round trips in a row made the page wait for the sum.
-    const [settingsRes, provRes, statsRes] = await Promise.all([
-      send({ type: 'settings.get' }),
-      send({ type: 'providers.status' }),
-      send({ type: 'stats.get' }),
+    await Promise.all([
+      send({ type: 'settings.get' }).then((res) => res.type === 'settings' && setSettings(res.payload)),
+      send({ type: 'providers.status' }).then((res) => res.type === 'providers' && setProviders(res.payload)),
+      send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
     ]);
-    if (settingsRes.type === 'settings') setSettings(settingsRes.payload);
-    if (provRes.type === 'providers') setProviders(provRes.payload);
-    if (statsRes.type === 'stats') setStats(statsRes.payload);
   }
 
   /**
@@ -296,7 +293,9 @@ function UiLangPicker({ value, onPick }: { value: Settings['uiLang']; onPick: (v
       ref={box}
       class="relative"
       onFocusOut={(e) => {
-        if (open && !box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+        // Null when the window loses focus or the list's own scrollbar is dragged; a click outside has its own listener.
+        const to = e.relatedTarget as Node | null;
+        if (open && to && !box.current?.contains(to)) setOpen(false);
       }}
     >
       <button

@@ -48,6 +48,41 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('a full chat list', () => {
+  const list = () => document.querySelector('[data-which="messages"]')!;
+  const change = (target: Element, addedNodes: Node[]) =>
+    created.find((r) => r.target === list())!.cb!([{ type: 'childList', target, addedNodes } as unknown as MutationRecord], {} as MutationObserver);
+
+  // Kick renumbers every row at every message once its list is full, and our own translation is a
+  // mutation in the row: each translated line came back as a new message. Live on 2026-12-03, 132
+  // lines in 2.5 minutes were translated and also said "Not translated: the same user just sent this".
+  it('delivers a line once, whatever number Kick gives it next', () => {
+    const seen: string[] = [];
+    const obs = new ChatObserver((m) => seen.push(m.text));
+    obs.start();
+    const row = list().querySelector('div[data-index]')!;
+    row.setAttribute('data-index', '298');
+    const translation = row.appendChild(document.createElement('div'));
+    translation.className = 'kt-translation';
+    change(row, [translation]);
+    expect(seen).toEqual(['hola amigos']);
+    obs.stop();
+  });
+
+  it('delivers a line drawn again in a new row, so it gets its translation back', () => {
+    const seen: string[] = [];
+    const obs = new ChatObserver((m) => seen.push(m.text));
+    obs.start();
+    const row = list().querySelector('div[data-index]')!;
+    const again = row.cloneNode(true) as Element;
+    again.removeAttribute('data-kt-id');
+    row.replaceWith(again);
+    change(list(), [again]);
+    expect(seen).toEqual(['hola amigos', 'hola amigos']);
+    obs.stop();
+  });
+});
+
 describe('a recycled row', () => {
   // Kick reuses chat rows: the virtual scroller replaces a row's CONTENTS and
   // leaves the row element in place. The row is then the mutation TARGET and

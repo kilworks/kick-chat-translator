@@ -23,7 +23,7 @@ vi.mock('./localEngine', () => ({
 vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
 
 import { TranslationPipeline } from './pipeline';
-import { inject, showError, showLoading, showThrottleIndicator } from './injector';
+import { inject, markSkipped, removeAllArtifacts, showError, showLoading, showThrottleIndicator } from './injector';
 import { defaultSettings } from '~/shared/settings';
 
 /** onDomMessage does not await the translate path, so let it settle before asserting. */
@@ -35,8 +35,10 @@ describe('TranslationPipeline, cloud first', () => {
   const LINE = 'jestem tutaj dzisiaj';
   const domMsg = () => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
     injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = LINE;
     rowElement.appendChild(injectionTarget);
     document.body.appendChild(rowElement);
@@ -94,6 +96,34 @@ describe('TranslationPipeline, cloud first', () => {
     expect(vi.mocked(showError).mock.calls[0]?.[1]).toBe('Translation failed');
   });
 
+  // The reasons were built at import, before the catalogue arrived (side note of the perf audit).
+  it('speaks the catalogue for a drop reason installed after the import', async () => {
+    const { setChatTable } = await import('./msg');
+    setChatTable({ dropUserBlocked: 'BLOCKED-JA' });
+    try {
+      await reader({ blacklistUsers: ['user'] }).onDomMessage(domMsg());
+      await flush();
+      expect(vi.mocked(markSkipped).mock.calls.at(-1)?.[1]).toBe('BLOCKED-JA');
+    } finally {
+      setChatTable(undefined);
+    }
+  });
+
+  // R-07: the six drop reasons were looked up for every line, dropped or not.
+  it('looks the drop reasons up only for a line that was dropped', async () => {
+    const { setChatTable } = await import('./msg');
+    let reads = 0;
+    setChatTable(new Proxy({}, { get: (_t, k) => (k === 'dropBot' ? (reads++, 'x') : undefined) }) as Record<string, string>);
+    try {
+      sendMock.mockResolvedValue(success);
+      await reader().onDomMessage(domMsg());
+      await flush();
+      expect(reads).toBe(0);
+    } finally {
+      setChatTable(undefined);
+    }
+  });
+
   // With every provider cooling down the worker refuses at once. A red marker on each
   // line in that window is never re-run; a bare line is, by the next sweep.
   it('leaves a line bare when every provider is cooling down, so a later sweep can retry it', async () => {
@@ -103,6 +133,7 @@ describe('TranslationPipeline, cloud first', () => {
     await reader().onDomMessage(domMsg());
     await flush();
     expect(showError).not.toHaveBeenCalled();
+    expect(vi.mocked(removeAllArtifacts)).toHaveBeenCalled();
     expect(sendMock.mock.calls.filter((c) => c[0]?.type === 'translate')).toHaveLength(1);
   });
 
@@ -124,8 +155,10 @@ describe('TranslationPipeline, cloud first', () => {
 describe('TranslationPipeline, waiting on the worker', () => {
   const line = (n: number) => {
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
     injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = `jestem tutaj dzisiaj numer ${n}`;
     rowElement.appendChild(injectionTarget);
     document.body.appendChild(rowElement);
@@ -240,13 +273,15 @@ describe('TranslationPipeline, an on-device model that stalls', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('gives up on it after the same deadline as the cloud, and shows the failure', async () => {
+  it('falls back once the engine gives up on it, and shows the failure', async () => {
     const { localEngine } = await import('./localEngine');
-    Object.assign(localEngine, { present: () => true, isReady: () => true, translate: () => new Promise<string>(() => undefined) });
+    Object.assign(localEngine, { present: () => true, isReady: () => true, translate: () => new Promise<string>((_, no) => setTimeout(() => no(new Error('local_timeout')), 20_000)) });
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'no_provider', message: 'x' } } });
     const rowElement = document.createElement('div');
+    rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('span');
     injectionTarget.className = 'font-normal';
+    injectionTarget.setAttribute('data-a-target', 'chat-message-text');
     injectionTarget.textContent = 'jestem tutaj dzisiaj wieczorem';
     rowElement.appendChild(injectionTarget);
     document.body.appendChild(rowElement);

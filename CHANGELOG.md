@@ -11,10 +11,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
 - **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
+- **Translated lines are no longer marked "Not translated: the same user just sent this".** Once a chat list is full, Kick renumbers every row at each new message, and each translated line was then taken for a new message repeating the old one. On a busy channel that was 132 lines in two and a half minutes. A line counts as a repeat only while the first copy is still on screen.
+- **A line left untranslated by a pause is asked again** even when it was the last thing its author wrote.
+- **A few words in the channel's language are no longer translated as if they were another one.** Google took "ja" on a German channel for Estonian, "banida" on a Brazilian one for Hausa, and translated accordingly. Such a line is now asked again in the channel's language, or left alone when that is the language you read. On 2,900 real lines the detector could not name, from channels in the reader's own language, 598 used to get a translation and 310 do now.
+- **A translation that says the same thing is not shown.** "mérité" under "merité", "DOPA-DOWN" under "DOPA DOWN", a stretched word with one letter more, or an empty answer.
+- **One refused line no longer costs the others.** When Google left a line of a group blank and then refused it alone, up to forty finished translations were thrown away and Google was put on hold. That line now goes to the next service by itself, and the chat stays with the service that was answering instead of following it there for a minute.
+- **The language picker in the settings stays open** while you drag its scrollbar.
+- **Text colour swatches keep their colour** in Windows high contrast.
 
 ### Changed
 
 - **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
+- **The on-device card shows the download percentage** of a model, and says nothing about a model until its check has answered.
 
 ## [3.7.0] - 2026-11-26
 
