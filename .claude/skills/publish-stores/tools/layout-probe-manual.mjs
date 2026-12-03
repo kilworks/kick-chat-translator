@@ -7,7 +7,7 @@
 // (git diff > patch, checkout master, build, run, git apply).
 // Why the real extension: a hand-made chrome.* shim lacked a numeric setting and the options page threw
 // ("toFixed of undefined"); the real worker answers every message.
-// usage (after npm run build): UX_KIT=C:/Users/user/.claude/ux-ui-agent-skills node layout-probe-manual.mjs "$(pwd -W)" <out-dir> [tab url]
+// usage (after npm run build): UX_KIT=~/.claude/ux-ui-agent-skills node layout-probe-manual.mjs "$(pwd -W)" <out-dir> [tab url]
 // The tab url defaults to Kick; for Twitch Chat Translator pass https://www.twitch.tv/somechannel. Run it from either repository's copy of this file.
 import fs from 'node:fs';
 import os from 'node:os';

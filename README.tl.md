@@ -210,10 +210,10 @@ Stack: Manifest V3, Vite, TypeScript, Preact, Tailwind.
 
 ## Mga kaugnay na proyekto
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), hinaharangan ang pre-roll at overlay ads ng Kick
-- [kick-core](https://github.com/kilworks/kick-core), ang realtime gateway client na gamit ng mga extension na ito
-- [kickbus](https://github.com/kilworks/kickbus), mga opisyal na webhook ng Kick na ipinapasa sa mga lokal na bot sa pamamagitan ng SSE
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Windows app na nagpapausad ng watch-time para sa mga Kick drop
+- kick-ad-blocker, hinaharangan ang pre-roll at overlay ads ng Kick
+- kick-core, ang realtime gateway client na gamit ng mga extension na ito
+- kickbus, mga opisyal na webhook ng Kick na ipinapasa sa mga lokal na bot sa pamamagitan ng SSE
+- kick-drops-miner, Windows app na nagpapausad ng watch-time para sa mga Kick drop
 
 ## License
 

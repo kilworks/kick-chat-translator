@@ -210,10 +210,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## தொடர்புடைய ப்ராஜெக்ட்கள்
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), Kick-இன் ப்ரீ-ரோல் மற்றும் ஓவர்லே விளம்பரங்களைத் தடுக்கும்
-- [kick-core](https://github.com/kilworks/kick-core), இந்த எக்ஸ்டென்ஷன்கள் பகிர்ந்துகொள்ளும் ரியல்டைம் கேட்வே கிளையன்ட்
-- [kickbus](https://github.com/kilworks/kickbus), Kick-இன் அதிகாரப்பூர்வ webhook-கள் SSE வழியாக லோக்கல் பாட்களுக்கு அனுப்பப்படும்
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Kick drops-இன் வாட்ச்-டைமை முன்னேற்றும் Windows ஆப்
+- kick-ad-blocker, Kick-இன் ப்ரீ-ரோல் மற்றும் ஓவர்லே விளம்பரங்களைத் தடுக்கும்
+- kick-core, இந்த எக்ஸ்டென்ஷன்கள் பகிர்ந்துகொள்ளும் ரியல்டைம் கேட்வே கிளையன்ட்
+- kickbus, Kick-இன் அதிகாரப்பூர்வ webhook-கள் SSE வழியாக லோக்கல் பாட்களுக்கு அனுப்பப்படும்
+- kick-drops-miner, Kick drops-இன் வாட்ச்-டைமை முன்னேற்றும் Windows ஆப்
 
 ## உரிமம்
 

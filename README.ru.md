@@ -213,10 +213,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # английские �
 
 ## Связанные проекты
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), блокирует pre-roll и оверлейную рекламу Kick
-- [kick-core](https://github.com/kilworks/kick-core), клиент шлюза реального времени, общий для этих расширений
-- [kickbus](https://github.com/kilworks/kickbus), официальные вебхуки Kick, передаваемые локальным ботам по SSE
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), приложение для Windows, которое набирает время просмотра для дропов Kick
+- kick-ad-blocker, блокирует pre-roll и оверлейную рекламу Kick
+- kick-core, клиент шлюза реального времени, общий для этих расширений
+- kickbus, официальные вебхуки Kick, передаваемые локальным ботам по SSE
+- kick-drops-miner, приложение для Windows, которое набирает время просмотра для дропов Kick
 
 ## Лицензия
 

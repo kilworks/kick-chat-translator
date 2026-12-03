@@ -212,10 +212,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## Пов'язані проєкти
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), блокує рекламу перед стрімом і накладну рекламу в Kick
-- [kick-core](https://github.com/kilworks/kick-core), клієнт шлюзу реального часу, спільний для цих розширень
-- [kickbus](https://github.com/kilworks/kickbus), офіційні вебхуки Kick, передані локальним ботам через SSE
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), застосунок для Windows, що набиває час перегляду для дропів Kick
+- kick-ad-blocker, блокує рекламу перед стрімом і накладну рекламу в Kick
+- kick-core, клієнт шлюзу реального часу, спільний для цих розширень
+- kickbus, офіційні вебхуки Kick, передані локальним ботам через SSE
+- kick-drops-miner, застосунок для Windows, що набиває час перегляду для дропів Kick
 
 ## Ліцензія
 

@@ -25,6 +25,7 @@
  */
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 const KIT = process.env.UX_KIT ?? null;
@@ -32,7 +33,7 @@ const KIT = process.env.UX_KIT ?? null;
 function scriptsDuKit() {
   const candidats = [];
   if (KIT) candidats.push(path.join(KIT, 'scripts'));
-  candidats.push('C:/Users/user/.claude/ux-ui-agent-skills/scripts');
+  candidats.push(path.join(os.homedir(), '.claude', 'ux-ui-agent-skills', 'scripts'));
   return candidats.find((c) => existsSync(path.join(c, 'axe_audit.mjs'))) ?? null;
 }
 

@@ -10,15 +10,15 @@ Dernière mise à jour : 2026-09-24. Dernier commit de **code** : `8bc1cbd`, ver
 ## 0. Reprendre en trente secondes
 
 ```
-repo      C:\Users\user\Downloads\kick-chat-translator
+repo      ~\Downloads\kick-chat-translator
 branche   feat/lang-matrix
 base      f247d4b  (dernier commit du chantier cantonais, sur feat/cantonese-yue)
-plan      C:\Users\user\.claude\plans\on-va-partir-sur-peppy-swan.md
+plan      ~\.claude\plans\on-va-partir-sur-peppy-swan.md
 skill     .claude/skills/add-language/SKILL.md   (la checklist, lire en premier)
 ```
 
 ```bash
-cd "C:/Users/user/Downloads/kick-chat-translator"
+cd "~/Downloads/kick-chat-translator"
 git checkout feat/lang-matrix
 npm ci                 # seulement si node_modules absent
 npm run release:check  # 74 fichiers, 1164 tests, doit sortir en 0

@@ -3,7 +3,7 @@
 // screenshots of en fr ta ar ja de. For another UI change: copy, change the two evaluate() blocks.
 // Always run it twice: on the change, then on a master build (git diff > patch, checkout, build,
 // run, git apply) so a failure already on master is not blamed on the change.
-// usage (after npm run build): UX_KIT=C:/Users/user/.claude/ux-ui-agent-skills node layout-probe.mjs "$(pwd -W)" <out-dir>
+// usage (after npm run build): UX_KIT=~/.claude/ux-ui-agent-skills node layout-probe.mjs "$(pwd -W)" <out-dir>
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';

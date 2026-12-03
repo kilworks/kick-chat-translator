@@ -208,10 +208,10 @@ id를 키로 하고 영어 문구를 대체값으로 사용)에 언어마다 파
 
 ## 관련 프로젝트
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), Kick의 프리롤 광고와 오버레이 광고를 차단
-- [kick-core](https://github.com/kilworks/kick-core), 이 확장 프로그램들이 공유하는 실시간 게이트웨이 클라이언트
-- [kickbus](https://github.com/kilworks/kickbus), Kick 공식 웹훅을 SSE로 로컬 봇에 전달
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Kick 드롭의 시청 시간을 채워 주는 Windows 앱
+- kick-ad-blocker, Kick의 프리롤 광고와 오버레이 광고를 차단
+- kick-core, 이 확장 프로그램들이 공유하는 실시간 게이트웨이 클라이언트
+- kickbus, Kick 공식 웹훅을 SSE로 로컬 봇에 전달
+- kick-drops-miner, Kick 드롭의 시청 시간을 채워 주는 Windows 앱
 
 ## 라이선스
 

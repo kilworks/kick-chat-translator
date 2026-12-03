@@ -13,7 +13,7 @@
  * Gentle on purpose: one call at a time per engine, a pause between calls, a
  * local cache so a rerun asks nothing twice, and a daily cap ends that engine's
  * run instead of retrying. The input and output are third-party chat: keep them
- * out of git (C:\Users\user\kct-data).
+ * out of git (~\kct-data).
  */
 import fs from 'node:fs';
 import { register } from 'node:module';

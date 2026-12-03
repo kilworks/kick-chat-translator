@@ -7,7 +7,7 @@ on branch `integration/2026-08-13`, released as 2.7.0.
 
 ## 1. Where things are
 
-Repo `C:\Users\user\Downloads\kick-chat-translator`, branch `integration/2026-08-13`,
+Repo `~\Downloads\kick-chat-translator`, branch `integration/2026-08-13`,
 working tree clean, **nothing pushed**. Published version is 2.6.0; these commits
 are not released.
 
@@ -46,7 +46,7 @@ npm run build:metrics        # instrumented build into dist/
 ```
 
 Then load `dist/` unpacked in Chrome. Its id is derived from the install path;
-for `C:\Users\user\Downloads\kick-chat-translator\dist` it is
+for `~\Downloads\kick-chat-translator\dist` it is
 `igdnhalokbeabohdmncbmogjakkgcheb`.
 
 **Chrome does not pick up a rebuild by itself.** After every `build:metrics`, click

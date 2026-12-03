@@ -193,10 +193,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## 相關專案
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker)，封鎖 Kick 的前貼片廣告和浮層廣告
-- [kick-core](https://github.com/kilworks/kick-core)，這些擴充功能共用的即時閘道用戶端
-- [kickbus](https://github.com/kilworks/kickbus)，透過 SSE 將 Kick 官方 webhook 轉送給本機機器人
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner)，在 Windows 上累計 Kick 掉寶觀看時數的應用程式
+- kick-ad-blocker，封鎖 Kick 的前貼片廣告和浮層廣告
+- kick-core，這些擴充功能共用的即時閘道用戶端
+- kickbus，透過 SSE 將 Kick 官方 webhook 轉送給本機機器人
+- kick-drops-miner，在 Windows 上累計 Kick 掉寶觀看時數的應用程式
 
 ## 授權
 

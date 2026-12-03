@@ -214,10 +214,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## پروژه‌های مرتبط
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker)، تبلیغ‌های پیش از پخش و روی صفحه Kick را مسدود می‌کند
-- [kick-core](https://github.com/kilworks/kick-core)، کلاینت دروازه بلادرنگ که بین این افزونه‌ها مشترک است
-- [kickbus](https://github.com/kilworks/kickbus)، وب‌هوک‌های رسمی Kick که با SSE به ربات‌های محلی می‌رسند
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner)، برنامه Windows که زمان تماشای دراپ‌های Kick را جلو می‌برد
+- kick-ad-blocker، تبلیغ‌های پیش از پخش و روی صفحه Kick را مسدود می‌کند
+- kick-core، کلاینت دروازه بلادرنگ که بین این افزونه‌ها مشترک است
+- kickbus، وب‌هوک‌های رسمی Kick که با SSE به ربات‌های محلی می‌رسند
+- kick-drops-miner، برنامه Windows که زمان تماشای دراپ‌های Kick را جلو می‌برد
 
 ## مجوز
 

@@ -184,10 +184,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## 相关项目
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker)，拦截 Kick 的贴片广告和浮层广告
-- [kick-core](https://github.com/kilworks/kick-core)，这些扩展共用的实时网关客户端
-- [kickbus](https://github.com/kilworks/kickbus)，把 Kick 官方 webhook 通过 SSE 转发给本地机器人
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner)，推进 Kick 掉落观看时长的 Windows 应用
+- kick-ad-blocker，拦截 Kick 的贴片广告和浮层广告
+- kick-core，这些扩展共用的实时网关客户端
+- kickbus，把 Kick 官方 webhook 通过 SSE 转发给本地机器人
+- kick-drops-miner，推进 Kick 掉落观看时长的 Windows 应用
 
 ## 许可证
 

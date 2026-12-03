@@ -210,10 +210,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## সম্পর্কিত প্রজেক্ট
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), Kick-এর প্রি-রোল আর ওভারলে বিজ্ঞাপন ব্লক করে
-- [kick-core](https://github.com/kilworks/kick-core), এই এক্সটেনশনগুলোর মধ্যে শেয়ার করা রিয়েলটাইম গেটওয়ে ক্লায়েন্ট
-- [kickbus](https://github.com/kilworks/kickbus), Kick-এর অফিশিয়াল webhook SSE দিয়ে লোকাল বটে পাঠানো হয়
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), Windows অ্যাপ যেটা Kick drops-এর ওয়াচ-টাইম এগিয়ে দেয়
+- kick-ad-blocker, Kick-এর প্রি-রোল আর ওভারলে বিজ্ঞাপন ব্লক করে
+- kick-core, এই এক্সটেনশনগুলোর মধ্যে শেয়ার করা রিয়েলটাইম গেটওয়ে ক্লায়েন্ট
+- kickbus, Kick-এর অফিশিয়াল webhook SSE দিয়ে লোকাল বটে পাঠানো হয়
+- kick-drops-miner, Windows অ্যাপ যেটা Kick drops-এর ওয়াচ-টাইম এগিয়ে দেয়
 
 ## লাইসেন্স
 

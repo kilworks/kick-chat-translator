@@ -211,10 +211,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## Свързани проекти
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker), блокира рекламите преди стрийма и наслагващите се реклами в Kick
-- [kick-core](https://github.com/kilworks/kick-core), клиентът към шлюза в реално време, споделен между тези разширения
-- [kickbus](https://github.com/kilworks/kickbus), официалните webhook-ове на Kick, препратени към локални ботове през SSE
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner), приложение за Windows, което набира време за гледане за дропове в Kick
+- kick-ad-blocker, блокира рекламите преди стрийма и наслагващите се реклами в Kick
+- kick-core, клиентът към шлюза в реално време, споделен между тези разширения
+- kickbus, официалните webhook-ове на Kick, препратени към локални ботове през SSE
+- kick-drops-miner, приложение за Windows, което набира време за гледане за дропове в Kick
 
 ## Лиценз
 

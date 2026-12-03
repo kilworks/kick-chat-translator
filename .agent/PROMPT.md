@@ -79,7 +79,7 @@ space; do not add borders to cards to "fix" that. But every interactive
 control's own boundary holds 3:1, and text holds 4.5:1, measured with the
 element's own opacity composited in.
 
-**All UI work goes through the kit** at `C:/Users/user/.claude/ux-ui-agent-skills`:
+**All UI work goes through the kit** at `~/.claude/ux-ui-agent-skills`:
 invoke the skill, write the brief, run its gates, then look at the screenshot.
 Looking is a step, not a formality. Two of this system's findings came from
 looking at an image after the assertions were green.

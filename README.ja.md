@@ -173,10 +173,10 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store screensh
 
 ## 関連プロジェクト
 
-- [kick-ad-blocker](https://github.com/kilworks/kick-ad-blocker)、Kick のプレロール広告とオーバーレイ広告をブロック
-- [kick-core](https://github.com/kilworks/kick-core)、これらの拡張機能で共有するリアルタイムゲートウェイのクライアント
-- [kickbus](https://github.com/kilworks/kickbus)、Kick の公式 Webhook を SSE でローカルのボットに中継
-- [kick-drops-miner](https://github.com/kilworks/kick-drops-miner)、Kick のドロップの視聴時間を進める Windows アプリ
+- kick-ad-blocker、Kick のプレロール広告とオーバーレイ広告をブロック
+- kick-core、これらの拡張機能で共有するリアルタイムゲートウェイのクライアント
+- kickbus、Kick の公式 Webhook を SSE でローカルのボットに中継
+- kick-drops-miner、Kick のドロップの視聴時間を進める Windows アプリ
 
 ## ライセンス
 
