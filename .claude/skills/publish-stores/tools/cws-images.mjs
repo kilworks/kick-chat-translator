@@ -31,7 +31,9 @@ try {
     if (imgs.length >= 5) break
   }
 } finally {
-  await fetch(`${base}/json/close/${t.id}`).catch(() => {})
+  // Closing the browser's last tab quits it, and the next CDP step then gets ECONNREFUSED (2026-12-03).
+  const pages = (await (await fetch(`${base}/json`)).json()).filter((x) => x.type === 'page')
+  if (pages.length > 1) await fetch(`${base}/json/close/${t.id}`).catch(() => {})
   ws.close()
 }
 imgs = [...new Set(imgs.map((s) => s.replace(/=[^/=]*$/, '')))]
