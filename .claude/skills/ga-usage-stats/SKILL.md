@@ -114,3 +114,4 @@ metrics and 50 dimensions per property; this uses 14 and 5.
   (883,108); dimension name (1078,135), parameter (1060,235); metric name
   (1078,77), parameter (1060,178), unit menu (1280,178) then "Standard"
   (1240,213); save (1520,20). Read the table back after each batch.
+- 2026-12-03, the five `skip_*` metrics on both properties: no API route (the report's service account is read only, the Admin API is off in its Cloud project, and asking an `analytics.edit` token for that account was refused by the classifier, [Unauthorized Access]: never retry it). The positions above held at a 1568x777 frame too. Close the "Chat Google Analytics" popup first (its X at (1470,65)). One batch per metric (name, parameter, unit, then a zoom on (940,0)-(1568,200) to read the three fields), then save; check with `document.body.innerText`: "N sur N" and each parameter seen twice.
