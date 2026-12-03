@@ -62,5 +62,5 @@ export const de: Record<string, string> = {
   usageAskBody: 'Einmal am Tag anonyme Zählungen: genutzte Dienste, Fehler, Geschwindigkeit. Nie deine Nachrichten, Namen oder Kanäle.',
   usageAskNo: 'Nein, danke',
   usageAskShare: 'Teilen',
-  usageAskTitle: 'Hilfst du, Kick Chat Translator zu verbessern?',
+  usageAskTitle: 'Hilfst du, $NAME$ zu verbessern?',
 };

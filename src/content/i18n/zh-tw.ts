@@ -62,5 +62,5 @@ export const zh_tw: Record<string, string> = {
   usageAskBody: '每天一次，只傳匿名統計：使用的引擎、錯誤、速度。絕不傳送你的訊息、名稱或頻道。',
   usageAskNo: '不用了，謝謝',
   usageAskShare: '分享',
-  usageAskTitle: '協助改善 Kick Chat Translator？',
+  usageAskTitle: '協助改善 $NAME$？',
 };

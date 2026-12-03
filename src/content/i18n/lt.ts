@@ -62,5 +62,5 @@ export const lt: Record<string, string> = {
   usageAskBody: 'Kartą per dieną anoniminiai skaičiai: naudotos paslaugos, klaidos, greitis. Niekada tavo žinutės, vardai ar kanalai.',
   usageAskNo: 'Ne, ačiū',
   usageAskShare: 'Bendrinti',
-  usageAskTitle: 'Padėsi tobulinti Kick Chat Translator?',
+  usageAskTitle: 'Padėsi tobulinti $NAME$?',
 };

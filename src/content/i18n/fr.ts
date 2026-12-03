@@ -62,5 +62,5 @@ export const fr: Record<string, string> = {
   usageAskBody: 'Une fois par jour, des compteurs anonymes : moteurs utilisés, erreurs, vitesse. Jamais tes messages, pseudos ou chaînes.',
   usageAskNo: 'Non merci',
   usageAskShare: 'Partager',
-  usageAskTitle: 'Tu nous aides à améliorer Kick Chat Translator ?',
+  usageAskTitle: 'Tu nous aides à améliorer $NAME$ ?',
 };

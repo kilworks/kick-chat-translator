@@ -187,7 +187,8 @@ async function main(): Promise<void> {
   const sondage: { route?: ReturnType<typeof setInterval> } = {};
   function estOrphelin(): boolean {
     if (orphelin) return true;
-    if (chrome.runtime?.id && document.documentElement.getAttribute(ATTR_INSTANCE) === INSTANCE)
+    // No `chrome` at all is the deadest context there is, not a crash in a timer.
+    if (typeof chrome !== 'undefined' && chrome.runtime?.id && document.documentElement.getAttribute(ATTR_INSTANCE) === INSTANCE)
       return false;
     orphelin = true;
     observer.stop();

@@ -62,5 +62,5 @@ export const el: Record<string, string> = {
   usageAskBody: 'Μία φορά τη μέρα, ανώνυμες μετρήσεις: υπηρεσίες που χρησιμοποιήθηκαν, σφάλματα, ταχύτητα. Ποτέ τα μηνύματα, τα ονόματα ή τα κανάλια σου.',
   usageAskNo: 'Όχι, ευχαριστώ',
   usageAskShare: 'Κοινοποίηση',
-  usageAskTitle: 'Θες να βοηθήσεις να βελτιωθεί το Kick Chat Translator;',
+  usageAskTitle: 'Θες να βοηθήσεις να βελτιωθεί το $NAME$;',
 };

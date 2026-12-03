@@ -62,5 +62,5 @@ export const bn: Record<string, string> = {
   usageAskBody: 'দিনে একবার, বেনামি গণনা: ব্যবহৃত ইঞ্জিন, ত্রুটি, গতি। কখনোই আপনার বার্তা, নাম বা চ্যানেল নয়।',
   usageAskNo: 'না, ধন্যবাদ',
   usageAskShare: 'শেয়ার করুন',
-  usageAskTitle: 'Kick Chat Translator উন্নত করতে সাহায্য করবেন?',
+  usageAskTitle: '$NAME$ উন্নত করতে সাহায্য করবেন?',
 };

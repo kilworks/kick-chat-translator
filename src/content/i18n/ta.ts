@@ -62,5 +62,5 @@ export const ta: Record<string, string> = {
   usageAskBody: 'நாளுக்கு ஒருமுறை, அநாமதேய எண்ணிக்கைகள்: பயன்படுத்திய எஞ்சின்கள், பிழைகள், வேகம். உங்கள் செய்திகள், பெயர்கள் அல்லது சேனல்கள் ஒருபோதும் இல்லை.',
   usageAskNo: 'வேண்டாம், நன்றி',
   usageAskShare: 'பகிர்',
-  usageAskTitle: 'Kick Chat Translator-ஐ மேம்படுத்த உதவுவீர்களா?',
+  usageAskTitle: '$NAME$-ஐ மேம்படுத்த உதவுவீர்களா?',
 };

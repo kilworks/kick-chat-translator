@@ -63,5 +63,9 @@ describe('remembered language per channel', () => {
     await new Promise((ok) => setTimeout(ok, 50));
     expect(patches.filter((p) => 'targetLang' in p)).toEqual([]);
     expect(vues.at(-1)).toBe('es');
+    // The route poll outlived the test and read a `chrome` already gone: an
+    // uncaught ReferenceError that failed the whole run whenever the machine was slow.
+    vi.unstubAllGlobals();
+    await new Promise((ok) => setTimeout(ok, 600));
   });
 });

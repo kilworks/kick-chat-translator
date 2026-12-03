@@ -62,5 +62,5 @@ export const ar: Record<string, string> = {
   usageAskBody: 'مرة في اليوم، أعداد مجهولة الهوية: المحركات المستخدمة، الأخطاء، السرعة. أبدًا رسائلك أو الأسماء أو القنوات.',
   usageAskNo: 'لا، شكرًا',
   usageAskShare: 'مشاركة',
-  usageAskTitle: 'هل تساعد في تحسين Kick Chat Translator؟',
+  usageAskTitle: 'هل تساعد في تحسين $NAME$؟',
 };

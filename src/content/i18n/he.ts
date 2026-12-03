@@ -62,5 +62,5 @@ export const he: Record<string, string> = {
   usageAskBody: 'פעם ביום, ספירות אנונימיות: מנועים שהיו בשימוש, שגיאות, מהירות. אף פעם לא ההודעות, השמות או הערוצים שלך.',
   usageAskNo: 'לא, תודה',
   usageAskShare: 'שיתוף',
-  usageAskTitle: 'רוצה לעזור לשפר את Kick Chat Translator?',
+  usageAskTitle: 'רוצה לעזור לשפר את $NAME$?',
 };

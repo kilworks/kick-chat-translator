@@ -62,5 +62,5 @@ export const pt_pt: Record<string, string> = {
   usageAskBody: 'Uma vez por dia, contagens anónimas: motores usados, erros, velocidade. Nunca as tuas mensagens, nomes ou canais.',
   usageAskNo: 'Não, obrigado',
   usageAskShare: 'Partilhar',
-  usageAskTitle: 'Ajudas a melhorar o Kick Chat Translator?',
+  usageAskTitle: 'Ajudas a melhorar o $NAME$?',
 };

@@ -62,5 +62,5 @@ export const ro: Record<string, string> = {
   usageAskBody: 'O dată pe zi, contoare anonime: servicii folosite, erori, viteză. Niciodată mesajele, numele sau canalele tale.',
   usageAskNo: 'Nu, mulțumesc',
   usageAskShare: 'Partajează',
-  usageAskTitle: 'Ne ajuți să îmbunătățim Kick Chat Translator?',
+  usageAskTitle: 'Ne ajuți să îmbunătățim $NAME$?',
 };

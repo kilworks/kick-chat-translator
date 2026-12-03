@@ -62,5 +62,5 @@ export const uk: Record<string, string> = {
   usageAskBody: 'Раз на день анонімні лічильники: використані сервіси, помилки, швидкість. Ніколи ваші повідомлення, імена чи канали.',
   usageAskNo: 'Ні, дякую',
   usageAskShare: 'Поділитися',
-  usageAskTitle: 'Допоможете покращити Kick Chat Translator?',
+  usageAskTitle: 'Допоможете покращити $NAME$?',
 };

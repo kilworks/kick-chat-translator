@@ -62,5 +62,5 @@ export const yue: Record<string, string> = {
   usageAskBody: '一日一次，只係匿名統計：用咗邊個引擎、錯誤、速度。永遠唔會傳你嘅訊息、名或者頻道。',
   usageAskNo: '唔使喇，多謝',
   usageAskShare: '分享',
-  usageAskTitle: '幫手改善 Kick Chat Translator？',
+  usageAskTitle: '幫手改善 $NAME$？',
 };

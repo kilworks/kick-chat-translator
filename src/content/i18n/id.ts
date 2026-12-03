@@ -62,5 +62,5 @@ export const id: Record<string, string> = {
   usageAskBody: 'Sekali sehari, hitungan anonim: mesin yang dipakai, galat, kecepatan. Tidak pernah pesan, nama, atau channel-mu.',
   usageAskNo: 'Tidak, terima kasih',
   usageAskShare: 'Bagikan',
-  usageAskTitle: 'Bantu tingkatkan Kick Chat Translator?',
+  usageAskTitle: 'Bantu tingkatkan $NAME$?',
 };

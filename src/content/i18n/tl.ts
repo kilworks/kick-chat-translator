@@ -62,5 +62,5 @@ export const tl: Record<string, string> = {
   usageAskBody: 'Isang beses kada araw, mga anonimong bilang: mga engine na ginamit, error, bilis. Hindi kailanman ang iyong mga mensahe, pangalan o channel.',
   usageAskNo: 'Huwag na, salamat',
   usageAskShare: 'Ibahagi',
-  usageAskTitle: 'Tutulong ka bang pagandahin ang Kick Chat Translator?',
+  usageAskTitle: 'Tutulong ka bang pagandahin ang $NAME$?',
 };

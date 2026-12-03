@@ -62,5 +62,5 @@ export const ms: Record<string, string> = {
   usageAskBody: 'Sekali sehari, kiraan tanpa nama: enjin yang digunakan, ralat, kelajuan. Tidak sekali-kali mesej, nama atau saluran anda.',
   usageAskNo: 'Tidak, terima kasih',
   usageAskShare: 'Kongsi',
-  usageAskTitle: 'Bantu tambah baik Kick Chat Translator?',
+  usageAskTitle: 'Bantu tambah baik $NAME$?',
 };

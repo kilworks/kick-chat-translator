@@ -62,5 +62,5 @@ export const hu: Record<string, string> = {
   usageAskBody: 'Naponta egyszer névtelen számlálók: használt szolgáltatások, hibák, sebesség. Soha nem az üzeneteid, neveid vagy csatornáid.',
   usageAskNo: 'Köszönöm, nem',
   usageAskShare: 'Megosztás',
-  usageAskTitle: 'Segítesz jobbá tenni a Kick Chat Translatort?',
+  usageAskTitle: 'Segítesz jobbá tenni a $NAME$t?',
 };

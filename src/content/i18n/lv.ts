@@ -62,5 +62,5 @@ export const lv: Record<string, string> = {
   usageAskBody: 'Reizi dienā anonīmi skaitītāji: izmantotie dzinēji, kļūdas, ātrums. Nekad tavas ziņas, vārdi vai kanāli.',
   usageAskNo: 'Nē, paldies',
   usageAskShare: 'Kopīgot',
-  usageAskTitle: 'Palīdzēsi uzlabot Kick Chat Translator?',
+  usageAskTitle: 'Palīdzēsi uzlabot $NAME$?',
 };

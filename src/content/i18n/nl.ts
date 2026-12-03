@@ -62,5 +62,5 @@ export const nl: Record<string, string> = {
   usageAskBody: 'Eén keer per dag anonieme tellingen: gebruikte diensten, fouten, snelheid. Nooit je berichten, namen of kanalen.',
   usageAskNo: 'Nee, bedankt',
   usageAskShare: 'Delen',
-  usageAskTitle: 'Help je Kick Chat Translator te verbeteren?',
+  usageAskTitle: 'Help je $NAME$ te verbeteren?',
 };

@@ -62,5 +62,5 @@ export const sk: Record<string, string> = {
   usageAskBody: 'Raz denne anonymné počty: použité služby, chyby, rýchlosť. Nikdy tvoje správy, mená ani kanály.',
   usageAskNo: 'Nie, vďaka',
   usageAskShare: 'Zdieľať',
-  usageAskTitle: 'Pomôžeš vylepšiť Kick Chat Translator?',
+  usageAskTitle: 'Pomôžeš vylepšiť $NAME$?',
 };

@@ -62,5 +62,5 @@ export const fa: Record<string, string> = {
   usageAskBody: 'روزی یک بار، شمارش‌های ناشناس: موتورهای استفاده‌شده، خطاها، سرعت. هرگز پیام‌ها، نام‌ها یا کانال‌های شما.',
   usageAskNo: 'نه، ممنون',
   usageAskShare: 'اشتراک‌گذاری',
-  usageAskTitle: 'به بهتر شدن Kick Chat Translator کمک می‌کنید؟',
+  usageAskTitle: 'به بهتر شدن $NAME$ کمک می‌کنید؟',
 };

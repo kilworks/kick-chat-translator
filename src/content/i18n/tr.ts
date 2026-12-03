@@ -62,5 +62,5 @@ export const tr: Record<string, string> = {
   usageAskBody: 'Günde bir kez anonim sayımlar: kullanılan motorlar, hatalar, hız. Asla mesajların, adların veya kanalların değil.',
   usageAskNo: 'Hayır, teşekkürler',
   usageAskShare: 'Paylaş',
-  usageAskTitle: "Kick Chat Translator'ı geliştirmemize yardım eder misin?",
+  usageAskTitle: "$NAME$'ı geliştirmemize yardım eder misin?",
 };

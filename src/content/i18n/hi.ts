@@ -62,5 +62,5 @@ export const hi: Record<string, string> = {
   usageAskBody: 'दिन में एक बार, गुमनाम गिनती: इस्तेमाल हुए इंजन, त्रुटियाँ, गति। कभी भी आपके संदेश, नाम या चैनल नहीं।',
   usageAskNo: 'नहीं, धन्यवाद',
   usageAskShare: 'साझा करें',
-  usageAskTitle: 'क्या आप Kick Chat Translator को बेहतर बनाने में मदद करेंगे?',
+  usageAskTitle: 'क्या आप $NAME$ को बेहतर बनाने में मदद करेंगे?',
 };

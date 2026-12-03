@@ -62,5 +62,5 @@ export const ko: Record<string, string> = {
   usageAskBody: '하루 한 번, 익명 집계만: 사용한 엔진, 오류, 속도. 메시지, 이름, 채널은 절대 보내지 않습니다.',
   usageAskNo: '괜찮아요',
   usageAskShare: '공유',
-  usageAskTitle: 'Kick Chat Translator 개선에 도움을 주시겠어요?',
+  usageAskTitle: '$NAME$ 개선에 도움을 주시겠어요?',
 };

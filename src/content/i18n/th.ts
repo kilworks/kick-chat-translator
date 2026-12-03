@@ -62,5 +62,5 @@ export const th: Record<string, string> = {
   usageAskBody: 'วันละครั้ง เป็นตัวเลขแบบไม่ระบุตัวตน: เอนจินที่ใช้ ข้อผิดพลาด ความเร็ว ไม่มีข้อความ ชื่อ หรือช่องของคุณเด็ดขาด',
   usageAskNo: 'ไม่ล่ะ ขอบคุณ',
   usageAskShare: 'แชร์',
-  usageAskTitle: 'ช่วยปรับปรุง Kick Chat Translator ไหม?',
+  usageAskTitle: 'ช่วยปรับปรุง $NAME$ ไหม?',
 };

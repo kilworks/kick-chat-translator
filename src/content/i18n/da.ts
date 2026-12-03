@@ -62,5 +62,5 @@ export const da: Record<string, string> = {
   usageAskBody: 'Én gang om dagen, anonyme tællinger: brugte tjenester, fejl, hastighed. Aldrig dine beskeder, navne eller kanaler.',
   usageAskNo: 'Nej tak',
   usageAskShare: 'Del',
-  usageAskTitle: 'Vil du hjælpe med at forbedre Kick Chat Translator?',
+  usageAskTitle: 'Vil du hjælpe med at forbedre $NAME$?',
 };

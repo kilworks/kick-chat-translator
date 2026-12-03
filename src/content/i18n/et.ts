@@ -62,5 +62,5 @@ export const et: Record<string, string> = {
   usageAskBody: 'Kord päevas anonüümsed loendused: kasutatud teenused, vead, kiirus. Mitte kunagi sinu sõnumeid, nimesid ega kanaleid.',
   usageAskNo: 'Ei, aitäh',
   usageAskShare: 'Jaga',
-  usageAskTitle: 'Kas aitad Kick Chat Translatorit paremaks teha?',
+  usageAskTitle: 'Kas aitad $NAME$it paremaks teha?',
 };

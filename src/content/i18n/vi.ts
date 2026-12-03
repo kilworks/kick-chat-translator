@@ -62,5 +62,5 @@ export const vi: Record<string, string> = {
   usageAskBody: 'Mỗi ngày một lần, số liệu ẩn danh: công cụ đã dùng, lỗi, tốc độ. Không bao giờ gửi tin nhắn, tên hay kênh của bạn.',
   usageAskNo: 'Không, cảm ơn',
   usageAskShare: 'Chia sẻ',
-  usageAskTitle: 'Giúp cải thiện Kick Chat Translator nhé?',
+  usageAskTitle: 'Giúp cải thiện $NAME$ nhé?',
 };

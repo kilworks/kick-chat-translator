@@ -11,6 +11,7 @@ import {
 } from './langMenu';
 import { findChatPanel } from './selectors';
 import { msg } from './msg';
+import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { extractChannelSlug } from './kickApi';
 
@@ -509,7 +510,7 @@ function showUsageAsk(bar: HTMLElement): void {
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
   const title = document.createElement('strong');
-  title.textContent = msg('usageAskTitle', 'Help improve Kick Chat Translator?');
+  title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
   ask.setAttribute('aria-label', title.textContent);
   const text = document.createElement('p');
   text.textContent = msg(

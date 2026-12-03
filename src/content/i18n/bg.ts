@@ -62,5 +62,5 @@ export const bg: Record<string, string> = {
   usageAskBody: 'Веднъж дневно анонимни броячи: използвани услуги, грешки, скорост. Никога вашите съобщения, имена или канали.',
   usageAskNo: 'Не, благодаря',
   usageAskShare: 'Споделяне',
-  usageAskTitle: 'Ще помогнете ли да подобрим Kick Chat Translator?',
+  usageAskTitle: 'Ще помогнете ли да подобрим $NAME$?',
 };

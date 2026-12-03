@@ -62,5 +62,5 @@ export const ja: Record<string, string> = {
   usageAskBody: '1日1回、匿名の集計のみ：使ったエンジン、エラー、速度。メッセージ、名前、チャンネルは一切送りません。',
   usageAskNo: '今はしない',
   usageAskShare: '共有する',
-  usageAskTitle: 'Kick Chat Translator の改善に協力しますか？',
+  usageAskTitle: '$NAME$ の改善に協力しますか？',
 };
