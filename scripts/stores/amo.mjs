@@ -23,6 +23,7 @@ import { endpoint } from './local-only.mjs';
 
 const SLUG = process.env.AMO_SLUG ?? 'kick-chat-translator';
 const KEY_FILE = process.env.AMO_API_KEY ?? path.join(os.homedir(), '.config', 'kick-chat-translator', 'amo-api.json');
+const MAXWAIT = Number(process.env.AMO_MAXWAIT ?? 900);
 
 const die = (msg) => {
   console.error('amo: ' + msg);
@@ -52,6 +53,9 @@ async function call(method, url, body, quiet = false) {
   // retry, a few times at most, with a fresh token since the old one is short.
   for (let tries = 0; r.status === 429 && tries < 5; tries++) {
     const wait = Number((await r.text()).match(/available in (\d+)/)?.[1] ?? 30) + 1;
+    // Waits of an hour or a day are the account's write cap (both add-ons, DELETE
+    // included), not a burst: stop instead of sleeping through the night (2026-12-03).
+    if (wait > MAXWAIT) die(`${method} ${url.replace(API, '')}: AMO asks to wait ${wait}s. Screenshots: amo-previews-web.mjs through the developer hub; listing or notes: the browser walk of SKILL.md`);
     console.log(`${method} ${url.replace(API, '')} -> 429, waiting ${wait}s`);
     await new Promise((ok) => setTimeout(ok, wait * 1000));
     headers.Authorization = auth();
