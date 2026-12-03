@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { JSX } from 'preact';
+import type { TargetedKeyboardEvent } from 'preact';
 
 export interface SegmentedOption {
   value: string;
@@ -32,7 +32,7 @@ export function Segmented({ label, value, options, onChange, swatch = false }: P
   const group = useRef<HTMLDivElement>(null);
   const stacked = useStacked(group, swatch ? '' : options.map((o) => o.label).join('\n'));
 
-  const onKeyDown = (e: JSX.TargetedKeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown = (e: TargetedKeyboardEvent<HTMLDivElement>) => {
     // Alt+Left is browser back; Ctrl and Meta chords belong to the browser too.
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
