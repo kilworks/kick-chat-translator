@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Lines typed all in capitals are translated as sentences.** Google reads capitals as titles and acronyms: "ALL U, WE BALL" came back as "TOUS VOUS", "TIKTOK LIVE" as "COchez EN DIRECT". A line of two words or more in capitals now goes to the engine in lower case, the way it would be said. Judged blind on 170 real chat lines in six languages, the lowered translation was better 104 times and worse 32. One word alone stays as typed.
+- **A busy chat is no longer cut short by its own channel budget.** The per-channel budget counts requests, as its label says, but it was charged for every line, while lines leave in groups: on a fast Kick chat 173 of 818 lines were refused. A line that joins a group already on its way is now free. The overall ceiling still counts every line.
 - **The anonymous statistics no longer send the same day several times.** When a busy chat woke the background worker on a new day, every line in flight read the finished day from storage on its own and sent it: eight lines, eight copies of the same day. The day is now read once and sent once.
 - **The skipped-lines count no longer includes translated lines.** Every line about to be translated cleared the reason left on its row and was counted as skipped, and so was every line of a paused or hidden tab. Only a line left alone counts now.
 - **Translated lines are no longer marked "Not translated: the same user just sent this".** Once a chat list is full, Kick renumbers every row at each new message, and each translated line was then taken for a new message repeating the old one. On a busy channel that was 132 lines in two and a half minutes. A line counts as a repeat only while the first copy is still on screen.
@@ -22,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The anonymous statistics question shows once under the chat bar** after twenty translated lines, on Chrome and other Chromium browsers. It was asked only in the popup, which most readers never open. Same two answers of the same weight, same text; Firefox keeps asking in its own install prompt, so it never shows there.
 - **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
 - **The on-device card shows the download percentage** of a model, and says nothing about a model until its check has answered.
 

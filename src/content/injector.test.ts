@@ -1131,6 +1131,60 @@ describe('floating bar, remounted by the guard', () => {
   });
 });
 
+describe('the stats question under the bar', () => {
+  const mount = (asked: boolean, onUsageAnswer = vi.fn()) => {
+    unmountFloatingBar();
+    document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+    const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn(), onUsageAnswer };
+    mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true, usageStatsAsked: asked }, handlers);
+    return onUsageAnswer;
+  };
+  const ask = () => document.querySelector<HTMLElement>('#kt-usage-ask');
+  afterEach(() => unmountFloatingBar());
+
+  it('waits for twenty translated lines, then asks with two answers of the same weight', () => {
+    mount(false);
+    for (let i = 0; i < 19; i++) incrementFloatingCount();
+    expect(ask()).toBeNull();
+    incrementFloatingCount();
+    expect(ask()?.getAttribute('aria-label')).toBe('Help improve Kick Chat Translator?');
+    expect([...ask()!.querySelectorAll('button')].map((b) => [b.textContent, b.className])).toEqual([
+      ['Share', ''],
+      ['No thanks', ''],
+    ]);
+    // Right under the bar, not over the chat.
+    expect(document.querySelector('#kt-floating-bar')!.nextElementSibling).toBe(ask());
+  });
+
+  it('never asks a reader who already answered (Firefox answers at install)', () => {
+    mount(true);
+    for (let i = 0; i < 30; i++) incrementFloatingCount();
+    expect(ask()).toBeNull();
+  });
+
+  // A script on the page can click; only the reader's click is an answer.
+  it('takes no answer from a synthetic click', () => {
+    const answer = mount(false);
+    for (let i = 0; i < 20; i++) incrementFloatingCount();
+    ask()!.querySelector('button')!.click();
+    expect(answer).not.toHaveBeenCalled();
+    expect(ask()).not.toBeNull();
+  });
+
+  it('goes when the question is answered elsewhere, and with the bar', () => {
+    mount(false);
+    for (let i = 0; i < 20; i++) incrementFloatingCount();
+    updateFloatingBar({ ...defaultSettings(), usageStatsAsked: true });
+    expect(ask()).toBeNull();
+    for (let i = 0; i < 20; i++) incrementFloatingCount();
+    expect(ask()).toBeNull();
+    mount(false);
+    for (let i = 0; i < 20; i++) incrementFloatingCount();
+    unmountFloatingBar();
+    expect(ask()).toBeNull();
+  });
+});
+
 describe('toast', () => {
   it('is announced, and survives the reduced-motion rule that would hide it', () => {
     showToast('Quota reached');

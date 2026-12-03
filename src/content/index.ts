@@ -297,6 +297,7 @@ async function main(): Promise<void> {
             const pairs = localEngine.downloadablePairs().filter((p) => p.tgt === tgt);
             void localEngine.download(pairs.length ? pairs : localEngine.downloadablePairs());
           },
+          onUsageAnswer: (share) => void patchSettings({ usageStats: share, usageStatsAsked: true }),
         }, isWaiting());
         refreshChip();
         barPolling = false;

@@ -10,8 +10,8 @@ ours. The extension does not collect personal data.
 ### Optional anonymous usage statistics (off by default)
 
 The extension asks once whether you want to share anonymous usage statistics.
-They stay off unless you accept (Chrome and other Chromium browsers: the popup,
-or Options > About; Firefox: the optional "technical and interaction data"
+They stay off unless you accept (Chrome and other Chromium browsers: the question
+shown once under the chat bar, the popup, or Options > About; Firefox: the optional "technical and interaction data"
 choice in Firefox's own install prompt or add-on settings). You can turn them
 off at any time, and the day being counted is deleted when you do.
 

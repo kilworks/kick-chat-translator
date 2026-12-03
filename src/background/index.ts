@@ -151,7 +151,9 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
 
   // Taken first and for every request, a missing channel included: the per-channel
   // bucket below is the fair share, this one is the ceiling a hostile page cannot rotate around.
-  if (!globalBucket.tryTake() || (req.channel && !bucketFor(req.channel).tryTake())) {
+  // The channel's own budget counts requests, as its label says: a line that leaves with a
+  // group already filling is free. Counted per line, a busy chat lost one line in five.
+  if (!globalBucket.tryTake() || (req.channel && !coalescer.joins(key, req.targetLang) && !bucketFor(req.channel).tryTake())) {
     // Compte le refus : sans lui, le reglage qui plafonne ce seau ne peut pas
     // dire s'il a deja servi a quelque chose, et le lecteur regle un nombre a
     // l'aveugle.
@@ -311,8 +313,14 @@ const PAGE_SETTINGS = new Set<string>([
   'favoriteLangs',
   'composeTargetLang',
 ]);
+/** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
+const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
-  Object.keys(patch).every((k) => k !== 'deeplApiKey' && (__KT_DEV__ || PAGE_SETTINGS.has(k)));
+  Object.keys(patch).every(
+    (k) =>
+      k !== 'deeplApiKey' &&
+      (__KT_DEV__ || PAGE_SETTINGS.has(k) || (ASKED_ONCE.has(k) && !settings.usageStatsAsked)),
+  );
 const NOT_ALLOWED: RuntimeResponse = { type: 'error', payload: { message: 'not allowed' } };
 
 /** Answerable from the settings alone: they no longer wait for the stats and the cache warm (10 to 30 ms on a cold worker). */

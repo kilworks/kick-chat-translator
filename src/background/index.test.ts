@@ -206,6 +206,14 @@ describe('what a Kick tab may ask the worker', () => {
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
   });
 
+  it('takes the answer to the stats question once, then never again', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    const res = await ask({ type: 'settings.set', payload: { usageStats: true, usageStatsAsked: true } }, KICK_TAB);
+    expect((res as { payload: Settings }).payload.usageStats).toBe(true);
+    expect((await ask({ type: 'settings.set', payload: { usageStats: false } }, KICK_TAB)).type).toBe('error');
+  });
+
   it('leaves the options page every right, the key included', async () => {
     const { ask } = await loadWorker(stored, key);
     await settle();
@@ -300,11 +308,12 @@ describe('malformed requests from a Kick tab', () => {
   it('forgets the oldest channel rather than growing the map without bound', async () => {
     const w = await loadWorker(stored, {});
     await settle();
-    const tr = async (channel: string) =>
-      JSON.stringify(await w.ask({ type: 'translate', payload: { messageId: 'm', text: 'hello there', targetLang: 'fr', channel, noCache: true } }, KICK_TAB));
-    // Together: the bucket is taken before anything waits, so the 11th is refused
-    // and nothing sits through a batching window per call.
-    const burst = await Promise.all(Array.from({ length: 11 }, () => tr('first')));
+    const tr = async (channel: string, targetLang = 'fr') =>
+      JSON.stringify(await w.ask({ type: 'translate', payload: { messageId: 'm', text: 'hello there', targetLang, channel, noCache: true } }, KICK_TAB));
+    // Together: the bucket is taken before anything waits, so the 11th request is refused
+    // and nothing sits through a batching window per call. One language each: a group
+    // is one request, and this budget counts requests.
+    const burst = await Promise.all(['fr', 'es', 'de', 'it', 'pl', 'pt', 'nl', 'sv', 'da', 'fi', 'cs'].map((l) => tr('first', l)));
     expect(burst.at(-1)).toContain('channel_budget');
     await Promise.all(Array.from({ length: 200 }, (_, i) => tr(`other-${i}`)));
     // Two minutes on, the shared ceiling has refilled; 'first' was evicted and starts fresh.
@@ -315,6 +324,18 @@ describe('malformed requests from a Kick tab', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('counts a group as one request, not one per line', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    const out = await Promise.all(
+      Array.from({ length: 30 }, async (_, i) =>
+        JSON.stringify(await w.ask({ type: 'translate', payload: { messageId: `m${i}`, text: `line number ${i}`, targetLang: 'fr', channel: 'busy', noCache: true } }, KICK_TAB)),
+      ),
+    );
+    // Budget 10 a minute: 30 lines that leave together are one request.
+    expect(out.filter((o) => o.includes('channel_budget'))).toHaveLength(0);
   });
 
   // The cap above bounds memory only: a name that is new each time got a full
