@@ -156,7 +156,7 @@ if (cmd === 'previews') {
   // breaks gone) and drops the zero-width non-joiner Persian writes, so the
   // markup, numbering, ZWNJ and whitespace are set aside before comparing.
   const flat = (s) => s.replace(/^\d+\.\s+/gm, '').replace(/[\s‌]+/g, '');
-  const plain = (s) => (s ?? '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  const plain = (s) => (s ?? '').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const a = await call('GET', `${addon}/`, undefined, true);
   const same = Object.keys(sent).filter((l) =>
     a.name?.[l] === localised(name)[l] && a.summary?.[l]?.replace(/‌/g, '') === sent[l].replace(/‌/g, '') && flat(plain(a.description?.[l])) === flat(localised(description)[l]));
