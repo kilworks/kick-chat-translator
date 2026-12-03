@@ -1,13 +1,11 @@
 /* The token source, shared with the injected chat stylesheet so all three
    surfaces read one palette. Kick's own: green #53FC18, ink #0B0B0C,
    surface #171A1C (.agent/PROMPT.md section 3). */
-@import '../shared/theme.css';
+@import '../shared/theme.css' layer(base);
 /* Les memes drapeaux que le chat : la liste des langues y est la meme. */
-@import '../shared/flags.css';
+@import '../shared/flags.css' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import '../shared/tailwind.css';
 
 @layer base {
   body { color-scheme: dark; }
@@ -35,7 +33,7 @@
      browser opens for a select, which paints light under our light option text.
      Declared on the control itself, where the list actually reads it. This page
      has no light theme, so dark is the real theme and not a guess. */
-  .kt-select { @apply w-full appearance-none rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-none focus:border-kick-primary; color-scheme: dark; }
+  .kt-select { @apply w-full appearance-none rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-hidden focus:border-kick-primary; color-scheme: dark; }
   /* An icon-only button sized by its glyph came out 23.7px wide, three tenths
      of a pixel under the 24px WCAG 2.5.8 asks of a target. Floored rather than
      padded, so the number does not drift with the glyph. */
@@ -90,13 +88,13 @@
     padding-inline: 0.25rem;
   }
 
-  .kt-input { @apply w-full rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-none focus:border-kick-primary placeholder:text-kick-muted; }
+  .kt-input { @apply w-full rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-hidden focus:border-kick-primary placeholder:text-kick-muted; }
   /* 110px is about six lines, reserved for lists that are usually empty and
      rarely pass three entries (measured: the three of them held 330px of the
      Filters tab between them). Four lines to start, and the textarea still
      grows by drag like any other. Proportional, not monospace: these hold
      names and phrases, and a code font made a list of channels read as code. */
-  .kt-textarea { @apply w-full min-h-[76px] resize-y rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-none focus:border-kick-primary placeholder:text-kick-muted leading-relaxed; border-color: var(--kt-edge); }
+  .kt-textarea { @apply w-full min-h-[76px] resize-y rounded-md border border-kick-border bg-kick-surface px-3 py-2 text-sm text-kick-text outline-hidden focus:border-kick-primary placeholder:text-kick-muted leading-relaxed; border-color: var(--kt-edge); }
   .kt-textarea:hover:not(:disabled) { border-color: var(--kt-edge-strong); }
   .kt-textarea:focus-visible { outline: 2px solid var(--kt-green); outline-offset: 1px; }
   .kt-label { @apply text-xs uppercase tracking-wider text-kick-muted; }

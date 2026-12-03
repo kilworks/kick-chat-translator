@@ -83,7 +83,7 @@ export function Segmented({ label, value, options, onChange, swatch = false }: P
           {options.map((o, i) => {
             const on = i === current;
             const ring =
-              'transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary';
+              'transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary';
             return swatch ? (
               <button
                 key={o.value}

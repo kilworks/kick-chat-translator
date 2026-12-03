@@ -1,11 +1,9 @@
 /* The token source, shared with the injected chat stylesheet so all three
    surfaces read one palette. Kick's own: green #53FC18, ink #0B0B0C,
    surface #171A1C (.agent/PROMPT.md section 3). */
-@import '../shared/theme.css';
+@import '../shared/theme.css' layer(base);
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import '../shared/tailwind.css';
 
 @layer base {
   body {
@@ -27,7 +25,7 @@
      boundary, which WCAG 1.4.11 holds to 3:1, the same correction the options
      page already carries. `stroke` measures 3.07 on a card. */
   .kt-select {
-    @apply w-full appearance-none rounded-md border border-kick-stroke bg-kick-surface px-2 py-1.5 text-sm text-kick-text outline-none;
+    @apply w-full appearance-none rounded-md border border-kick-stroke bg-kick-surface px-2 py-1.5 text-sm text-kick-text outline-hidden;
     /* Same as the options page: the list the browser opens needs the scheme on
        the control, not only on body. */
     color-scheme: dark;
@@ -46,7 +44,7 @@
     @apply border-kick-stroke-strong;
   }
   .kt-input {
-    @apply w-full rounded-md border border-kick-stroke bg-kick-surface px-2 py-1.5 text-sm text-kick-text outline-none placeholder:text-kick-muted;
+    @apply w-full rounded-md border border-kick-stroke bg-kick-surface px-2 py-1.5 text-sm text-kick-text outline-hidden placeholder:text-kick-muted;
     transition: border-color 0.15s ease;
   }
   .kt-input:hover:not(:disabled) {

@@ -240,7 +240,7 @@ export function App() {
             and the two cards together overflowed 600px (649 to 681px). */}
         {asking && (
           <section
-            class="kt-card flex flex-col gap-2 !py-2"
+            class="kt-card flex flex-col gap-2 py-2!"
             aria-label={t('Help improve Kick Chat Translator?')}
           >
             <span class="text-xs text-kick-text">
@@ -471,7 +471,7 @@ export function App() {
               button on the main row. The Advanced tab carries it too. */}
           <button
             type="button"
-            class="kt-btn-ghost flex shrink-0 items-center justify-center !px-1.5"
+            class="kt-btn-ghost flex shrink-0 items-center justify-center px-1.5!"
             aria-label={t('Clear cache')}
             title={t('Clear cache')}
             onClick={() => {
@@ -490,7 +490,7 @@ export function App() {
             </svg>
           </button>
           {/* 16px from the trash: a cache wipe next to a link invites a mis-tap. */}
-          <DiscordLink class="kt-btn-ghost ms-2 flex shrink-0 items-center justify-center !px-1.5 hover:text-[#5865F2]" />
+          <DiscordLink class="kt-btn-ghost ms-2 flex shrink-0 items-center justify-center px-1.5! hover:text-[#5865F2]" />
           {/* min-w-0: without it a flex item never shrinks below its text, so
               a long "saved" pushed Options instead of truncating. */}
           {/* The confirmation alone while it shows: appended to the version

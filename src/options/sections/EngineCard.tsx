@@ -230,7 +230,7 @@ export function EngineCard({ settings, onPatch }: Props) {
                   // Solid edges in every state, and green only on the ready
                   // tick: a green fill read as "selected" in a multi-select,
                   // a dashed edge as "empty" (the composer chip lost it too).
-                  class={`inline-flex min-h-8 items-center gap-2 rounded-md border px-2 py-1 text-xs transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary ${
+                  class={`inline-flex min-h-8 items-center gap-2 rounded-md border px-2 py-1 text-xs transition focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary ${
                     v === 'ready'
                       ? 'border-kick-stroke text-kick-text cursor-default'
                       : v === 'unavailable'

@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
  * One palette, for all three surfaces.
  *
  * This is the gate the consolidation needs to survive. Before it, the popup and
- * the options page read a palette written in tailwind.config.ts, the injected
+ * the options page read a palette written in the Tailwind config, the injected
  * chat stylesheet had 76 colour literals of its own and 41 hand-written
  * light-theme blocks restating them, and neither of those palettes was the ink
  * and surface the art direction names. Three generations of the same decisions
@@ -22,7 +22,7 @@ const THEME = 'src/shared/theme.css';
 const read = (p: string) => readFileSync(p, 'utf8');
 /**
  * Comments quote measurements that look exactly like declarations: both the
- * stylesheets and the Tailwind config carry the history of what a value used to
+ * stylesheets and the Tailwind theme carry the history of what a value used to
  * be and what it measured. Line comments go too, which is why the config's
  * record of #0a0e12 and #13181f is not read as the config still holding them.
  */
@@ -99,11 +99,21 @@ describe('no surface spells a colour of its own', () => {
     expect(css).toContain("@import '../shared/theme.css'");
   });
 
-  it('the Tailwind config decides nothing', () => {
-    const cfg = uncomment(read('tailwind.config.ts'));
-    expect(cfg.match(colour()) ?? [], 'tailwind.config.ts holds a palette again').toEqual([]);
-    // Channel triples, so `bg-kick-primary/10` keeps working.
-    expect(cfg).toMatch(/rgb\(var\(--kt-\$\{name\}-rgb\) \/ <alpha-value>\)/);
+  it('the Tailwind theme decides nothing', () => {
+    const cfg = uncomment(read('src/shared/tailwind.css'));
+    expect(cfg.match(colour()) ?? [], 'src/shared/tailwind.css holds a palette again').toEqual([]);
+    // Every Tailwind colour is a channel triple of the token file, so `bg-kick-primary/10` keeps working.
+    const colours = [...cfg.matchAll(/--color-[\w-]+:\s*([^;]+);/g)].map((m) => m[1]!.trim());
+    expect(colours.length).toBeGreaterThan(0);
+    for (const c of colours) expect(c).toMatch(/^rgb\(var\(--kt-[\w-]+-rgb\)\)$/);
+  });
+
+  // Chrome's own `body { font-family }` on extension pages is unlayered and beats any
+  // layered rule, Tailwind's `font-sans` included: the face has to be stated outside the layers.
+  it('states the body face outside the cascade layers', () => {
+    const css = uncomment(read('src/shared/tailwind.css'));
+    const outside = css.replace(/@(layer|theme)\b[^{]*\{(?:[^{}]|\{[^{}]*\})*\}/g, '');
+    expect(outside).toMatch(/:root body\s*\{\s*font-family:\s*var\(--font-sans\);/);
   });
 
   // Control: the check has to see a colour that is really there, or the four

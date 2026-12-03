@@ -178,7 +178,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
                   </span>
                 )}
                 {status && !status.available && status.lastError && (
-                  <span class="min-w-0 max-w-[9rem] shrink truncate text-xs text-kick-muted">
+                  <span class="min-w-0 max-w-36 shrink truncate text-xs text-kick-muted">
                     {status.lastError}
                   </span>
                 )}

@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **The anonymous statistics question shows once under the chat bar** after twenty translated lines, on Chrome and other Chromium browsers. It was asked only in the popup, which most readers never open. Same two answers of the same weight, same text; Firefox keeps asking in its own install prompt, so it never shows there.
 - **The statistics say why a line was skipped.** A second daily event carries five counts: already in your language, answered unchanged by the engine, filtered (duplicates, commands, length, emoji or slang), left out by your own rules, and no on-device model. `PRIVACY.md` lists them.
 - **The on-device card shows the download percentage** of a model, and says nothing about a model until its check has answered.
+- **Toolchain moved to Node 26, Tailwind 4, Preact 11 and TypeScript 7.** CI and the release build run Node 26, the active LTS, instead of Node 20, which is out of support. The popup and the options page draw what they drew: 12 of 14 full-page captures (every tab and the popup, dark and light) are identical to the pixel, and the other two differ by one pixel on the edge of a flag. Chrome 111 (March 2023) or later is now required, because Tailwind 4 colours use `color-mix()` and `lab()`, which older Chrome drops; Firefox stays at 121. TypeScript 7 checks the code, six times faster; ESLint keeps the TypeScript 6 API through Microsoft's `@typescript/typescript6` package until typescript-eslint supports 7.
 
 ## [3.7.0] - 2026-11-26
 
