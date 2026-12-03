@@ -10,7 +10,8 @@
  * Uploads every image named in previews.json first (nothing is deleted if one
  * fails), then posts the media form once: the old screenshots deleted, the new
  * ones in order with their captions. Then reads the public API back: exit 0
- * only if the page holds exactly the new screenshots, every caption equal.
+ * only if none of the old screenshot ids is left, the count equals
+ * previews.json and every caption is equal (the images are not compared).
  * Exit 2: the debug browser is not signed in to AMO (sign in by hand, the
  * two-step code is the account owner's).
  */
@@ -92,7 +93,8 @@ const result = await ev(`(async () => {
   const fd = new FormData(form);
   fd.set('csrfmiddlewaretoken', token);
   const initial = Number(fd.get('files-INITIAL_FORMS'));
-  for (let i = 0; i < initial; i++) fd.set('files-' + i + '-DELETE', 'on');
+  const old = [];
+  for (let i = 0; i < initial; i++) { old.push(Number(fd.get('files-' + i + '-id'))); fd.set('files-' + i + '-DELETE', 'on'); }
   names.forEach((name, k) => {
     const i = initial + k;
     fd.set('files-' + i + '-id', '');
@@ -103,17 +105,19 @@ const result = await ev(`(async () => {
   fd.set('files-TOTAL_FORMS', String(initial + names.length));
   const r = await fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: h });
   const back = new DOMParser().parseFromString(await r.text(), 'text/html');
-  return { stage: 'form', status: r.status, removed: initial, errors: [...back.querySelectorAll('.errorlist li')].map((e) => e.textContent.trim()).slice(0, 10) };
+  return { stage: 'form', status: r.status, removed: initial, old, errors: [...back.querySelectorAll('.errorlist li')].map((e) => e.textContent.trim()).slice(0, 10) };
 })()`);
 ws.close();
-console.log(JSON.stringify(result));
+console.log(JSON.stringify({ ...result, old: result.old?.length }));
 if (result.stage !== 'form' || result.status !== 200 || result.errors.length) process.exit(1);
 
 // Read back what the public page serves.
 const apiLocale = (l) => l.replace(/-([a-z]+)$/, (_, r) => '-' + r.toUpperCase());
 await sleep(3000);
-const previews = ((await (await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${slug}/`, { cache: 'no-store' })).json()).previews ?? []).sort((a, b) => a.position - b.position);
-let bad = previews.length !== names.length;
+// The public API sits behind a CDN cache of 360 s: a fresh query string skips it.
+const previews = ((await (await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${slug}/?fresh=${Date.now()}`)).json()).previews ?? []).sort((a, b) => a.position - b.position);
+// A 200 that changed nothing would leave the old ids, captions and count intact.
+let bad = previews.length !== names.length || previews.some((p) => result.old.includes(p.id));
 previews.forEach((p, k) => {
   const want = captions[names[k]] ?? {};
   const same = Object.keys(want).filter((l) => p.caption?.[apiLocale(l)] === want[l]).length;
