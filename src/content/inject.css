@@ -508,6 +508,58 @@ html[data-kt-scheme='light'] .kt-translation-replace {
   cursor: default;
 }
 
+/* The stats question, asked once under the bar. Tokens only, so both schemes
+   and every accent follow; the buttons are the chips' shape in the UI font. */
+.kt-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--kt-veil);
+  border-bottom: 1px solid rgb(var(--kt-green-rgb) / 0.2);
+  font-family: var(--kt-font-ui);
+  font-size: var(--kt-fs-sm);
+  line-height: 1.4;
+  color: var(--kt-text-2);
+}
+.kt-ask strong {
+  color: var(--kt-text);
+  font-size: var(--kt-fs-md);
+  font-weight: 600;
+}
+.kt-ask p {
+  margin: 0;
+  max-width: 68ch;
+}
+.kt-ask-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.kt-ask-row button {
+  /* 24px is WCAG 2.5.8's minimum target. */
+  min-height: 24px;
+  padding: 0 12px;
+  border-radius: 4px;
+  border: 1px solid var(--kt-edge);
+  background: var(--kt-surface);
+  color: var(--kt-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.kt-ask-row button:hover {
+  border-color: var(--kt-green-edge);
+  background: var(--kt-hover);
+}
+.kt-ask-row button:focus-visible {
+  outline: 2px solid var(--kt-green);
+  outline-offset: 2px;
+}
+
 /* Rate limit and language allowlist, as icons. Muted by colour, not opacity,
    so the stroke keeps the 3:1 a non-text mark needs; the name is on the
    element for assistive tech. */

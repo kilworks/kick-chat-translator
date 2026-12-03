@@ -59,4 +59,8 @@ export const zh_tw: Record<string, string> = {
   toastCopied: '譯文已複製，按 Ctrl+V 貼上。',
   toastQuota: '$PROVIDER$ 的額度已用完，改用下一個翻譯服務。',
   toastSwitched: '已切換到 $PROVIDER$',
+  usageAskBody: '每天一次，只傳匿名統計：使用的引擎、錯誤、速度。絕不傳送你的訊息、名稱或頻道。',
+  usageAskNo: '不用了，謝謝',
+  usageAskShare: '分享',
+  usageAskTitle: '協助改善 $NAME$？',
 };

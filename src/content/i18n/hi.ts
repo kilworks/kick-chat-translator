@@ -59,4 +59,8 @@ export const hi: Record<string, string> = {
   toastCopied: 'अनुवाद कॉपी हो गया। Ctrl+V से पेस्ट करें।',
   toastQuota: '$PROVIDER$ का कोटा पूरा हो गया। अगली सेवा पर जा रहे हैं।',
   toastSwitched: '$PROVIDER$ पर स्विच हुआ',
+  usageAskBody: 'दिन में एक बार, गुमनाम गिनती: इस्तेमाल हुए इंजन, त्रुटियाँ, गति। कभी भी आपके संदेश, नाम या चैनल नहीं।',
+  usageAskNo: 'नहीं, धन्यवाद',
+  usageAskShare: 'साझा करें',
+  usageAskTitle: 'क्या आप $NAME$ को बेहतर बनाने में मदद करेंगे?',
 };

@@ -59,4 +59,8 @@ export const fa: Record<string, string> = {
   toastCopied: 'ترجمه کپی شد. با Ctrl+V آن را جای‌گذاری کنید.',
   toastQuota: 'سهمیه $PROVIDER$ تمام شد. به سرویس بعدی منتقل می‌شود.',
   toastSwitched: 'سرویس به $PROVIDER$ تغییر کرد',
+  usageAskBody: 'روزی یک بار، شمارش‌های ناشناس: موتورهای استفاده‌شده، خطاها، سرعت. هرگز پیام‌ها، نام‌ها یا کانال‌های شما.',
+  usageAskNo: 'نه، ممنون',
+  usageAskShare: 'اشتراک‌گذاری',
+  usageAskTitle: 'به بهتر شدن $NAME$ کمک می‌کنید؟',
 };

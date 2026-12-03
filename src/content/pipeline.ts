@@ -6,6 +6,7 @@ import { CLOUD_ANSWER_DEADLINE_MS, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
+import { lowerShouted } from '~/shared/normalize';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
@@ -356,10 +357,11 @@ export class TranslationPipeline {
     // English gate as the skip above, so a Polish `w` or a French `l` stays.
     // Other languages spell out only on the looked-up answer, never on franc's guess.
     // Names the engines mistranslate leave as placeholders, after detection read the line as written.
+    const typed = lowerShouted(realText, hint);
     const real = protectNames(
       this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
-        ? spellOutAbbreviations(realText)
-        : spellOutForLanguage(realText, hint),
+        ? spellOutAbbreviations(typed)
+        : spellOutForLanguage(typed, hint),
     );
     return { real, detected, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }

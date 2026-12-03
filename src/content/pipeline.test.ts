@@ -632,7 +632,7 @@ describe('TranslationPipeline: only the part worth translating is sent', () => {
   };
 
   it('sends a pasted phrase once', async () => {
-    expect(await run('TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP')).toBe('TAPA NA CARA PELOS TP');
+    expect(await run('TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP TAPA NA CARA PELOS TP')).toBe('tapa na cara pelos tp');
   });
 
   it('sends the sentence without the laughter around it', async () => {

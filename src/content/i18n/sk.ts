@@ -59,4 +59,8 @@ export const sk: Record<string, string> = {
   toastCopied: 'Preklad skopírovaný. Vlož ho pomocou Ctrl+V.',
   toastQuota: 'Kvóta služby $PROVIDER$ je vyčerpaná. Prepíname na ďalšieho poskytovateľa.',
   toastSwitched: 'Prepnuté na $PROVIDER$',
+  usageAskBody: 'Raz denne anonymné počty: použité služby, chyby, rýchlosť. Nikdy tvoje správy, mená ani kanály.',
+  usageAskNo: 'Nie, vďaka',
+  usageAskShare: 'Zdieľať',
+  usageAskTitle: 'Pomôžeš vylepšiť $NAME$?',
 };

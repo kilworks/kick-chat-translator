@@ -59,4 +59,8 @@ export const pl: Record<string, string> = {
   toastCopied: 'Tłumaczenie skopiowane. Wklej je za pomocą Ctrl+V.',
   toastQuota: 'Limit u dostawcy $PROVIDER$ wyczerpany. Przełączam na następnego dostawcę.',
   toastSwitched: 'Przełączono na $PROVIDER$',
+  usageAskBody: 'Raz dziennie anonimowe liczniki: użyte silniki, błędy, szybkość. Nigdy twoje wiadomości, nazwy ani kanały.',
+  usageAskNo: 'Nie, dzięki',
+  usageAskShare: 'Udostępnij',
+  usageAskTitle: 'Pomożesz ulepszyć $NAME$?',
 };

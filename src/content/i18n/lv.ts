@@ -59,4 +59,8 @@ export const lv: Record<string, string> = {
   toastCopied: 'Tulkojums nokopēts. Ielīmē to ar Ctrl+V.',
   toastQuota: '$PROVIDER$ kvota sasniegta. Pāriet uz nākamo pakalpojumu.',
   toastSwitched: 'Pārslēgts uz $PROVIDER$',
+  usageAskBody: 'Reizi dienā anonīmi skaitītāji: izmantotie dzinēji, kļūdas, ātrums. Nekad tavas ziņas, vārdi vai kanāli.',
+  usageAskNo: 'Nē, paldies',
+  usageAskShare: 'Kopīgot',
+  usageAskTitle: 'Palīdzēsi uzlabot $NAME$?',
 };

@@ -59,4 +59,8 @@ export const de: Record<string, string> = {
   toastCopied: 'Übersetzung kopiert. Mit Strg+V einfügen.',
   toastQuota: 'Kontingent von $PROVIDER$ erreicht. Weiter mit dem nächsten Anbieter.',
   toastSwitched: 'Gewechselt zu $PROVIDER$',
+  usageAskBody: 'Einmal am Tag anonyme Zählungen: genutzte Dienste, Fehler, Geschwindigkeit. Nie deine Nachrichten, Namen oder Kanäle.',
+  usageAskNo: 'Nein, danke',
+  usageAskShare: 'Teilen',
+  usageAskTitle: 'Hilfst du, $NAME$ zu verbessern?',
 };

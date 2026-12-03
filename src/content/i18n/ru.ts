@@ -59,4 +59,8 @@ export const ru: Record<string, string> = {
   toastCopied: 'Перевод скопирован. Вставьте его с помощью Ctrl+V.',
   toastQuota: 'Квота $PROVIDER$ исчерпана. Переключаемся на следующий сервис.',
   toastSwitched: 'Переключено на $PROVIDER$',
+  usageAskBody: 'Раз в день, анонимно: сервисы, ошибки, скорость. Без ваших сообщений, имён и каналов.',
+  usageAskNo: 'Нет, спасибо',
+  usageAskShare: 'Поделиться',
+  usageAskTitle: 'Поможете улучшить $NAME$?',
 };

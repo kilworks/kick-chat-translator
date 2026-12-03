@@ -59,4 +59,8 @@ export const he: Record<string, string> = {
   toastCopied: 'התרגום הועתק. הדבק אותו עם Ctrl+V.',
   toastQuota: 'המכסה של $PROVIDER$ נוצלה. עוברים לשירות הבא.',
   toastSwitched: 'עברנו ל-$PROVIDER$',
+  usageAskBody: 'פעם ביום, ספירות אנונימיות: מנועים שהיו בשימוש, שגיאות, מהירות. אף פעם לא ההודעות, השמות או הערוצים שלך.',
+  usageAskNo: 'לא, תודה',
+  usageAskShare: 'שיתוף',
+  usageAskTitle: 'רוצה לעזור לשפר את $NAME$?',
 };

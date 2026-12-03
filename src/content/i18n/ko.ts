@@ -59,4 +59,8 @@ export const ko: Record<string, string> = {
   toastCopied: '번역을 복사했습니다. Ctrl+V로 붙여넣으세요.',
   toastQuota: '$PROVIDER$ 사용 한도에 도달했습니다. 다음 번역 서비스로 전환합니다.',
   toastSwitched: '번역 서비스 전환: $PROVIDER$',
+  usageAskBody: '하루 한 번, 익명 집계만: 사용한 엔진, 오류, 속도. 메시지, 이름, 채널은 절대 보내지 않습니다.',
+  usageAskNo: '괜찮아요',
+  usageAskShare: '공유',
+  usageAskTitle: '$NAME$ 개선에 도움을 주시겠어요?',
 };

@@ -59,4 +59,8 @@ export const zh: Record<string, string> = {
   toastCopied: '译文已复制，按 Ctrl+V 粘贴。',
   toastQuota: '$PROVIDER$ 的配额已用完，改用下一个翻译服务。',
   toastSwitched: '已切换到 $PROVIDER$',
+  usageAskBody: '每天一次，只发送匿名统计：使用的引擎、错误、速度。绝不发送你的消息、名称或频道。',
+  usageAskNo: '不用了，谢谢',
+  usageAskShare: '分享',
+  usageAskTitle: '帮助改进 $NAME$？',
 };

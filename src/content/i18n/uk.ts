@@ -59,4 +59,8 @@ export const uk: Record<string, string> = {
   toastCopied: 'Переклад скопійовано. Вставте його за допомогою Ctrl+V.',
   toastQuota: 'Квоту $PROVIDER$ вичерпано. Перемикаємося на наступний сервіс.',
   toastSwitched: 'Перемкнено на $PROVIDER$',
+  usageAskBody: 'Раз на день анонімні лічильники: використані сервіси, помилки, швидкість. Ніколи ваші повідомлення, імена чи канали.',
+  usageAskNo: 'Ні, дякую',
+  usageAskShare: 'Поділитися',
+  usageAskTitle: 'Допоможете покращити $NAME$?',
 };

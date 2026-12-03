@@ -59,4 +59,8 @@ export const ro: Record<string, string> = {
   toastCopied: 'Traducere copiată. Lipește-o cu Ctrl+V.',
   toastQuota: 'Cota $PROVIDER$ a fost atinsă. Se trece la următorul serviciu.',
   toastSwitched: 'S-a trecut la $PROVIDER$',
+  usageAskBody: 'O dată pe zi, contoare anonime: servicii folosite, erori, viteză. Niciodată mesajele, numele sau canalele tale.',
+  usageAskNo: 'Nu, mulțumesc',
+  usageAskShare: 'Partajează',
+  usageAskTitle: 'Ne ajuți să îmbunătățim $NAME$?',
 };

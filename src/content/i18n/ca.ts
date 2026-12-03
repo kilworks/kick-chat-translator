@@ -59,4 +59,8 @@ export const ca: Record<string, string> = {
   toastCopied: 'Traducció copiada. Enganxa-la amb Ctrl+V.',
   toastQuota: 'Quota de $PROVIDER$ esgotada. Es passa al servei següent.',
   toastSwitched: 'Canviat a $PROVIDER$',
+  usageAskBody: 'Un cop al dia, recomptes anònims: motors usats, errors, velocitat. Mai els teus missatges, noms ni canals.',
+  usageAskNo: 'No, gràcies',
+  usageAskShare: 'Comparteix',
+  usageAskTitle: 'Ens ajudes a millorar $NAME$?',
 };

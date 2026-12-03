@@ -21,6 +21,17 @@ export function foldCase(text: string): string {
   return text.toLowerCase().split(COMBINING_DOT_ABOVE).join('');
 }
 
+/**
+ * A line of several words typed all in capitals, in lower case for the engine, which
+ * reads capitals as titles and acronyms ("ALL U" came back as "TOUS VOUS"). Blind
+ * judged on 170 real chat lines in six languages: better 104 times, worse 32. One
+ * word alone stays as typed (22 against 13, a toss-up). `lang` settles the Turkish i.
+ */
+export function lowerShouted(text: string, lang?: string): string {
+  if (text !== text.toUpperCase() || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return text;
+  return lang === 'tr' || lang === 'az' ? text.toLocaleLowerCase(lang) : foldCase(text);
+}
+
 export function normalizeForKey(text: string): string {
   return foldCase(text.trim())
     .normalize('NFKC')

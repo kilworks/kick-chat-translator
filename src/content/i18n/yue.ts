@@ -59,4 +59,8 @@ export const yue: Record<string, string> = {
   toastCopied: '譯文已複製，㩒 Ctrl+V 貼上。',
   toastQuota: '$PROVIDER$ 嘅額度用晒，改用下一個翻譯服務。',
   toastSwitched: '已切換到 $PROVIDER$',
+  usageAskBody: '一日一次，只係匿名統計：用咗邊個引擎、錯誤、速度。永遠唔會傳你嘅訊息、名或者頻道。',
+  usageAskNo: '唔使喇，多謝',
+  usageAskShare: '分享',
+  usageAskTitle: '幫手改善 $NAME$？',
 };

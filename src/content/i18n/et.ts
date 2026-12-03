@@ -59,4 +59,8 @@ export const et: Record<string, string> = {
   toastCopied: 'Tõlge kopeeritud. Kleebi see Ctrl+V-ga.',
   toastQuota: '$PROVIDER$ kvoot on täis. Lülitatakse järgmisele teenusele.',
   toastSwitched: 'Lülitati teenusele $PROVIDER$',
+  usageAskBody: 'Kord päevas anonüümsed loendused: kasutatud teenused, vead, kiirus. Mitte kunagi sinu sõnumeid, nimesid ega kanaleid.',
+  usageAskNo: 'Ei, aitäh',
+  usageAskShare: 'Jaga',
+  usageAskTitle: 'Kas aitad $NAME$it paremaks teha?',
 };

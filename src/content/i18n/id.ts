@@ -59,4 +59,8 @@ export const id: Record<string, string> = {
   toastCopied: 'Terjemahan disalin. Tempel dengan Ctrl+V.',
   toastQuota: 'Kuota $PROVIDER$ habis. Beralih ke penyedia berikutnya.',
   toastSwitched: 'Beralih ke $PROVIDER$',
+  usageAskBody: 'Sekali sehari, hitungan anonim: mesin yang dipakai, galat, kecepatan. Tidak pernah pesan, nama, atau channel-mu.',
+  usageAskNo: 'Tidak, terima kasih',
+  usageAskShare: 'Bagikan',
+  usageAskTitle: 'Bantu tingkatkan $NAME$?',
 };

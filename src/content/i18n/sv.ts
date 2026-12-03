@@ -59,4 +59,8 @@ export const sv: Record<string, string> = {
   toastCopied: 'Översättningen är kopierad. Klistra in med Ctrl+V.',
   toastQuota: 'Kvoten hos $PROVIDER$ är slut. Byter till nästa tjänst.',
   toastSwitched: 'Bytte till $PROVIDER$',
+  usageAskBody: 'En gång om dagen, anonyma räkningar: använda tjänster, fel, hastighet. Aldrig dina meddelanden, namn eller kanaler.',
+  usageAskNo: 'Nej tack',
+  usageAskShare: 'Dela',
+  usageAskTitle: 'Vill du hjälpa till att förbättra $NAME$?',
 };

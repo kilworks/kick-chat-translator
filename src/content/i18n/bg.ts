@@ -59,4 +59,8 @@ export const bg: Record<string, string> = {
   toastCopied: 'Преводът е копиран. Поставете го с Ctrl+V.',
   toastQuota: 'Квотата на $PROVIDER$ е изчерпана. Минаваме към следващата услуга.',
   toastSwitched: 'Превключено към $PROVIDER$',
+  usageAskBody: 'Веднъж дневно анонимни броячи: използвани услуги, грешки, скорост. Никога вашите съобщения, имена или канали.',
+  usageAskNo: 'Не, благодаря',
+  usageAskShare: 'Споделяне',
+  usageAskTitle: 'Ще помогнете ли да подобрим $NAME$?',
 };

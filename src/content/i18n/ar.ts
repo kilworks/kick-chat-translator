@@ -59,4 +59,8 @@ export const ar: Record<string, string> = {
   toastCopied: 'تم نسخ الترجمة. الصقها بالضغط على Ctrl+V.',
   toastQuota: 'اكتملت حصة $PROVIDER$. جارٍ التحويل إلى الخدمة التالية.',
   toastSwitched: 'تم التحويل إلى $PROVIDER$',
+  usageAskBody: 'مرة في اليوم، أعداد مجهولة الهوية: المحركات المستخدمة، الأخطاء، السرعة. أبدًا رسائلك أو الأسماء أو القنوات.',
+  usageAskNo: 'لا، شكرًا',
+  usageAskShare: 'مشاركة',
+  usageAskTitle: 'هل تساعد في تحسين $NAME$؟',
 };

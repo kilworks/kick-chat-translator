@@ -59,4 +59,8 @@ export const lt: Record<string, string> = {
   toastCopied: 'Vertimas nukopijuotas. Įklijuok jį Ctrl+V.',
   toastQuota: '$PROVIDER$ kvota išnaudota. Pereinama prie kitos paslaugos.',
   toastSwitched: 'Perjungta į $PROVIDER$',
+  usageAskBody: 'Kartą per dieną anoniminiai skaičiai: naudotos paslaugos, klaidos, greitis. Niekada tavo žinutės, vardai ar kanalai.',
+  usageAskNo: 'Ne, ačiū',
+  usageAskShare: 'Bendrinti',
+  usageAskTitle: 'Padėsi tobulinti $NAME$?',
 };

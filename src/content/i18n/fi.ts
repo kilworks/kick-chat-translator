@@ -59,4 +59,8 @@ export const fi: Record<string, string> = {
   toastCopied: 'Käännös kopioitu. Liitä se painamalla Ctrl+V.',
   toastQuota: '$PROVIDER$: kiintiö täynnä. Siirrytään seuraavaan palveluun.',
   toastSwitched: 'Siirryttiin palveluun $PROVIDER$',
+  usageAskBody: 'Kerran päivässä nimettömiä laskureita: käytetyt palvelut, virheet, nopeus. Ei koskaan viestejäsi, nimiä tai kanavia.',
+  usageAskNo: 'Ei kiitos',
+  usageAskShare: 'Jaa',
+  usageAskTitle: 'Autatko parantamaan $NAME$ia?',
 };

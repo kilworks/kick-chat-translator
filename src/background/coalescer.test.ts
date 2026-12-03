@@ -70,6 +70,16 @@ describe('TranslationCoalescer', () => {
     expect(results.every((r) => r.ok)).toBe(true);
   });
 
+  it('tells a line that rides along from one that costs a request', async () => {
+    const { coalescer } = makeCoalescer();
+    expect(coalescer.joins('k1', 'en')).toBe(false);
+    const first = coalescer.submit(req('uno'), 'k1');
+    expect(coalescer.joins('k2', 'en')).toBe(true);
+    expect(coalescer.joins('k2', 'fr')).toBe(false);
+    await first;
+    expect(coalescer.joins('k2', 'en')).toBe(false);
+  });
+
   it('translates duplicated text once and resolves every caller', async () => {
     const { coalescer, recordRequest } = makeCoalescer();
     const [a, b] = await Promise.all([coalescer.submit(req('same')), coalescer.submit(req('same', 'en', '2'))]);

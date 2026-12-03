@@ -59,4 +59,8 @@ export const tl: Record<string, string> = {
   toastCopied: 'Nakopya ang salin. I-paste gamit ang Ctrl+V.',
   toastQuota: 'Naabot na ang quota ng $PROVIDER$. Lilipat sa susunod na serbisyo.',
   toastSwitched: 'Lumipat sa $PROVIDER$',
+  usageAskBody: 'Isang beses kada araw, mga anonimong bilang: mga engine na ginamit, error, bilis. Hindi kailanman ang iyong mga mensahe, pangalan o channel.',
+  usageAskNo: 'Huwag na, salamat',
+  usageAskShare: 'Ibahagi',
+  usageAskTitle: 'Tutulong ka bang pagandahin ang $NAME$?',
 };

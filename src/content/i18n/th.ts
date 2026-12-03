@@ -59,4 +59,8 @@ export const th: Record<string, string> = {
   toastCopied: 'คัดลอกคำแปลแล้ว วางด้วย Ctrl+V',
   toastQuota: 'โควตา $PROVIDER$ เต็มแล้ว สลับไปใช้บริการถัดไป',
   toastSwitched: 'สลับไปใช้ $PROVIDER$',
+  usageAskBody: 'วันละครั้ง เป็นตัวเลขแบบไม่ระบุตัวตน: เอนจินที่ใช้ ข้อผิดพลาด ความเร็ว ไม่มีข้อความ ชื่อ หรือช่องของคุณเด็ดขาด',
+  usageAskNo: 'ไม่ล่ะ ขอบคุณ',
+  usageAskShare: 'แชร์',
+  usageAskTitle: 'ช่วยปรับปรุง $NAME$ ไหม?',
 };

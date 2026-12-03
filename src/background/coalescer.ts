@@ -103,6 +103,11 @@ export class TranslationCoalescer {
     return chosen;
   }
 
+  /** True when this line adds no request: the same text is already asked, or a group for its language is still filling. */
+  joins(key: string, targetLang: string): boolean {
+    return this.byKey.has(key) || this.pending.some((e) => e.req.targetLang === targetLang);
+  }
+
   /** `key` when the caller already derived it (handleTranslate does, for its cache lookup). */
   submit(req: TranslationRequest, knownKey?: string): Promise<TranslationOutcome> {
     const key = knownKey ?? this.deps.cache.key(req.text, req.targetLang);

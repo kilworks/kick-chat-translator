@@ -59,4 +59,8 @@ export const nl: Record<string, string> = {
   toastCopied: 'Vertaling gekopieerd. Plak hem met Ctrl+V.',
   toastQuota: 'Quotum van $PROVIDER$ bereikt. Overschakelen naar de volgende aanbieder.',
   toastSwitched: 'Overgeschakeld naar $PROVIDER$',
+  usageAskBody: 'Eén keer per dag anonieme tellingen: gebruikte diensten, fouten, snelheid. Nooit je berichten, namen of kanalen.',
+  usageAskNo: 'Nee, bedankt',
+  usageAskShare: 'Delen',
+  usageAskTitle: 'Help je $NAME$ te verbeteren?',
 };

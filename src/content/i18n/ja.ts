@@ -59,4 +59,8 @@ export const ja: Record<string, string> = {
   toastCopied: '翻訳をコピーしました。Ctrl+V で貼り付けられます。',
   toastQuota: '$PROVIDER$ の上限に達しました。次の翻訳サービスに切り替えます。',
   toastSwitched: '$PROVIDER$ に切り替えました',
+  usageAskBody: '1日1回、匿名の集計のみ：使ったエンジン、エラー、速度。メッセージ、名前、チャンネルは一切送りません。',
+  usageAskNo: '今はしない',
+  usageAskShare: '共有する',
+  usageAskTitle: '$NAME$ の改善に協力しますか？',
 };

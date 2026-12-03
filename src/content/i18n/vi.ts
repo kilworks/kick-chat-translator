@@ -59,4 +59,8 @@ export const vi: Record<string, string> = {
   toastCopied: 'Đã sao chép bản dịch. Dán bằng Ctrl+V.',
   toastQuota: 'Đã hết hạn mức của $PROVIDER$. Chuyển sang dịch vụ tiếp theo.',
   toastSwitched: 'Đã chuyển sang $PROVIDER$',
+  usageAskBody: 'Mỗi ngày một lần, số liệu ẩn danh: công cụ đã dùng, lỗi, tốc độ. Không bao giờ gửi tin nhắn, tên hay kênh của bạn.',
+  usageAskNo: 'Không, cảm ơn',
+  usageAskShare: 'Chia sẻ',
+  usageAskTitle: 'Giúp cải thiện $NAME$ nhé?',
 };

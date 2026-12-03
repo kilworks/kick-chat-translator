@@ -59,4 +59,8 @@ export const tr: Record<string, string> = {
   toastCopied: 'Çeviri kopyalandı. Ctrl+V ile yapıştır.',
   toastQuota: '$PROVIDER$ kotası doldu. Sıradaki hizmete geçiliyor.',
   toastSwitched: '$PROVIDER$ hizmetine geçildi',
+  usageAskBody: 'Günde bir kez anonim sayımlar: kullanılan motorlar, hatalar, hız. Asla mesajların, adların veya kanalların değil.',
+  usageAskNo: 'Hayır, teşekkürler',
+  usageAskShare: 'Paylaş',
+  usageAskTitle: "$NAME$'ı geliştirmemize yardım eder misin?",
 };
