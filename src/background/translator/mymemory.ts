@@ -62,6 +62,13 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   if (status === 429 || /USED ALL AVAILABLE FREE TRANSLATIONS|MYMEMORY WARNING/i.test(details)) {
     throw new ProviderError('mymemory', 'rate_limit', 'MyMemory: daily cap reached');
   }
+  // Its answer when the line is already in the reader's language (403 in a 200 body):
+  // a verdict, not a failure. Thrown, it cooled MyMemory down after every such line,
+  // and the lines behind it fell through to an error (137 of 399 on a French chat, 2026-12-03).
+  if (/SELECT TWO DISTINCT LANGUAGES/i.test(details)) {
+    const lang = req.targetLang.toLowerCase();
+    return { translatedText: req.text, detectedLang: lang.split('-')[0] ?? lang };
+  }
   if (status !== 200) {
     throw new ProviderError('mymemory', 'api', details || `Status ${status}`);
   }

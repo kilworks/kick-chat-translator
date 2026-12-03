@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { toMyMemoryCode } from './mymemory';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { myMemoryProvider, toMyMemoryCode } from './mymemory';
 
 describe('toMyMemoryCode', () => {
   it('autodetects when the source is unknown', () => {
@@ -32,5 +32,21 @@ describe('toMyMemoryCode', () => {
   it('strips an unmapped region down to its base code', () => {
     expect(toMyMemoryCode('en-GB')).toBe('en');
     expect(toMyMemoryCode('fr-CA')).toBe('fr');
+  });
+});
+
+describe('myMemoryProvider', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Its answer to a French line for a French reader, measured 2026-12-03.
+  it('reads "two distinct languages" as a line already in the reader\'s language', async () => {
+    vi.stubGlobal('fetch', async () =>
+      new Response(JSON.stringify({ responseData: { translatedText: 'PLEASE SELECT TWO DISTINCT LANGUAGES' }, responseStatus: 403, responseDetails: 'PLEASE SELECT TWO DISTINCT LANGUAGES' })),
+    );
+    const ctx = { deeplApiKey: '', deeplPlan: 'free' as const, deeplBudgetPct: 100, lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
+    await expect(myMemoryProvider.translate({ text: 'les gars on le rappelle', targetLang: 'fr' } as never, ctx)).resolves.toEqual({
+      translatedText: 'les gars on le rappelle',
+      detectedLang: 'fr',
+    });
   });
 });
