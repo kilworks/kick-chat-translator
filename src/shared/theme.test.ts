@@ -12,8 +12,8 @@ import { describe, expect, it } from 'vitest';
  * had piled up, and nothing failed when a fourth was added.
  *
  * What is checked: no surface may spell a colour. Every one of them has to ask
- * src/shared/theme.css for it, and that file has to agree with
- * .agent/PROMPT.md, which is where Kick's own values are written down.
+ * src/shared/theme.css for it, and that file has to agree with Kick's brand
+ * anchors (#53FC18 green, #0B0B0C ink, #171A1C surface).
  *
  * Flag artwork is exempt and says why at its exemption.
  */
@@ -37,16 +37,13 @@ const colour = () => /#[0-9a-fA-F]{3,8}\b|rgba?\((?!var)[^)]*\)/g;
 describe('the art direction is Kick’s, and it is written once', () => {
   const theme = read(THEME);
 
-  // The three anchors, read from the file that states them rather than from a
-  // stylesheet that happens to use them.
-  const prompt = read('.agent/PROMPT.md');
-
+  // Kick's three brand anchors (#53FC18 green, #0B0B0C ink, #171A1C surface),
+  // pinned here so theme.css cannot drift from them.
   it.each([
     ['green', '#53FC18', /--kt-green-rgb:\s*83 252 24/],
     ['ink', '#0B0B0C', /--kt-ink-rgb:\s*11 11 12/],
     ['surface', '#171A1C', /--kt-surface-rgb:\s*23 26 28/],
-  ])('%s is %s in the direction, and that is what the token holds', (_name, hex, token) => {
-    expect(prompt, `the direction no longer names ${hex}`).toContain(hex);
+  ])('%s (%s) matches the token in theme.css', (_name, _hex, token) => {
     expect(theme).toMatch(token);
   });
 

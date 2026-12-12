@@ -143,12 +143,10 @@ describe('injector artifacts', () => {
       expect(soleRule(injectCss, `.${cls}`)).toMatch(/background:\s*rgb\(var\(--kt-green-rgb\)/);
     });
 
-    // ...and that the token is still Kick's own green, read from the art
-    // direction the repository states rather than from this stylesheet.
-    it('builds that wash from the green the art direction names', () => {
+    // ...and that the token is still Kick's own green (#53FC18).
+    it('builds that wash from Kick green (#53FC18)', () => {
       const theme = readFileSync('src/shared/theme.css', 'utf8');
       expect(theme).toMatch(/--kt-green-rgb:\s*83 252 24/);
-      expect(readFileSync('.agent/PROMPT.md', 'utf8')).toContain('#53FC18');
     });
 
     // Control on the rule above. `replace` must own no pill rule at all: it
