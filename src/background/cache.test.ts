@@ -329,3 +329,16 @@ describe('TranslationCache, batched writes', () => {
     expect((await c.stats()).inMemory).toBe(100);
   });
 });
+
+describe('TranslationCache eviction order', () => {
+  it('keeps an entry that was read again over a newer one that never was', async () => {
+    const c = new TranslationCache(2, 60_000);
+    const v = { translatedText: 'x', detectedLang: 'en', provider: 'google' };
+    await c.set('lru-a', 'fr', v);
+    await c.set('lru-b', 'fr', v);
+    await c.get('lru-a', 'fr');
+    await c.set('lru-c', 'fr', v);
+    expect(await c.get('lru-a', 'fr')).toBeDefined();
+    expect(await c.get('lru-b', 'fr')).toBeUndefined();
+  });
+});
