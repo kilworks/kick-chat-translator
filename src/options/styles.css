@@ -1,6 +1,6 @@
 /* The token source, shared with the injected chat stylesheet so all three
    surfaces read one palette. Kick's own: green #53FC18, ink #0B0B0C,
-   surface #171A1C (.agent/PROMPT.md section 3). */
+   surface #171A1C (Kick brand palette). */
 @import '../shared/theme.css' layer(base);
 /* Les memes drapeaux que le chat : la liste des langues y est la meme. */
 @import '../shared/flags.css' layer(base);
@@ -139,7 +139,7 @@
 
   /* La carte de tete d'un onglet : ce qu'on vient lire, avant les reglages.
      Elle se distingue par l'air seul. Le filet qu'elle portait etait le trait
-     de controle a 3:1 pose sur une carte, ce que la direction (.agent/PROMPT.md
+     de controle a 3:1 pose sur une carte, ce que la direction (Kick brand palette,
      section 3) exclut : pas de bordure decorative, la structure passe par
      l'espace. */
   .kt-card-lead {
