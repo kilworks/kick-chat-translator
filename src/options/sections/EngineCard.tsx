@@ -23,7 +23,15 @@ function ctor(): TranslatorCtor | undefined {
   return (self as unknown as { Translator?: TranslatorCtor }).Translator;
 }
 
-const COMMON_SOURCES = ['ja', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'ru', 'ar', 'tr'];
+const COMMON_SOURCES = ['en', 'ja', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'ru', 'ar', 'tr', 'pl'];
+
+// Same BCP-47 tags as localEngine.ts: Chrome's Translator API takes `zh-Hant`
+// for Traditional Chinese and primary subtags (e.g. `pt`) for the rest.
+const TRANSLATOR_TAGS: Record<string, string> = { 'zh-tw': 'zh-Hant', 'zh-hant': 'zh-Hant' };
+function normLocalTag(code: string): string {
+  const lower = code.toLowerCase();
+  return TRANSLATOR_TAGS[lower] ?? lower.split('-')[0] ?? lower;
+}
 
 export type ChipView = 'download' | 'busy' | 'checking' | 'ready' | 'unavailable';
 
@@ -60,6 +68,7 @@ export function EngineCard({ settings, onPatch }: Props) {
   // "auto" is not a language the on-device API knows: it was probed and printed
   // as is ("-> AUTO"). Resolved the way the chat resolves it, to the browser's.
   const target = resolveTargetLang(settings.targetLang);
+  const apiTarget = normLocalTag(target);
   const locale = resolveUiLocale(settings.uiLang);
   const langName = (code: string) => localLangName(code, getLang(code)?.native ?? code.toUpperCase(), locale);
 
@@ -72,10 +81,10 @@ export function EngineCard({ settings, onPatch }: Props) {
     setProbing(true);
     void (async () => {
       for (const s of COMMON_SOURCES) {
-        if (s === target) continue;
+        if (s === target || normLocalTag(s) === apiTarget) continue;
         let answer: string;
         try {
-          answer = await c.availability({ sourceLanguage: s, targetLanguage: target });
+          answer = await c.availability({ sourceLanguage: normLocalTag(s), targetLanguage: apiTarget });
         } catch {
           answer = 'unavailable';
         }
@@ -87,7 +96,7 @@ export function EngineCard({ settings, onPatch }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [target]);
+  }, [target, apiTarget]);
 
   async function download(src: string) {
     const c = ctor();
@@ -98,8 +107,8 @@ export function EngineCard({ settings, onPatch }: Props) {
     try {
       // This click is a user gesture → model download is permitted.
       const inst = await c.create({
-        sourceLanguage: src,
-        targetLanguage: target,
+        sourceLanguage: normLocalTag(src),
+        targetLanguage: apiTarget,
         monitor: (m) =>
           m.addEventListener('downloadprogress', (e) => {
             const loaded = (e as Event & { loaded?: number }).loaded;

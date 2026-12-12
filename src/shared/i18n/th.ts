@@ -263,4 +263,9 @@ export const th: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "กวางตุ้ง: แชทที่ส่วนใหญ่เป็นภาษากวางตุ้งจะถูกระบุจากบรรทัดของตัวเอง จึงมีการแปลบรรทัดเหล่านั้นแทนที่จะข้ามไปเพราะอยู่ในภาษาของคุณอยู่แล้ว",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "การตรวจจับภาษา: เปรียบเทียบเครือข่ายขนาดเล็กและโมเดลเชิงเส้นธรรมดากับบรรทัดแชทจริง และเครือข่ายไม่ได้ทำได้ดีกว่า",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "คำขอของผู้อ่าน: คำขอแต่ละรายการจะถูกเก็บเป็นแฟ้มเคส โดยประกอบด้วยสิ่งที่วัด สิ่งที่เปลี่ยนแปลง และสิ่งที่ไม่ได้รับการพิสูจน์",
+  "Needs a server URL": "ต้องการ URL เซิร์ฟเวอร์",
+  "Contact email (optional)": "อีเมลติดต่อ (ไม่บังคับ)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "เพิ่มขีดจำกัดการใช้งานฟรีของ MyMemory จาก 5,000 เป็น 50,000 คำ/วัน อยู่ในอุปกรณ์นี้",
+  "Enter a valid email address, like name@example.com.": "ป้อนที่อยู่อีเมลที่ถูกต้อง เช่น name@example.com",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "ไม่มีเซิร์ฟเวอร์สาธารณะในตัว ป้อน https:// เซิร์ฟเวอร์ Lingva ของคุณเองเพื่อใช้งาน",
 };

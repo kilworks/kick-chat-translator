@@ -263,4 +263,9 @@ export const da: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonesisk: en for det meste kantonesisk chat genkendes fra sine egne linjer, så dens linjer oversættes i stedet for at blive sprunget over som allerede på dit sprog.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Sprogregistrering: Et lille netværk og en almindelig lineær model blev sammenlignet på rigtige chatlinjer, og netværket klarede sig ikke bedre.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Læseranmodninger: hver anmodning opbevares som en sagsmappe med hvad der blev målt, hvad der blev ændret og hvad der ikke blev bevist.",
+  "Needs a server URL": "Har brug for en server-URL",
+  "Contact email (optional)": "Kontakt email (valgfrit)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Hæver MyMemorys gratis grænse fra 5.000 til 50.000 ord/dag. Forbliver på denne enhed.",
+  "Enter a valid email address, like name@example.com.": "Indtast en gyldig e-mailadresse, f.eks. navn@eksempel.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Der er ikke indbygget en offentlig server. Indtast din egen https:// Lingva-server for at bruge den.",
 };

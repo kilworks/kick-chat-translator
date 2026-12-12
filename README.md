@@ -49,7 +49,7 @@ changed in the settings, and a reading language can be remembered per channel.
   (Brazilian and European Portuguese, Simplified and Traditional Chinese, Cantonese)
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
-  MyMemory and Lingva take over when an engine fails or gives no answer within 8 seconds
+  MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it, as a fallback by default or
   first if you pick it: 22 ms instead of 1.6 s and the text never leaves your computer, but measured less
   accurate than Google on all six languages tested
@@ -117,8 +117,8 @@ When one provider fails, the next takes over. The order is yours to set.
 |---|---|---|
 | Google | none | the default, works out of the box |
 | DeepL | free | the best quality, [free key](https://www.deepl.com/pro-api) for 1 million characters a month |
-| MyMemory | none | fallback |
-| Lingva | none | fallback, on the public instance lingva.lunar.icu unless you point it at your own (https only) |
+| MyMemory | none | fallback (add an optional contact email in Options to raise the free limit from 5,000 to 50,000 words/day) |
+| Lingva | none | optional fallback, off by default; add your own `https://` Lingva server in Options to enable it |
 
 Chromium's built-in translator is faster than all of them. Measured on a live channel: 22 ms from a message
 appearing to its translation on screen, against 1618 ms through the cloud chain, with no network and no
@@ -139,7 +139,7 @@ Display.
   typeface, density, accent colour, chat theme, the compose preview, what clicking it does, which key
   swaps in the translation, and whether channels start on their own or on demand
 - **Providers**: engine order with each engine's state, the mode (on-device first, cloud first, or
-  on-device only), and your DeepL key once DeepL is in the order
+  on-device only), your DeepL key once DeepL is in the order, optional MyMemory contact email, and custom Lingva server URL once Lingva is added
 - **Filters**: bots, users, channels, keywords (matched as whole words), source languages, and a glossary of
   replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore

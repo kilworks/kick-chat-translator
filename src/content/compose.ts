@@ -17,7 +17,7 @@ import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguage } from './langDetect';
-import { extractMessageText, findAllRows, findComposer } from './selectors';
+import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
 import { memCache } from './memcache';
@@ -53,25 +53,6 @@ import {
 const log = rootLogger.child('compose');
 const metrics = createMetrics('content');
 
-/**
- * Last few channel chat lines (untranslated) → DeepL `context` so the outgoing
- * translation fits the conversation's topic/register. DeepL does NOT bill context
- * characters, so this is free quota-wise.
- */
-function readRecentChatContext(): string {
-  try {
-    const container = document.querySelector('#channel-chatroom');
-    if (!container) return '';
-    return findAllRows(container)
-      .slice(-4)
-      .map((r) => extractMessageText(r))
-      .filter((t) => t.length > 0)
-      .join('\n');
-  } catch {
-    return '';
-  }
-}
-
 export class ComposeController {
   private settings: Settings;
   private composer: HTMLElement | undefined;
@@ -88,6 +69,8 @@ export class ComposeController {
   private polling = false;
   private guard: MutationObserver | undefined;
   private guardTimer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether compose_session has already been recorded for the current draft. */
+  private sessionCounted = false;
   private readonly seq = new Sequencer();
   private readonly limiter = new RateLimiter(COMPOSE_MAX_PER_MIN, 60_000);
   /** Source text we last produced a preview for — drives dedup. */
@@ -340,7 +323,10 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        if (action === 'skip-empty') this.lastSource = undefined;
+        if (action === 'skip-empty') {
+          this.lastSource = undefined;
+          this.sessionCounted = false;
+        }
       }
       return;
     }
@@ -358,6 +344,10 @@ export class ComposeController {
       this.lastTranslation = cached.translatedText;
       updateComposePreview({ kind: 'ready', text: cached.translatedText, provider: cached.provider });
       countUsage('compose_preview');
+      if (!this.sessionCounted) {
+        this.sessionCounted = true;
+        countUsage('compose_session');
+      }
       return;
     }
 
@@ -389,10 +379,7 @@ export class ComposeController {
           // Sending nothing lets the engine detect for itself, which it does well.
           // The incoming path has done this since it was written; this one had not.
           sourceLangHint: confident,
-          // Recent channel lines → DeepL `context` (free, not billed) so the output
-          // fits the conversation's topic/register.
-          context: readRecentChatContext() || undefined,
-          // Outgoing message → prefer the polite register where supported (keigo for JA).
+          // Outgoing message -> prefer the polite register where supported (keigo for JA).
           formal: true,
         },
       });
@@ -418,6 +405,10 @@ export class ComposeController {
         this.lastTranslation = finalText;
         updateComposePreview({ kind: 'ready', text: finalText, provider: r.provider });
         countUsage('compose_preview');
+        if (!this.sessionCounted) {
+          this.sessionCounted = true;
+          countUsage('compose_session');
+        }
       } else {
         // No valid translation for the current text (provider failed, or a guard
         // rejected it) — hide rather than leave a stale result from earlier text.
@@ -500,6 +491,7 @@ export class ComposeController {
   private dismiss(): void {
     this.lastSource = this.composer ? readComposerText(this.composer).trim() : undefined;
     this.lastTranslation = '';
+    this.sessionCounted = false;
     updateComposePreview({ kind: 'hidden' });
   }
 }

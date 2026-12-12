@@ -8,7 +8,7 @@ describe('SettingsSchema', () => {
     expect(s.enabled).toBe(true);
     expect(s.targetLang).toBe('auto');
     expect(s.composeTargetLang).toBe('auto');
-    expect(s.providerOrder).toEqual(['google', 'mymemory', 'lingva']);
+    expect(s.providerOrder).toEqual(['google', 'mymemory']);
   });
 
   it('defaults minTextLength to the previously hardcoded floor', () => {

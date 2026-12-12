@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const sl: Record<string, string> = {
+  barAuto: "Samodejno (vaš jezik)",
   barBlocked: 'Tu se ne prevaja',
   barBlockedTipBlack: 'Ta kanal je na vašem seznamu blokiranih (Nastavitve, Filtri)',
   barBlockedTipWhite: 'Tega kanala ni na vašem seznamu dovoljenih (Nastavitve, Filtri)',

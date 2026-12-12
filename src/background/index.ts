@@ -7,8 +7,8 @@ import { isSupportedLang, resolveTargetLang } from '~/shared/languages';
 import { TokenBucket } from './queue';
 import { StatsTracker } from './stats';
 import { TranslationCoalescer } from './coalescer';
-import { anyProviderReady, getProviderStatus, setDeeplUsagePct } from './translator';
-import { armKeepalive, installKeepalive, listenKeepalive } from './keepalive';
+import { anyProviderReady, getProviderStatus } from './translator';
+import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { getSemanticOverride } from '~/shared/transliterationGuard';
@@ -16,7 +16,7 @@ import { ecrireAutourDesEmotes } from './lexicalWrite';
 import { CHAT_MESSAGES } from '~/content/i18n';
 import { lockStorage } from './lockStorage';
 import { getHint, getLastLang, setHint, setLastLang } from './pageStore';
-import { addUsage, dropUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
+import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
 import type { ProviderId, TranslationOutcome, TranslationRequest } from '~/shared/types';
 
 const log = rootLogger.child('sw');
@@ -35,7 +35,6 @@ const coalescer = new TranslationCoalescer({ getSettings: () => settings, cache,
 const CHANNEL_BUCKETS_MAX = 200;
 /** What a request from a page may carry: the content script never exceeds these. */
 const CHANNEL_RE = /^[\w.-]{1,64}$/;
-const CONTEXT_MAX = 6000;
 
 /** A message from a page is data, not a promise: check the shape before spending anything on it. */
 export function validTranslateRequest(r: unknown): r is TranslationRequest {
@@ -50,8 +49,10 @@ export function validTranslateRequest(r: unknown): r is TranslationRequest {
     typeof q.targetLang === 'string' &&
     q.targetLang.length <= 20 &&
     (q.channel === undefined || (typeof q.channel === 'string' && CHANNEL_RE.test(q.channel))) &&
-    (q.context === undefined || (typeof q.context === 'string' && q.context.length <= CONTEXT_MAX)) &&
-    (q.sourceLangHint === undefined || (typeof q.sourceLangHint === 'string' && q.sourceLangHint.length <= 20))
+    (q.sourceLangHint === undefined || (typeof q.sourceLangHint === 'string' && q.sourceLangHint.length <= 20)) &&
+    (q.noCache === undefined || typeof q.noCache === 'boolean') &&
+    (q.skipCacheWrite === undefined || typeof q.skipCacheWrite === 'boolean') &&
+    (q.formal === undefined || typeof q.formal === 'boolean')
   );
 }
 
@@ -195,21 +196,10 @@ async function fetchDeeplUsage(): Promise<DeeplUsage> {
       limit: j.character_limit ?? 0,
     };
     deeplUsageCache = { at: Date.now(), value };
-    // Feed the translator's budget pacing.
-    if (value.limit > 0) setDeeplUsagePct(Math.round((value.count / value.limit) * 100));
     return value;
   } catch {
     return { configured: true, count: 0, limit: 0 };
   }
-}
-
-// Auto-refresh DeepL usage every 5 min so budget pacing reacts in near-real-time.
-function scheduleDeeplUsageRefresh(): void {
-  setInterval(() => {
-    if (settings.deeplApiKey && settings.providerOrder.includes('deepl')) {
-      void fetchDeeplUsage();
-    }
-  }, 5 * 60_000);
 }
 
 const CACHE_PRUNE_ALARM = 'kt.cachePrune';
@@ -230,9 +220,6 @@ async function init(): Promise<void> {
   log.info('Service worker initialized');
   void installKeepalive();
   installUpdateCheck();
-  scheduleDeeplUsageRefresh();
-  // Seed the budget pacing on startup.
-  if (settings.deeplApiKey) void fetchDeeplUsage();
   // Daily, and never on this path: a large readwrite pass would hold up the first
   // cache reads after a start. Alarms do not survive an update, hence the check.
   if (!(await chrome.alarms.get(CACHE_PRUNE_ALARM).catch(() => undefined))) {
@@ -240,12 +227,14 @@ async function init(): Promise<void> {
   }
 }
 
-// Counts are written every few seconds, not on every line: this is the last chance
-// before the browser stops an idle worker. Chrome's MV3 worker is stopped without
-// this event, so there the bound is the debounce itself: at most 15 s of display
-// counters (stats) and 5 s of opt-in usage counts are lost when it stops.
-// Firefox event pages do fire it.
-chrome.runtime.onSuspend?.addListener(() => void stats.flush());
+// Flush debounced counters both on Firefox's onSuspend and when the last Kick
+// tab closes (Chrome MV3 stops idle workers without firing onSuspend).
+const flushPending = (): void => {
+  void stats.flush();
+  void flushUsage();
+};
+chrome.runtime.onSuspend?.addListener(flushPending);
+onLastTabGone(flushPending);
 // Top level, before anything awaits: see listenKeepalive.
 listenKeepalive();
 chrome.alarms.onAlarm.addListener((alarm) => {
@@ -412,6 +401,14 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
     case 'compose.write': {
       const tabId = sender.tab?.id;
       if (tabId === undefined) return { type: 'error', payload: { message: 'no tab' } };
+      if (
+        !Array.isArray(msg.parts) ||
+        msg.parts.length === 0 ||
+        msg.parts.length > 200 ||
+        !msg.parts.every((p) => typeof p === 'string' && p.length <= MAX_TEXT_LENGTH)
+      ) {
+        return NOT_ALLOWED;
+      }
       const [res] = await chrome.scripting.executeScript({
         target: { tabId, frameIds: [sender.frameId ?? 0] },
         world: 'MAIN',

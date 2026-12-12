@@ -518,10 +518,6 @@ function placeMenu(chip: HTMLElement, menu: HTMLElement): void {
   menu.style.top = `${above ? Math.max(MARGIN, r.top - GAP - h) : Math.min(r.bottom + GAP, vh - h - MARGIN)}px`;
 }
 
-export function isLangChipMounted(): boolean {
-  return Boolean(ui && document.getElementById(CHIP_ID));
-}
-
 export function mountLangChip(composer: HTMLElement, state: ChipState, h: ChipHandlers): void {
   if (ui && ui.chip.isConnected && document.getElementById(CHIP_ID)) return;
   unmountLangChip();

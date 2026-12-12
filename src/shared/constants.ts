@@ -9,13 +9,11 @@ export const PROVIDER_ENDPOINTS = {
   deeplFree: 'https://api-free.deepl.com/v2/translate',
   deeplPro: 'https://api.deepl.com/v2/translate',
   myMemory: 'https://api.mymemory.translated.net/get',
-  lingvaDefault: 'https://lingva.lunar.icu',
 } as const;
 
-// Public Lingva instances, rotated round-robin to spread load / dodge per-host 500s.
-// Each one is named in PRIVACY.md and the store texts, and kept in sync with
-// host_permissions in manifest.config.ts: chat text goes to no undeclared host.
-export const LINGVA_POOL = ['https://lingva.lunar.icu'];
+// Public Lingva instances are no longer shipped by default (lingva.lunar.icu TLS expired).
+// Lingva runs only when the reader configures their own https:// server URL.
+export const LINGVA_POOL: readonly string[] = [];
 
 // The same host's multi-line endpoint: repeated `q` fields, one answer per line.
 export const GOOGLE_MULTI_ENDPOINT = 'https://translate.googleapis.com/translate_a/t';
@@ -35,7 +33,6 @@ export const GOOGLE_CLIENTS = ['gtx', 'dict-chrome-ex'];
  */
 export const ROUTE_POLL_MS = 500;
 
-export const DEEPL_BATCH_MAX = 40; // DeepL accepts up to 50 text params; stay under.
 // Coalescing window: short enough to keep latency low on quiet chats; busy chats
 // hit BATCH_MAX_ITEMS well before this elapses, so batching is preserved.
 export const BATCH_WINDOW_MS = 180;
@@ -78,19 +75,12 @@ export const CLOUD_ANSWER_DEADLINE_MS = 20_000;
 export const DEEPL_USAGE_FREE = 'https://api-free.deepl.com/v2/usage';
 export const DEEPL_USAGE_PRO = 'https://api.deepl.com/v2/usage';
 
-// MyMemory: a contact email lifts the anon cap (5k → 50k words/day). Optional.
-export const MYMEMORY_CONTACT = '';
-
 export const CACHE_DB = 'kt-cache';
 export const CACHE_STORE = 'translations';
-export const STATS_DB = 'kt-stats';
 
 export const MIN_TEXT_LENGTH = 2;
 export const MAX_TEXT_LENGTH = 800;
 
-export const DEFAULT_CACHE_MAX = 2000;
-export const DEFAULT_CACHE_TTL_HOURS = 24;
-export const DEFAULT_CONCURRENCY = 4;
 export const KEEPALIVE_INTERVAL_SEC = 25;
 
 export const STORAGE_KEY_SETTINGS = 'kt.settings.v2';

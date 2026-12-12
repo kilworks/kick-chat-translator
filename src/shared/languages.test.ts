@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   getLang,
-  isRtl,
   isSupportedLang,
   normalizeLang,
   resolveBrowserLang,
@@ -98,15 +97,5 @@ describe('Cantonese', () => {
   it('does not capture the zh-HK browser locale', () => {
     expect(normalizeLang('zh-HK')).toBe('zh-tw');
     expect(normalizeLang('zh-MO')).toBe('zh-tw');
-  });
-});
-
-describe('isRtl', () => {
-  it('flags right-to-left scripts', () => {
-    expect(isRtl('ar')).toBe(true);
-    expect(isRtl('he')).toBe(true);
-    expect(isRtl('fa')).toBe(true);
-    expect(isRtl('en')).toBe(false);
-    expect(isRtl('ja')).toBe(false);
   });
 });

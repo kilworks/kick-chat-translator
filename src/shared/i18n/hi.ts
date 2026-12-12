@@ -263,4 +263,9 @@ export const hi: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "कैंटोनीज़: अधिकतर कैंटोनीज़ चैट को उसकी अपनी पंक्तियों से पहचाना जाता है, इसलिए उसकी पंक्तियों को आपकी भाषा में होने के कारण छोड़ दिए जाने के बजाय अनुवादित किया जाता है।",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "भाषा का पता लगाना: एक छोटे नेटवर्क और एक सादे रैखिक मॉडल की वास्तविक चैट लाइनों पर तुलना की गई, और नेटवर्क ने बेहतर प्रदर्शन नहीं किया।",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "पाठक अनुरोध: प्रत्येक अनुरोध को एक केस फ़ाइल के रूप में रखा जाता है जिसमें क्या मापा गया, क्या बदला गया और क्या साबित नहीं हुआ।",
+  "Needs a server URL": "एक सर्वर यूआरएल की जरूरत है",
+  "Contact email (optional)": "संपर्क ईमेल (वैकल्पिक)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory की मुफ़्त सीमा को 5,000 से बढ़ाकर 50,000 शब्द/दिन कर दिया गया है। इस डिवाइस पर रहता है.",
+  "Enter a valid email address, like name@example.com.": "एक मान्य ईमेल पता दर्ज करें, जैसे name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "कोई सार्वजनिक सर्वर अंतर्निहित नहीं है। इसका उपयोग करने के लिए अपना स्वयं का https://Lingva सर्वर दर्ज करें।",
 };

@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const lt: Record<string, string> = {
+  barAuto: "Automatinė (tavo kalba)",
   barBlocked: 'Čia neverčiama',
   barBlockedTipBlack: 'Šis kanalas yra tavo blokuojamų kanalų sąraše (Nustatymai, Filtrai)',
   barBlockedTipWhite: 'Šio kanalo nėra tavo leidžiamų kanalų sąraše (Nustatymai, Filtrai)',

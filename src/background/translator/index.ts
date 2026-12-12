@@ -6,7 +6,7 @@ import { decodeHtmlEntities } from '~/shared/decode';
 import { isDeeplPremium, routeForBudget } from '~/shared/langTiers';
 import { normalizeLang } from '~/shared/languages';
 import { isTransliteration } from '~/shared/transliterationGuard';
-import { PROVIDER_BATCH_DEADLINE_MS, PROVIDER_ITEM_DEADLINE_MS } from '~/shared/constants';
+import { CLOUD_ANSWER_DEADLINE_MS, PROVIDER_BATCH_DEADLINE_MS, PROVIDER_ITEM_DEADLINE_MS } from '~/shared/constants';
 import { ConcurrencyQueue } from '../queue';
 import { googleProvider } from './google';
 import { deeplProvider } from './deepl';
@@ -45,7 +45,6 @@ function buildContext(settings: Settings, signal?: AbortSignal): ProviderContext
   return {
     deeplApiKey: settings.deeplApiKey,
     deeplPlan: settings.deeplPlan,
-    deeplBudgetPct: settings.deeplBudgetPct,
     lingvaInstance: settings.lingvaInstance,
     myMemoryEmail: settings.myMemoryEmail,
     signal,
@@ -128,18 +127,6 @@ function ok(req: TranslationRequest, id: CloudProviderId, translatedText: string
   };
 }
 
-// DeepL budget pacing: the SW sets this from the usage cache so the translator
-// can skip DeepL when the user's monthly budget % is reached.
-let deeplUsagePct = 0;
-export function setDeeplUsagePct(pct: number): void {
-  deeplUsagePct = pct;
-}
-
-function isDeeplBudgetExhausted(ctx: ProviderContext): boolean {
-  if (ctx.deeplBudgetPct <= 0) return false; // 0 = no limit
-  return deeplUsagePct >= ctx.deeplBudgetPct;
-}
-
 // Provider sticky: prefer the last provider that succeeded to avoid unnecessary
 // switching (and toast spam). Only overridden when that provider enters cooldown.
 //
@@ -155,13 +142,11 @@ let stickySinceMs = 0;
 
 const itemPool = new ConcurrencyQueue(1);
 
-/** Configured + not budget-blocked (ignores transient cooldown). */
+/** Configured (ignores transient cooldown). */
 function isConfiguredAndAllowed(id: CloudProviderId, ctx: ProviderContext): boolean {
   const p = PROVIDERS[id];
   if (!p) return false;
-  if (p.requiresKey && !p.isConfigured(ctx)) return false;
-  if (id === 'deepl' && isDeeplBudgetExhausted(ctx)) return false;
-  return true;
+  return p.isConfigured(ctx);
 }
 
 function eligibleOrder(settings: Settings, ctx: ProviderContext, targetLang?: string): CloudProviderId[] {
@@ -230,9 +215,14 @@ export async function translateGroup(
   // `sheesh`, whose katakana is the correct Japanese. The cost of a false
   // positive is one round trip and never a worse answer.
   const translitFallback = new Map<number, TranslationOutcome>();
+  const startedAt = Date.now();
+  // Stop cascading once too little of the page's 20 s answer deadline remains for
+  // another provider attempt to land before the row is already marked failed.
+  const cascadeBudgetMs = CLOUD_ANSWER_DEADLINE_MS - PROVIDER_ITEM_DEADLINE_MS;
 
   for (const id of eligibleOrder(settings, ctx, reqs[0]?.targetLang)) {
     if (unresolved.size === 0) break;
+    if (depth > 0 && Date.now() - startedAt > cascadeBudgetMs) break;
     const provider = PROVIDERS[id];
     if (!provider) continue;
     const indices = [...unresolved];
@@ -286,6 +276,7 @@ export async function translateGroup(
     await Promise.all(
       indices.map((idx) =>
         pool.add(async () => {
+          if (Date.now() - startedAt >= CLOUD_ANSWER_DEADLINE_MS) return;
           try {
             // The deadline is armed here, when the line's call starts, not when it was queued.
             const runItem = (): ReturnType<typeof provider.translate> =>
@@ -346,13 +337,12 @@ export function getProviderStatus(settings: Settings): ProviderStatus[] {
   return settings.providerOrder.map((id) => {
     const provider = PROVIDERS[id];
     const h = health[id];
-    const configured = provider ? !provider.requiresKey || provider.isConfigured(ctx) : false;
-    const budgetPaused = id === 'deepl' && isDeeplBudgetExhausted(ctx);
+    const configured = provider ? provider.isConfigured(ctx) : false;
     const cooldownLeft = h.cooldownUntilMs > now ? Math.ceil((h.cooldownUntilMs - now) / 1000) : 0;
     return {
       id,
-      available: Boolean(provider) && configured && h.cooldownUntilMs <= now && !budgetPaused,
-      lastError: budgetPaused ? `Budget paused (${deeplUsagePct}% used)` : h.lastError,
+      available: Boolean(provider) && configured && h.cooldownUntilMs <= now,
+      lastError: h.lastError,
       lastUsedMs: h.lastUsedMs,
       cooldownLeftSec: cooldownLeft,
     };

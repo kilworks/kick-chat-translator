@@ -299,4 +299,9 @@ export const cs: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonština: převážně kantonský chat se pozná podle vlastních řádků, takže se jeho řádky překládají, místo aby se přeskakovaly jako již ve vašem jazyce.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Detekce jazyka: malá síť a prostý lineární model byly porovnány na skutečných řádcích chatu a síť si nevedla lépe.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Požadavky čtenářů: každá žádost je vedena jako spis s tím, co bylo naměřeno, co se změnilo a co nebylo prokázáno.",
+  "Needs a server URL": "Vyžaduje adresu URL serveru",
+  "Contact email (optional)": "Kontaktní e-mail (volitelné)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Zvyšuje bezplatný limit MyMemory z 5 000 na 50 000 slov/den. Zůstane na tomto zařízení.",
+  "Enter a valid email address, like name@example.com.": "Zadejte platnou e-mailovou adresu, například jméno@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Není zabudován žádný veřejný server. Chcete-li jej používat, zadejte svůj vlastní server https:// Lingva.",
 };

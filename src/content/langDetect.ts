@@ -2801,7 +2801,3 @@ function detectUncached(trimmed: string): string | undefined {
   }
   return francToIso2(francCode);
 }
-
-export function isLikelyEnglish(text: string): boolean {
-  return detectLanguage(text) === 'en';
-}

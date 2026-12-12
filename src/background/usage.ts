@@ -63,6 +63,19 @@ function save(): void {
   }, SAVE_DELAY_MS);
 }
 
+/** Flush any debounced usage write now (e.g. when the last chat tab closes). */
+export async function flushUsage(): Promise<void> {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
+    if (state) {
+      const snapshot = state;
+      writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
+    }
+  }
+  await writing;
+}
+
 const isFirefox = (): boolean => chrome.runtime.getURL('').startsWith('moz-extension:');
 
 /**

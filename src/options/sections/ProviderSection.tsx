@@ -14,11 +14,12 @@ const PROVIDER_LABELS: Record<CloudProviderId, string> = {
 };
 
 /** What a row says about its provider, in words, so colour is never the only cue. */
-function statusText(t: (k: string) => string, s: ProviderStatus, hasKey: boolean): string {
+function statusText(t: (k: string) => string, s: ProviderStatus, hasKey: boolean, hasLingvaUrl: boolean): string {
   if (s.available) return t('Ready');
   const left = s.cooldownLeftSec ?? 0;
   if (left > 0) return t('Paused, back in {n} min').replace('{n}', String(Math.ceil(left / 60)));
   if (s.id === 'deepl' && !hasKey) return t('Needs a key');
+  if (s.id === 'lingva' && !hasLingvaUrl) return t('Needs a server URL');
   return t('Paused');
 }
 
@@ -74,24 +75,42 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
   const t = useT();
   const [showKey, setShowKey] = useState(false);
   const hasKey = settings.deeplApiKey !== '';
+  const hasLingvaUrl = settings.lingvaInstance.startsWith('https://');
   const last = settings.providerOrder.length - 1;
   const keyId = useId();
   const planId = useId();
   const keyHintId = useId();
+  const emailId = useId();
+  const emailHintId = useId();
+  const emailErrId = useId();
   const lingvaHintId = useId();
   const lingvaErrId = useId();
-  // The address is held here and saved when the reader is done with it: saving on
-  // every keystroke refused "h" as a URL, flashed "saved" per letter and showed the
-  // "not https" warning in red from the first character.
+  // Held locally and saved on commit: saving per keystroke rejects incomplete input.
+  const [myMemoryEmail, setMyMemoryEmail] = useState(settings.myMemoryEmail);
+  useEffect(() => setMyMemoryEmail(settings.myMemoryEmail), [settings.myMemoryEmail]);
+  const [emailErr, setEmailErr] = useState(false);
   const [lingva, setLingva] = useState(settings.lingvaInstance);
   useEffect(() => setLingva(settings.lingvaInstance), [settings.lingvaInstance]);
   const list = useRef<HTMLUListElement>(null);
   const refocus = useRef<string | undefined>(undefined);
-  // Show the DeepL card once, then keep it: clearing the key must not unmount
-  // the field being edited.
+  // Show a provider's card once, then keep it: clearing its field must not unmount it while editing.
   const deeplWanted = settings.providerOrder.includes('deepl') || hasKey;
   const [deeplShown, setDeeplShown] = useState(deeplWanted);
   if (deeplWanted && !deeplShown) setDeeplShown(true);
+  const myMemoryWanted = settings.providerOrder.includes('mymemory') || settings.myMemoryEmail !== '';
+  const [myMemoryShown, setMyMemoryShown] = useState(myMemoryWanted);
+  if (myMemoryWanted && !myMemoryShown) setMyMemoryShown(true);
+  const lingvaWanted = settings.providerOrder.includes('lingva') || settings.lingvaInstance !== '';
+  const [lingvaShown, setLingvaShown] = useState(lingvaWanted);
+  if (lingvaWanted && !lingvaShown) setLingvaShown(true);
+
+  function commitMyMemoryEmail(raw: string) {
+    const trimmed = raw.trim();
+    setMyMemoryEmail(trimmed);
+    const valid = trimmed === '' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+    setEmailErr(!valid);
+    if (valid && trimmed !== settings.myMemoryEmail) onPatch({ myMemoryEmail: trimmed });
+  }
   // The row moves in the DOM and the browser may drop focus: put it back on the
   // button that was pressed, which is aria-disabled (still focusable) at an end.
   useEffect(() => {
@@ -174,7 +193,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
                     class={`shrink-0 text-xs font-medium ${status.available ? 'text-kick-primary' : 'text-red-300'}`}
                     title={status.lastError}
                   >
-                    {statusText(t, status, hasKey)}
+                    {statusText(t, status, hasKey, hasLingvaUrl)}
                   </span>
                 )}
                 {status && !status.available && status.lastError && (
@@ -227,10 +246,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
       {deeplShown && (
       <section class="kt-card space-y-3">
         <h2 class="kt-section">DeepL</h2>
-        {/* LE QUOTA, ICI. Il etait demande par le popup et par lui seul, donc
-            invisible sur la page ou se reglent la cle, le plan et le budget.
-            Regler un pourcentage de quota sans voir le quota est le meme
-            aveuglement que plafonner un cache sans voir ce qu'il contient. */}
+        {/* Quota lives next to the key and plan so the reader sees remaining allowance where they configure it. */}
         <DeeplQuota configured={hasKey} />
         <div class="kt-row">
           <label class="kt-label" for={keyId}>{t('API key')}</label>
@@ -305,6 +321,38 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
       </section>
       )}
 
+      {myMemoryShown && (
+      <section class="kt-card space-y-3">
+        <h2 class="kt-section">MyMemory</h2>
+        <div class="kt-row">
+          <label class="kt-label" for={emailId}>
+            {t('Contact email (optional)')}
+          </label>
+          <input
+            id={emailId}
+            class="kt-input font-mono"
+            type="email"
+            autocomplete="email"
+            value={myMemoryEmail}
+            placeholder="name@example.com"
+            aria-describedby={`${emailHintId} ${emailErrId}`}
+            onInput={(e) => {
+              setMyMemoryEmail((e.target as HTMLInputElement).value);
+              if (emailErr) setEmailErr(false);
+            }}
+            onChange={(e) => commitMyMemoryEmail((e.target as HTMLInputElement).value)}
+          />
+          <p id={emailHintId} class="text-xs text-kick-muted">
+            {t("Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.")}
+          </p>
+          <p id={emailErrId} class="text-xs text-red-400" role="status">
+            {emailErr ? t('Enter a valid email address, like name@example.com.') : ''}
+          </p>
+        </div>
+      </section>
+      )}
+
+      {lingvaShown && (
       <section class="kt-card space-y-3">
         <h2 class="kt-section">{t('Lingva instance')}</h2>
         <div class="kt-row">
@@ -316,13 +364,13 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             class="kt-input font-mono"
             type="url"
             value={lingva}
-            placeholder="https://lingva.lunar.icu"
+            placeholder="https://lingva.example.com"
             aria-describedby={`${lingvaHintId} ${lingvaErrId}`}
             onInput={(e) => setLingva((e.target as HTMLInputElement).value)}
             onChange={() => onPatch({ lingvaInstance: lingva.trim() })}
           />
           <p id={lingvaHintId} class="text-xs text-kick-muted">
-            {t('Leave blank to use the default public instance.')}
+            {t('No public server is built in. Enter your own https:// Lingva server to use it.')}
           </p>
           {/* Always in the DOM, so a screen reader hears the sentence when it appears. */}
           <p id={lingvaErrId} class="text-xs text-red-400" role="status">
@@ -332,6 +380,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
           </p>
         </div>
       </section>
+      )}
     </>
   );
 }

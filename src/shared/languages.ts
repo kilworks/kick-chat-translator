@@ -179,13 +179,6 @@ export function normalizeLang(raw: string): string {
   return BY_CODE.has(base) ? base : lower;
 }
 
-const RTL_LANGS = new Set(['ar', 'he', 'fa', 'ur']);
-
-/** Right-to-left script? Drives `dir="auto"`/RTL rendering of translated text. */
-export function isRtl(code: string): boolean {
-  return RTL_LANGS.has(normalizeLang(code));
-}
-
 /** Is this language code one we support translating to? */
 export function isSupportedLang(code: string): boolean {
   return BY_CODE.has(code.toLowerCase());

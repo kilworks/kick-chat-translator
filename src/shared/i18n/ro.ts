@@ -263,4 +263,9 @@ export const ro: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Cantoneză: un chat în mare parte cantonez este recunoscut din propriile linii, astfel încât liniile sale sunt traduse în loc să fie omise ca fiind deja în limba dvs.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Detectarea limbii: o rețea mică și un model liniar simplu au fost comparate pe linii de chat reale, iar rețeaua nu a funcționat mai bine.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Cererile cititorilor: fiecare cerere este păstrată ca dosar cu ceea ce a fost măsurat, ce s-a schimbat și ce nu a fost dovedit.",
+  "Needs a server URL": "Necesită o adresă URL a serverului",
+  "Contact email (optional)": "E-mail de contact (opțional)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Crește limita gratuită a MyMemory de la 5.000 la 50.000 de cuvinte/zi. Rămâne pe acest dispozitiv.",
+  "Enter a valid email address, like name@example.com.": "Introdu o adresă de e-mail validă, cum ar fi nume@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
 };

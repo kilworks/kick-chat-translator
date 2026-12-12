@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const tl: Record<string, string> = {
+  barAuto: "Auto (wika mo)",
   barBlocked: 'Hindi isinalin dito',
   barBlockedTipBlack: 'Nasa blocklist mo ang channel na ito (Mga setting, Mga filter)',
   barBlockedTipWhite: 'Wala sa allowlist mo ang channel na ito (Mga setting, Mga filter)',

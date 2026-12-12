@@ -90,3 +90,26 @@ describe('right-to-left own names', () => {
     expect(el.textContent).toBe('العربية');
   });
 });
+
+describe('floating bar language menu fixes', () => {
+  it('labels auto as reader language, not channel language', () => {
+    const menu = open('en');
+    const autoRow = row(menu, 'auto');
+    expect(autoRow.querySelector('.kt-lang-name')!.textContent).toBe('Auto (your language)');
+  });
+
+  it('does not accumulate Escape listeners when reopened multiple times', () => {
+    const menu = makeLangMenu('kt-esc-test');
+    document.body.appendChild(menu);
+    let closes = 0;
+    const onClose = () => {
+      closes += 1;
+    };
+    for (let i = 0; i < 5; i++) {
+      fillLangMenu(menu, { code: 'auto', favorites: [] }, { onPick: () => {}, onAuto: () => {} }, onClose);
+    }
+    const input = menu.querySelector<HTMLInputElement>('.kt-lang-input')!;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(closes).toBe(1);
+  });
+});

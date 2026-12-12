@@ -263,4 +263,9 @@ export const uk: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Кантонська: чат здебільшого кантонською розпізнається за власними рядками, тому його рядки перекладаються, а не пропускаються, як уже на вашій мові.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Виявлення мови: невелику мережу та звичайну лінійну модель порівнювали на реальних рядках чату, і мережа не показала кращих результатів.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Запити читачів: кожен запит зберігається як досьє з тим, що було виміряно, що змінилось і що не доведено.",
+  "Needs a server URL": "Потрібна URL-адреса сервера",
+  "Contact email (optional)": "Контактна електронна адреса (необов'язково)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Збільшує безкоштовний ліміт MyMemory з 5 000 до 50 000 слів на день. Залишається на цьому пристрої.",
+  "Enter a valid email address, like name@example.com.": "Введіть дійсну електронну адресу, наприклад name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Загальнодоступний сервер не вбудований. Введіть власний https:// сервер Lingva, щоб використовувати його.",
 };

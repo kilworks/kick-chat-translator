@@ -618,11 +618,16 @@ async function main(): Promise<void> {
     rootLogger.setEnabled(next.debug);
     // Ahead of everything that redraws below, so the bar and the chip come back
     // in the language that was just chosen rather than one change late.
-    void loadChatTable(setContentLocale(next.uiLang));
+    const locale = setContentLocale(next.uiLang);
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     refreshChip();
+    void loadChatTable(locale).then(() => {
+      if (estOrphelin()) return;
+      updateFloatingBar(vueLocale(), isWaiting());
+      refreshChip();
+    });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
     // pipeline, which must already hold the new settings when they arrive.

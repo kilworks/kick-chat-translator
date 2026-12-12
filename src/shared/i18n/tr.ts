@@ -263,4 +263,9 @@ export const tr: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonca: Çoğunlukla Kantonca olan bir sohbet kendi satırlarından tanınır, bu nedenle satırları zaten sizin dilinizde sayılıp atlanmak yerine çevrilir.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Dil tespiti: küçük bir ağ ve düz bir doğrusal model, gerçek sohbet satırlarında karşılaştırıldı ve ağ daha iyi sonuç vermedi.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Okuyucu talepleri: Her talep, neyin ölçüldüğü, neyin değiştiği ve neyin kanıtlanmadığı ile birlikte bir vaka dosyası olarak tutulur.",
+  "Needs a server URL": "Sunucu URL'si gerekiyor",
+  "Contact email (optional)": "İletişim e-postası (isteğe bağlı)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory'nin ücretsiz sınırını günde 5.000'den 50.000 kelimeye yükseltir. Bu cihazda kalır.",
+  "Enter a valid email address, like name@example.com.": "ad@example.com gibi geçerli bir e-posta adresi girin.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Hiçbir genel sunucu yerleşik değildir. Kullanmak için kendi https:// Lingva sunucunuzu girin.",
 };

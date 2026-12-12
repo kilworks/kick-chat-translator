@@ -34,6 +34,10 @@ describe('applyUserGlossary', () => {
     expect(applyUserGlossary('decafé', ['café→coffee'])).toBe('decafé');
   });
 
+  it('uses Unicode word boundaries so ASCII rules do not split accented words', () => {
+    expect(applyUserGlossary('oké and ok', ['ok->okay'])).toBe('oké and okay');
+  });
+
   it('is case-insensitive and replaces every occurrence', () => {
     expect(applyUserGlossary('GG and gg', ['gg→good game'])).toBe('good game and good game');
   });

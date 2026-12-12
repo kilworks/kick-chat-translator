@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const zh_tw: Record<string, string> = {
+  barAuto: "自動（你的語言）",
   barBlocked: '此處不翻譯',
   barBlockedTipBlack: '此頻道在你的封鎖清單中（選項，篩選）',
   barBlockedTipWhite: '此頻道不在你的允許清單中（選項，篩選）',

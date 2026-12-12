@@ -28,8 +28,8 @@ describe('isContextCritical', () => {
 });
 
 describe('isDeeplPremium', () => {
-  it('flags European pairs where DeepL beats Google', () => {
-    for (const c of ['de', 'fr', 'pt-br', 'uk', 'el', 'fi']) {
+  it('flags European pairs where DeepL beats Google, including en and no', () => {
+    for (const c of ['en', 'no', 'nb', 'de', 'fr', 'pt-br', 'uk', 'el', 'fi']) {
       expect(isDeeplPremium(c), c).toBe(true);
     }
   });
@@ -43,7 +43,9 @@ describe('isDeeplPremium', () => {
 describe('routeForBudget', () => {
   const ORDER = ['deepl', 'google', 'mymemory', 'lingva'] as const;
 
-  it('keeps DeepL first for premium European targets', () => {
+  it('keeps DeepL first for premium European targets including English and Norwegian', () => {
+    expect(routeForBudget(ORDER, 'en', true)).toEqual(['deepl', 'google', 'mymemory', 'lingva']);
+    expect(routeForBudget(ORDER, 'no', true)).toEqual(['deepl', 'google', 'mymemory', 'lingva']);
     expect(routeForBudget(ORDER, 'fr', true)).toEqual(['deepl', 'google', 'mymemory', 'lingva']);
     expect(routeForBudget(ORDER, 'pt-br', true)).toEqual(['deepl', 'google', 'mymemory', 'lingva']);
   });
