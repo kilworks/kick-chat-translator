@@ -1,9 +1,10 @@
-import { franc } from 'franc-min';
 import { hasJaOnlyForm } from './hanJaForms';
-import { francToIso2, isSupportedLang, normalizeLang } from '~/shared/languages';
+import { isSupportedLang, normalizeLang } from '~/shared/languages';
 import { isLaughter, laughterLanguage } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
+import { send } from '~/shared/messages';
+import type { LidPrediction } from '~/shared/lid/model';
 
 const COMMON_SHORT_TOKENS = new Set([
   'lol',
@@ -2666,9 +2667,133 @@ function sansRire(text: string): string {
  * line is then dropped without a word) or returns something that is not what was
  * said. Sending nothing lets the engine detect the language itself.
  */
+/**
+ * Thresholds for the on-device linear classifier (`st3all-lin`, measured on test2:
+ * Brave 0.626 -> 0.261, Chrome 0.494 -> 0.259, Firefox 0.472 -> 0.276).
+ * Both `det` (flags, filters, allowlist) and `sl` (source language handed to cloud)
+ * sit at 0.9; below 0.9 the model stays silent instead of guessing.
+ */
+const LID_DET_THRESHOLD = 0.9;
+const LID_SL_THRESHOLD = 0.9;
+
+type SyncLidFn = (text: string) => LidPrediction | undefined;
+let syncLidPredictor: SyncLidFn | undefined;
+
+const LID_MEMO = new Map<string, LidPrediction | undefined>();
+const INFLIGHT_LID = new Map<string, Promise<LidPrediction | undefined>>();
+
+/** Install an in-process predictor (used by Vitest setup and offline benches). */
+export function setSyncLidPredictor(fn: SyncLidFn | undefined): void {
+  syncLidPredictor = fn;
+  LID_MEMO.clear();
+  LOOKUP_MEMO.clear();
+  DETECT_MEMO.clear();
+  BROWSER_MEMO.clear();
+}
+
+/**
+ * Guard the two regressions measured on test2 / chat corpora (docs/language-identification.md):
+ * - Mongolian Cyrillic would be labelled Russian by the model (hiding Mongolian lines when
+ *   a reader skips Russian); keep it silent as the Cyrillic script rule does.
+ * - Han-only lines carry no kana/Latin/etc. and are settled by `StreamPrior` / explicit
+ *   Cantonese/Traditional/Simplified rules; asking the model on bare Han mislabels short
+ *   simplified lines and single characters.
+ */
+const NON_LETTER = /[^\p{L}]/gu;
+const KANA_LENGTH_MARKS = /[\u30fc\uff70]/g;
+const HAN_ONLY_LETTERS = /^\p{Script=Han}+$/u;
+
+function stripForScriptCheck(trimmed: string): string {
+  return trimmed.replace(MENTION_OR_URL, '').replace(NON_LETTER, '').replace(KANA_LENGTH_MARKS, '');
+}
+
+function hanOnlyLength(trimmed: string): number {
+  const letters = stripForScriptCheck(trimmed);
+  return letters.length > 0 && HAN_ONLY_LETTERS.test(letters) ? letters.length : 0;
+}
+
+function shouldSkipLid(trimmed: string): boolean {
+  if (LETTRES_MONGOLES.test(trimmed) || MOTS_MONGOLS.test(trimmed)) return true;
+  const letters = stripForScriptCheck(trimmed);
+  if (letters.length < 2) return true;
+  return HAN_ONLY_LETTERS.test(letters);
+}
+
+/**
+ * Rules that feed flags and filters (`detectLanguage`) without claiming a cloud
+ * source language (`confidentLanguage`): romanised non-Latin chat, Arabizi,
+ * Arabic chat greetings, laughter alongside unknown words, and neighbour-pair
+ * leanings (`PENCHANTS`). Checked before the linear classifier so it cannot
+ * override explicit vetoes or mislabel romanised/Arabic chat.
+ */
+function detectPreModel(trimmed: string): string | undefined {
+  const romanise = romanisedLanguage(trimmed);
+  if (romanise) return romanise;
+  if (isArabizi(trimmed)) return 'ar';
+  if (arabeDeChat(trimmed)) return 'ar';
+  if (trimmed.length <= SHORT_TEXT_MAX) {
+    const rire = detectByShortWords(trimmed, true);
+    if (rire) return rire;
+  }
+  return detectByPenchant(trimmed);
+}
+
+function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
+  if (LID_MEMO.has(trimmed)) return LID_MEMO.get(trimmed);
+  if (!syncLidPredictor) return undefined;
+  const pred = syncLidPredictor(trimmed);
+  if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
+  LID_MEMO.set(trimmed, pred);
+  return pred;
+}
+
+/**
+ * Ensure the service-worker LID prediction is cached for `text` when fast lookup
+ * rules did not already settle it. Zero IPC for lines settled by lookup rules,
+ * pre-model rules, or guarded scripts (Mongolian Cyrillic, Han-only, < 2 letters).
+ */
+export async function ensureLid(text: string): Promise<LidPrediction | undefined> {
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  if (detectByLookup(trimmed) || estHinglish(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) {
+    return undefined;
+  }
+  if (LID_MEMO.has(trimmed)) return LID_MEMO.get(trimmed);
+  if (syncLidPredictor) return getCachedOrSyncLid(trimmed);
+  if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return undefined;
+  const inflight = INFLIGHT_LID.get(trimmed);
+  if (inflight) return inflight;
+  const p = send({ type: 'lid.detect', text: trimmed })
+    .then((res) => (res.type === 'lid.result' ? res.payload : undefined))
+    .catch(() => undefined)
+    .then((pred) => {
+      INFLIGHT_LID.delete(trimmed);
+      if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
+      LID_MEMO.set(trimmed, pred);
+      // Drop any pre-warm memo so confidentLanguage/detectLanguage pick up the verdict.
+      LOOKUP_MEMO.delete(trimmed);
+      DETECT_MEMO.delete(trimmed);
+      return pred;
+    });
+  INFLIGHT_LID.set(trimmed, p);
+  return p;
+}
+
+function detectConfident(trimmed: string): string | undefined {
+  const lookedUp = detectByLookup(trimmed);
+  if (lookedUp) return lookedUp;
+  if (estHinglish(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) return undefined;
+  const lid = getCachedOrSyncLid(trimmed);
+  if (lid && lid.p >= LID_SL_THRESHOLD) {
+    const norm = normalizeLang(lid.lang);
+    return isSupportedLang(norm) ? norm : undefined;
+  }
+  return undefined;
+}
+
 export function confidentLanguage(text: string): string | undefined {
   const trimmed = text.trim();
-  return trimmed.length === 0 ? undefined : memo(LOOKUP_MEMO, trimmed, detectByLookup);
+  return trimmed.length === 0 ? undefined : memo(LOOKUP_MEMO, trimmed, detectConfident);
 }
 
 /**
@@ -2739,14 +2864,17 @@ export function detectLanguage(text: string): string | undefined {
  * would take go from 6 of 620 to 1 and to 11.
  */
 export async function detectLanguageWithBrowser(text: string): Promise<string | undefined> {
-  const guess = detectLanguage(text);
-  if (confidentLanguage(text) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
+  const trimmed = text.trim();
+  if (!trimmed) return undefined;
+  await ensureLid(trimmed);
+  const guess = detectLanguage(trimmed);
+  if (confidentLanguage(trimmed) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
   // The same line comes round again (copypasta), and each ask is a trip to the
   // browser process that also delays the line's paint by a task.
-  if (BROWSER_MEMO.has(text)) return BROWSER_MEMO.get(text);
+  if (BROWSER_MEMO.has(trimmed)) return BROWSER_MEMO.get(trimmed);
   let answer: chrome.i18n.LanguageDetectionResult;
   try {
-    answer = await chrome.i18n.detectLanguage(text);
+    answer = await chrome.i18n.detectLanguage(trimmed);
   } catch {
     return guess;
   }
@@ -2754,50 +2882,30 @@ export async function detectLanguageWithBrowser(text: string): Promise<string | 
   const browser = first ? normalizeLang(first) : undefined;
   const verdict = answer.isReliable && browser && isSupportedLang(browser) ? browser : guess === browser ? guess : undefined;
   if (BROWSER_MEMO.size >= MEMO_MAX) BROWSER_MEMO.delete(BROWSER_MEMO.keys().next().value!);
-  BROWSER_MEMO.set(text, verdict);
+  BROWSER_MEMO.set(trimmed, verdict);
   return verdict;
 }
 
 function detectUncached(trimmed: string): string | undefined {
-  const lookedUp = memo(LOOKUP_MEMO, trimmed, detectByLookup);
+  const lookedUp = detectByLookup(trimmed);
   if (lookedUp) return lookedUp;
 
-  // L'arabizi, apres la recherche en table et avant franc.
-  //
-  // Il n'est pas dans `detectByLookup` a dessein : ce que cette fonction rend
-  // part au moteur comme langue source via `confidentLanguage`, et annoncer
-  // `sl=ar` sur du texte en lettres latines n'a pas ete mesure. Ici, la reponse
-  // alimente les filtres et le drapeau, et le moteur continue de deviner seul.
-  //
-  // Ce que cela repare : avec une liste de langues sources autorisee, un message
-  // arabizi sortait en `lang_unknown`, donc un lecteur arabophone qui restreint
-  // ses sources a `ar` perdait exactement les messages qu'il voulait lire.
-  // Les langues ecrites au clavier latin sans l'etre : russe, grec, japonais
-  // romanises. Meme place et meme raison que l'arabizi : la reponse nourrit les
-  // filtres et le drapeau, pas le `sl` envoye au moteur, parce qu'annoncer une
-  // ecriture qui n'est pas dans le texte n'a pas ete mesure.
-  const romanise = romanisedLanguage(trimmed);
-  if (romanise) return romanise;
+  const pre = detectPreModel(trimmed);
+  if (pre) return pre;
 
-  if (isArabizi(trimmed)) return 'ar';
-  if (arabeDeChat(trimmed)) return 'ar';
+  if (estHinglish(trimmed)) return undefined;
 
-  // Le rire qui ne nomme plus la source sure nourrit encore le drapeau et les
-  // filtres : dans un vrai chat `kkkk mano` est bresilien bien plus souvent que
-  // `kkkk was zum` n'est allemand, et franc devine moins bien que lui.
-  if (trimmed.length <= SHORT_TEXT_MAX) {
-    const rire = detectByShortWords(trimmed, true);
-    if (rire) return rire;
+  if (shouldSkipLid(trimmed)) {
+    // Pure Han text without Simplified/Traditional/Japanese-only markers: keep
+    // `confidentLanguage` silent so the cloud auto-detects zh vs zh-tw vs ja,
+    // and match legacy franc (>= 3 Han chars -> 'zh') for flags and allowlist.
+    return hanOnlyLength(trimmed) >= 3 ? 'zh' : undefined;
   }
 
-  const penche = detectByPenchant(trimmed);
-  if (penche) return penche;
-
-  const francCode = franc(trimmed, { minLength: 3 });
-  if (francCode === 'und') {
-    // Heuristic: pure ASCII = probably English
-    if (/^\p{ASCII}+$/u.test(trimmed)) return 'en';
-    return undefined;
+  const lid = getCachedOrSyncLid(trimmed);
+  if (lid && lid.p >= LID_DET_THRESHOLD) {
+    const norm = normalizeLang(lid.lang);
+    return isSupportedLang(norm) ? norm : undefined;
   }
-  return francToIso2(francCode);
+  return undefined;
 }

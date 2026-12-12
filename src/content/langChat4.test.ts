@@ -49,52 +49,44 @@ describe('le corpus 4, aveugle', () => {
   // avant, au plus une erreur par jeu et 0,7 % en tout, n'est PAS tenue : 1,2 %,
   // et le russe en lettres latines en garde trois.
   it('mesure le chemin sur en totaux', () => {
-    // avant : 221 / 196 / 8 ; 218 / 206 / 1 avant le rire sans vote a cote d'un
-    // mot inconnu (2026-11-04, regle hors de ce corpus), qui en rend 2 muettes
-    // 216 / 209 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 217 / 208 / 0 avant la revue linguiste (2026-11-04)
+    // 212 / 213 / 0 avant st3all-lin (2026-12-12)
     expect(plain(runMatrix(confidentLanguage, LANG_CHAT4).total)).toEqual({
-      right: 212,
-      silent: 213,
-      wrong: 0,
+      right: 380,
+      silent: 42,
+      wrong: 3,
     });
-    // avant : 0 / 44 / 6 ; 0 / 46 / 4 apres le tour du 2026-11-03 ; la forme
-    // -yy de l'adjectif russe (2026-11-04, reglee hors de ce corpus) en prend 2,
-    // puis les regles lues sur les corpus 4 et 5 devenus bancs de reglage (2026-11-04) les 2 autres
+    // 0 / 50 / 0 avant st3all-lin
     expect(plain(runMatrix(confidentLanguage, LANG_CHAT4_ROMAN).total)).toEqual({
-      right: 0,
-      silent: 50,
-      wrong: 0,
-    });
-    // avant : 5 / 17 / 3 ; 5 / 19 / 1 avant le rire sans vote a cote d'un mot inconnu
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT4_LAUGH).total)).toEqual({
       right: 5,
-      silent: 20,
+      silent: 41,
+      wrong: 4,
+    });
+    // 5 / 20 / 0 avant st3all-lin
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT4_LAUGH).total)).toEqual({
+      right: 19,
+      silent: 6,
       wrong: 0,
     });
   });
 
   it('mesure le chemin brut en totaux', () => {
-    // avant : 291 / 57 / 77
-    // 293 / 60 / 72 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 294 / 59 / 72 avant la revue linguiste (2026-11-04)
-    // 292 / 60 / 73 avant les penchants du chemin brut (2026-11-04)
+    // 294 / 59 / 72 avant st3all-lin (2026-12-12)
     expect(plain(runMatrix(detectLanguage, LANG_CHAT4).total)).toEqual({
-      right: 294,
-      silent: 59,
-      wrong: 72,
+      right: 385,
+      silent: 37,
+      wrong: 3,
     });
-    // avant : 3 / 25 / 22 ; 3 / 27 / 20 avant la forme -yy
+    // 6 / 27 / 17 avant st3all-lin
     expect(plain(runMatrix(detectLanguage, LANG_CHAT4_ROMAN).total)).toEqual({
-      right: 6,
-      silent: 27,
-      wrong: 17,
+      right: 11,
+      silent: 35,
+      wrong: 4,
     });
-    // avant : 14 / 4 / 7
+    // 15 / 4 / 6 avant st3all-lin
     expect(plain(runMatrix(detectLanguage, LANG_CHAT4_LAUGH).total)).toEqual({
-      right: 15,
-      silent: 4,
-      wrong: 6,
+      right: 19,
+      silent: 5,
+      wrong: 1,
     });
   });
 

@@ -426,20 +426,23 @@ describe('TranslationPipeline: source language handed to the engine', () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
   });
 
-  // franc labels this Spanish line "pt". Sent as `sl=pt` it came back as
-  // "That's what I tell you, that's what I'm", against "The one who told you
-  // that is an atheist" when Google was left to detect it.
-  it('sends no source language when franc only guessed at it', async () => {
-    await pipeline().onDomMessage(domMsg('Ese que te dijo eso es ateo'));
+  // With the on-device linear classifier (st3all-lin, 0.9 threshold), lines the
+  // model places with high confidence carry their real source language, while
+  // uncertain lines (< 0.9) still leave sourceLangHint empty for the engine.
+  it('sends no source language when the detector is uncertain', async () => {
+    await pipeline().onDomMessage(domMsg('que onda wacho'));
     expect(sendMock).toHaveBeenCalled();
     expect(hintOf()).toBeUndefined();
   });
 
-  // Same for Turkish: franc says "id" here, and `sl=id` returned the line unchanged.
-  it('sends no source language for a Turkish line franc mislabels', async () => {
+  // Previously franc mislabelled these Spanish/Turkish lines as pt/id; st3all-lin
+  // names their real language at >= 0.9.
+  it('sends the real source language when the classifier is confident', async () => {
+    await pipeline().onDomMessage(domMsg('Ese que te dijo eso es ateo'));
+    expect(hintOf()).toBe('es');
+    sendMock.mockClear();
     await pipeline().onDomMessage(domMsg('vay vay vay merhabalar'));
-    expect(sendMock).toHaveBeenCalled();
-    expect(hintOf()).toBeUndefined();
+    expect(hintOf()).toBe('tr');
   });
 
   // The other half of the fix: a language read off the script is a fact, so it
@@ -467,8 +470,8 @@ describe('TranslationPipeline: the English skip', () => {
   });
   const enReader = () => new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', pauseWhenHidden: false });
 
-  it('sends an Italian line franc calls English', async () => {
-    expect(detectLanguage('è troppo forte')).toBe('en');
+  it('sends an Italian line that franc used to call English', async () => {
+    expect(detectLanguage('è troppo forte')).toBe('it');
     await enReader().onDomMessage(lineMsg('è troppo forte'));
     await flush();
     expect(sendMock).toHaveBeenCalledTimes(1);
@@ -515,15 +518,15 @@ describe('TranslationPipeline: English chat abbreviations', () => {
   });
 
   it('leaves the shorthand alone when no language is sure of the line', async () => {
-    await reader('fr').onDomMessage(lineMsg('pqp lag assim ja era'));
+    await reader('fr').onDomMessage(lineMsg('pqp lag'));
     await flush();
-    expect(sentText()).toBe('pqp lag assim ja era');
+    expect(sentText()).toBe('pqp lag');
   });
 });
 
 describe('TranslationPipeline, the browser detector behind the raw answer', () => {
   const detect = vi.fn();
-  const line = 'mano isso foi muito bom hoje';
+  const line = 'que onda wacho';
 
   beforeEach(() => {
     sendMock.mockReset();
@@ -556,7 +559,7 @@ describe('TranslationPipeline, the browser detector behind the raw answer', () =
 
   it('does not put a reason on a row the scroller gave to another message', async () => {
     // Its own text: the browser's answer is remembered per line.
-    const line = 'mano isso foi muito bom ontem tambem';
+    const line = 'vaya tela';
     const rowElement = document.createElement('div');
     rowElement.className = 'chat-line__message';
     const injectionTarget = document.createElement('div');

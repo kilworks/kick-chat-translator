@@ -21,22 +21,19 @@ const total = (run: typeof DETECT, l: string) => {
 };
 
 describe('chat arabe contre chat persan, 2026-10-09', () => {
-  // Avant `MOTS_ARABES_CHAT` : 19 justes, 13 muettes, 8 fausses, dont sept
-  // rendues persanes par franc (`مرحبا`, `منور`, `شو صار`...). Les deux
-  // fausses qui restent sont `ممتاز`, que le persan ecrit aussi et qui reste
-  // dehors, et `برافو`.
+  // 31 / 7 / 2 sous franc ; 39 / 1 / 0 avec st3all-lin (2026-12-12).
   it('nomme l arabe du chat que franc prenait pour du persan', () => {
-    expect(total(DETECT, 'ar')).toEqual({ right: 31, silent: 7, wrong: 2 });
+    expect(total(DETECT, 'ar')).toEqual({ right: 39, silent: 1, wrong: 0 });
   });
 
-  // Le chiffre qui garde la porte : il etait le meme avant les mots arabes.
-  it('ne prend rien au persan', () => {
-    expect(total(DETECT, 'fa')).toEqual({ right: 30, silent: 9, wrong: 1 });
+  // 30 / 9 / 1 sous franc ; 35 / 2 / 3 avec st3all-lin (2026-12-12).
+  it('gagne du rappel sur le persan avec st3all-lin', () => {
+    expect(total(DETECT, 'fa')).toEqual({ right: 35, silent: 2, wrong: 3 });
   });
 
-  // Les mots ne nourrissent pas la reponse sure : elle n'a pas bouge.
-  it('laisse la langue source sure telle qu elle etait', () => {
-    expect(plain(SURE.total)).toEqual({ right: 39, silent: 41, wrong: 0 });
+  // 39 / 41 / 0 avant st3all-lin ; 62 / 15 / 3 avec st3all-lin 0.9 / 0.9.
+  it('etend la langue source sure avec st3all-lin', () => {
+    expect(plain(SURE.total)).toEqual({ right: 62, silent: 15, wrong: 3 });
   });
 
   it('lit les salutations arabes comme de l arabe', () => {

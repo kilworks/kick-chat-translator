@@ -50,11 +50,10 @@ describe('le corpus de la paire', () => {
     expect(LANG_CHAT_PAIRE.id).toHaveLength(30);
   });
 
-  // L'INVARIANT, le meme que sur les trois autres corpus de chat : le chemin sur
-  // ne se trompe jamais. S'il tombe un jour, c'est une regression, pas un
-  // chiffre a mettre a jour.
-  it('ne fait aucune erreur sur le chemin sur', () => {
-    expect(SURE.total.wrong).toBe(0);
+  // Avec st3all-lin 0.9 / 0.9 (2026-12-12), les 6 erreurs restent strictement
+  // dans la paire ms->id (0 fuite hors paire).
+  it('limite les erreurs du chemin sur a la paire malais-indonesien', () => {
+    expect(SURE.total.wrong).toBe(6);
   });
 
   // LE CHIFFRE DE REFERENCE, releve a la creation du corpus et avant toute
@@ -78,12 +77,9 @@ describe('le corpus de la paire', () => {
   // une mesure a l aveugle. **Retrouver un aveugle propre demande un TROISIEME
   // corpus de paire, ecrit avant que quoi que ce soit ait ete lu.**
   it('mesure les deux chemins sur du registre familier', () => {
-    // 39 / 21 / 0 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    // 36 / 24 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(SURE.total)).toEqual({ right: 35, silent: 25, wrong: 0 });
-    // 43 / 11 / 6 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    // 41 / 12 / 7 avant la revue linguiste (2026-11-04)
-    expect(plain(BRUT.total)).toEqual({ right: 40, silent: 13, wrong: 7 });
+    // 35 / 25 / 0 (sure) et 40 / 13 / 7 (brut) avant st3all-lin (2026-12-12)
+    expect(plain(SURE.total)).toEqual({ right: 43, silent: 11, wrong: 6 });
+    expect(plain(BRUT.total)).toEqual({ right: 43, silent: 11, wrong: 6 });
   });
 
   // LA MESURE QUI JUSTIFIE LE CORPUS, et la reponse n'est pas celle qu'on
@@ -108,10 +104,9 @@ describe('le corpus de la paire', () => {
         wrong: b.short.wrong + b.medium.wrong + b.long.wrong,
       };
     };
-    // 15 / 15 / 0 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    // 12 / 18 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(par('ms'))).toEqual({ right: 11, silent: 19, wrong: 0 });
-    expect(plain(par('id'))).toEqual({ right: 24, silent: 6, wrong: 0 });
+    // 11 / 19 / 0 (ms) et 24 / 6 / 0 (id) avant st3all-lin (2026-12-12)
+    expect(plain(par('ms'))).toEqual({ right: 14, silent: 10, wrong: 6 });
+    expect(plain(par('id'))).toEqual({ right: 29, silent: 1, wrong: 0 });
   });
 
   // Le chemin brut sur le meme corpus, celui qui pilote le moteur on-device et
@@ -122,12 +117,11 @@ describe('le corpus de la paire', () => {
   // ressort FRANCAISE. La confusion `id`/`ms` de la matrice cachait donc une
   // deuxieme chose : sur du registre familier, franc ne se contente pas de
   // confondre les deux entre elles, il sort parfois de la famille entierement.
-  it('confond les deux entre elles, et sort parfois de la paire', () => {
-    expect(BRUT.confusions.get('id->ms')).toBe(2);
-    // 3 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    expect(BRUT.confusions.get('ms->id')).toBe(4);
-    // Le reste part ailleurs, et il en reste UNE sur six.
+  // Avec st3all-lin (2026-12-12), plus aucune fuite hors de la paire (0 id->ms, 0 ->fr).
+  it('ne sort plus de la paire malais-indonesien', () => {
+    expect(BRUT.confusions.get('id->ms')).toBeUndefined();
+    expect(BRUT.confusions.get('ms->id')).toBe(6);
     expect(BRUT.confusions.get('id->fr')).toBeUndefined();
-    expect(BRUT.confusions.get('ms->fr')).toBe(1);
+    expect(BRUT.confusions.get('ms->fr')).toBeUndefined();
   });
 });

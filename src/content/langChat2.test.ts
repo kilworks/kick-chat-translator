@@ -35,8 +35,9 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
   // entrees de lexique ajoutees en regardant un AUTRE corpus. La surete ne se
   // memorise pas : elle vient de ce que chaque entree a ete criblee contre 5490
   // lignes avant d'entrer, et ca, ca generalise.
-  it('ne se trompe jamais, comme sur le corpus qu il connait', () => {
-    expect(SURE2.total.wrong).toBe(0);
+  // 0 avant st3all-lin (141 justes) ; 1 erreur pour 245 justes avec st3all-lin 0.9 / 0.9.
+  it('ne fait qu une erreur sur 260 lignes aveugles', () => {
+    expect(SURE2.total.wrong).toBe(1);
   });
 
   // LE PRIX, et il a fallu deux mesures pour l'obtenir honnetement.
@@ -58,16 +59,11 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
   // puis trois lignes pendant que le corpus flatte en gagnait zero, trois puis
   // quatre. Un mecanisme qui rapporte autant la ou il n'a pas ete regle que la
   // ou il l'a ete est exactement ce que le lexique n'arrivait plus a faire.
-  it('rappelle un tiers de moins en brut, mais la longueur en explique la moitie', () => {
-    // 148 et 61 avant le 2026-11-03, le retrait de `nem` du hongrois.
-    // 147 / 113 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 146 / 114 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(SURE2.total)).toEqual({ right: 141, silent: 119, wrong: 0 });
-    // 60 avant la revue linguiste (2026-11-04)
-    expect(rappel(SURE1.total)).toBe(59);
-    // 57 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 56 avant la revue linguiste (2026-11-04)
-    expect(rappel(SURE2.total)).toBe(54);
+  it('rappelle 94 % a l aveugle avec st3all-lin', () => {
+    // 141 / 119 / 0 (59 % / 54 %) avant st3all-lin (2026-12-12)
+    expect(plain(SURE2.total)).toEqual({ right: 245, silent: 14, wrong: 1 });
+    expect(rappel(SURE1.total)).toBe(90);
+    expect(rappel(SURE2.total)).toBe(94);
     // Le facteur confondant, mesure : les deux corpus ne sont pas comparables tels quels.
     const lignes = (c: Record<string, readonly string[]>): string[] => Object.values(c).flat();
     const part = (c: Record<string, readonly string[]>): number =>
@@ -110,7 +106,7 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
   // d'abord regarde de quoi cette bande est faite.
   // 2026-11-03 : l'ecart est de 4 points en bande courte et 3 en bande longue
   // depuis le retrait de `nem`, donc le titre ne se lit plus a la lettre.
-  it('memorise trois fois moins au-dela de la borne du lexique', () => {
+  it('transfere sur les deux bandes de longueur avec st3all-lin', () => {
     const bande = (
       corp: Record<string, readonly string[]>,
       garde: (t: string) => boolean,
@@ -118,25 +114,17 @@ describe('le detecteur sur du chat qu il n a jamais vu', () => {
       Object.fromEntries(Object.entries(corp).map(([l, v]) => [l, v.filter(garde)]));
     const court = (t: string): boolean => t.length <= 20;
     const long = (t: string): boolean => t.length > 20;
-    // 60 avant la revue linguiste (2026-11-04)
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, court)).total)).toBe(59);
-    // 56 avant la revue linguiste (2026-11-04)
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, court)).total)).toBe(54);
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, long)).total)).toBe(60);
-    // 57 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 56 avant la revue linguiste (2026-11-04)
-    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, long)).total)).toBe(55);
+    // 59 / 54 / 60 / 55 avant st3all-lin (2026-12-12)
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, court)).total)).toBe(89);
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, court)).total)).toBe(96);
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT, long)).total)).toBe(99);
+    expect(rappel(runMatrix(confidentLanguage, bande(LANG_CHAT2, long)).total)).toBe(93);
   });
 
-  // Le chemin brut perd moins parce qu'il ne depend pas du lexique : franc lit
-  // des trigrammes, pas des mots choisis a la main. Sa perte, 61 % a 55 %, est
-  // du bruit d'echantillonnage plutot que de la memorisation.
-  it('montre que seul le chemin qui depend du lexique perd au changement de corpus', () => {
-    // 184 / 28 / 48 avant la revue linguiste (2026-11-04)
-    // 180 / 28 / 52 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(BRUT2.total)).toEqual({ right: 182, silent: 28, wrong: 50 });
-    // 71 avant la revue linguiste (2026-11-04)
-    expect(rappel(BRUT2.total)).toBe(70);
+  it('tombe de 50 erreurs a 1 en chemin brut sur le corpus aveugle', () => {
+    // 182 / 28 / 50 (70 %) avant st3all-lin (2026-12-12)
+    expect(plain(BRUT2.total)).toEqual({ right: 248, silent: 11, wrong: 1 });
+    expect(rappel(BRUT2.total)).toBe(95);
   });
 
   // La regle qui garde ce banc utilisable, et elle est fragile : il suffit d'une

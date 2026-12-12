@@ -55,9 +55,9 @@ describe('le corpus 5, aveugle', () => {
   it('mesure le chemin sur en totaux', () => {
     // 185 / 239 / 1 avant la revue linguiste (2026-11-04)
     // 178 / 246 / 1 avant `niy(?!or|e)` (2026-11-05), une ligne turque rendue au turc
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5).total)).toEqual({ right: 179, silent: 245, wrong: 1 });
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5_ROMAN).total)).toEqual({ right: 0, silent: 50, wrong: 0 });
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5_LAUGH).total)).toEqual({ right: 14, silent: 11, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5).total)).toEqual({ right: 361, silent: 56, wrong: 8 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5_ROMAN).total)).toEqual({ right: 1, silent: 48, wrong: 1 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT5_LAUGH).total)).toEqual({ right: 18, silent: 7, wrong: 0 });
   });
 
   it('mesure le chemin brut en totaux', () => {
@@ -65,10 +65,10 @@ describe('le corpus 5, aveugle', () => {
     // 269 / 78 / 78 avant la revue linguiste (2026-11-04)
     // 263 / 81 / 81 avant les penchants du chemin brut (2026-11-04)
     // 266 / 78 / 81 avant `niy(?!or|e)` (2026-11-05), une ligne turque rendue au turc
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT5).total)).toEqual({ right: 267, silent: 77, wrong: 81 });
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT5_ROMAN).total)).toEqual({ right: 4, silent: 33, wrong: 13 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT5).total)).toEqual({ right: 369, silent: 48, wrong: 8 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT5_ROMAN).total)).toEqual({ right: 5, silent: 44, wrong: 1 });
     // 15 / 2 / 8 avant le rire sans vote du chemin sur
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT5_LAUGH).total)).toEqual({ right: 16, silent: 1, wrong: 8 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT5_LAUGH).total)).toEqual({ right: 18, silent: 0, wrong: 7 });
   });
 
   it('n est lu par aucun autre fichier', () => {

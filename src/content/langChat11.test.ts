@@ -35,21 +35,21 @@ describe('le corpus 11, aveugle', () => {
   it('mesure le chemin sur en totaux', () => {
     // avant toute passe : 173 / 250 / 2
     // 174 / 250 / 1 avant la revue linguiste (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11).total)).toEqual({ right: 170, silent: 255, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11).total)).toEqual({ right: 389, silent: 35, wrong: 1 });
     // avant toute passe : 0 / 48 / 2
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11_ROMAN).total)).toEqual({ right: 0, silent: 50, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11_ROMAN).total)).toEqual({ right: 3, silent: 46, wrong: 1 });
     // avant toute passe : 11 / 10 / 4
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11_LAUGH).total)).toEqual({ right: 11, silent: 14, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT11_LAUGH).total)).toEqual({ right: 19, silent: 6, wrong: 0 });
   });
 
   it('mesure le chemin brut en totaux', () => {
     // avant toute passe : 284 / 78 / 63
     // 283 / 80 / 62 avant la revue linguiste (2026-11-04)
     // 279 / 83 / 63 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT11).total)).toEqual({ right: 283, silent: 81, wrong: 61 });
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT11_ROMAN).total)).toEqual({ right: 1, silent: 30, wrong: 19 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT11).total)).toEqual({ right: 393, silent: 31, wrong: 1 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT11_ROMAN).total)).toEqual({ right: 4, silent: 45, wrong: 1 });
     // avant toute passe : 15 / 5 / 5
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT11_LAUGH).total)).toEqual({ right: 17, silent: 6, wrong: 2 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT11_LAUGH).total)).toEqual({ right: 19, silent: 5, wrong: 1 });
   });
 
   it('n est lu par aucun autre fichier', () => {

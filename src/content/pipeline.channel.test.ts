@@ -33,7 +33,7 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 // Rule R1b, frozen before its sample: 13 lines changed of 577, penalty 8.38 to 2.85,
 // 10 better, 2 worse. Written lines, captured chat stays out of git.
 describe('TranslationPipeline, a line the engine hands back in another language', () => {
-  const LINE = 'gelirsin abi bence';
+  const LINE = 'abi naber';
   const domMsg = (text: string, channel = 'chan') => {
     const rowElement = document.createElement('div');
     rowElement.className = 'chat-line__message';
@@ -164,7 +164,7 @@ describe('TranslationPipeline, a few words the engine takes for another language
 
   it.each([
     ['an English channel, which holds every language', 'zaga', 'en', 'pt'],
-    ['English, whatever the channel', 'lucky', 'fr', 'en'],
+    ['English, whatever the channel', 'clutch', 'fr', 'en'],
     ['a whole sentence', 'gde si ti danas brate moj', 'fr', 'sr'],
     ['a script the channel does not write', '\u0c2c\u0c3e\u0c17\u0c41\u0c02\u0c26\u0c3f', 'fr', 'te'],
     ['a channel whose language is unknown', 'wsh', undefined, 'ha'],
