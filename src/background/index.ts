@@ -16,6 +16,7 @@ import { ecrireAutourDesEmotes } from './lexicalWrite';
 import { CHAT_MESSAGES } from '~/content/i18n';
 import { lockStorage } from './lockStorage';
 import { getHint, getLastLang, setHint, setLastLang } from './pageStore';
+import { classifyLine } from './lid';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
 import type { ProviderId, TranslationOutcome, TranslationRequest } from '~/shared/types';
 
@@ -292,6 +293,7 @@ const PAGE_MESSAGES = new Set<RuntimeMessage['type']>([
   'lastlang.set',
   'hint.get',
   'hint.set',
+  'lid.detect',
   'ping',
 ]);
 const PAGE_SETTINGS = new Set<string>([
@@ -321,6 +323,7 @@ const SETTINGS_ONLY = new Set<RuntimeMessage['type']>([
   'lastlang.set',
   'hint.get',
   'hint.set',
+  'lid.detect',
   'ping',
 ]);
 
@@ -425,6 +428,9 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       return { type: 'value', payload: await getHint() };
     case 'hint.set':
       return (await setHint(msg.value)) ? { type: 'ack' } : NOT_ALLOWED;
+    case 'lid.detect':
+      if (typeof msg.text !== 'string' || msg.text.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
+      return { type: 'lid.result', payload: await classifyLine(msg.text) };
     case 'ping':
       return { type: 'ack' };
     default:

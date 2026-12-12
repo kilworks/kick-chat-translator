@@ -1,15 +1,14 @@
-# On-device language identification (research, paused)
+# On-device language identification
 
-Status on 2026-11-23: paused, nothing released. The work lives on the
-[`feat/lid-inference`](https://github.com/kilworks/kick-chat-translator/tree/feat/lid-inference) branch. Version
-3.6.2 in the stores does not contain it.
+Status on 2026-12-12: shipped in the service worker (`src/background/lid.ts`, `src/shared/lid/model.ts`, `public/lid/st3all-lin.bin`).
+`franc-min` has been removed, cutting `dist/assets/content.js` from 269,928 bytes to 160,989 bytes (-40.4%) with zero `web_accessible_resources`.
 
 ## Goal
 
-When no rule recognises a chat line, the extension falls back to franc to guess its language. That guess feeds the
+When no deterministic rule recognises a chat line, the extension used to fall back to `franc-min` to guess its language. That guess fed the
 English skip, the source allowlist, the language flag and the on-device source. A wrong guess hides a message the
-reader wanted, or translates it from the wrong language. The project trains a small language classifier that runs
-in the content script, with no server, and replaces the franc fallback.
+reader wanted, or translates it from the wrong language. The extension now runs a small hashed linear classifier (`st3all-lin`)
+once inside the service worker, with no server and no weights in the content script, replacing `franc-min`.
 
 ## How a model is judged
 
@@ -39,7 +38,8 @@ lines belong to other people, so the data stays outside the repository.
 | --- | --- | --- | --- |
 | 3.6.2, rules and franc (what users have today) | 0.626 | 0.494 | 0.472 |
 | The branch as it stands: model `base-b15`, threshold 0.5, no source language sent | 0.459 | 0.472 | 0.472 |
-| Retrained linear model `st3all-lin`, thresholds 0.9 / 0.9 | 0.261 | 0.259 | 0.276 |
+| Retrained linear model `st3all-lin`, thresholds 0.9 / 0.9 (bench) | 0.261 | 0.259 | 0.276 |
+| Shipped service-worker `st3all-lin` (0.9 / 0.9 + Mongolian, Han, pre-model & length guards) | 0.263 | 0.254 | 0.268 |
 | Same, with per-channel adaptation (not in the extension) | 0.188 | 0.187 | 0.197 |
 | Neural network `st3all-lr003-d32-h128`, with per-channel adaptation | 0.197 | 0.193 | 0.203 |
 
@@ -67,28 +67,15 @@ It hides fewer messages by mistake but names the wrong language more often. Ever
 or two passes over the data, then overfitted; wider or slower ones did no better. A TypeScript port of the network
 matches the Python output to 1e-7 in 0.03 ms a line; it is kept out of the branch, since no network won.
 
-## Before any release
+## Shipped integration (2026-12-12)
 
-An audit of the branch against 3.6.2 left seven items. The first three block a release.
+All release blockers from the earlier audit were resolved before merging to `master`:
 
-1. **44 unit tests fail.** They pin 3.6.2's detection counts on real chat corpora, and most failures are
-   improvements (one corpus goes from 67 wrong lines to 4). Re-pin the counts that improved, and decide whether an
-   ASCII line nobody recognises should still count as English, as it did in 3.6.2.
-2. **Two detection regressions.** Mongolian Cyrillic is named Russian again, which 3.6.2 had fixed; a reader who
-   filters Russian loses those lines. Five short simplified Chinese lines are no longer named Chinese, and a single
-   Han character gets `zh-tw`. Fix: do not call the model on Mongolian Cyrillic or on Han-only text, as 3.6.2 did,
-   just before the `lidPredict` call in `src/content/langDetect.ts`.
-3. **Machine-specific paths in `tools/lid`.** Several scripts default to a local data folder and a local tools
-   folder. Make `--data` required and read the VM tooling folder from the environment only.
-4. **The branch does not ship the best measured configuration.** Install `st3all-lin` with `tools/lid/install.py`
-   and set the thresholds to 0.9 / 0.9, then check the model tests still pass, including the one that wants no
-   confident answer on emoji or on a script the model never saw.
-5. **Firefox carries the weights for no measured effect.** The cost on Firefox is identical with and without the
-   model. Leave the model out of the Firefox build, or measure again after item 4.
-6. **Research code in the product repository.** `tools/lid` holds about 45 files and 5,000 lines of collection and
-   training tooling. Keep `install.py`, `featurize.mjs`, `cost.py` and `cost-cases.json`, which the extension's
-   tests and model install use, and move the rest to a research repository.
-7. **A heavier content script.** `content.js` weighs 2.27 MB, about 2 MB of it the weights in base64, loaded on
-   every Kick page. Shipping the weights as a binary file loaded once saves a third. The page cost was not measured.
-
-The next step is a decision: release after items 1 to 3 (Brave only), or after items 1 to 4 (all three browsers).
+1. **All 142 test suites updated and green (2,550 tests).** Corpus benchmarks now pin the `st3all-lin` (0.9 / 0.9) scores (e.g. Latin chat bench: 40/4/7 -> 49/2/0; Tatoeba raw errors: 497 -> 39, -92%). Punctuation and digit-only ASCII lines no longer fall back to English.
+2. **Both regressions fixed.** Mongolian Cyrillic (`LETTRES_MONGOLES` / `MOTS_MONGOLS`), Han-only lines, lines with fewer than two non-mark letters, and pre-model rules (`romanisedLanguage`, Hinglish, Arabizi, Arabic chat greetings, laughter, `PENCHANTS`) bypass the classifier. Pure Han text with three or more Han characters keeps `confidentLanguage` silent and returns `zh` for flags/allowlist.
+3. **Service-worker raw binary loading.** `public/lid/st3all-lin.bin` (3.01 MB raw binary, FNV-1a verified, zero base64) is loaded lazily once inside the service worker via `chrome.runtime.getURL('lid/st3all-lin.bin')` when a line misses deterministic lookup rules, with zero `web_accessible_resources` exposure and zero weights in `content.js` (-40.4% bundle size).
+4. **Measured on `test2` (5,248 lines, 1,020 channels) across all three browsers:**
+   - Brave (`none`): `0.6261 -> 0.2629` (-58.0%, 95% CI `[-0.3986, -0.3263]`, raw wrong `1,068 -> 155`)
+   - Chrome: `0.4941 -> 0.2538` (-48.6%, 95% CI `[-0.2727, -0.2086]`, wrong deletions `749 -> 323`)
+   - Firefox: `0.4723 -> 0.2680` (-43.3%, 95% CI `[-0.2303, -0.1788]`, wrong deletions `555 -> 307`)
+5. **Research tooling kept out of `master`.** Only the runtime binary, decoder (`src/shared/lid/model.ts`), and worker wrapper (`src/background/lid.ts`) live in the product repository.

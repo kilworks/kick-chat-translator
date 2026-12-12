@@ -35,23 +35,23 @@ describe('le corpus 10, aveugle', () => {
     // avant toute passe : 142 / 279 / 4
     // 146 / 278 / 1 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
     // 146 / 279 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10).total)).toEqual({ right: 142, silent: 283, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10).total)).toEqual({ right: 367, silent: 57, wrong: 1 });
     // avant toute passe : 0 / 48 / 2
     // 0 / 49 / 1 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10_ROMAN).total)).toEqual({ right: 0, silent: 50, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10_ROMAN).total)).toEqual({ right: 2, silent: 48, wrong: 0 });
     // avant le rire : 6 / 14 / 5
     // 6 / 16 / 3 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10_LAUGH).total)).toEqual({ right: 6, silent: 19, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT10_LAUGH).total)).toEqual({ right: 17, silent: 8, wrong: 0 });
   });
 
   it('mesure le chemin brut en totaux', () => {
     // 258 / 84 / 83 avant la revue linguiste (2026-11-04)
     // 256 / 84 / 85 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT10).total)).toEqual({ right: 257, silent: 84, wrong: 84 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT10).total)).toEqual({ right: 369, silent: 55, wrong: 1 });
     // 4 / 29 / 17 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT10_ROMAN).total)).toEqual({ right: 4, silent: 30, wrong: 16 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT10_ROMAN).total)).toEqual({ right: 6, silent: 43, wrong: 1 });
     // 15 / 2 / 8 avant dah malais retire, rire coreen en syllabes, karne/baad (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT10_LAUGH).total)).toEqual({ right: 16, silent: 2, wrong: 7 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT10_LAUGH).total)).toEqual({ right: 17, silent: 6, wrong: 2 });
   });
 
   it('n est lu par aucun autre fichier', () => {

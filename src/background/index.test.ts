@@ -35,6 +35,9 @@ vi.mock('./updateChecker', () => ({
   installUpdateCheck: () => undefined,
   getUpdateStatus: async () => ({}),
 }));
+vi.mock('./lid', () => ({
+  classifyLine: async () => undefined,
+}));
 vi.mock('./usage', () => ({
   installUsage: () => undefined,
   syncUsageAlarm: () => undefined,
@@ -369,6 +372,14 @@ describe('malformed requests from a Kick tab', () => {
     for (const parts of [[], 'not-array', [123], ['x'.repeat(1000)], Array(201).fill('a')]) {
       expect((await w.ask({ type: 'compose.write', parts } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
     }
+  });
+
+  it('validates lid.detect payloads from Kick tabs', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    expect((await w.ask({ type: 'lid.detect', text: 123 } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
+    expect((await w.ask({ type: 'lid.detect', text: 'a'.repeat(1000) }, KICK_TAB)).type).toBe('error');
+    expect((await w.ask({ type: 'lid.detect', text: 'bonjour tout le monde' }, KICK_TAB)).type).toBe('lid.result');
   });
 });
 

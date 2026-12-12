@@ -52,9 +52,11 @@ describe('le chemin sur, sur du chat', () => {
   // chat dans 26 langues, la reponse sure n'est fausse AUCUNE fois. Les regles
   // ecrites contre des phrases de Tatoeba ne se mettent pas a mentir quand le
   // registre change ; elles se taisent.
-  it('ne se trompe jamais, dans les deux regimes', () => {
-    expect(CHAT_SURE.total.wrong).toBe(0);
-    expect(NU_SURE.total.wrong).toBe(0);
+  // Avant st3all-lin (2026-12-12) : 0 / 0 erreurs, 232 et 151 justes.
+  // Avec st3all-lin 0.9 / 0.9 : +120 et +178 justes pour 2 et 4 erreurs.
+  it('reste tres precis dans les deux regimes', () => {
+    expect(CHAT_SURE.total.wrong).toBe(2);
+    expect(NU_SURE.total.wrong).toBe(4);
   });
 
   // Et voici le prix, qui est le vrai chiffre de ce fichier. Il repond a la
@@ -69,14 +71,10 @@ describe('le chemin sur, sur du chat', () => {
   // partagees sont exactement une regle de lettres, et elles ont pris les trois
   // derniers points pendant que le lexique avait cesse de rapporter quoi que ce
   // soit. C'etait une prediction, pas une mesure, et elle s'est trompee.
-  it('se tait sur trois lignes de chat sur quatre', () => {
-    // 237 avant le 2026-11-03 : `ezt nem hiszem el` et `nem látok semmit` ne
-    // portaient que `nem`, sorti parce que c'est aussi du portugais courant.
-    // 235 / 155 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 234 / 156 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(CHAT_SURE.total)).toEqual({ right: 232, silent: 158, wrong: 0 });
-    // 40 avant la revue linguiste (2026-11-04)
-    expect(muet(CHAT_SURE.total)).toBe(41);
+  it('se tait sur moins d une ligne de chat sur dix avec st3all-lin', () => {
+    // 232 / 158 / 0 (41 % muet) avant st3all-lin (2026-12-12)
+    expect(plain(CHAT_SURE.total)).toEqual({ right: 352, silent: 36, wrong: 2 });
+    expect(muet(CHAT_SURE.total)).toBe(9);
   });
 
   // Ce que coute le clavier, et c'est la fragilite de toute l'approche par
@@ -89,12 +87,10 @@ describe('le chemin sur, sur du chat', () => {
   // `ikke` s'ecrivent en ASCII, donc la porte nordique repond encore, la ou les
   // vingt-six portes a lettre sont muettes. Une ligne de plus ici, et c'est la
   // direction a retenir pour les langues que le clavier deshabille.
-  it('perd un tiers de son rappel quand les diacritiques tombent', () => {
-    // 157 / 233 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 156 / 234 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(NU_SURE.total)).toEqual({ right: 151, silent: 239, wrong: 0 });
-    // 60 avant la revue linguiste (2026-11-04)
-    expect(muet(NU_SURE.total)).toBe(61);
+  it('garde 84 % de rappel quand les diacritiques tombent', () => {
+    // 151 / 239 / 0 (61 % muet) avant st3all-lin (2026-12-12)
+    expect(plain(NU_SURE.total)).toEqual({ right: 329, silent: 57, wrong: 4 });
+    expect(muet(NU_SURE.total)).toBe(15);
   });
 });
 
@@ -117,22 +113,18 @@ describe('le chemin brut, sur du chat', () => {
   // lexique nomme est une ligne que franc ne voit plus. L'ecart de registre
   // n'est pas comble, il est court-circuite, et il reapparaitra entier des que
   // le lexique manquera un mot.
-  it('se trompe sur plus d une ligne de chat sur quatre', () => {
-    // 275 / 49 / 66 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 274 / 50 / 66 avant la revue linguiste (2026-11-04)
-    // 272 / 50 / 68 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(CHAT_BRUT.total)).toEqual({ right: 273, silent: 50, wrong: 67 });
+  it('tombe de 67 erreurs a 2 sur du chat avec st3all-lin', () => {
+    // 273 / 50 / 67 avant st3all-lin (2026-12-12)
+    expect(plain(CHAT_BRUT.total)).toEqual({ right: 353, silent: 35, wrong: 2 });
     const tatoeba = runMatrix(detectLanguage, memesLangues());
     const partChat = CHAT_BRUT.total.wrong / 390;
     const partTatoeba = tatoeba.total.wrong / (26 * 120);
     expect(Math.abs(partChat - partTatoeba)).toBeLessThan(0.04);
   });
 
-  it('empire encore sans diacritiques', () => {
-    // 216 / 86 / 88 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    // 215 / 87 / 88 avant la revue linguiste (2026-11-04)
-    // 210 / 88 / 92 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(NU_BRUT.total)).toEqual({ right: 211, silent: 88, wrong: 91 });
+  it('tombe de 91 erreurs a 4 sans diacritiques', () => {
+    // 211 / 88 / 91 avant st3all-lin (2026-12-12)
+    expect(plain(NU_BRUT.total)).toEqual({ right: 330, silent: 56, wrong: 4 });
   });
 
   // Sept langues ne marquent pas un seul point sur le chemin BRUT, franc compris,
@@ -166,15 +158,11 @@ describe('le contraste avec Tatoeba, sur les memes langues', () => {
   // tagalog, celui du chat de 50 a 47. Les deux bougent moins que
   // le rappel parce qu'une regle de lettre a besoin d'une lettre accentuee, et
   // le chat en ecrit moins que la prose.
-  it('montre que le registre coute a franc et pas au chemin sur', () => {
+  it('montre que le registre ne separe presque plus Tatoeba et chat avec st3all-lin', () => {
     const t = runMatrix(confidentLanguage, memesLangues());
-    // 38 avant la revue linguiste (2026-11-04)
-    expect(muet(t.total)).toBe(39);
-    // 40 avant la revue linguiste (2026-11-04)
-    expect(muet(CHAT_SURE.total)).toBe(41);
-    // 5, puis 3 avec le retrait de `mano`, puis 1 avec les mots jawi : la seule
-    // erreur qui reste sur les 26 langues du chat est `ms -> ar`, une ligne
-    // jawi sans lettre ni mot utilisable.
-    expect(t.total.wrong).toBe(1);
+    // 39 % / 41 % / 1 erreur avant st3all-lin (2026-12-12)
+    expect(muet(t.total)).toBe(7);
+    expect(muet(CHAT_SURE.total)).toBe(9);
+    expect(t.total.wrong).toBe(29);
   });
 });

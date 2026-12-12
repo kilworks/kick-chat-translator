@@ -26,55 +26,55 @@ type Ligne = [texte: string, vraie: string, rendu: string | undefined, source: s
 const BANC: Ligne[] = [
   ['que hace este tipo', 'es', 'es', 'es'],
   ['no puede ser jaja', 'es', 'es', 'es'],
-  ['esta jugando muy mal hoy', 'es', undefined, undefined],
-  ['alguien sabe que paso', 'es', 'fr', undefined],
-  ['me encanta este stream', 'es', 'es', undefined],
-  ['se ha suscrito por 3 meses', 'es', 'es', undefined],
+  ['esta jugando muy mal hoy', 'es', 'es', 'es'],
+  ['alguien sabe que paso', 'es', 'es', 'es'],
+  ['me encanta este stream', 'es', 'es', 'es'],
+  ['se ha suscrito por 3 meses', 'es', undefined, undefined],
   ['dale que se puede', 'es', 'es', 'es'],
-  ['estan todos dormidos o que', 'es', 'pt', undefined],
-  ['esse cara e muito bom', 'pt', 'pt', undefined],
+  ['estan todos dormidos o que', 'es', undefined, undefined],
+  ['esse cara e muito bom', 'pt', 'pt', 'pt'],
   ['nao acredito nisso', 'pt', 'pt', 'pt'],
-  ['ta jogando demais hoje', 'pt', undefined, undefined],
-  ['alguem sabe o que aconteceu', 'pt', 'pt', undefined],
+  ['ta jogando demais hoje', 'pt', 'pt', 'pt'],
+  ['alguem sabe o que aconteceu', 'pt', 'pt', 'pt'],
   ['que isso mano kkkk', 'pt', 'pt', 'pt'],
   ['vamos ganhar essa', 'pt', 'pt', 'pt'],
   ['il joue vraiment mal la', 'fr', 'fr', 'fr'],
   ['quelqu un a vu ce qui s est passe', 'fr', 'fr', 'fr'],
   ['trop fort le mec', 'fr', 'fr', 'fr'],
-  ['je comprends rien du tout', 'fr', 'fr', undefined],
-  ['ca part en cacahuete', 'fr', 'es', undefined],
-  ['non ci posso credere', 'it', 'it', undefined],
+  ['je comprends rien du tout', 'fr', 'fr', 'fr'],
+  ['ca part en cacahuete', 'fr', 'fr', 'fr'],
+  ['non ci posso credere', 'it', 'it', 'it'],
   ['sta giocando malissimo', 'it', 'it', 'it'],
-  ['qualcuno ha visto cosa e successo', 'it', 'it', undefined],
+  ['qualcuno ha visto cosa e successo', 'it', 'it', 'it'],
   ['che bella partita', 'it', 'it', 'it'],
-  ['der spielt richtig schlecht', 'de', 'de', undefined],
+  ['der spielt richtig schlecht', 'de', 'de', 'de'],
   ['was ist denn hier los', 'de', 'de', 'de'],
   ['hat jemand gesehen was passiert ist', 'de', 'de', 'de'],
-  ['das war echt stark', 'de', 'de', undefined],
-  ['bu adam cok iyi oynuyor', 'tr', undefined, undefined],
+  ['das war echt stark', 'de', 'de', 'de'],
+  ['bu adam cok iyi oynuyor', 'tr', 'tr', 'tr'],
   ['ne oluyor burada', 'tr', 'tr', 'tr'],
-  ['inanamiyorum ya', 'tr', 'id', undefined],
-  ['goren var mi ne oldu', 'tr', 'tr', undefined],
+  ['inanamiyorum ya', 'tr', 'tr', 'tr'],
+  ['goren var mi ne oldu', 'tr', 'tr', 'tr'],
   ['hij speelt echt slecht', 'nl', 'nl', 'nl'],
   ['wat gebeurt er nu', 'nl', 'nl', 'nl'],
   ['dat was echt goed man', 'nl', 'nl', 'nl'],
-  ['on gra naprawde slabo', 'pl', undefined, undefined],
-  ['co tu sie dzieje', 'pl', 'pl', undefined],
-  ['nie moge w to uwierzyc', 'pl', 'pl', undefined],
+  ['on gra naprawde slabo', 'pl', 'pl', 'pl'],
+  ['co tu sie dzieje', 'pl', 'pl', 'pl'],
+  ['nie moge w to uwierzyc', 'pl', 'pl', 'pl'],
   ['dia main jelek banget', 'id', 'id', 'id'],
   ['ada apa sih ini', 'id', 'id', 'id'],
   ['gila sih ini keren', 'id', 'id', 'id'],
   ['joaca foarte prost azi', 'ro', 'ro', 'ro'],
-  ['ce se intampla aici', 'ro', 'ro', undefined],
-  ['han spelar riktigt daligt', 'sv', 'sv', undefined],
-  ['vad hander har nu', 'sv', 'sv', undefined],
-  ['hraje fakt spatne dneska', 'cs', 'cs', undefined],
-  ['co se to tu deje', 'cs', 'pt', undefined],
-  ['no choi qua te hom nay', 'vi', 'pt', undefined],
+  ['ce se intampla aici', 'ro', 'ro', 'ro'],
+  ['han spelar riktigt daligt', 'sv', 'sv', 'sv'],
+  ['vad hander har nu', 'sv', 'sv', 'sv'],
+  ['hraje fakt spatne dneska', 'cs', 'cs', 'cs'],
+  ['co se to tu deje', 'cs', 'cs', 'cs'],
+  ['no choi qua te hom nay', 'vi', 'vi', 'vi'],
   ['he is playing so bad today', 'en', 'en', 'en'],
-  ['anyone know what happened', 'en', 'en', undefined],
-  ['that was actually insane', 'en', 'en', undefined],
-  ['chat is going crazy rn', 'en', 'tl', undefined],
+  ['anyone know what happened', 'en', 'en', 'en'],
+  ['that was actually insane', 'en', 'en', 'en'],
+  ['chat is going crazy rn', 'en', 'en', 'en'],
 ];
 
 describe('le banc latin, ligne par ligne', () => {
@@ -144,7 +144,9 @@ describe('les totaux du banc latin', () => {
   // nomme sur les deux chemins. C est la TROISIEME fausse que ce banc perd
   // depuis qu il existe, et les trois l ont ete par le meme mecanisme, un mot
   // outil rendu au plein air.
-  it('sont 40 justes, 4 silences et 7 fausses avec assurance sur 51', () => {
+  // Douzieme passe (2026-12-12, st3all-lin 0.9 / 0.9 dans le Service Worker, franc retire) :
+  // 40 / 4 / 7 deviennent 49 justes, 2 silences, 0 fausse, et 49 sur 51 en source sure.
+  it('sont 49 justes, 2 silences et 0 fausse sur 51', () => {
     let justes = 0;
     let silences = 0;
     let faux = 0;
@@ -154,9 +156,9 @@ describe('les totaux du banc latin', () => {
       else faux++;
     }
     expect({ justes, silences, faux, total: BANC.length }).toEqual({
-      justes: 40,
-      silences: 4,
-      faux: 7,
+      justes: 49,
+      silences: 2,
+      faux: 0,
       total: 51,
     });
   });

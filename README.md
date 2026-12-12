@@ -330,21 +330,22 @@ drift verdict (`--temoin-seul` runs the page without the extension, `--recyclage
 measure on kick.com, read only, timing each message from its WebSocket frame to its row (`--moteur-reel` uses the
 real engine, 15 minutes at most).
 
-A line no table recognises is checked against the browser's own detector, `i18n.detectLanguage`: what it reliably
-names wins, a guess of ours stands only if its first choice agrees, otherwise the line has no known language. That
-answer feeds the English skip, the source allowlist and the language flag, never the source sent to the engine.
+A line no deterministic rule recognises is classified locally in the service worker by a small hashed linear model
+(`st3all-lin`, loaded lazily once from `lid/st3all-lin.bin`, 0.9 confidence threshold) before falling back to the
+browser's `i18n.detectLanguage` when uncertain. That replaces `franc-min`, cuts `content.js` by 40 %, and lowers
+detection error cost by 43 to 58 % across Brave, Chrome and Firefox on 5,248 annotated chat lines.
 
 </details>
 
 <details>
-<summary><b>Research: on-device language identification</b> (paused)</summary>
+<summary><b>On-device language identification</b></summary>
 <br>
 
-A trained language classifier meant to replace the franc fallback is on the `feat/lid-inference` branch, in no
-release. Measured on 5,248 fresh chat lines, the branch as it stands lowers the detection cost by 27 % on Brave and
-barely moves Chrome and Firefox; a retrained model already on hand would lower it by 42 to 58 % on all three. A
-small neural network was tried and did not beat the linear model. Method, results and the seven items left before a
-release: [docs/language-identification.md](docs/language-identification.md).
+The service worker loads `public/lid/st3all-lin.bin` (a 3 MB raw binary linear classifier trained on Kick and Twitch
+chat) once on demand, with zero weights in the content script and no `web_accessible_resources`. Measured on 5,248
+fresh annotated chat lines across 1,020 channels, it lowers detection cost from 0.626 to 0.263 on Brave (-58 %),
+0.494 to 0.254 on Chrome (-49 %) and 0.472 to 0.268 on Firefox (-43 %). Method and full measurements:
+[docs/language-identification.md](docs/language-identification.md).
 
 </details>
 
