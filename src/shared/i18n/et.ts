@@ -263,4 +263,9 @@ export const et: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantoni keel: valdavalt kantoni vestlust tuntakse ära oma ridade järgi, nii et selle read tõlgitakse, mitte ei jäeta vahele kui juba sinu keeles olevaid.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Keele tuvastamine: väikest võrku ja tavalist lineaarset mudelit võrreldi päris vestlusridadel ning võrgul ei läinud paremini.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Lugeja päringud: iga päring säilitatakse juhtumitoimikuna, kus on kirjas, mida mõõdeti, mis muutus ja mida ei tõestatud.",
+  "Needs a server URL": "Vajab serveri URL-i",
+  "Contact email (optional)": "Kontakte-posti aadress (valikuline)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Tõstab MyMemory tasuta limiiti 5000 sõnalt 50 000 sõnale päevas. Jääb sellesse seadmesse.",
+  "Enter a valid email address, like name@example.com.": "Sisestage kehtiv e-posti aadress, nt nimi@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
 };

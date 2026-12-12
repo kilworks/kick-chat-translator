@@ -263,4 +263,9 @@ export const ta: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "கான்டோனீஸ்: பெரும்பாலும் கான்டோனீஸ் அரட்டை அதன் சொந்த வரிகளிலிருந்தே அங்கீகரிக்கப்படுகிறது, எனவே அதன் வரிகள் ஏற்கனவே உங்கள் மொழியில் உள்ளவை என்று தவிர்க்கப்படாமல் மொழிபெயர்க்கப்படுகின்றன.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "மொழி கண்டறிதல்: ஒரு சிறிய நெட்வொர்க் மற்றும் ஒரு எளிய நேரியல் மாதிரி ஆகியவை உண்மையான அரட்டை வரிகளில் ஒப்பிடப்பட்டன, மேலும் நெட்வொர்க் சிறப்பாக செயல்படவில்லை.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "வாசகர் கோரிக்கைகள்: ஒவ்வொரு கோரிக்கையும் அளவிடப்பட்டவை, மாற்றப்பட்டவை மற்றும் நிரூபிக்கப்படாதவை ஆகியவற்றைக் கொண்ட ஒரு வழக்கு கோப்பாக வைக்கப்படும்.",
+  "Needs a server URL": "சர்வர் URL தேவை",
+  "Contact email (optional)": "தொடர்பு மின்னஞ்சல் (விரும்பினால்)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory இன் இலவச வரம்பை 5,000 முதல் 50,000 வார்த்தைகள்/நாள் வரை உயர்த்துகிறது. இந்த சாதனத்தில் இருக்கும்.",
+  "Enter a valid email address, like name@example.com.": "name@example.com போன்ற சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "பொது சேவையகம் எதுவும் கட்டமைக்கப்படவில்லை. அதைப் பயன்படுத்த உங்கள் சொந்த https:// Lingva சேவையகத்தை உள்ளிடவும்.",
 };

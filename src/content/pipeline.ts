@@ -14,7 +14,6 @@ import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { CHAT_PANEL_SELECTOR, extractMessageText, findAllRows, isDeletedRow, isReplayRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
-import { isContextCritical } from '~/shared/langTiers';
 import { isBareCommand } from './botCommand';
 import { chatLength, hasBlockedKeyword, hasNonEnglishLetter, isDoubtfulVerdict, isNoise, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trimForEngine, trustedVerdict } from './filters';
 import { StreamPrior } from './streamPrior';
@@ -99,15 +98,8 @@ export const LANG_BLOCKED_MIN = 3;
 // The bar's text says "10" (injector.ts, barLangFilterTip): change both together.
 export const LANG_BLOCKED_WINDOW = 10;
 
-const CONTEXT_LINES = 2;
-// Pro-drop, no-person-marking sources (ja/ko/zh/vi/th/ar) drop the subject; feeding
-// more prior dialogue lets DeepL's `context` infer the right person ("he", not "I").
-const CONTEXT_LINES_HARD = 6;
-const MAX_CONTEXT_KEEP = CONTEXT_LINES_HARD + 1;
-
 export class TranslationPipeline {
   private settings: Settings;
-  private recent = new Map<string, string[]>();
   /** Per-user dedup: skip identical messages spammed by the same user. */
   private userDedup = new Map<string, WeakRef<Element>>();
   private throttleTimer: ReturnType<typeof setTimeout> | undefined;
@@ -366,22 +358,6 @@ export class TranslationPipeline {
     return { real, detected, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
-  /** Rolling per-channel context (previous lines) for DeepL disambiguation.
-   *  Formatted as "username: message" so DeepL understands it's a dialogue. */
-  private contextFor(channel: string, current: string, username: string | undefined, lines: number): string {
-    const buf = this.recent.get(channel) ?? [];
-    const ctx = buf.slice(-lines).join('\n');
-    buf.push(username ? `${username}: ${current}` : current);
-    if (buf.length > MAX_CONTEXT_KEEP) buf.shift();
-    this.recent.set(channel, buf);
-    // Bound the map so visiting many channels in one session can't leak.
-    if (this.recent.size > 20) {
-      const oldest = this.recent.keys().next().value;
-      if (oldest !== undefined && oldest !== channel) this.recent.delete(oldest);
-    }
-    return ctx;
-  }
-
   async onDomMessage(msg: IncomingDomMessage): Promise<void> {
     // Set both ways: the virtual scroller recycles rows, so a row hidden for a
     // blocked line must come back when it carries the next one.
@@ -493,10 +469,6 @@ export class TranslationPipeline {
 
   /** Shared cloud translate + apply, used by both normal flow and hover-to-translate. */
   private async translateAndApply(msg: IncomingDomMessage, real: string, sourceLang?: string, hint?: string): Promise<void> {
-    // Subject-dropping languages need more prior dialogue so the engine infers the
-    // right person; everything else gets the cheap 2-line window.
-    const lines = isContextCritical(sourceLang) ? CONTEXT_LINES_HARD : CONTEXT_LINES;
-    const context = this.contextFor(msg.channel, real, msg.username, lines);
     // Put on at once, "…" flashed on every line over the channel budget, whose
     // refusal comes back in milliseconds: two layouts a line for nothing.
     // Not on a row that no longer holds this message (deleted, redrawn): no answer would take it off.
@@ -511,9 +483,8 @@ export class TranslationPipeline {
     // Only tell the engine the source language when we looked it up rather than
     // guessed it. A guessed `sl` makes the engine translate from the wrong
     // language, and the result is either dropped for matching the original or
-    // shown while saying something else. `sourceLang` still sizes the context
-    // window above, where being wrong costs nothing.
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, context, false, hint);
+    // shown while saying something else.
+    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, false, hint);
     clearTimeout(loading);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     if (!outcome) {
@@ -589,7 +560,7 @@ export class TranslationPipeline {
    * and `normalized` so a second refusal ends as a skip instead of looping.
    */
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
-    const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, '', true, confidentLanguage(flat));
+    const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, true, confidentLanguage(flat));
     if (!outcome?.ok) {
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
       removeAllArtifacts(msg.injectionTarget);
@@ -616,15 +587,16 @@ export class TranslationPipeline {
 
   /** `first` is the answer in hand: a second request refused falls back on it. */
   private async retryInChannelLanguage(msg: IncomingDomMessage, real: string, lang: string, first: RawResult): Promise<void> {
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, '', true, lang);
+    // Forced in this channel's language: never overwrite the shared cross-channel cache.
+    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true, lang, true);
     if (__KT_METRICS__ && outcome?.ok) metrics.count('retry.channel.answered');
-    this.applyTranslation(msg, real, outcome?.ok ? outcome.result : first, { store: Boolean(outcome?.ok), normalized: true, channelAsked: true });
+    this.applyTranslation(msg, real, outcome?.ok ? outcome.result : first, { store: false, normalized: true, channelAsked: true });
   }
 
   /** ⟳ button: re-translate ignoring caches (and skip the same-lang guard). */
   private async forceRetranslate(msg: IncomingDomMessage, real: string): Promise<void> {
     showLoading(msg.injectionTarget);
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, '', true);
+    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
       showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
@@ -638,9 +610,9 @@ export class TranslationPipeline {
     text: string,
     target: string,
     channel: string,
-    context: string,
     noCache: boolean,
     sourceLang?: string,
+    skipCacheWrite = false,
   ): Promise<TranslationOutcome | undefined> {
     try {
       // The whole round trip to the worker and back. Measured against
@@ -658,8 +630,8 @@ export class TranslationPipeline {
           targetLang: target,
           channel,
           ...(sourceLang ? { sourceLangHint: sourceLang } : {}),
-          ...(context ? { context } : {}),
           ...(noCache ? { noCache: true } : {}),
+          ...(skipCacheWrite ? { skipCacheWrite: true } : {}),
         },
       }), CLOUD_ANSWER_DEADLINE_MS);
       const res = __KT_METRICS__ ? await metrics.measure('leg.roundtrip', call) : await call();

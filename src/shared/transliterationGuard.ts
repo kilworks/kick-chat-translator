@@ -8,14 +8,12 @@
  * known limitation of ALL MT engines on short, single-word inputs for distant
  * language pairs (Latin script -> CJK / Arabic / Cyrillic).
  *
- * Three-layer defense:
- * 1. **Override dictionary** — instant, zero-network lookup for ~50 common
+ * Two-layer defense:
+ * 1. **Override dictionary** - instant, zero-network lookup for ~50 common
  *    chat greetings/expressions across 6 target scripts.
- * 2. **Transliteration detection** — post-translation check; when detected,
+ * 2. **Transliteration detection** - post-translation check; when detected,
  *    the translator chain skips to the next provider (different engines
  *    handle edge cases differently).
- * 3. **Context enhancement** — for DeepL, injects a disambiguation hint in
- *    the free `context` parameter on short inputs.
  */
 
 import { NON_LATIN_TARGETS } from './languages';
@@ -462,28 +460,4 @@ export function getSemanticOverride(
   const answer = find(key) ?? find(collapseLetterRuns(key, 2)) ?? find(collapseLetterRuns(key, 1));
   if (answer === undefined) return undefined;
   return `${(edges?.[1] ?? '').replace(/[¡¿]/g, '').trimStart()}${answer}${edges?.[3] ?? ''}`;
-}
-
-// ─── Context enhancement ────────────────────────────────────────────────────
-
-/**
- * Returns an enhanced context string for DeepL when the input is short
- * (1-3 words) and targeting a non-Latin language.  The hint nudges DeepL
- * toward semantic translation.  DeepL's `context` parameter is free — it
- * is not billed and does not consume quota.
- */
-export function enhanceContextForShortInput(
-  text: string,
-  targetLang: string,
-  existingContext?: string,
-): string | undefined {
-  if (!NON_LATIN_TARGETS.has(targetLang.toLowerCase())) return existingContext;
-
-  const wordCount = text.trim().split(/\s+/).length;
-  if (wordCount > 3) return existingContext;
-
-  const hint =
-    'This is a live chat message. Translate the meaning into the target language. ' +
-    'Do not transliterate phonetically into katakana, hangul, or any phonetic script.';
-  return existingContext ? `${existingContext}\n${hint}` : hint;
 }

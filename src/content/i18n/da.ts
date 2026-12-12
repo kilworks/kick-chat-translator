@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const da: Record<string, string> = {
+  barAuto: "Automatisk (dit sprog)",
   barBlocked: 'Ikke oversat her',
   barBlockedTipBlack: 'Denne kanal er på din blokeringsliste (Indstillinger, Filtre)',
   barBlockedTipWhite: 'Denne kanal er ikke på din liste over tilladte (Indstillinger, Filtre)',

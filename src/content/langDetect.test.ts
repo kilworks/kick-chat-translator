@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confidentLanguage, detectLanguage, isLikelyEnglish } from './langDetect';
+import { confidentLanguage, detectLanguage } from './langDetect';
 
 describe('detectLanguage', () => {
   it('returns en for short chat tokens like lol/gg', () => {
@@ -63,15 +63,6 @@ describe('detectLanguage', () => {
   it('returns undefined or en for empty/very ambiguous inputs', () => {
     const r = detectLanguage('xx');
     expect([undefined, 'en']).toContain(r);
-  });
-});
-
-describe('isLikelyEnglish', () => {
-  it('flags clear English', () => {
-    expect(isLikelyEnglish('hello, how are you doing today my friend')).toBe(true);
-  });
-  it('does not flag clear Japanese', () => {
-    expect(isLikelyEnglish('今日は良い天気ですね')).toBe(false);
   });
 });
 

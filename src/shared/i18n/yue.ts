@@ -293,4 +293,9 @@ export const yue: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "粵語：以粵語為主嘅聊天室可以憑自己嘅行嚟識別，所以呢啲行會被翻譯，唔會當成已經係你嘅語言而略過。",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "語言偵測：喺真實聊天嘅行上比較咗細型神經網絡同簡單線性模型，神經網絡冇做得更好。",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "讀者請求：每個請求都會存成一份書面案例記錄，記錄量度過嘅內容、改動咗嘅內容同未能證實嘅內容。",
+  "Needs a server URL": "需要一個伺服器 URL",
+  "Contact email (optional)": "聯絡電子郵件（可選）",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "將 MyMemory 的免費限制從 5,000 字/天提高到 50,000 字/天。保留在此設備上。",
+  "Enter a valid email address, like name@example.com.": "輸入有效的電子郵件地址，例如 name@example.com。",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
 };

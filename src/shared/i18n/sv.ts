@@ -452,4 +452,9 @@ export const sv: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonesiska: en mestadels kantonesisk chatt känns igen från sina egna rader, så dess rader översätts i stället för att hoppas över som om de redan vore på ditt språk.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Språkdetektering: ett litet nätverk och en vanlig linjär modell jämfördes på riktiga chattrader, och nätverket gick inte bättre.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Läsarförfrågningar: varje förfrågan sparas som en ärendeakt med vad som uppmätts, vad som ändrats och vad som inte bevisats.",
+  "Needs a server URL": "Behöver en server-URL",
+  "Contact email (optional)": "E-postadress för kontakt (valfritt)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Höjer MyMemorys gratisgräns från 5 000 till 50 000 ord/dag. Blir kvar på den här enheten.",
+  "Enter a valid email address, like name@example.com.": "Ange en giltig e-postadress, som namn@exempel.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server är inbyggd. Ange din egen https:// Lingva-server för att använda den.",
 };

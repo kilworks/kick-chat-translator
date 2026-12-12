@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-12_
 
 ## What we collect
 
@@ -30,7 +30,7 @@ If you accept, once a day the extension sends one request to Google Analytics
   short or too long, only emoji or slang), left out by your own rules (blocked
   users, bots or channels, language list, glossary), and no on-device model for
   the language;
-- how many compose previews were shown, inserted and dismissed;
+- how many compose sessions and previews were shown, inserted and dismissed;
 - the median and 95th percentile time a cloud translation took that day;
 - a random identifier generated on install, so a day is counted once per install.
 
@@ -48,15 +48,15 @@ URLs, and `@mentions`) is sent to the translation provider you configure:
 | Provider | Endpoint | Sends |
 |---|---|---|
 | Google Translate | `translate.googleapis.com` | text only |
-| DeepL | `api-free.deepl.com` or `api.deepl.com` | text + the last few chat lines as context, each with its author's username + your DeepL API key |
-| MyMemory | `api.mymemory.translated.net` | text only |
-| Lingva (configurable) | `lingva.lunar.icu` (or your instance) | text only |
+| DeepL | `api-free.deepl.com` or `api.deepl.com` | text + your DeepL API key |
+| MyMemory | `api.mymemory.translated.net` | text only (plus your optional contact email if you enter one) |
+| Lingva (optional, off by default) | your own `https://` instance | text only |
 
 A copy installed from a release zip rather than a store also asks
 `api.github.com` every six hours for the latest version number. That request
 carries nothing about you. Store copies update themselves and never send it.
 
-Apart from that DeepL context and the optional statistics above, we never send:
+Apart from the optional statistics above (and an optional MyMemory contact email if you enter one), we never send:
 usernames, channel names, badges, timestamps, your IP (beyond what the browser
 sends to any HTTP endpoint), or any other metadata.
 
@@ -99,7 +99,7 @@ them. Read theirs if you care:
 - DeepL: <https://www.deepl.com/privacy>
 - Google: <https://policies.google.com/privacy>
 - MyMemory: <https://mymemory.translated.net/doc/usagelimits.php>
-- Lingva: depends on the instance you pick (default is community-run).
+- Lingva: only used if you configure your own `https://` instance.
 
 ## Permissions
 

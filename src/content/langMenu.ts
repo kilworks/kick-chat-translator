@@ -380,7 +380,7 @@ export function fillLangMenu(
     rows.push({ el: row, code, name, native });
   };
 
-  addRow('auto', msg('chipAuto', "Channel's language"), true);
+  addRow('auto', msg('barAuto', 'Auto (your language)'), true);
   seen.add('auto');
 
   const rest = LANGUAGES.filter((l) => !seen.has(l.code))
@@ -488,14 +488,21 @@ export function fillLangMenu(
     }
   });
 
-  menu.addEventListener('keydown', (e) => {
+  // Replace any prior Escape listener on this menu so reopening never leaks handlers.
+  const prevEsc = escapeHandlers.get(menu);
+  if (prevEsc) menu.removeEventListener('keydown', prevEsc);
+  const onEsc = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
       close();
     }
-  });
+  };
+  escapeHandlers.set(menu, onEsc);
+  menu.addEventListener('keydown', onEsc);
 }
+
+const escapeHandlers = new WeakMap<HTMLElement, (e: KeyboardEvent) => void>();
 
 /** Put the focus where the panel expects it when it opens. */
 export function focusLangMenu(menu: HTMLElement): void {

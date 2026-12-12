@@ -1,4 +1,4 @@
-import { LINGVA_POOL, PROVIDER_ENDPOINTS } from '~/shared/constants';
+import { LINGVA_POOL } from '~/shared/constants';
 import type { TranslationRequest } from '~/shared/types';
 import { ProviderError, type ProviderContext, type ProviderResult, type TranslationProvider } from './types';
 
@@ -16,11 +16,12 @@ function httpsOnly(url: string): boolean {
   }
 }
 
-// Rotate through the public pool so one overloaded host (500s) doesn't kill the
-// whole provider. A user-supplied https instance always takes priority.
+// User-supplied https instance always takes priority. Public pool is empty by default
+// (lingva.lunar.icu TLS expired and public instances are unreliable), kept extensible if configured.
 let poolIdx = 0;
 function instancesFor(ctx: ProviderContext): string[] {
   if (ctx.lingvaInstance && httpsOnly(ctx.lingvaInstance)) return [ctx.lingvaInstance];
+  if (LINGVA_POOL.length === 0) return [];
   const ordered = LINGVA_POOL.map((_, i) => LINGVA_POOL[(poolIdx + i) % LINGVA_POOL.length]!);
   poolIdx = (poolIdx + 1) % LINGVA_POOL.length;
   return ordered;
@@ -54,6 +55,9 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   }
 
   const instances = instancesFor(ctx);
+  if (instances.length === 0) {
+    throw new ProviderError('lingva', 'no_key', 'Lingva: no https:// instance configured');
+  }
   const hint = req.sourceLangHint?.toLowerCase();
   const source = hint ? (LINGVA_SOURCE[hint] ?? hint) : 'auto';
   const target = LINGVA_TARGET[req.targetLang.toLowerCase()] ?? req.targetLang;
@@ -97,13 +101,10 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   throw lastErr ?? new ProviderError('lingva', 'unknown', 'Lingva: all instances failed');
 }
 
-// Default endpoint kept for reference / single-instance users.
-export const LINGVA_DEFAULT = PROVIDER_ENDPOINTS.lingvaDefault;
-
 export const lingvaProvider: TranslationProvider = {
   id: 'lingva',
   requiresKey: false,
   supportsBatch: false,
-  isConfigured: () => true,
+  isConfigured: (ctx) => (ctx.lingvaInstance ? httpsOnly(ctx.lingvaInstance) : LINGVA_POOL.length > 0),
   translate: call,
 };

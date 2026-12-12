@@ -29,6 +29,7 @@ vi.mock('./keepalive', () => ({
   listenKeepalive: () => undefined,
   armKeepalive: () => undefined,
   installKeepalive: async () => undefined,
+  onLastTabGone: () => undefined,
 }));
 vi.mock('./updateChecker', () => ({
   installUpdateCheck: () => undefined,
@@ -39,6 +40,7 @@ vi.mock('./usage', () => ({
   syncUsageAlarm: () => undefined,
   addUsage: async () => undefined,
   dropUsage: async () => undefined,
+  flushUsage: async () => undefined,
   recordProviderError: async () => undefined,
   recordTranslation: async () => undefined,
 }));
@@ -359,6 +361,14 @@ describe('malformed requests from a Kick tab', () => {
       expect((await w.ask({ type: 'stats.local', payload } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
     }
     expect((await w.ask({ type: 'stats.local', payload: { lang: 'ja', chars: 12 } }, KICK_TAB)).type).toBe('ack');
+  });
+
+  it('refuses a malformed compose.write parts payload', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    for (const parts of [[], 'not-array', [123], ['x'.repeat(1000)], Array(201).fill('a')]) {
+      expect((await w.ask({ type: 'compose.write', parts } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
+    }
   });
 });
 

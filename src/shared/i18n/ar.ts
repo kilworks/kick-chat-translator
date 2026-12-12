@@ -263,4 +263,9 @@ export const ar: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "الكانتونية: يتم التعرف على الدردشة الكانتونية في الغالب من أسطرها الخاصة، لذلك تتم ترجمة أسطرها بدلاً من تخطيها على أنها بلغتك أصلاً.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "اكتشاف اللغة: تمت مقارنة شبكة صغيرة ونموذج خطي عادي على أسطر دردشة حقيقية، ولم يكن أداء الشبكة أفضل.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "طلبات القراء: يتم حفظ كل طلب كملف حالة يتضمن ما تم قياسه وما تغير وما لم يثبت.",
+  "Needs a server URL": "يحتاج إلى عنوان URL للخادم",
+  "Contact email (optional)": "البريد الإلكتروني للاتصال (اختياري)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "رفع الحد المجاني لـ MyMemory من 5000 إلى 50000 كلمة في اليوم. يبقى على هذا الجهاز.",
+  "Enter a valid email address, like name@example.com.": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "لا يوجد خادم عام مدمج. أدخل خادم https:// Lingva الخاص بك لاستخدامه.",
 };

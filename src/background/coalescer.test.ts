@@ -120,6 +120,19 @@ describe('TranslationCoalescer', () => {
     expect(results.every((r) => !r.ok)).toBe(true);
     expect(recordError).toHaveBeenCalledTimes(2);
   });
+
+  it('does not write skipCacheWrite results to cache and keeps distinct sourceLangHints separate', async () => {
+    const { coalescer, cache } = makeCoalescer();
+    await Promise.all([
+      coalescer.submit({ ...req('ambig'), sourceLangHint: 'sv', noCache: true, skipCacheWrite: true }),
+      coalescer.submit({ ...req('ambig'), sourceLangHint: 'pl' }),
+    ]);
+    const dispatched = mockTranslateGroup.mock.calls[0]![0] as TranslationRequest[];
+    expect(dispatched).toHaveLength(2);
+    const writes = (cache.setMany as unknown as Mock).mock.calls[0]![0] as { key: string }[];
+    expect(writes).toHaveLength(1);
+    expect(writes[0]!.key).toBe('en:ambig');
+  });
 });
 
 /**

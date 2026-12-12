@@ -18,8 +18,9 @@ export const USAGE_COUNTERS = [
   'err_provider',
   // Lines left alone, all groups of SKIP_COUNTERS together.
   'skipped',
-  // Compose: a translation offered, taken (Tab, click, Ctrl+Enter), dismissed (Esc).
+  // Compose: a translation offered (per pause), a draft that got a preview (per message), taken, dismissed.
   'compose_preview',
+  'compose_session',
   'compose_insert',
   'compose_dismiss',
 ] as const;

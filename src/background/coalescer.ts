@@ -18,6 +18,7 @@ const metrics = createMetrics('sw');
 interface Entry {
   req: TranslationRequest;
   key: string;
+  cacheKey: string;
   resolvers: ((o: TranslationOutcome) => void)[];
   /** When this line entered the window, so the wait it paid can be measured. */
   at: number;
@@ -108,14 +109,16 @@ export class TranslationCoalescer {
     return this.byKey.has(key) || this.pending.some((e) => e.req.targetLang === targetLang);
   }
 
-  /** `key` when the caller already derived it (handleTranslate does, for its cache lookup). */
+  /** `knownKey` when the caller already derived the cache key (handleTranslate does, for its cache lookup). */
   submit(req: TranslationRequest, knownKey?: string): Promise<TranslationOutcome> {
-    const key = knownKey ?? this.deps.cache.key(req.text, req.targetLang);
+    const cacheKey = knownKey ?? this.deps.cache.key(req.text, req.targetLang);
+    // Keep concurrent requests with distinct source hints (e.g. channel-language retries) apart.
+    const key = req.sourceLangHint ? `${cacheKey}::${req.sourceLangHint}` : cacheKey;
     const existing = this.byKey.get(key);
     if (existing) {
       return new Promise((resolve) => existing.resolvers.push(resolve));
     }
-    const entry: Entry = { req, key, resolvers: [], at: Date.now() };
+    const entry: Entry = { req, key, cacheKey, resolvers: [], at: Date.now() };
     // Every line counts toward the arrival rate, including the ones that join a
     // window already open. Those are the majority on exactly the fast chats the
     // rate is meant to detect.
@@ -188,14 +191,16 @@ export class TranslationCoalescer {
     this.byKey.delete(entry.key);
     const dedupCount = entry.resolvers.length;
     if (outcome.ok) {
-      writes.push({
-        key: entry.key,
-        value: {
-          translatedText: outcome.result.translatedText,
-          detectedLang: outcome.result.detectedLang,
-          provider: outcome.result.provider,
-        },
-      });
+      if (!entry.req.skipCacheWrite) {
+        writes.push({
+          key: entry.cacheKey,
+          value: {
+            translatedText: outcome.result.translatedText,
+            detectedLang: outcome.result.detectedLang,
+            provider: outcome.result.provider,
+          },
+        });
+      }
       stats.recordRequest(outcome.result.provider, outcome.result.detectedLang, entry.req.text.length, false, entry.req.channel);
       // Extra callers that shared this in-flight translation count as cache hits.
       for (let k = 1; k < dedupCount; k++) {

@@ -263,4 +263,9 @@ export const hu: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantoni: a főként kantoni nyelvű csevegést a saját sorai alapján ismerjük fel, ezért ezeket a sorokat lefordítjuk ahelyett, hogy kihagynánk őket, mintha már a te nyelveden lennének.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Nyelvfelismerés: egy kis neurális hálózatot és egy egyszerű lineáris modellt hasonlítottunk össze valódi chatsorokon, és a hálózat nem teljesített jobban.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Olvasói kérések: minden kérést ügyiratként őrzünk meg azzal, hogy mit mértünk, mi változott és mi nem bizonyított.",
+  "Needs a server URL": "Szerver URL-címe szükséges",
+  "Contact email (optional)": "Kapcsolatfelvételi e-mail (nem kötelező)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "A MyMemory ingyenes korlátját napi 5000 szóról 50.000 szóra emeli. Ezen az eszközön marad.",
+  "Enter a valid email address, like name@example.com.": "Adjon meg egy érvényes e-mail címet, például név@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Nincs beépített nyilvános szerver. A használatához adja meg a saját https:// Lingva szerverét.",
 };

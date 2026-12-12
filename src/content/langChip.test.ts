@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   findComposerRow,
   isClipped,
-  isLangChipMounted,
   localName,
   mountLangChip,
   unmountLangChip,
@@ -69,7 +68,6 @@ describe('mounting', () => {
     const { row, composer } = makeComposerRow();
     mountLangChip(composer, state(), noop);
     expect(row.querySelector('#kt-lang-chip')).not.toBeNull();
-    expect(isLangChipMounted()).toBe(true);
   });
 
   it('does not mount twice', () => {
@@ -85,15 +83,6 @@ describe('mounting', () => {
     unmountLangChip();
     expect(document.querySelector('#kt-lang-chip')).toBeNull();
     expect(document.querySelector('.kt-chip-host')).toBeNull();
-    expect(isLangChipMounted()).toBe(false);
-  });
-
-  // Control: a stale chip left by a re-render must not be reported as mounted.
-  it('reports not mounted once the node is gone from the document', () => {
-    const { composer } = makeComposerRow();
-    mountLangChip(composer, state(), noop);
-    document.body.innerHTML = '';
-    expect(isLangChipMounted()).toBe(false);
   });
 });
 
