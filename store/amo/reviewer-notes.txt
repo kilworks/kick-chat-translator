@@ -38,7 +38,12 @@ until a reload. Second, in the compose.write handler of background/index.ts:
 when the user inserts a translation that contains emotes, it runs the packaged
 function ecrireAutourDesEmotes (background/lexicalWrite.ts) in that kick.com
 tab's main world, to write the text around the emotes through the chat
-editor's own API. No code string, no other file, no other host.
+editor's own API.
+
+public/lid/st3all-lin.bin (3.01 MB) is data, not code: static quantized int8
+weights for on-device language identification, no executable code. The
+background worker (src/background/lid.ts) reads it from the package; its FNV-1a
+checksum is verified and it is parsed numerically in src/shared/lid/model.ts.
 
 Minification is esbuild and Vite defaults through @crxjs/vite-plugin. There is
 no obfuscation step.
