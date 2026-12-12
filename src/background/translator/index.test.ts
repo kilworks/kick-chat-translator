@@ -187,7 +187,7 @@ describe('a provider that never answers', () => {
   function hangingGoogle(): string[] {
     const seen: string[] = [];
     globalThis.fetch = vi.fn((url: string) => {
-      if (url.includes('translate.googleapis.com')) {
+      if (new URL(url).hostname === 'translate.googleapis.com') {
         seen.push('google');
         return new Promise<Response>(() => undefined);
       }
@@ -241,11 +241,11 @@ describe('a provider that never answers', () => {
     vi.useFakeTimers();
     const seen: string[] = [];
     globalThis.fetch = vi.fn((url: string) => {
-      if (url.includes('translate.googleapis.com')) {
+      if (new URL(url).hostname === 'translate.googleapis.com') {
         seen.push('google');
         return new Promise<Response>(() => undefined);
       }
-      if (url.includes('mymemory')) {
+      if (new URL(url).hostname === 'api.mymemory.translated.net') {
         seen.push('mymemory');
         return new Promise<Response>(() => undefined);
       }
