@@ -1,11 +1,7 @@
-Lines typed all in capitals are translated as sentences. Google reads capitals as titles and acronyms, so a shouted line came back garbled; judged blind on 170 real chat lines in six languages, the new way was better 104 times and worse 32.
+Better language detection, on your own device. A new small language classifier runs inside the extension's background worker and replaces the old detector. On 5,248 real chat lines from 1,020 channels it made 43 to 58 % fewer costly mistakes depending on the browser, and the script that runs on Kick pages is 40 % lighter. Nothing leaves your browser for this step.
 
-Fast chats keep up. The per-channel budget was charged for every line although lines leave in groups, so a busy chat lost 173 of 818 lines to it. It now counts requests, as its label says.
+New optional MyMemory contact email in the Providers settings: MyMemory gives a larger free daily quota to requests that carry one. Kick pages can never read it.
 
-When Google is unavailable, the backup services no longer fill the chat with errors. MyMemory answered a line already in your language with a refusal that was read as a failure, which also paused MyMemory for the lines behind it: 137 of 399 lines of a test chat ended in an error. One line Google refuses no longer throws away the rest of its group either.
+The public Lingva server lingva.lunar.icu, offline for weeks, is removed along with its permission; settings that still used it switch to the remaining engines on their own. The unused DeepL budget setting is gone too.
 
-Fewer wrong translations. A few words in the channel's own language are no longer translated as if they were another language (598 such lines out of 2,900 before, 310 now), a translation that only repeats the original is hidden, the "AU" badge is gone, and on busy channels translated lines are no longer marked as repeats.
-
-The anonymous statistics question now shows once under the chat bar after twenty translated lines on Chrome, Brave and Edge, with the same two answers. If you say yes, a second daily count says why lines were left untranslated; no message, name or channel is ever sent.
-
-Also in this version: arrow keys in the language grid follow the rows on screen, the on-device card shows the model download percentage, the language picker in the settings stays open while you drag its scrollbar, and the extension now needs Chrome 111 or later.
+Also in this version: the floating bar's language menu labels "auto" as your reading language, English and Norwegian DeepL users are no longer ranked behind the free engines, the composer no longer translates a draft you changed mid-detection, and several smaller fixes to caching and timing.

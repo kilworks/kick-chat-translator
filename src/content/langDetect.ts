@@ -2739,11 +2739,13 @@ function detectPreModel(trimmed: string): string | undefined {
 }
 
 function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
-  if (LID_MEMO.has(trimmed)) return LID_MEMO.get(trimmed);
+  // lidNormalize lowercases, so a shouted line and its lowercased retry share one verdict.
+  const key = trimmed.toLowerCase();
+  if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (!syncLidPredictor) return undefined;
   const pred = syncLidPredictor(trimmed);
   if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
-  LID_MEMO.set(trimmed, pred);
+  LID_MEMO.set(key, pred);
   return pred;
 }
 
@@ -2758,24 +2760,27 @@ export async function ensureLid(text: string): Promise<LidPrediction | undefined
   if (detectByLookup(trimmed) || estHinglish(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) {
     return undefined;
   }
-  if (LID_MEMO.has(trimmed)) return LID_MEMO.get(trimmed);
+  const key = trimmed.toLowerCase();
+  if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (syncLidPredictor) return getCachedOrSyncLid(trimmed);
   if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return undefined;
-  const inflight = INFLIGHT_LID.get(trimmed);
+  const inflight = INFLIGHT_LID.get(key);
   if (inflight) return inflight;
   const p = send({ type: 'lid.detect', text: trimmed })
     .then((res) => (res.type === 'lid.result' ? res.payload : undefined))
     .catch(() => undefined)
     .then((pred) => {
-      INFLIGHT_LID.delete(trimmed);
+      INFLIGHT_LID.delete(key);
       if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
-      LID_MEMO.set(trimmed, pred);
+      LID_MEMO.set(key, pred);
       // Drop any pre-warm memo so confidentLanguage/detectLanguage pick up the verdict.
       LOOKUP_MEMO.delete(trimmed);
       DETECT_MEMO.delete(trimmed);
+      LOOKUP_MEMO.delete(key);
+      DETECT_MEMO.delete(key);
       return pred;
     });
-  INFLIGHT_LID.set(trimmed, p);
+  INFLIGHT_LID.set(key, p);
   return p;
 }
 

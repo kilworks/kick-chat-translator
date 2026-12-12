@@ -175,7 +175,7 @@ describe('cache housekeeping', () => {
  * everything, clear the cache or point the chat at another server.
  */
 describe('what a Kick tab may ask the worker', () => {
-  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], engineModeMoved: true } };
+  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], engineModeMoved: true, myMemoryEmail: 'me@example.com' } };
   const key = { [STORAGE_KEY_DEEPL_KEY]: 'secret-key:fx' };
 
   it('gets settings without the DeepL key', async () => {
@@ -184,6 +184,7 @@ describe('what a Kick tab may ask the worker', () => {
     const res = await ask({ type: 'settings.get' }, KICK_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('cannot reset the settings or clear the cache', async () => {
@@ -209,6 +210,7 @@ describe('what a Kick tab may ask the worker', () => {
     const res = await ask({ type: 'settings.set', payload: { targetLang: 'de', pausedChannels: ['x'] } }, KICK_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('takes the answer to the stats question once, then never again', async () => {
@@ -224,6 +226,7 @@ describe('what a Kick tab may ask the worker', () => {
     await settle();
     const res = await ask({ type: 'settings.get' }, OPTIONS_PAGE);
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('secret-key:fx');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('me@example.com');
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
   });
 });

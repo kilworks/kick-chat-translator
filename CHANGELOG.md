@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.0] - 2026-12-12
+
+### Changed
+
+- **Language detection runs on a new on-device classifier, in the background worker.** `st3all-lin`, a small linear model (3.01 MB of int8 weights in `public/lid/st3all-lin.bin`, checksum verified before use), replaces `franc-min`. It is loaded once by the service worker and asked only for lines the deterministic rules did not settle; nothing leaves the browser. On 5,248 annotated chat lines from 1,020 channels the detection error cost fell by 58 % on Brave, 49 % on Chrome and 43 % on Firefox, and `content.js` shrank by 40 % (269,928 to 161,212 bytes). The package itself grows by the weights, to about 3.4 MB.
+- **MyMemory contact email.** The Providers settings take an optional email that MyMemory uses to raise its free daily quota. It stays in the extension's settings and is never readable by kick.com pages.
+
+### Removed
+
+- **The public Lingva server `lingva.lunar.icu`**, dead since its TLS certificate expired, with its host permission. Settings that still pointed at it are moved once to the remaining engines, and a Lingva server now has to be an `https://` address to count as ready.
+- **The unused DeepL budget percentage setting (`deeplBudgetPct`).**
+
+### Fixed
+
+- The floating bar's language menu labels "auto" as your reading language, refreshes its favourites, and no longer leaks an Escape listener each time it opens.
+- English and Norwegian DeepL users are no longer ranked behind the free engines.
+- The supported source languages of the engine cards include English and Polish, and target tags are normalised to BCP 47.
+- Changing the interface language redraws the floating bar and the chip only once the chat strings are loaded.
+- A line asked again in the channel's language no longer writes its answer into the cache shared by every channel.
+- Activity, Read decisions picks the Kick tab with the most decisions.
+- A whole group of lines now has one overall deadline across the engine cascade.
+- The composer no longer translates a draft you changed while its language was being detected, and a shouted line and its lower-case retry share one detection.
+- A route race in the background worker, a stats counter that collided with an `Object` prototype name, and the translation cache's eviction order.
+
 ## [3.8.0] - 2026-12-03
 
 ### Fixed

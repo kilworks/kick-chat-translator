@@ -305,6 +305,7 @@ export class ComposeController {
     const words = sansEmotes(trimmed);
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
+    if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
     // Looked up or established by the high-confidence on-device LID model (p >= 0.9).
     const confident = words ? confidentLanguage(words) : undefined;
 
