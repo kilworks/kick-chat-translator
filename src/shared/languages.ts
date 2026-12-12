@@ -312,3 +312,12 @@ export function sortedLanguages(locale = uiLocale()): { code: string; name: stri
     native: l.native,
   })).sort((a, b) => localeCollator(locale).compare(a.name, b.name));
 }
+
+// 'yue' is spelled out rather than left to fall back on a base code, because it
+// has none: `getSemanticOverride` (transliterationGuard.ts) tries the full code then everything
+// before the hyphen, and for Cantonese both are 'yue'. A variant that inherits
+// from 'zh' gets this for free; this one does not.
+export const NON_LATIN_TARGETS = new Set([
+  'ja', 'zh', 'zh-tw', 'yue', 'ko', 'ar', 'ru', 'th', 'hi',
+  'he', 'fa', 'el', 'uk', 'bg', 'bn', 'ta',
+]);

@@ -18,16 +18,12 @@
  *    the free `context` parameter on short inputs.
  */
 
+import { NON_LATIN_TARGETS } from './languages';
+
 // ─── Detection ──────────────────────────────────────────────────────────────
 
-// 'yue' is spelled out rather than left to fall back on a base code, because it
-// has none: `getSemanticOverride` below tries the full code then everything
-// before the hyphen, and for Cantonese both are 'yue'. A variant that inherits
-// from 'zh' gets this for free; this one does not.
-export const NON_LATIN_TARGETS = new Set([
-  'ja', 'zh', 'zh-tw', 'yue', 'ko', 'ar', 'ru', 'th', 'hi',
-  'he', 'fa', 'el', 'uk', 'bg', 'bn', 'ta',
-]);
+// Declared in languages.ts so the content script does not bundle this file's dictionary.
+export { NON_LATIN_TARGETS };
 
 function isLatinInput(text: string): boolean {
   const stripped = text.replace(/[\s\p{P}\p{S}\d]/gu, '');
