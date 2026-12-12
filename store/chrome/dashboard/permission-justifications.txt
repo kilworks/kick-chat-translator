@@ -37,7 +37,7 @@ there, renders their translations in place, and adds the language control to the
 chat's own action bar.
 
 Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
-api.mymemory.translated.net, lingva.lunar.icu
+api.mymemory.translated.net
 The four translation engines the user picks between. Only the chat text being
 translated is sent, and only to the engine selected at that moment. On Chrome
 138 and later the built-in on-device translator can be used instead, in which

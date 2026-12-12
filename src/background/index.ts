@@ -306,6 +306,8 @@ const PAGE_SETTINGS = new Set<string>([
 ]);
 /** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
 const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
+/** What a Kick tab reads: no DeepL key, no MyMemory contact email (a compromised page must not harvest it). */
+const forPage = (s: Settings): Settings => ({ ...withoutKey(s), myMemoryEmail: '' });
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
   Object.keys(patch).every(
     (k) =>
@@ -369,12 +371,12 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       // An own key only: "constructor" or "__proto__" are not catalogues.
       return { type: 'i18n.chat', payload: Object.hasOwn(CHAT_MESSAGES, msg.locale) ? CHAT_MESSAGES[msg.locale] : undefined };
     case 'settings.get':
-      return { type: 'settings', payload: fromPage ? withoutKey(settings) : settings };
+      return { type: 'settings', payload: fromPage ? forPage(settings) : settings };
     case 'settings.set': {
       if (fromPage && !pageMayWrite(msg.payload)) return NOT_ALLOWED;
       const next = await saveSettings(msg.payload);
       applySettings(next);
-      return { type: 'settings', payload: fromPage ? withoutKey(next) : next };
+      return { type: 'settings', payload: fromPage ? forPage(next) : next };
     }
     case 'settings.reset': {
       const fresh = await resetSettings();
