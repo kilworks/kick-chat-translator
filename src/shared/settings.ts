@@ -234,6 +234,20 @@ export async function loadSettings(): Promise<Settings> {
   const parsed = candidate ? SettingsSchema.safeParse(candidate) : undefined;
   let base = parsed?.success ? parsed.data : defaultSettings();
 
+  // Migration from a build that synced the key or the email. Land them locally BEFORE
+  // any write below clears them from sync (each one writes withoutKey): if the local
+  // write fails, sync still holds the only copy and the next load retries; if the
+  // clear fails, they are briefly in both places and the next load finishes the job.
+  // Neither order of failure loses them.
+  const held = LOCAL_ONLY.map(([, key], i) => (local[i]?.[key] as string | undefined) ?? '');
+  let strays = false;
+  for (const [i, [field, key]] of LOCAL_ONLY.entries()) {
+    if (!base[field]) continue;
+    strays = true;
+    if (base[field] !== held[i]) await chrome.storage.local.set({ [key]: base[field] });
+    held[i] = base[field];
+  }
+
   // local-first was the default until 2026-11-05 and saving any setting wrote it
   // down, so a stored value says nothing about whether the reader picked it. Moved
   // once, so picking it afterwards holds. A failed write retries on the next load.
@@ -276,21 +290,8 @@ export async function loadSettings(): Promise<Settings> {
     await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) }).catch(() => undefined);
   }
 
-  // Migration from a build that synced the key or the email. Land them locally BEFORE
-  // clearing them from sync: if the local write fails, sync still holds the only copy and
-  // the next load retries; if the clear fails, they are briefly in both places
-  // and the next load finishes the job. Neither order of failure loses them.
   const full = { ...base };
-  let strays = false;
-  for (const [i, [field, key]] of LOCAL_ONLY.entries()) {
-    const held = (local[i]?.[key] as string | undefined) ?? '';
-    if (!base[field]) {
-      full[field] = held;
-      continue;
-    }
-    strays = true;
-    if (base[field] !== held) await chrome.storage.local.set({ [key]: base[field] });
-  }
+  for (const [i, [field]] of LOCAL_ONLY.entries()) full[field] = held[i] ?? '';
   if (strays) await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) });
   return full;
 }
