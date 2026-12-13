@@ -14,11 +14,12 @@ import { defaultSettings, exportSettings, importSettings, loadSettings, resetSet
 function fakeChrome() {
   const sync = new Map<string, unknown>();
   const local = new Map<string, unknown>();
-  const fail = { syncSet: false };
+  const fail = { syncSet: false, localSet: false };
   const area = (m: Map<string, unknown>, isSync: boolean) => ({
     get: (k: string) => Promise.resolve(m.has(k) ? { [k]: m.get(k) } : {}),
     set: (o: Record<string, unknown>) => {
       if (isSync && fail.syncSet) return Promise.reject(new Error('sync write failed'));
+      if (!isSync && fail.localSet) return Promise.reject(new Error('local write failed'));
       for (const [k, v] of Object.entries(o)) m.set(k, v);
       return Promise.resolve();
     },
@@ -120,6 +121,21 @@ describe('the MyMemory email never reaches synced storage', () => {
     env.fail.syncSet = true;
     await expect(loadSettings()).rejects.toThrow('sync write failed');
     expect(heldEmail()).toBe('me@example.com');
+  });
+
+  it('does not lose it when the local write fails under an older migration', async () => {
+    // A blob from before engineModeMoved (2026-11-05) is rewritten by that migration,
+    // and the rewrite clears the email: it has to be held here first.
+    const old: Record<string, unknown> = { ...defaultSettings(), myMemoryEmail: 'me@example.com' };
+    delete old.engineModeMoved;
+    env.sync.set(STORAGE_KEY_SETTINGS, old);
+    env.fail.localSet = true;
+    await expect(loadSettings()).rejects.toThrow('local write failed');
+    expect(syncedBlob()?.myMemoryEmail).toBe('me@example.com');
+    env.fail.localSet = false;
+    expect((await loadSettings()).myMemoryEmail).toBe('me@example.com');
+    expect(heldEmail()).toBe('me@example.com');
+    expect(syncedBlob()?.myMemoryEmail).toBe('');
   });
 
   it('can be emptied, and a reset clears it', async () => {
