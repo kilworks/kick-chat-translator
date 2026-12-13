@@ -4,10 +4,11 @@ source at github.com/kilworks/kick-chat-translator.
 storage
 Keeps the user's own settings and nothing else: reading language, display style,
 provider order, filters, and the per-day counters the popup shows
-(kt.settings.v2, kt.stats.v1, kt.update.v1). A DeepL API key, if the user
-chooses to add one, is held in local storage (kt.deeplKey.v1) rather than synced
-storage, so it stays on the machine it was typed on instead of travelling to
-every Chrome signed into the same account. None of it is transmitted anywhere.
+(kt.settings.v2, kt.stats.v1, kt.update.v1). A DeepL API key and a
+MyMemory contact email, if the user chooses to add them, are held in local storage
+(kt.deeplKey.v1, kt.myMemoryEmail.v1) rather than synced storage, so they stay on
+the machine they were typed on instead of travelling to every Chrome signed into
+the same account. None of it is transmitted anywhere.
 
 alarms
 Three periodic alarms, none carrying user data. kt.keepalive touches

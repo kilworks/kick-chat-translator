@@ -92,6 +92,7 @@ describe('worker usage counting, writes and consent', () => {
     vi.useFakeTimers();
     const writes: unknown[] = [];
     const alarms = new Set<string>();
+    let onAlarm: ((a: { name: string }) => void) | undefined;
     const getAll = vi.fn(async () => ({ data_collection: opts.consent ? ['technicalAndInteraction'] : [] }));
     vi.stubGlobal('chrome', {
       runtime: { getURL: () => (opts.firefox ? 'moz-extension://x/' : 'chrome-extension://x/'), getManifest: () => ({ version: '1' }) },
@@ -109,10 +110,10 @@ describe('worker usage counting, writes and consent', () => {
         get: async (n: string) => (alarms.has(n) ? { name: n } : undefined),
         create: async (n: string) => void alarms.add(n),
         clear: async (n: string) => alarms.delete(n),
-        onAlarm: { addListener: () => undefined },
+        onAlarm: { addListener: (l: typeof onAlarm) => void (onAlarm = l) },
       },
     });
-    return { writes, alarms, getAll };
+    return { writes, alarms, getAll, fire: (name: string) => onAlarm?.({ name }) };
   }
   afterEach(() => {
     vi.useRealTimers();
@@ -123,7 +124,7 @@ describe('worker usage counting, writes and consent', () => {
     const { writes } = setup({ consent: true });
     const m = await import('./usage');
     const s = { ...defaultSettings(), usageStats: true };
-    m.installUsage(() => s, () => undefined);
+    m.installUsage(() => s, () => undefined, Promise.resolve());
     for (let i = 0; i < 40; i++) await m.recordTranslation('google', false, 100);
     expect(writes).toHaveLength(0);
     await vi.advanceTimersByTimeAsync(6_000);
@@ -137,17 +138,34 @@ describe('worker usage counting, writes and consent', () => {
     const sent = vi.fn(async (_url: string, _init: RequestInit) => new Response(null, { status: 204 }));
     vi.stubGlobal('fetch', sent);
     const m = await import('./usage');
-    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined);
+    m.installUsage(() => ({ ...defaultSettings(), usageStats: true }), () => undefined, Promise.resolve());
     await Promise.all(Array.from({ length: 8 }, () => m.recordTranslation('google', false, 100)));
     expect(sent).toHaveBeenCalledTimes(1);
     const body = JSON.parse(sent.mock.calls[0]?.[1].body as string) as { events: { name: string }[] };
     expect(body.events.map((e) => e.name)).toEqual(['daily_usage', 'daily_skips']);
   });
 
+  // The hourly alarm is what wakes an idle worker: judged on the defaults (no consent), the day was dropped.
+  it('waits for the stored settings before it closes a finished day', async () => {
+    const { fire } = setup({ consent: true, stored: { day: '2026-10-14', counts: { tr_google: 3 }, lat: [], seen: 0 } });
+    const sent = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', sent);
+    const m = await import('./usage');
+    let s = defaultSettings();
+    let loaded: () => void = () => undefined;
+    m.installUsage(() => s, () => undefined, new Promise<void>((r) => (loaded = r)));
+    fire('kt-usage');
+    await vi.advanceTimersByTimeAsync(10);
+    s = { ...s, usageStats: true };
+    loaded();
+    await vi.advanceTimersByTimeAsync(10);
+    expect(sent).toHaveBeenCalledTimes(1);
+  });
+
   it('asks Firefox for its consent once, not once per line', async () => {
     const { getAll } = setup({ firefox: true, consent: true });
     const m = await import('./usage');
-    m.installUsage(() => defaultSettings(), () => undefined);
+    m.installUsage(() => defaultSettings(), () => undefined, Promise.resolve());
     await vi.advanceTimersByTimeAsync(10);
     getAll.mockClear();
     for (let i = 0; i < 10; i++) await m.recordTranslation('google', true);

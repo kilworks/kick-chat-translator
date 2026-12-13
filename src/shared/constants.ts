@@ -93,6 +93,7 @@ export const STORAGE_KEY_SETTINGS = 'kt.settings.v2';
  * profiles the user never meant to give it to. storage.local stays put.
  */
 export const STORAGE_KEY_DEEPL_KEY = 'kt.deeplKey.v1';
+export const STORAGE_KEY_MYMEMORY_EMAIL = 'kt.myMemoryEmail.v1';
 export const STORAGE_KEY_STATS = 'kt.stats.v1';
 export const STORAGE_KEY_UPDATE = 'kt.update.v1';
 /** The day being counted for the opt-in usage statistics (shared/usage.ts). */

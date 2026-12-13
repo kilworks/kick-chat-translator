@@ -130,6 +130,8 @@ export class ComposeController {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.pollTimer) clearTimeout(this.pollTimer);
     if (this.guardTimer) clearTimeout(this.guardTimer);
+    // Left set, it made every later watch() return at once: the composer of the next channel was never bound.
+    this.guardTimer = undefined;
     this.guard?.disconnect();
     this.guard = undefined;
     this.polling = false;

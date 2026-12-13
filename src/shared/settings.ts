@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_SETTINGS } from './constants';
+import { FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
@@ -205,29 +205,34 @@ export function defaultSettings(): Settings {
   return { ...DEFAULTS, providerOrder: [...DEFAULTS.providerOrder] };
 }
 
+/** What never leaves this device, and where storage.local keeps it. */
+const LOCAL_ONLY = [
+  ['deeplApiKey', STORAGE_KEY_DEEPL_KEY],
+  ['myMemoryEmail', STORAGE_KEY_MYMEMORY_EMAIL],
+] as const;
+
 /**
- * The synced blob never carries the DeepL key.
+ * The synced blob never carries the DeepL key nor the MyMemory contact email.
  *
- * Every reader takes the key off the Settings object, so it is put back on load
- * and taken off again on every write. Keeping the field in the schema means no
- * consumer, and no part of the options UI, has to know where it actually lives.
+ * Every reader takes them off the Settings object, so they are put back on load
+ * and taken off again on every write. Keeping the fields in the schema means no
+ * consumer, and no part of the options UI, has to know where they actually live.
  */
 export function withoutKey(s: Settings): Settings {
-  return { ...s, deeplApiKey: '' };
+  return { ...s, deeplApiKey: '', myMemoryEmail: '' };
 }
 
 const ENGINE_MOVED_KEY = 'kt.engineMoved.v1';
 const LINGVA_CLEANED_KEY = 'kt.lingvaCleaned.v1';
 
 export async function loadSettings(): Promise<Settings> {
-  const [synced, local] = await Promise.all([
+  const [synced, ...local] = await Promise.all([
     chrome.storage.sync.get(STORAGE_KEY_SETTINGS),
-    chrome.storage.local.get(STORAGE_KEY_DEEPL_KEY),
+    ...LOCAL_ONLY.map(([, key]) => chrome.storage.local.get(key)),
   ]);
   const candidate = synced[STORAGE_KEY_SETTINGS];
   const parsed = candidate ? SettingsSchema.safeParse(candidate) : undefined;
   let base = parsed?.success ? parsed.data : defaultSettings();
-  const held = (local[STORAGE_KEY_DEEPL_KEY] as string | undefined) ?? '';
 
   // local-first was the default until 2026-11-05 and saving any setting wrote it
   // down, so a stored value says nothing about whether the reader picked it. Moved
@@ -271,24 +276,30 @@ export async function loadSettings(): Promise<Settings> {
     await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) }).catch(() => undefined);
   }
 
-  // Migration from a build that synced the key. Land it locally BEFORE clearing
-  // it from sync: if the local write fails, sync still holds the only copy and
-  // the next load retries; if the clear fails, the key is briefly in both places
-  // and the next load finishes the job. Neither order of failure loses it.
-  const stray = base.deeplApiKey;
-  if (stray) {
-    if (stray !== held) await chrome.storage.local.set({ [STORAGE_KEY_DEEPL_KEY]: stray });
-    await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) });
-    return { ...base, deeplApiKey: stray };
+  // Migration from a build that synced the key or the email. Land them locally BEFORE
+  // clearing them from sync: if the local write fails, sync still holds the only copy and
+  // the next load retries; if the clear fails, they are briefly in both places
+  // and the next load finishes the job. Neither order of failure loses them.
+  const full = { ...base };
+  let strays = false;
+  for (const [i, [field, key]] of LOCAL_ONLY.entries()) {
+    const held = (local[i]?.[key] as string | undefined) ?? '';
+    if (!base[field]) {
+      full[field] = held;
+      continue;
+    }
+    strays = true;
+    if (base[field] !== held) await chrome.storage.local.set({ [key]: base[field] });
   }
-  return { ...base, deeplApiKey: held };
+  if (strays) await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) });
+  return full;
 }
 
 export async function saveSettings(patch: Partial<Settings>): Promise<Settings> {
   const current = await loadSettings();
   const next = SettingsSchema.parse({ ...current, ...patch });
-  if (patch.deeplApiKey !== undefined) {
-    await chrome.storage.local.set({ [STORAGE_KEY_DEEPL_KEY]: next.deeplApiKey });
+  for (const [field, key] of LOCAL_ONLY) {
+    if (patch[field] !== undefined) await chrome.storage.local.set({ [key]: next[field] });
   }
   await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
   return next;
@@ -297,8 +308,8 @@ export async function saveSettings(patch: Partial<Settings>): Promise<Settings> 
 /** Overwrite all settings with defaults (used by the "Reset" button). */
 export async function resetSettings(): Promise<Settings> {
   const fresh = defaultSettings();
-  // A reset that left the key behind would be a reset the user cannot see.
-  await chrome.storage.local.remove(STORAGE_KEY_DEEPL_KEY);
+  // A reset that left the key or the email behind would be a reset the user cannot see.
+  for (const [, key] of LOCAL_ONLY) await chrome.storage.local.remove(key);
   await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: fresh });
   return fresh;
 }
@@ -379,7 +390,7 @@ export function watchSettings(cb: (next: Settings) => void): () => void {
   ): void => {
     const touched =
       (area === 'sync' && changes[STORAGE_KEY_SETTINGS] !== undefined) ||
-      (area === 'local' && changes[STORAGE_KEY_DEEPL_KEY] !== undefined);
+      (area === 'local' && LOCAL_ONLY.some(([, key]) => changes[key] !== undefined));
     if (!touched) return;
     void loadSettings().then(cb).catch(() => undefined);
   };

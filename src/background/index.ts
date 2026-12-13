@@ -245,6 +245,7 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 installUsage(
   () => settings,
   (on) => void saveSettings({ usageStats: on, usageStatsAsked: true }).then(applySettings),
+  settingsReady,
 );
 // Dev builds only, see the content side in content/index.ts.
 if (__KT_DEV__) {
@@ -306,8 +307,8 @@ const PAGE_SETTINGS = new Set<string>([
 ]);
 /** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
 const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
-/** What a Kick tab reads: no DeepL key, no MyMemory contact email (a compromised page must not harvest it). */
-const forPage = (s: Settings): Settings => ({ ...withoutKey(s), myMemoryEmail: '' });
+/** What a Kick tab reads: no DeepL key, no MyMemory contact email, no Lingva address (a compromised page must not harvest them). */
+const forPage = (s: Settings): Settings => ({ ...withoutKey(s), lingvaInstance: '' });
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
   Object.keys(patch).every(
     (k) =>

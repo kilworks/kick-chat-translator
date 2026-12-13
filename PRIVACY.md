@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 ## What we collect
 
@@ -69,11 +69,12 @@ These pieces of data live in your browser's extension storage:
   channel). They sit in the browser's synced extension storage: if you turned
   on your browser's sync, the browser itself (Google or Mozilla) copies them to
   your other devices. We never see them.
-- Your DeepL API key, if you add one. It stays on this device: it is never
-  synced, and a settings export never contains it. On Chrome the extension also
-  closes its storage to the scripts it runs inside kick.com pages, so only the
-  extension's own pages and its background worker can read the key and the
-  settings.
+- Your DeepL API key and your MyMemory contact email, if you add them. They stay
+  on this device: they are never synced, and a settings export never contains
+  them. (Version 3.9.0 kept the email with the synced settings; later versions
+  move it out of them.) On Chrome the extension also closes its storage to the
+  scripts it runs inside kick.com pages, so only the extension's own pages and
+  its background worker can read the key, the email and the settings.
 - A settings export is a file you may share, so it leaves out what belongs to
   you: the DeepL key, your MyMemory email and a custom Lingva address. It does
   hold your channel and user lists, blocked keywords and glossary, so that

@@ -97,8 +97,10 @@ export function morceauxPourEditeur(insere: string, source: string): string[] {
 export function remettreEmotes(traduit: string, source: string): string {
   const emotes = source.match(ANY_EMOTE_RE) ?? [];
   if (emotes.length === 0) return traduit;
+  const avant = source.split(ANY_EMOTE_RE);
+  // Whatever stood between two emotes leaves a space: glued together, two names are no emote at all.
   return morceauxAutourDesEmotes(traduit, source, ANY_EMOTE_RE)
-    .map((p, i) => p + (emotes[i] ?? ''))
+    .map((p, i) => (p || (i > 0 && avant[i] && emotes[i] ? ' ' : '')) + (emotes[i] ?? ''))
     .join('');
 }
 

@@ -59,6 +59,16 @@ describe('memoriserLangueChaine', () => {
     expect(memoire.canal0).toBe('fr');
     expect(memoire.canal1).toBeUndefined();
   });
+
+  // Une cle toute en chiffres passe devant les autres, quel que soit l'ordre d'ajout.
+  it('keeps a channel named with digits when the memory is full', () => {
+    let memoire: Record<string, string> = {};
+    for (let i = 0; i < CHANNEL_LANG_MAX; i++) memoire = memoriserLangueChaine(memoire, `canal${i}`, 'ja');
+    memoire = memoriserLangueChaine(memoire, '12345', 'fr');
+    expect(memoire['12345']).toBe('fr');
+    expect(memoire.canal0).toBeUndefined();
+    expect(Object.keys(memoire)).toHaveLength(CHANNEL_LANG_MAX);
+  });
 });
 
 /**
@@ -74,6 +84,10 @@ describe('vueDeChaine', () => {
     expect(vueDeChaine(base, 'b').targetLang).toBe('de');
     expect(vueDeChaine(base, 'c').targetLang).toBe('fr');
     expect(base.targetLang).toBe('fr');
+  });
+
+  it('is not fooled by a channel named like a built-in property', () => {
+    expect(vueDeChaine(base, 'constructor').targetLang).toBe('fr');
   });
 
   it('follows the global language when remembering is off', () => {
