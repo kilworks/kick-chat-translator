@@ -261,5 +261,10 @@
   "Japanese or Chinese: lines made only of Han characters are told apart with character lists chosen from labelled data, and with the language the channel speaks.",
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.",
-  "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven."
+  "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.",
+  "Needs a server URL",
+  "Contact email (optional)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.",
+  "Enter a valid email address, like name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it."
 ]

@@ -263,4 +263,9 @@ export const sl: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonščina: večinoma kantonski klepet je prepoznan po svojih vrsticah, zato so njegove vrstice prevedene, namesto da bi bile preskočene, kot da bi bile že v vašem jeziku.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Zaznavanje jezika: majhno omrežje in preprost linearni model sta bila primerjana na resničnih vrsticah klepeta in omrežje ni bilo boljše.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Zahteve bralcev: vsaka zahteva se vodi kot spis z navedbo, kaj je bilo izmerjeno, kaj se je spremenilo in kaj ni bilo dokazano.",
+  "Needs a server URL": "Potrebuje URL strežnika",
+  "Contact email (optional)": "Kontaktni e-poštni naslov (neobvezno)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Zvišuje brezplačno omejitev MyMemory s 5.000 na 50.000 besed/dan. Ostaja na tej napravi.",
+  "Enter a valid email address, like name@example.com.": "Vnesite veljaven e-poštni naslov, na primer ime@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Vgrajen ni noben javni strežnik. Če ga želite uporabljati, vnesite svoj strežnik https:// Lingva.",
 };

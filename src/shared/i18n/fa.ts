@@ -263,4 +263,9 @@ export const fa: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "کانتونی: یک چت عمدتاً کانتونی از خطوط خودش تشخیص داده می‌شود، بنابراین خطوط آن ترجمه می‌شوند و به این دلیل که از قبل به زبان شما هستند نادیده گرفته نمی‌شوند.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "تشخیص زبان: یک شبکه کوچک و یک مدل خطی ساده در خطوط چت واقعی مقایسه شدند و شبکه بهتر عمل نکرد.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "درخواست‌های خواننده: هر درخواست به‌عنوان یک پرونده نگهداری می‌شود، با آنچه اندازه‌گیری شده، آنچه تغییر کرده و آنچه ثابت نشده است.",
+  "Needs a server URL": "به URL سرور نیاز دارد",
+  "Contact email (optional)": "ایمیل تماس (اختیاری)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "محدودیت رایگان MyMemory را از 5000 به 50000 کلمه در روز افزایش می دهد. روی این دستگاه می ماند.",
+  "Enter a valid email address, like name@example.com.": "یک آدرس ایمیل معتبر مانند name@example.com وارد کنید.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "هیچ سرور عمومی ساخته نشده است. برای استفاده از آن، سرور https:// Lingva خود را وارد کنید.",
 };

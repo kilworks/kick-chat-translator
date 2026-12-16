@@ -35,6 +35,8 @@ export function DebugSection() {
       setNote(t('No Kick tab is open. Open a channel, let the chat run, then read again.'));
       return;
     }
+    let best: { rows: Decision[]; active: boolean } | undefined;
+    let anyResponded = false;
     for (const tab of tabs) {
       if (tab.id === undefined) continue;
       try {
@@ -42,12 +44,23 @@ export function DebugSection() {
           | { type: string; payload: Decision[] }
           | undefined;
         if (res?.type === 'debug.decisions') {
-          setRows(res.payload);
-          return;
+          anyResponded = true;
+          const active = Boolean(tab.active);
+          if (
+            !best ||
+            res.payload.length > best.rows.length ||
+            (res.payload.length === best.rows.length && active && !best.active)
+          ) {
+            best = { rows: res.payload, active };
+          }
         }
       } catch {
         // That tab has not loaded the content script yet. Try the next one.
       }
+    }
+    if (anyResponded && best) {
+      setRows(best.rows);
+      return;
     }
     setRows([]);
     setNote(

@@ -1,4 +1,4 @@
-import { MYMEMORY_CONTACT, PROVIDER_ENDPOINTS } from '~/shared/constants';
+import { PROVIDER_ENDPOINTS } from '~/shared/constants';
 import type { TranslationRequest } from '~/shared/types';
 import { ProviderError, type ProviderContext, type ProviderResult, type TranslationProvider } from './types';
 
@@ -43,8 +43,8 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   const url = new URL(PROVIDER_ENDPOINTS.myMemory);
   url.searchParams.set('q', req.text);
   url.searchParams.set('langpair', `${toMyMemoryCode(req.sourceLangHint)}|${toMyMemoryCode(req.targetLang)}`);
-  // An email lifts MyMemory's anon cap from 5k → 50k words/day.
-  const email = ctx.myMemoryEmail || MYMEMORY_CONTACT;
+  // An email lifts MyMemory's anon cap from 5k to 50k words/day.
+  const email = ctx.myMemoryEmail.trim();
   if (email) url.searchParams.set('de', email);
 
   const res = await fetch(url.toString(), { signal: ctx.signal, credentials: 'omit' });

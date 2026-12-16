@@ -90,15 +90,26 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('updating from 3.6.2', () => {
-  it('keeps every setting the reader had', async () => {
+  it('keeps every active setting the reader had and drops retired fields', async () => {
     const s = (await loadSettings()) as unknown as Record<string, unknown>;
-    const { connectionMode: _gone, ...kept } = BLOB_362;
+    const { connectionMode: _gone, deeplBudgetPct: _budget, ...kept } = BLOB_362;
     for (const [k, v] of Object.entries(kept)) expect(s[k], k).toEqual(v);
   });
 
-  it('drops connectionMode', async () => {
+  it('drops connectionMode and deeplBudgetPct', async () => {
     const s = (await loadSettings()) as unknown as Record<string, unknown>;
     expect('connectionMode' in s).toBe(false);
+    expect('deeplBudgetPct' in s).toBe(false);
+  });
+
+  it('drops retired default lingva once when no custom server is set', async () => {
+    sync.set(STORAGE_KEY_SETTINGS, { ...BLOB_362, providerOrder: ['google', 'mymemory', 'lingva'], lingvaInstance: '' });
+    const first = await loadSettings();
+    expect(first.providerOrder).toEqual(['google', 'mymemory']);
+    // Re-adding lingva manually later is preserved once migrated.
+    sync.set(STORAGE_KEY_SETTINGS, { ...BLOB_362, providerOrder: ['google', 'mymemory', 'lingva'], lingvaInstance: '' });
+    const second = await loadSettings();
+    expect(second.providerOrder).toEqual(['google', 'mymemory', 'lingva']);
   });
 
   it('moves the DeepL key out of sync and keeps serving it', async () => {

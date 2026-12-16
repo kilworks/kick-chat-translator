@@ -263,4 +263,9 @@ export const ms: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantonis: kebanyakan sembang Kantonis dikenali daripada barisnya sendiri, jadi barisnya diterjemahkan dan bukannya dilangkau kerana sudah dalam bahasa anda.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Pengesanan bahasa: rangkaian kecil dan model linear biasa dibandingkan pada baris sembang sebenar, dan rangkaian itu tidak lebih baik.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Permintaan pembaca: setiap permintaan disimpan sebagai fail kes dengan apa yang diukur, apa yang berubah dan apa yang tidak dibuktikan.",
+  "Needs a server URL": "Memerlukan URL pelayan",
+  "Contact email (optional)": "E-mel hubungan (pilihan)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Menaikkan had percuma MyMemory daripada 5,000 kepada 50,000 perkataan/hari. Kekal pada peranti ini.",
+  "Enter a valid email address, like name@example.com.": "Masukkan alamat e-mel yang sah, seperti name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Tiada pelayan awam terbina dalam. Masukkan pelayan https:// Lingva anda sendiri untuk menggunakannya.",
 };

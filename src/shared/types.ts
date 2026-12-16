@@ -12,11 +12,11 @@ export interface TranslationRequest {
   targetLang: string;
   sourceLangHint?: string;
   channel?: string;
-  /** Surrounding chat lines (untranslated) to disambiguate — DeepL `context`. */
-  context?: string;
   /** Force a fresh translation, bypassing the cache (re-translate button). */
   noCache?: boolean;
-  /** Prefer the polite/formal register where the engine supports it (compose → others; keigo for JA). */
+  /** Keep this channel-forced result out of the shared cross-channel cache. */
+  skipCacheWrite?: boolean;
+  /** Prefer the polite/formal register where the engine supports it (compose -> others; keigo for JA). */
   formal?: boolean;
 }
 

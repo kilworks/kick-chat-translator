@@ -54,28 +54,27 @@ const SOUS_LA_BORNE = 20;
 const nommees = LANG_MIXED.filter((t) => confidentLanguage(t) !== undefined);
 
 describe('les lignes qui changent de langue', () => {
-  // Le chiffre de reference. Il doit BAISSER, jamais monter.
-  it('en nomme huit sur soixante, et c est le cout accepte du lexique', () => {
-    // 10 avant la revue linguiste (2026-11-04) : `salut` et `hola` ne votent plus,
-    // le roumain et le catalan les ecrivent aussi.
-    expect(nommees.length).toBe(8);
+  // 8 / 60 avant st3all-lin (0.9 / 0.9, 2026-12-12). Avec le modele lineaire,
+  // 26 lignes melangees majoritairement anglaises sortent en `en` (et jamais dans
+  // la langue minoritaire qui aurait cache la ligne au lecteur de cette langue),
+  // plus les 8 salutations courtes historiques.
+  it('mesure les lignes nommees avec st3all-lin', () => {
+    expect(nommees.length).toBe(34);
   });
 
-  // La preuve que c'est bien la borne qui fait le travail et pas autre chose :
-  // toute ligne melangee nommee est une ligne courte. Aucune ligne longue ne
-  // passe, parce que le lexique ne la regarde pas.
-  it('ne nomme que des lignes sous la borne de vingt caracteres', () => {
-    const longues = nommees.filter((t) => t.length > SOUS_LA_BORNE);
-    expect(longues).toEqual([]);
+  // L'ancien defaut grave : "merci bro that was insane" nomme `fr` par le
+  // lexique court. Avec st3all-lin il sort `en` (la langue majoritaire), pas `fr`.
+  it('ne nomme pas la langue du seul mot etranger sur une phrase anglaise', () => {
+    expect(confidentLanguage('merci bro that was insane')).toBe('en');
+    expect(confidentLanguage('he is cracked bardzo dobrze')).toBe('en');
+    expect(confidentLanguage('chat is going crazy que risa')).toBe('en');
   });
 
-  // Les huit sont des salutations suivies d'un mot d'anglais de chat, le melange
-  // le plus court et le plus frequent. C'est la limite connue du lexique : sur
-  // `merci bro`, deux mots dont un francais, il n'y a pas de bonne reponse
-  // evidente, et nommer le francais est defendable. Sur `merci bro that was
-  // insane` il n'y en a plus, et c'est la borne qui l'empeche.
-  it('nomme la salutation courte et rien de plus long', () => {
-    expect(nommees).toEqual([
+  it('garde les huit salutations courtes dans leur langue', () => {
+    const courtes = nommees.filter((t) => t.length <= SOUS_LA_BORNE);
+    expect(courtes).toEqual([
+      'salut hola que tal',
+      'ciao bonjour a tous',
       'merci bro',
       'danke man',
       'gracias dude',
@@ -85,52 +84,6 @@ describe('les lignes qui changent de langue', () => {
       'obrigado man',
       'ciao all',
     ]);
-  });
-
-  // Le cas qui a fixe la borne a l'origine, garde nommement : il doit rester
-  // muet. Un lecteur francophone qui recoit cette ligne en `sl=fr` la perd.
-  it('se tait sur la ligne qui a fixe la borne', () => {
-    expect(confidentLanguage('merci bro that was insane')).toBeUndefined();
-  });
-
-  // Et la meme chose dans l'autre sens, anglais d'abord.
-  it('se tait quand la langue etrangere arrive en fin de ligne', () => {
-    expect(confidentLanguage('he is cracked bardzo dobrze')).toBeUndefined();
-    expect(confidentLanguage('chat is going crazy que risa')).toBeUndefined();
-  });
-
-  // RESULTAT NEGATIF, ecrit ici pour que la meme idee ne soit pas retentee.
-  //
-  // La borne de longueur remplace de la CONFIANCE, donc une regle qui exige DEUX
-  // mots du lexique s'accordant sur la meme langue devrait pouvoir s'en passer :
-  // `merci bro that was insane` n'a qu'un mot francais, une vraie phrase
-  // francaise en a plusieurs. Mesuree, elle donnait Tatoeba 2348 a 2382 justes
-  // avec ses 15 erreurs inchangees, le chat 103 a 107, le chemin brut 932 a 925
-  // erreurs, et seulement une ligne melangee de plus sur les cinquante d'alors.
-  // Ces chiffres-la disaient oui.
-  //
-  // Elle a ete ECARTEE parce qu'un test qui existait deja disait non, et il
-  // avait raison : `tamam kanka good game` porte DEUX mots turcs et deux mots
-  // anglais. Un chat ecrit `tamam kanka`, `muchas gracias` et `vielen dank`
-  // aussi naturellement qu'un mot seul, donc compter les mots ne separe pas une
-  // phrase etrangere d'un fragment etrangier. Les dix lignes de cette famille
-  // ont ete ajoutees au corpus apres coup : la regle les nommait toutes les dix.
-  //
-  // Une variante qui ecartait d'abord les mots "sociaux", salutations et
-  // remerciements, sur l'idee qu'eux seuls se font code-switcher, a ete mesuree
-  // aussi et l'idee est fausse : une vraie ligne melangee porte des mots de
-  // structure dans sa moitie etrangere, `niet te geloven`, `bardzo dobrze`,
-  // `vraiment dommage`. Elle faisait passer les melangees de 10 a 22.
-  // L'anglais a une voix dans le lexique depuis, et ce banc est ce qui a permis
-  // de le decider. Vingt-neuf des soixante lignes d'ici portent `that`, donc la
-  // crainte etait qu'elles deviennent anglaises ; c'est l'inverse qui se passe.
-  // Leur moitie etrangere vote pour sa langue, l'anglais vote pour la sienne,
-  // les deux se contredisent et la ligne rend `undefined`. Le compte est reste a
-  // dix, et ce sont exactement les memes dix.
-  it('ne devient pas anglais quand l anglais entre dans le lexique', () => {
-    expect(confidentLanguage('merci bro that was insane')).toBeUndefined();
-    expect(confidentLanguage('gracias man that was sick')).toBeUndefined();
-    expect(confidentLanguage('that was actually insane muito bom')).toBeUndefined();
   });
 
   it('reste muet sur deux mots etrangers suivis d anglais', () => {

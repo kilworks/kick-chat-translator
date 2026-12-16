@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const vi: Record<string, string> = {
+  barAuto: "Tự động (ngôn ngữ của bạn)",
   barBlocked: 'Không dịch ở đây',
   barBlockedTipBlack: 'Kênh này nằm trong danh sách kênh chặn của bạn (Cài đặt, Bộ lọc)',
   barBlockedTipWhite: 'Kênh này không có trong danh sách kênh cho phép của bạn (Cài đặt, Bộ lọc)',

@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const th: Record<string, string> = {
+  barAuto: "อัตโนมัติ (ภาษาของคุณ)",
   barBlocked: 'ไม่แปลที่นี่',
   barBlockedTipBlack: 'ช่องนี้อยู่ในรายการที่บล็อกไว้ (ตัวเลือก, ตัวกรอง)',
   barBlockedTipWhite: 'ช่องนี้ไม่อยู่ในรายการที่อนุญาต (ตัวเลือก, ตัวกรอง)',

@@ -1,6 +1,6 @@
 /* The token source, shared with the injected chat stylesheet so all three
    surfaces read one palette. Kick's own: green #53FC18, ink #0B0B0C,
-   surface #171A1C (.agent/PROMPT.md section 3). */
+   surface #171A1C (Kick brand palette). */
 @import '../shared/theme.css' layer(base);
 
 @import '../shared/tailwind.css';

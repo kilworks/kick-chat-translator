@@ -24,7 +24,7 @@ import { translateGroup } from './index';
 const KATA = 'ボンジュール';
 const SEMANTIC = 'こんにちは';
 
-function settings(order: ('google' | 'mymemory')[]) {
+function settings(order: ('google' | 'mymemory' | 'lingva' | 'deepl')[]) {
   return { ...defaultSettings(), providerOrder: order, concurrency: 1 };
 }
 
@@ -187,7 +187,7 @@ describe('a provider that never answers', () => {
   function hangingGoogle(): string[] {
     const seen: string[] = [];
     globalThis.fetch = vi.fn((url: string) => {
-      if (url.includes('translate.googleapis.com')) {
+      if (new URL(url).hostname === 'translate.googleapis.com') {
         seen.push('google');
         return new Promise<Response>(() => undefined);
       }
@@ -233,6 +233,38 @@ describe('a provider that never answers', () => {
     const out = await pending;
     expect(seen).toEqual(['google', 'mymemory', 'mymemory']);
     expect(out.map((o) => o.ok)).toEqual([true, true]);
+  });
+
+  it('stops cascading to a third provider once the page answer deadline leaves no room', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    vi.useFakeTimers();
+    const seen: string[] = [];
+    globalThis.fetch = vi.fn((url: string) => {
+      if (new URL(url).hostname === 'translate.googleapis.com') {
+        seen.push('google');
+        return new Promise<Response>(() => undefined);
+      }
+      if (new URL(url).hostname === 'api.mymemory.translated.net') {
+        seen.push('mymemory');
+        return new Promise<Response>(() => undefined);
+      }
+      seen.push('lingva');
+      return Promise.resolve(new Response(JSON.stringify({ translation: 'late' }), { status: 200 }));
+    }) as unknown as typeof fetch;
+    const s = { ...settings(['google', 'mymemory', 'lingva']), lingvaInstance: 'https://lingva.example' };
+    const pending = fresh(
+      [
+        { messageId: 'c1', text: 'hello there', targetLang: 'fr' },
+        { messageId: 'c2', text: 'good game', targetLang: 'fr' },
+      ],
+      s,
+      1,
+    );
+    await vi.advanceTimersByTimeAsync(60_000);
+    const out = await pending;
+    expect(seen).toEqual(['google', 'mymemory']);
+    expect(out.every((o) => !o.ok)).toBe(true);
   });
 });
 

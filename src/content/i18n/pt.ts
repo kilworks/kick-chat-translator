@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const pt: Record<string, string> = {
+  barAuto: "Automático (seu idioma)",
   barBlocked: 'Não traduzido aqui',
   barBlockedTipBlack: 'Este canal está nos seus canais bloqueados (Opções, Filtros)',
   barBlockedTipWhite: 'Este canal não está nos seus canais permitidos (Opções, Filtros)',

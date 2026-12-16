@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   isTransliteration,
   getSemanticOverride,
-  enhanceContextForShortInput,
 } from './transliterationGuard';
 
 // ─── isTransliteration ──────────────────────────────────────────────────────
@@ -183,38 +182,5 @@ describe('getSemanticOverride', () => {
     expect(getSemanticOverride('good game', 'ja')).toBe('いい試合だった');
     expect(getSemanticOverride('well played', 'ja')).toBe('お見事');
     expect(getSemanticOverride('well done', 'ko')).toBe('잘했어');
-  });
-});
-
-// ─── enhanceContextForShortInput ────────────────────────────────────────────
-
-describe('enhanceContextForShortInput', () => {
-  it('adds hint for short input targeting JA', () => {
-    const result = enhanceContextForShortInput('bonjour', 'ja');
-    expect(result).toContain('Do not transliterate');
-    expect(result).toContain('chat message');
-  });
-
-  it('appends hint to existing context', () => {
-    const result = enhanceContextForShortInput('merci', 'ja', 'some chat context');
-    expect(result).toContain('some chat context');
-    expect(result).toContain('Do not transliterate');
-  });
-
-  it('does NOT add hint for Latin-script targets', () => {
-    expect(enhanceContextForShortInput('bonjour', 'en')).toBeUndefined();
-    expect(enhanceContextForShortInput('hello', 'fr', 'context')).toBe('context');
-  });
-
-  it('does NOT add hint for long inputs (> 3 words)', () => {
-    const existing = 'chat context';
-    expect(enhanceContextForShortInput('this is a long sentence here', 'ja', existing)).toBe(existing);
-  });
-
-  it('adds hint for 1-3 word inputs to all non-Latin targets', () => {
-    for (const lang of ['ja', 'zh', 'ko', 'ar', 'ru', 'th', 'hi']) {
-      const result = enhanceContextForShortInput('salut', lang);
-      expect(result).toContain('Do not transliterate');
-    }
   });
 });

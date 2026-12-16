@@ -60,30 +60,54 @@ export function ignoredGlossaryLines(entries: string[]): string[] {
   return entries.filter((e) => e.trim() && !parseGlossaryEntry(e));
 }
 
-/**
- * Apply user-defined glossary replacements to a translated string.
- * Each entry is "source→replacement" (or `->`, `=>`). Case-insensitive word
- * boundary replace.
- */
-export function applyUserGlossary(text: string, entries: string[]): string {
-  if (entries.length === 0) return text;
-  let out = text;
+// Scripts written without spaces between words keep substring matching at those edges
+// (same rule as filters.ts keywordPatterns).
+const NO_SPACE_SCRIPT = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}\p{Script=Myanmar}]/u;
+const IN_WORD = /[\p{L}\p{N}\p{M}]/u;
+
+interface CompiledGlossaryRule {
+  re: RegExp;
+  to: string;
+}
+
+const compiledGlossary = new WeakMap<readonly string[], CompiledGlossaryRule[]>();
+
+function compileGlossary(entries: readonly string[]): CompiledGlossaryRule[] {
+  let rules = compiledGlossary.get(entries);
+  if (rules) return rules;
+  rules = [];
   for (const entry of entries) {
     const parsed = parseGlossaryEntry(entry);
     if (!parsed) continue;
     const { from, to } = parsed;
+    const chars = Array.from(from);
+    const first = chars[0];
+    const last = chars[chars.length - 1];
+    if (first === undefined || last === undefined) continue;
     try {
-      // \b is ASCII-only, so anchoring both ends unconditionally made every
-      // non-ASCII term ("草→lol", "привет→hi", "café→coffee") match nothing.
-      // Anchor only the ends that actually begin or end on a word character.
       const escaped = from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-      const lead = /^\w/.test(from) ? '\\b' : '';
-      const trail = /\w$/.test(from) ? '\\b' : '';
-      const re = new RegExp(`${lead}${escaped}${trail}`, 'gi');
-      out = out.replace(re, to);
+      const edge = (c: string): boolean => IN_WORD.test(c) && !NO_SPACE_SCRIPT.test(c);
+      const lead = edge(first) ? '(?<![\\p{L}\\p{N}\\p{M}])' : '';
+      const trail = edge(last) ? '(?![\\p{L}\\p{N}\\p{M}])' : '';
+      rules.push({ re: new RegExp(`${lead}${escaped}${trail}`, 'giu'), to });
     } catch {
-      // Invalid regex char in user input — skip silently.
+      // Invalid regex char in user input: skip silently.
     }
+  }
+  compiledGlossary.set(entries, rules);
+  return rules;
+}
+
+/**
+ * Apply user-defined glossary replacements to a translated string.
+ * Each entry is "source→replacement" (or `->`, `=>`). Case-insensitive Unicode
+ * whole-word replace, compiled once per glossary list.
+ */
+export function applyUserGlossary(text: string, entries: string[]): string {
+  if (entries.length === 0) return text;
+  let out = text;
+  for (const { re, to } of compileGlossary(entries)) {
+    out = out.replace(re, to);
   }
   return out;
 }

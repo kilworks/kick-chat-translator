@@ -29,16 +29,21 @@ vi.mock('./keepalive', () => ({
   listenKeepalive: () => undefined,
   armKeepalive: () => undefined,
   installKeepalive: async () => undefined,
+  onLastTabGone: () => undefined,
 }));
 vi.mock('./updateChecker', () => ({
   installUpdateCheck: () => undefined,
   getUpdateStatus: async () => ({}),
+}));
+vi.mock('./lid', () => ({
+  classifyLine: async () => undefined,
 }));
 vi.mock('./usage', () => ({
   installUsage: () => undefined,
   syncUsageAlarm: () => undefined,
   addUsage: async () => undefined,
   dropUsage: async () => undefined,
+  flushUsage: async () => undefined,
   recordProviderError: async () => undefined,
   recordTranslation: async () => undefined,
 }));
@@ -170,7 +175,7 @@ describe('cache housekeeping', () => {
  * everything, clear the cache or point the chat at another server.
  */
 describe('what a Kick tab may ask the worker', () => {
-  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], engineModeMoved: true } };
+  const stored = { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], engineModeMoved: true, myMemoryEmail: 'me@example.com', lingvaInstance: 'https://lingva.example/secret-token' } };
   const key = { [STORAGE_KEY_DEEPL_KEY]: 'secret-key:fx' };
 
   it('gets settings without the DeepL key', async () => {
@@ -179,6 +184,7 @@ describe('what a Kick tab may ask the worker', () => {
     const res = await ask({ type: 'settings.get' }, KICK_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('cannot reset the settings or clear the cache', async () => {
@@ -186,6 +192,14 @@ describe('what a Kick tab may ask the worker', () => {
     await settle();
     expect((await ask({ type: 'settings.reset' }, KICK_TAB)).type).toBe('error');
     expect((await ask({ type: 'cache.clear' }, KICK_TAB)).type).toBe('error');
+  });
+
+  it('never reads the address of your own Lingva server', async () => {
+    const { ask } = await loadWorker(stored, key);
+    await settle();
+    for (const m of [{ type: 'settings.get' }, { type: 'settings.set', payload: { targetLang: 'de' } }] as const) {
+      expect(JSON.stringify(await ask(m, KICK_TAB))).not.toContain('secret-token');
+    }
   });
 
   it('cannot write the key, the engines or the Lingva server', async () => {
@@ -204,6 +218,7 @@ describe('what a Kick tab may ask the worker', () => {
     const res = await ask({ type: 'settings.set', payload: { targetLang: 'de', pausedChannels: ['x'] } }, KICK_TAB);
     expect(res.type).toBe('settings');
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('');
   });
 
   it('takes the answer to the stats question once, then never again', async () => {
@@ -219,6 +234,8 @@ describe('what a Kick tab may ask the worker', () => {
     await settle();
     const res = await ask({ type: 'settings.get' }, OPTIONS_PAGE);
     expect((res as { payload: Settings }).payload.deeplApiKey).toBe('secret-key:fx');
+    expect((res as { payload: Settings }).payload.myMemoryEmail).toBe('me@example.com');
+    expect((res as { payload: Settings }).payload.lingvaInstance).toBe('https://lingva.example/secret-token');
     expect((await ask({ type: 'cache.clear' }, OPTIONS_PAGE)).type).toBe('ack');
   });
 });
@@ -359,6 +376,22 @@ describe('malformed requests from a Kick tab', () => {
       expect((await w.ask({ type: 'stats.local', payload } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
     }
     expect((await w.ask({ type: 'stats.local', payload: { lang: 'ja', chars: 12 } }, KICK_TAB)).type).toBe('ack');
+  });
+
+  it('refuses a malformed compose.write parts payload', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    for (const parts of [[], 'not-array', [123], ['x'.repeat(1000)], Array(201).fill('a')]) {
+      expect((await w.ask({ type: 'compose.write', parts } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
+    }
+  });
+
+  it('validates lid.detect payloads from Kick tabs', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    expect((await w.ask({ type: 'lid.detect', text: 123 } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
+    expect((await w.ask({ type: 'lid.detect', text: 'a'.repeat(1000) }, KICK_TAB)).type).toBe('error');
+    expect((await w.ask({ type: 'lid.detect', text: 'bonjour tout le monde' }, KICK_TAB)).type).toBe('lid.result');
   });
 });
 

@@ -263,4 +263,9 @@ export const ja: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "広東語: 主に広東語のチャットはその行自体から認識されるため、すでにあなたの言語であるとしてスキップされるのではなく、翻訳されます。",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "言語検出: 小規模なネットワークと単純な線形モデルを実際のチャット行で比較したところ、ネットワークの方が優れた結果にはなりませんでした。",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "読者のリクエスト: 各リクエストは、測定した内容、変更した内容、証明できなかった内容を記したケースファイルとして保管されます。",
+  "Needs a server URL": "サーバーURLが必要です",
+  "Contact email (optional)": "連絡先メールアドレス (オプション)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory の無料制限を 1 日あたり 5,000 ワードから 50,000 ワードに引き上げます。このデバイス上に残ります。",
+  "Enter a valid email address, like name@example.com.": "name@example.com のような有効なメールアドレスを入力してください。",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "パブリックサーバーは組み込まれていません。独自の https:// Lingva サーバーを入力して使用してください。",
 };

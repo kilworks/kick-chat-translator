@@ -69,6 +69,9 @@ export class TranslationCache {
       void del(k, store).catch(() => undefined);
       return undefined;
     }
+    // Back of the line: evict() drops from the front, and a line still being read stays.
+    this.mem.delete(k);
+    this.mem.set(k, entry);
     return entry;
   }
 

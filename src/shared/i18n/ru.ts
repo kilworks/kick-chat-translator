@@ -263,4 +263,9 @@ export const ru: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Кантонский диалект: чат, в основном кантонский, распознается по собственным строкам, поэтому его строки переводятся, а не пропускаются как уже написанные на вашем языке.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Распознавание языка: небольшая сеть и простая линейная модель сравнивались на реальных строках чата, и сеть не показала лучших результатов.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Запросы читателей: каждый запрос сохраняется как досье с указанием того, что было измерено, что изменилось и что не было доказано.",
+  "Needs a server URL": "Нужен URL-адрес сервера",
+  "Contact email (optional)": "Контактный адрес электронной почты (необязательно)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Повышает бесплатный лимит MyMemory с 5000 до 50 000 слов в день. Остается на этом устройстве.",
+  "Enter a valid email address, like name@example.com.": "Введите действительный адрес электронной почты, например name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Ни один общедоступный сервер не встроен. Чтобы использовать его, введите свой собственный сервер https:// Lingva.",
 };

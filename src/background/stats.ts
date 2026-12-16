@@ -46,6 +46,14 @@ const STATS_FLUSH_MS = 15_000;
 /** Most distinct languages or channels the day's counters keep. */
 const BY_KEY_MAX = 300;
 
+/** The maps are keyed by what a page sends: own keys only, and no new one past the cap. */
+function bump(map: Record<string, number>, key: string): void {
+  if (key === '__proto__') return;
+  const has = Object.hasOwn(map, key);
+  if (!has && Object.keys(map).length >= BY_KEY_MAX) return;
+  map[key] = (has ? map[key]! : 0) + 1;
+}
+
 export class StatsTracker {
   private state: UsageStats = empty();
   private dirty = false;
@@ -83,13 +91,8 @@ export class StatsTracker {
       this.state.byProvider[provider] = (this.state.byProvider[provider] ?? 0) + 1;
       this.state.charsSent += chars;
     }
-    // A new key is taken only below a cap: the maps are keyed by what a page sends.
-    if (sourceLang && (sourceLang in this.state.byLang || Object.keys(this.state.byLang).length < BY_KEY_MAX)) {
-      this.state.byLang[sourceLang] = (this.state.byLang[sourceLang] ?? 0) + 1;
-    }
-    if (channel && (channel in this.state.byChannel || Object.keys(this.state.byChannel).length < BY_KEY_MAX)) {
-      this.state.byChannel[channel] = (this.state.byChannel[channel] ?? 0) + 1;
-    }
+    if (sourceLang) bump(this.state.byLang, sourceLang);
+    if (channel) bump(this.state.byChannel, channel);
     this.scheduleFlush();
   }
 

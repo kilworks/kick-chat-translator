@@ -63,6 +63,19 @@ function save(): void {
   }, SAVE_DELAY_MS);
 }
 
+/** Flush any debounced usage write now (e.g. when the last chat tab closes). */
+export async function flushUsage(): Promise<void> {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = undefined;
+    if (state) {
+      const snapshot = state;
+      writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
+    }
+  }
+  await writing;
+}
+
 const isFirefox = (): boolean => chrome.runtime.getURL('').startsWith('moz-extension:');
 
 /**
@@ -208,8 +221,11 @@ async function send(d: Day): Promise<void> {
  * On Firefox the browser's consent is the source of truth, granted in the
  * install prompt or later; `setConsent` mirrors it into the setting so the
  * page counts, the options page shows it, and the popup never asks twice.
+ *
+ * Both wait for `ready`, the stored settings: the hourly alarm wakes the worker, and
+ * read on the defaults (no consent) the finished day was thrown away instead of sent.
  */
-export function installUsage(settings: () => Settings, setConsent: (on: boolean) => void): void {
+export function installUsage(settings: () => Settings, setConsent: (on: boolean) => void, ready: Promise<unknown>): void {
   getSettings = settings;
   if (isFirefox()) {
     const sync = (): void => {
@@ -218,12 +234,12 @@ export function installUsage(settings: () => Settings, setConsent: (on: boolean)
         if (on !== getSettings().usageStats || !getSettings().usageStatsAsked) setConsent(on);
       });
     };
-    sync();
+    void ready.then(sync);
     chrome.permissions.onAdded.addListener(sync);
     chrome.permissions.onRemoved.addListener(sync);
   }
   chrome.alarms.onAlarm.addListener((a) => {
-    if (a.name === ALARM) void rollover();
+    if (a.name === ALARM) void ready.then(rollover);
   });
 }
 
@@ -249,5 +265,7 @@ export async function dropUsage(): Promise<void> {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = undefined;
   state = empty();
-  await chrome.storage.local.remove(STORAGE_KEY_USAGE);
+  // Behind the writes already on their way, or one of them lands after and brings the day back.
+  writing = writing.then(() => chrome.storage.local.remove(STORAGE_KEY_USAGE)).catch(() => undefined);
+  await writing;
 }

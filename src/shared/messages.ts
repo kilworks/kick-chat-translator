@@ -8,6 +8,7 @@ import type {
 import type { Settings } from './settings';
 import type { UpdateStatus } from './version';
 import type { UsageCounts, UsageEnv } from './usage';
+import type { LidPrediction } from './lid/model';
 
 /** One line the pipeline made up its mind about. Kept in memory only, never stored. */
 export interface Decision {
@@ -43,6 +44,8 @@ export type RuntimeMessage =
   | { type: 'lastlang.set'; slug: string; lang: string }
   | { type: 'hint.get' }
   | { type: 'hint.set'; value: boolean | number }
+  /** On-device language identification run in the worker (keeps weights out of content.js). */
+  | { type: 'lid.detect'; text: string }
   | { type: 'ping' };
 
 /** Worker to tab: the settings changed, ask again. Carries no settings, so no key. */
@@ -58,6 +61,7 @@ export type RuntimeResponse =
   | { type: 'update.info'; payload: UpdateStatus }
   | { type: 'debug.decisions'; payload: Decision[] }
   | { type: 'i18n.chat'; payload?: Record<string, string> }
+  | { type: 'lid.result'; payload?: LidPrediction }
   | { type: 'value'; payload?: unknown }
   | { type: 'ack' }
   | { type: 'error'; payload: { message: string } };

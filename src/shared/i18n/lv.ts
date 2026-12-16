@@ -263,4 +263,9 @@ export const lv: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Kantoniešu valoda: pārsvarā kantoniešu čats tiek atpazīts pēc savām rindām, tāpēc tā rindas tiek tulkotas, nevis izlaistas kā jau esošas tavā valodā.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Valodas noteikšana: neliels tīkls un vienkāršs lineārais modelis tika salīdzināti uz reālām čata rindām, un tīklam neveicās labāk.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Lasītāja pieprasījumi: katrs pieprasījums tiek glabāts kā lietas materiāls ar to, kas tika izmērīts, kas mainījās un kas nav pierādīts.",
+  "Needs a server URL": "Nepieciešams servera URL",
+  "Contact email (optional)": "Saziņas e-pasta adrese (neobligāti)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Palielina MyMemory bezmaksas ierobežojumu no 5000 līdz 50 000 vārdiem dienā. Paliek šajā ierīcē.",
+  "Enter a valid email address, like name@example.com.": "Ievadiet derīgu e-pasta adresi, piemēram, vārds@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Nav iebūvēts neviens publiskais serveris. Lai to izmantotu, ievadiet savu https:// Lingva serveri.",
 };

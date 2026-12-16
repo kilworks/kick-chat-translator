@@ -49,7 +49,7 @@ changed in the settings, and a reading language can be remembered per channel.
   (Brazilian and European Portuguese, Simplified and Traditional Chinese, Cantonese)
 - **The extension speaks them too**: settings, popup and chat bar in all 43, picked from a menu with flags
 - **Free out of the box** with Google Translate. Add your own free DeepL key for better European languages;
-  MyMemory and Lingva take over when an engine fails or gives no answer within 8 seconds
+  MyMemory takes over when an engine fails or gives no answer within 8 seconds (and you can point Lingva at your own `https://` server)
 - **On-device translation** in Chrome and Edge where the browser offers it, as a fallback by default or
   first if you pick it: 22 ms instead of 1.6 s and the text never leaves your computer, but measured less
   accurate than Google on all six languages tested
@@ -117,8 +117,8 @@ When one provider fails, the next takes over. The order is yours to set.
 |---|---|---|
 | Google | none | the default, works out of the box |
 | DeepL | free | the best quality, [free key](https://www.deepl.com/pro-api) for 1 million characters a month |
-| MyMemory | none | fallback |
-| Lingva | none | fallback, on the public instance lingva.lunar.icu unless you point it at your own (https only) |
+| MyMemory | none | fallback (add an optional contact email in Options to raise the free limit from 5,000 to 50,000 words/day) |
+| Lingva | none | optional fallback, off by default; add your own `https://` Lingva server in Options to enable it |
 
 Chromium's built-in translator is faster than all of them. Measured on a live channel: 22 ms from a message
 appearing to its translation on screen, against 1618 ms through the cloud chain, with no network and no
@@ -139,7 +139,7 @@ Display.
   typeface, density, accent colour, chat theme, the compose preview, what clicking it does, which key
   swaps in the translation, and whether channels start on their own or on demand
 - **Providers**: engine order with each engine's state, the mode (on-device first, cloud first, or
-  on-device only), and your DeepL key once DeepL is in the order
+  on-device only), your DeepL key once DeepL is in the order, optional MyMemory contact email, and custom Lingva server URL once Lingva is added
 - **Filters**: bots, users, channels, keywords (matched as whole words), source languages, and a glossary of
   replacements
 - **Advanced**: cache size and lifetime, concurrent requests, a per-channel rate limit, backup and restore
@@ -242,16 +242,14 @@ No. It is an independent open-source project, not affiliated with Kick.
 
 ## What's new
 
-In 3.8.0, translations that hold up on fast chats and when Google is unavailable:
+In 3.9.0, language detection moves to an on-device classifier in the background worker:
 
-- **Lines in capitals read as sentences.** Google treats capitals as titles and acronyms ("TIKTOK LIVE" came back as "COchez EN DIRECT"). A line of two words or more in capitals now goes to the engine in lower case: judged blind on 170 real chat lines in six languages, the result was better 104 times and worse 32. One word alone stays as typed.
-- **The per-channel budget counts requests, as its label says.** It was charged for every line while lines leave in groups, so a fast Kick chat lost 173 of 818 lines to its own budget. A line that joins a group already on its way is now free; the overall ceiling still counts every line.
-- **Fallback engines without false errors.** A line Google leaves blank in a group goes to the next engine alone, instead of throwing away up to forty finished translations and putting Google on hold. MyMemory's "select two distinct languages" answer now means the line is already in your language: with Google unavailable, it used to turn 137 of 399 lines of a French chat into errors and put MyMemory itself on hold.
-- **Fewer lines read as the wrong language.** A few words in the channel's language that Google names as another one ("ja" on a German channel read as Estonian) are asked again in the channel's language: on 2,900 real lines from channels in the reader's own language, translations went from 598 to 310. A translation that only repeats the original is not shown, and a line with no named language loses its misleading "AU" badge.
-- **Kick's renumbered rows are no longer taken for repeats.** Once the chat list is full, Kick renumbers every row at each new message, which produced 132 false "the same user just sent this" in two and a half minutes on a busy channel. A line left untranslated by a pause is asked again.
-- **Anonymous statistics, asked where readers are.** The opt-in question shows once under the chat bar after twenty translated lines on Chromium browsers (Firefox keeps its install prompt). A second daily event, `daily_skips`, counts why lines were left alone: already in your language, answered unchanged, filtered, your own rules, no on-device model. A finished day is sent once, not once per line in flight. Every field is listed in [PRIVACY.md](PRIVACY.md).
-- **Keyboard and settings.** Arrow keys in the language grid follow the rows drawn on screen around the auto entry and the favourites, the on-device card shows a model's download percentage, the language picker stays open while you drag its scrollbar, and colour swatches keep their colour in Windows high contrast.
-- **Toolchain.** Node 26 in CI and the release build, Tailwind 4, Preact 11 and TypeScript 7, which type-checks six times faster; ESLint keeps the TypeScript 6 API through `@typescript/typescript6` until typescript-eslint supports 7. Chrome 111 or later is now required for Tailwind 4's `color-mix()` and `lab()`, Firefox stays at 121. 12 of 14 full-page captures of the popup and options are identical to 3.7.0 to the pixel, the other two differ by one pixel.
+- **`st3all-lin` replaces `franc-min`.** A small linear model (3.01 MB of int8 weights, checksum verified before use) runs once in the service worker, only for lines the deterministic rules did not settle; nothing leaves the browser. On 5,248 annotated chat lines from 1,020 channels the detection error cost fell by 58 % on Brave, 49 % on Chrome and 43 % on Firefox, and `content.js` is 40 % smaller (269,928 to 161,212 bytes).
+- **MyMemory contact email.** An optional field in the Providers settings raises MyMemory's free daily quota. Kick pages never see it.
+- **Removed:** the dead public Lingva server `lingva.lunar.icu` and its host permission (old settings move to the remaining engines once), and the unused DeepL budget setting.
+- **Fixes:** the floating bar's "auto" label and favourites, English and Norwegian DeepL users ranked behind free engines, a draft translated after you changed it, retries in the channel's language writing into the shared cache, and one deadline for a whole group across the engine cascade.
+
+In 3.8.0: lines in capitals read as sentences, the per-channel budget counts requests, fallback engines without false errors, fewer lines read as the wrong language, and the anonymous statistics question asked under the chat bar.
 
 In 3.7.0: start on demand, Chinese and Japanese lines written only with Han characters settled by the channel's language with Traditional and Simplified told apart, settings and DeepL key closed to the scripts of kick.com pages, "Translation failed" in your language, and an About tab on the research behind the translator.
 
@@ -330,21 +328,22 @@ drift verdict (`--temoin-seul` runs the page without the extension, `--recyclage
 measure on kick.com, read only, timing each message from its WebSocket frame to its row (`--moteur-reel` uses the
 real engine, 15 minutes at most).
 
-A line no table recognises is checked against the browser's own detector, `i18n.detectLanguage`: what it reliably
-names wins, a guess of ours stands only if its first choice agrees, otherwise the line has no known language. That
-answer feeds the English skip, the source allowlist and the language flag, never the source sent to the engine.
+A line no deterministic rule recognises is classified locally in the service worker by a small hashed linear model
+(`st3all-lin`, loaded lazily once from `lid/st3all-lin.bin`, 0.9 confidence threshold) before falling back to the
+browser's `i18n.detectLanguage` when uncertain. That replaces `franc-min`, cuts `content.js` by 40 %, and lowers
+detection error cost by 43 to 58 % across Brave, Chrome and Firefox on 5,248 annotated chat lines.
 
 </details>
 
 <details>
-<summary><b>Research: on-device language identification</b> (paused)</summary>
+<summary><b>On-device language identification</b></summary>
 <br>
 
-A trained language classifier meant to replace the franc fallback is on the `feat/lid-inference` branch, in no
-release. Measured on 5,248 fresh chat lines, the branch as it stands lowers the detection cost by 27 % on Brave and
-barely moves Chrome and Firefox; a retrained model already on hand would lower it by 42 to 58 % on all three. A
-small neural network was tried and did not beat the linear model. Method, results and the seven items left before a
-release: [docs/language-identification.md](docs/language-identification.md).
+The service worker loads `public/lid/st3all-lin.bin` (a 3 MB raw binary linear classifier trained on Kick and Twitch
+chat) once on demand, with zero weights in the content script and no `web_accessible_resources`. Measured on 5,248
+fresh annotated chat lines across 1,020 channels, it lowers detection cost from 0.626 to 0.263 on Brave (-58 %),
+0.494 to 0.254 on Chrome (-49 %) and 0.472 to 0.268 on Firefox (-43 %). Method and full measurements:
+[docs/language-identification.md](docs/language-identification.md).
 
 </details>
 

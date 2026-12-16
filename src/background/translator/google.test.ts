@@ -20,7 +20,7 @@ describe('googleProvider', () => {
 
     const res = await googleProvider.translate(
       { messageId: '1', text: 'こんにちは', targetLang: 'en' },
-      { deeplApiKey: '', deeplPlan: 'free', deeplBudgetPct: 0, lingvaInstance: '', myMemoryEmail: '', concurrency: 4 },
+      { deeplApiKey: '', deeplPlan: 'free', lingvaInstance: '', myMemoryEmail: '', concurrency: 4 },
     );
 
     expect(res.translatedText).toBe('Hello');
@@ -32,13 +32,13 @@ describe('googleProvider', () => {
     await expect(
       googleProvider.translate(
         { messageId: '1', text: 'x', targetLang: 'en' },
-        { deeplApiKey: '', deeplPlan: 'free', deeplBudgetPct: 0, lingvaInstance: '', myMemoryEmail: '', concurrency: 4 },
+        { deeplApiKey: '', deeplPlan: 'free', lingvaInstance: '', myMemoryEmail: '', concurrency: 4 },
       ),
     ).rejects.toBeInstanceOf(ProviderError);
   });
 });
 
-const ctx = { deeplApiKey: '', deeplPlan: 'free' as const, deeplBudgetPct: 0, lingvaInstance: '', myMemoryEmail: '', concurrency: 4 };
+const ctx = { deeplApiKey: '', deeplPlan: 'free' as const, lingvaInstance: '', myMemoryEmail: '', concurrency: 4 };
 
 interface Seen {
   method: string;

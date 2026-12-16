@@ -5,7 +5,6 @@ import { ProviderError } from './types';
 const baseCtx = {
   deeplApiKey: '',
   deeplPlan: 'free' as const,
-  deeplBudgetPct: 0,
   lingvaInstance: 'https://lingva.example',
   myMemoryEmail: '', concurrency: 4
 };
@@ -40,12 +39,18 @@ describe('lingvaProvider', () => {
   });
 
   it('stops at the first instance for a missing language instead of walking the pool', async () => {
+    vi.resetModules();
+    vi.doMock('~/shared/constants', () => ({
+      LINGVA_POOL: ['https://lingva-a.example', 'https://lingva-b.example'],
+    }));
+    const { lingvaProvider: pooled } = await import('./lingva');
+    vi.doUnmock('~/shared/constants');
     const fetchSpy = vi.fn(
       async () => new Response(JSON.stringify({ error: 'Invalid target language code.' }), { status: 400 }),
     );
     globalThis.fetch = fetchSpy as unknown as typeof fetch;
     await expect(
-      lingvaProvider.translate(
+      pooled.translate(
         { messageId: '1', text: 'hi', targetLang: 'yue' },
         { ...baseCtx, lingvaInstance: '' },
       ),
@@ -196,14 +201,16 @@ describe('lingvaProvider', () => {
 
 // Chat text travels in the URL path: over http, anyone on the network reads it.
 describe('a custom Lingva instance', () => {
-  it('is used only over https; a plain-http one falls back to the default pool', async () => {
-    const hosts: string[] = [];
-    globalThis.fetch = vi.fn(async (url: unknown) => {
-      hosts.push(new URL(String(url)).origin);
-      return reply('hola');
-    }) as unknown as typeof fetch;
-    await lingvaProvider.translate({ messageId: '1', text: 'hi', targetLang: 'es' }, { ...baseCtx, lingvaInstance: 'http://lingva.example' });
-    expect(hosts).toEqual(['https://lingva.lunar.icu']);
+  it('is unconfigured and refuses requests when blank or plain-http', async () => {
+    expect(lingvaProvider.isConfigured({ ...baseCtx, lingvaInstance: '' })).toBe(false);
+    expect(lingvaProvider.isConfigured({ ...baseCtx, lingvaInstance: 'http://lingva.example' })).toBe(false);
+    expect(lingvaProvider.isConfigured(baseCtx)).toBe(true);
+    const fetchSpy = vi.fn();
+    globalThis.fetch = fetchSpy as unknown as typeof fetch;
+    await expect(
+      lingvaProvider.translate({ messageId: '1', text: 'hi', targetLang: 'es' }, { ...baseCtx, lingvaInstance: 'http://lingva.example' }),
+    ).rejects.toMatchObject({ code: 'no_key' });
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
   it('is used as given over https', async () => {

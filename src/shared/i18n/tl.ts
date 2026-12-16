@@ -263,4 +263,9 @@ export const tl: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Cantonese: ang karamihan sa Cantonese na chat ay kinikilala mula sa sarili nitong mga linya, kaya isinasalin ang mga linya nito sa halip na laktawan na parang nasa wika mo na.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Pag-detect ng wika: inihambing ang isang maliit na network at isang simpleng linear model sa mga totoong linya ng chat, at hindi naging mas mahusay ang network.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Mga kahilingan ng mambabasa: ang bawat kahilingan ay itinatago bilang ulat ng kaso na naglalaman ng kung ano ang sinukat, kung ano ang nagbago at kung ano ang hindi napatunayan.",
+  "Needs a server URL": "Kailangan ng URL ng server",
+  "Contact email (optional)": "Email sa pakikipag-ugnayan (opsyonal)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Itinataas ang libreng limitasyon ng MyMemory mula 5,000 hanggang 50,000 salita/araw. Nananatili sa device na ito.",
+  "Enter a valid email address, like name@example.com.": "Maglagay ng wastong email address, tulad ng name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Walang naka-built in na pampublikong server. Ipasok ang iyong sariling https:// Lingva server upang magamit ito.",
 };

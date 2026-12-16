@@ -22,8 +22,6 @@ export const SELECTORS = {
   messageRows: ['div[data-index]'],
 } as const;
 
-export const NON_CHAT_TEXT_CLASSES = ['text-neutral']; // timestamp
-
 /**
  * Candidate selectors for Kick's chat *composer* (the box you type into), ordered
  * most-specific first. Verified live (2026): Kick renders a Lexical editor —

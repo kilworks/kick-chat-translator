@@ -43,8 +43,9 @@ const localSource = () => local.translate.mock.calls[0]?.[0] as string | undefin
  * non-English guesses are wrong on most chat lines, Danish read as Swedish
  * or Dutch, so those lines go to the cloud, which detects on its own.
  */
-describe('TranslationPipeline — the on-device source language', () => {
-  const DANISH = 'han har ingen chance';
+describe('TranslationPipeline: the on-device source language', () => {
+  // Neighbour-pair leaning: detectLanguage guesses 'fi', confidentLanguage stays silent.
+  const GUESSED = 'no taas';
 
   beforeEach(() => {
     sendMock.mockReset();
@@ -54,9 +55,9 @@ describe('TranslationPipeline — the on-device source language', () => {
   });
 
   it('sends a guessed non-English line to the cloud', async () => {
-    expect(confidentLanguage(DANISH)).toBeUndefined();
-    expect(detectLanguage(DANISH)).toBe('sv');
-    await reader().onDomMessage(domMsg(DANISH));
+    expect(confidentLanguage(GUESSED)).toBeUndefined();
+    expect(detectLanguage(GUESSED)).toBe('fi');
+    await reader().onDomMessage(domMsg(GUESSED));
     await flush();
     expect(local.translate).not.toHaveBeenCalled();
     expect(sendMock).toHaveBeenCalled();
@@ -67,14 +68,14 @@ describe('TranslationPipeline — the on-device source language', () => {
     expect(localSource()).toBe('ja');
   });
 
-  it('keeps an English guess on device', async () => {
-    expect(confidentLanguage('i cant believe he did that again')).toBeUndefined();
+  it('keeps a confident English line on device', async () => {
+    expect(confidentLanguage('i cant believe he did that again')).toBe('en');
     await reader().onDomMessage(domMsg('i cant believe he did that again'));
     expect(localSource()).toBe('en');
   });
 
   it('keeps the guess in local-only, which has no cloud', async () => {
-    await reader({ engineMode: 'local-only' }).onDomMessage(domMsg(DANISH));
-    expect(localSource()).toBe('sv');
+    await reader({ engineMode: 'local-only' }).onDomMessage(domMsg(GUESSED));
+    expect(localSource()).toBe('fi');
   });
 });

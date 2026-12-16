@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const ms: Record<string, string> = {
+  barAuto: "Automatik (bahasa anda)",
   barBlocked: 'Tidak diterjemah di sini',
   barBlockedTipBlack: 'Saluran ini ada dalam senarai sekat anda (Tetapan, Penapis)',
   barBlockedTipWhite: 'Saluran ini tiada dalam senarai dibenarkan anda (Tetapan, Penapis)',

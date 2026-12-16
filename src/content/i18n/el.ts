@@ -1,5 +1,6 @@
 /** Chat and floating-bar strings. This file is the source, edit it by hand; msg.coverage.test.ts holds it to every msg() call. */
 export const el: Record<string, string> = {
+  barAuto: "Αυτόματα (η γλώσσα σου)",
   barBlocked: 'Δεν μεταφράζεται εδώ',
   barBlockedTipBlack: 'Αυτό το κανάλι είναι στη λίστα αποκλεισμένων καναλιών σου (Επιλογές, Φίλτρα)',
   barBlockedTipWhite: 'Αυτό το κανάλι δεν είναι στη λίστα επιτρεπόμενων καναλιών σου (Επιλογές, Φίλτρα)',

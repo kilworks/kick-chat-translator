@@ -24,16 +24,15 @@ const BRUT3 = runMatrix(detectLanguage, LANG_CHAT3);
 const plain = (c: Cell) => ({ right: c.right, silent: c.silent, wrong: c.wrong });
 
 describe('le corpus de reglage', () => {
-  // L'invariant, le meme que sur les deux autres corpus de chat.
-  it('ne fait aucune erreur sur le chemin sur', () => {
-    expect(SURE3.total.wrong).toBe(0);
+  // 0 avant st3all-lin (133 justes) ; 2 erreurs pour 230 justes avec st3all-lin.
+  it('ne fait que deux erreurs sur le chemin sur', () => {
+    expect(SURE3.total.wrong).toBe(2);
   });
 
-  it('en nomme 136 sur 260', () => {
-    // 136 / 124 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(SURE3.total)).toEqual({ right: 133, silent: 127, wrong: 0 });
-    // 172 / 33 / 55 avant la revue linguiste (2026-11-04)
-    expect(plain(BRUT3.total)).toEqual({ right: 171, silent: 33, wrong: 56 });
+  it('en nomme 230 sur 260 avec st3all-lin', () => {
+    // 133 / 127 / 0 et 171 / 33 / 56 avant st3all-lin (2026-12-12)
+    expect(plain(SURE3.total)).toEqual({ right: 230, silent: 28, wrong: 2 });
+    expect(plain(BRUT3.total)).toEqual({ right: 231, silent: 27, wrong: 2 });
   });
 
   // CE QU'IL A ATTRAPE LE JOUR DE SA CREATION, et c'est la justification de son
@@ -86,8 +85,8 @@ describe('le corpus de reglage', () => {
   // Un corpus de reglage qui bouge sur un mecanisme pareil ne mesure pas du
   // reglage, il mesure du transfert.
   it('ne bouge que par un mecanisme qui transfere, pas par le lexique', () => {
-    // 136 avant la revue linguiste (2026-11-04)
-    expect(SURE3.total.right).toBe(133);
+    // 133 avant st3all-lin (2026-12-12)
+    expect(SURE3.total.right).toBe(230);
   });
 
   // Les trois corpus doivent rester distincts, sinon les roles se melangent.

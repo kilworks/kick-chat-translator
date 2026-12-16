@@ -38,12 +38,12 @@ describe('le corpus 8, aveugle', () => {
     // 162 / 260 / 3 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
     // 165 / 260 / 0 avant fight/night, -iyor turc, hitto, -уть et коли ukrainiens (2026-11-04)
     // 167 / 258 / 0 avant la revue linguiste (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8).total)).toEqual({ right: 161, silent: 264, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8).total)).toEqual({ right: 380, silent: 43, wrong: 2 });
     // avant les regles des corpus 4 et 5 : 0 / 46 / 4
     // 0 / 47 / 3 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8_ROMAN).total)).toEqual({ right: 0, silent: 50, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8_ROMAN).total)).toEqual({ right: 2, silent: 44, wrong: 4 });
     // avant le rire : 9 / 9 / 7 ; apres : 9 / 15 / 1
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8_LAUGH).total)).toEqual({ right: 9, silent: 16, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT8_LAUGH).total)).toEqual({ right: 20, silent: 4, wrong: 1 });
   });
 
   it('mesure le chemin brut en totaux', () => {
@@ -51,11 +51,11 @@ describe('le corpus 8, aveugle', () => {
     // 275 / 88 / 62 avant fight/night, -iyor turc, hitto, -уть et коли ukrainiens (2026-11-04)
     // 276 / 87 / 62 avant la revue linguiste (2026-11-04)
     // 271 / 90 / 64 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT8).total)).toEqual({ right: 275, silent: 87, wrong: 63 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT8).total)).toEqual({ right: 386, silent: 37, wrong: 2 });
     // 2 / 30 / 18 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT8_ROMAN).total)).toEqual({ right: 3, silent: 32, wrong: 15 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT8_ROMAN).total)).toEqual({ right: 5, silent: 41, wrong: 4 });
     // avant le rire : 14 / 1 / 10
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT8_LAUGH).total)).toEqual({ right: 15, silent: 2, wrong: 8 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT8_LAUGH).total)).toEqual({ right: 20, silent: 2, wrong: 3 });
   });
 
   it('n est lu par aucun autre fichier', () => {

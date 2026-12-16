@@ -263,4 +263,9 @@ export const el: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Καντονέζικα: μια κυρίως καντονέζικη συνομιλία αναγνωρίζεται από τις δικές της γραμμές, επομένως οι γραμμές της μεταφράζονται αντί να παραλείπονται σαν να ήταν ήδη στη γλώσσα σας.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Ανίχνευση γλώσσας: ένα μικρό δίκτυο και ένα απλό γραμμικό μοντέλο συγκρίθηκαν σε πραγματικές γραμμές συνομιλίας και το δίκτυο δεν τα πήγε καλύτερα.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Αιτήματα αναγνωστών: κάθε αίτημα τηρείται ως φάκελος υπόθεσης με όσα μετρήθηκαν, τι άλλαξε και τι δεν αποδείχθηκε.",
+  "Needs a server URL": "Χρειάζεται διεύθυνση URL διακομιστή",
+  "Contact email (optional)": "Email επικοινωνίας (προαιρετικό)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Αυξάνει το δωρεάν όριο του MyMemory από 5.000 σε 50.000 λέξεις/ημέρα. Παραμένει σε αυτήν τη συσκευή.",
+  "Enter a valid email address, like name@example.com.": "Εισαγάγετε μια έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου, όπως name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Δεν υπάρχει ενσωματωμένος δημόσιος διακομιστής. Εισαγάγετε τον δικό σας διακομιστή https:// Lingva για να τον χρησιμοποιήσετε.",
 };

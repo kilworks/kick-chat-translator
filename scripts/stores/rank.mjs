@@ -19,7 +19,22 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const ITEM = 'nkkjmbkmacbdkboijmnhjnblcaiclhni';
 const SLUG = 'kick-chat-translator';
 const KEYWORDS = JSON.parse(fs.readFileSync(path.join(ROOT, 'store/keywords.json'), 'utf8'));
-const UA = { 'User-Agent': 'Mozilla/5.0' };
+const UA = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+};
+
+function parseChromeUsers(html, cid) {
+  const m = html.match(/AF_initDataCallback\(\{key:\s*'ds:0'[\s\S]*?data:(\[[\s\S]*?\]),\s*sideChannel/);
+  if (m) {
+    try {
+      const item = JSON.parse(m[1])[0];
+      if (typeof item?.[14] === 'number' && (!cid || item[0] === cid)) return item[14].toLocaleString('en-US');
+    } catch {
+      // fall through to legacy text regex
+    }
+  }
+  return html.match(/([\d,]+) users/)?.[1] ?? '?';
+}
 
 const text = async (url, hl) => (await fetch(url, { headers: { ...UA, 'Accept-Language': hl } })).text();
 
@@ -44,7 +59,7 @@ for (const [lang, queries] of Object.entries(KEYWORDS)) {
 }
 
 const page = await text(`https://chromewebstore.google.com/detail/${SLUG}/${ITEM}?hl=en`, 'en');
-const chromeUsers = page.match(/([\d,]+) users/)?.[1] ?? '?';
+const chromeUsers = parseChromeUsers(page, ITEM);
 const amo = await (await fetch(`https://addons.mozilla.org/api/v5/addons/addon/${SLUG}/`)).json();
 
 const table = [

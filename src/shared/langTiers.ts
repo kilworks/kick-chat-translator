@@ -37,7 +37,7 @@ export function isContextCritical(code: string | undefined): boolean {
  * free engine. Exposed for future budget-aware provider routing.
  */
 export const DEEPL_PREMIUM = new Set([
-  'de', 'fr', 'es', 'pt', 'pt-br', 'it', 'nl', 'pl', 'sv', 'cs', 'sk', 'ro',
+  'en', 'no', 'nb', 'nn', 'de', 'fr', 'es', 'pt', 'pt-br', 'it', 'nl', 'pl', 'sv', 'cs', 'sk', 'ro',
   'ru', 'uk', 'fi', 'hu', 'bg', 'el', 'sl', 'et', 'lt', 'lv', 'da', 'tr',
 ]);
 

@@ -53,7 +53,7 @@ const CACHE = arg('--cache', OUT + '.cache.json');
 const ENGINES = { google: [googleProvider, 400], mymemory: [myMemoryProvider, 1500] };
 const engines = arg('--engines', 'google,mymemory').split(',');
 
-const ctx = { deeplApiKey: '', deeplPlan: 'free', deeplBudgetPct: 100, lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
+const ctx = { deeplApiKey: '', deeplPlan: 'free', lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
 const cache = fs.existsSync(CACHE) ? JSON.parse(fs.readFileSync(CACHE, 'utf8')) : {};
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const lines = fs.readFileSync(IN, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));

@@ -188,3 +188,23 @@ describe('StatsTracker key caps', () => {
     expect(s.totalRequests).toBe(401);
   });
 });
+
+describe('StatsTracker.recordRequest, keys that name a prototype member', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('counts them as numbers and leaves __proto__ out', async () => {
+    stubStorage({});
+    const t = new StatsTracker();
+    await t.load();
+    for (const n of [1, 2]) {
+      for (const k of ['constructor', 'toString', '__proto__']) t.recordRequest('google', k, 3, true, k);
+      for (const map of [t.current().byLang, t.current().byChannel]) {
+        expect(Object.entries(map)).toEqual([['constructor', n], ['toString', n]]);
+        expect(Object.getPrototypeOf(map)).toBe(Object.prototype);
+      }
+    }
+    await t.flush();
+  });
+});

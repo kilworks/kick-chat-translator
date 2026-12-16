@@ -263,4 +263,9 @@ export const he: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "קנטונזית: צ'אט קנטונזי ברובו מזוהה לפי השורות שלו, ולכן השורות שלו מתורגמות ולא מדולגות כאילו כבר בשפתך.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "זיהוי שפה: רשת קטנה ומודל ליניארי רגיל הושוו על שורות צ'אט אמיתיות, והרשת לא הצליחה יותר.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "בקשות קוראים: כל בקשה נשמרת כתיק עם מה שנמדד, מה שהשתנה ומה שלא הוכח.",
+  "Needs a server URL": "צריך כתובת שרת",
+  "Contact email (optional)": "דוא\"ל ליצירת קשר (אופציונלי)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "מעלה את מגבלת החינמיות של MyMemory מ-5,000 ל-50,000 מילים ביום. נשאר במכשיר הזה.",
+  "Enter a valid email address, like name@example.com.": "הזן כתובת אימייל חוקית, כמו name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "אין שרת ציבורי מובנה. הזן https:// שרת Lingva משלך כדי להשתמש בו.",
 };

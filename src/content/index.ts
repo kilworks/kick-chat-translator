@@ -217,7 +217,7 @@ async function main(): Promise<void> {
       channel: currentSlug ?? '',
       username: msg.usernameGuess ?? '',
       isBot: false,
-    });
+    }).catch((e: unknown) => log.warn('line failed', e));
   }, () => !settings.pauseWhenHidden);
 
   // ── On-device chip state ───────────────────────────────────────────
@@ -402,6 +402,8 @@ async function main(): Promise<void> {
     // Auto-detect the channel's chat language (Kick API) → the compose target in
     // 'auto' mode, so the user writes in the channel's language with no setup.
     void fetchChannelLangIso(slug).then((lang) => {
+      // The answer for a channel already left must not land on the one shown now.
+      if (estOrphelin() || slug !== currentSlug) return;
       compose.setChannelLang(lang);
       pipeline.setChannelLang(slug, lang);
     });
@@ -616,11 +618,16 @@ async function main(): Promise<void> {
     rootLogger.setEnabled(next.debug);
     // Ahead of everything that redraws below, so the bar and the chip come back
     // in the language that was just chosen rather than one change late.
-    void loadChatTable(setContentLocale(next.uiLang));
+    const locale = setContentLocale(next.uiLang);
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     refreshChip();
+    void loadChatTable(locale).then(() => {
+      if (estOrphelin()) return;
+      updateFloatingBar(vueLocale(), isWaiting());
+      refreshChip();
+    });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
     // pipeline, which must already hold the new settings when they arrive.

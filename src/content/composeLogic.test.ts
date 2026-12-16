@@ -47,6 +47,12 @@ describe('emotes in your own message', () => {
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
   });
 
+  it('keeps two emotes in a row apart', () => {
+    expect(remettreEmotes('hello', 'bonjour pepeLaugh pepeHands')).toBe('hello pepeLaugh pepeHands');
+    expect(remettreEmotes('hello', 'pepeLaugh pepeHands bonjour')).toBe('pepeLaugh pepeHands hello');
+    expect(remettreEmotes('hi friend', 'salut pepeLaugh ami pepeHands')).toBe('hi friend pepeLaugh pepeHands');
+  });
+
   it('moves an emote typed between words after them', () => {
     expect(remettreEmotes('hello friends how are you', `salut les amis ${K} comment allez vous`)).toBe(
       `hello friends how are you ${K}`,

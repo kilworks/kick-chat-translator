@@ -14,14 +14,10 @@ export function memoriserLangueChaine(
   slug: string,
   lang: string,
 ): Record<string, string> {
-  const suite: Record<string, string> = {};
-  for (const [k, v] of Object.entries(memoire)) if (k !== slug) suite[k] = v;
-  suite[slug] = lang;
-  const cles = Object.keys(suite);
-  for (const vieille of cles.slice(0, Math.max(0, cles.length - CHANNEL_LANG_MAX))) {
-    delete suite[vieille];
-  }
-  return suite;
+  // Coupe parmi les autres : un nom tout en chiffres passe en tete des cles, et
+  // la chaine qu'on vient de choisir etait alors la premiere oubliee.
+  const autres = Object.entries(memoire).filter(([k]) => k !== slug);
+  return Object.fromEntries([...autres.slice(-(CHANNEL_LANG_MAX - 1)), [slug, lang]]);
 }
 
 /**
@@ -38,7 +34,7 @@ export function vueDeChaine(s: Settings, slug: string | undefined, started?: Rea
   if (s.pausedChannels.includes(slug)) vue = { ...vue, enabled: false };
   // Manual start: a channel nobody switched on in this tab stays off, like a paused one.
   if (s.startMode === 'manual' && !started?.has(slug)) vue = { ...vue, enabled: false };
-  const retenue = s.rememberChannelLang ? s.channelLangs[slug] : undefined;
+  const retenue = s.rememberChannelLang && Object.hasOwn(s.channelLangs, slug) ? s.channelLangs[slug] : undefined;
   if (retenue && retenue !== s.targetLang) vue = { ...vue, targetLang: retenue };
   return vue;
 }

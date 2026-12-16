@@ -293,4 +293,9 @@ export const zh: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "粤语：以粤语为主的聊天会根据其自身的行来识别，因此这些行会被翻译，而不是因为已是您的语言而被跳过。",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "语言检测：在真实的聊天行上比较了小型网络和简单的线性模型，网络并没有做得更好。",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "读者请求：每个请求都作为案例档案保存，其中包含已测量的内容、已更改的内容以及未证明的内容。",
+  "Needs a server URL": "需要一个服务器 URL",
+  "Contact email (optional)": "联系电子邮件（可选）",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "将 MyMemory 的免费限额从 5,000 词/天提高到 50,000 词/天。仅保存在此设备上。",
+  "Enter a valid email address, like name@example.com.": "请输入有效的电子邮件地址，例如 name@example.com。",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "未内置公共服务器。请输入你自己的 https:// Lingva 服务器以使用它。",
 };

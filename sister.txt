@@ -22,6 +22,7 @@ docs/HANDOFF-lang-matrix.md
 docs/STREAM-LEXICON.md
 eslint.config.js
 postcss.config.js
+public/lid/st3all-lin.bin
 scripts/bundle-content.ts
 scripts/i18n-add.mjs
 scripts/i18n-check.mjs
@@ -33,6 +34,8 @@ scripts/stores/languages.mjs
 scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 sister.txt
+src/background/lid.test.ts
+src/background/lid.ts
 src/background/queue.test.ts
 src/background/queue.ts
 src/background/translator/blank.test.ts
@@ -218,6 +221,8 @@ src/shared/languages.test.ts
 src/shared/languages.ts
 src/shared/laughter.test.ts
 src/shared/laughter.ts
+src/shared/lid/model.test.ts
+src/shared/lid/model.ts
 src/shared/locales.test.ts
 src/shared/logger.ts
 src/shared/metrics.persist.test.ts
@@ -238,6 +243,7 @@ src/shared/types.ts
 src/shared/uiLocaleMatch.ts
 src/shared/version.test.ts
 src/shared/version.ts
+src/test/lidSetup.ts
 test/audits/audit_content_strings.py
 test/audits/audit_da.py
 test/audits/audit_i18n.py

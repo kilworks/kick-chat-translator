@@ -33,22 +33,22 @@ describe('le corpus 12, aveugle', () => {
   it('mesure le chemin sur en totaux', () => {
     // avant toute passe : 165 / 257 / 3
     // 164 / 260 / 1 avant la revue linguiste (2026-11-04)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12).total)).toEqual({ right: 157, silent: 267, wrong: 1 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12).total)).toEqual({ right: 367, silent: 55, wrong: 3 });
     // avant toute passe : 0 / 47 / 3
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12_ROMAN).total)).toEqual({ right: 0, silent: 50, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12_ROMAN).total)).toEqual({ right: 0, silent: 48, wrong: 2 });
     // avant toute passe : 11 / 12 / 2
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12_LAUGH).total)).toEqual({ right: 11, silent: 14, wrong: 0 });
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT12_LAUGH).total)).toEqual({ right: 22, silent: 3, wrong: 0 });
   });
 
   it('mesure le chemin brut en totaux', () => {
     // avant toute passe : 281 / 84 / 60
     // 281 / 86 / 58 avant la revue linguiste (2026-11-04)
     // 277 / 87 / 61 avant les penchants du chemin brut (2026-11-04)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT12).total)).toEqual({ right: 280, silent: 86, wrong: 59 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT12).total)).toEqual({ right: 374, silent: 48, wrong: 3 });
     // avant toute passe : 3 / 30 / 17
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT12_ROMAN).total)).toEqual({ right: 5, silent: 31, wrong: 14 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT12_ROMAN).total)).toEqual({ right: 5, silent: 43, wrong: 2 });
     // avant toute passe : 17 / 3 / 5
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT12_LAUGH).total)).toEqual({ right: 17, silent: 4, wrong: 4 });
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT12_LAUGH).total)).toEqual({ right: 22, silent: 3, wrong: 0 });
   });
 
   it('n est lu par aucun autre fichier', () => {

@@ -233,7 +233,16 @@ describe('Lingva address field', () => {
     const patches: Partial<Settings>[] = [];
     const root = document.createElement('div');
     document.body.appendChild(root);
-    void act(() => render(<ProviderSection settings={defaultSettings()} providers={[]} onPatch={(p) => patches.push(p)} />, root));
+    void act(() =>
+      render(
+        <ProviderSection
+          settings={{ ...defaultSettings(), providerOrder: ['google', 'mymemory', 'lingva'] }}
+          providers={[]}
+          onPatch={(p) => patches.push(p)}
+        />,
+        root,
+      ),
+    );
     const input = root.querySelector<HTMLInputElement>('#kt-lingva-url')!;
     for (const text of ['h', 'ht', 'http://x.example']) {
       await act(() => {
@@ -246,6 +255,45 @@ describe('Lingva address field', () => {
     expect(patches).toEqual([{ lingvaInstance: 'http://x.example' }]);
     // Hint and warning are tied to the field.
     expect(input.getAttribute('aria-describedby')!.split(' ')).toHaveLength(2);
+    render(null, root);
+  });
+
+  it('shows Needs a server URL when Lingva is added without an https URL', () => {
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    render(
+      <ProviderSection
+        settings={{ ...defaultSettings(), providerOrder: ['google', 'lingva'], lingvaInstance: '' }}
+        providers={[{ id: 'google', available: true }, { id: 'lingva', available: false }]}
+        onPatch={() => {}}
+      />,
+      root,
+    );
+    expect(root.textContent).toContain('Needs a server URL');
+    render(null, root);
+  });
+
+  it('wires MyMemory contact email and rejects malformed addresses', async () => {
+    const { act } = await import('preact/test-utils');
+    const patches: Partial<Settings>[] = [];
+    const root = document.createElement('div');
+    document.body.appendChild(root);
+    void act(() => render(<ProviderSection settings={defaultSettings()} providers={[]} onPatch={(p) => patches.push(p)} />, root));
+    const input = root.querySelector<HTMLInputElement>('input[type="email"]')!;
+    expect(input).not.toBeNull();
+    await act(() => {
+      input.value = 'not-an-email';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(patches).toEqual([]);
+    expect(root.textContent).toContain('Enter a valid email address');
+    await act(() => {
+      input.value = 'reader@example.com';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(patches).toEqual([{ myMemoryEmail: 'reader@example.com' }]);
     render(null, root);
   });
 

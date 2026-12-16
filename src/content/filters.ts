@@ -2,7 +2,7 @@ import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
 import { isSupportedLang } from '~/shared/languages';
 import { foldCase } from '~/shared/normalize';
-import { NON_LATIN_TARGETS } from '~/shared/transliterationGuard';
+import { NON_LATIN_TARGETS } from '~/shared/languages';
 import type { Settings } from '~/shared/settings';
 import { familyOf, type Family } from './streamPrior';
 

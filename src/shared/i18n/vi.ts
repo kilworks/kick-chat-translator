@@ -263,4 +263,9 @@ export const vi: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Tiếng Quảng Đông: một cuộc trò chuyện chủ yếu bằng tiếng Quảng Đông được nhận dạng từ các dòng riêng của nó, do đó các dòng của nó được dịch thay vì bị bỏ qua vì đã ở trong ngôn ngữ của bạn.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Phát hiện ngôn ngữ: một mạng nhỏ và một mô hình tuyến tính đơn giản được so sánh trên các dòng chat thực, và mạng không tốt hơn.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Yêu cầu của người đọc: mỗi yêu cầu được lưu giữ dưới dạng một hồ sơ với những gì đã được đo lường, những gì đã thay đổi và những gì chưa được chứng minh.",
+  "Needs a server URL": "Cần một URL máy chủ",
+  "Contact email (optional)": "Email liên hệ (tùy chọn)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Tăng giới hạn miễn phí của MyMemory từ 5.000 lên 50.000 từ/ngày. Vẫn ở trên thiết bị này.",
+  "Enter a valid email address, like name@example.com.": "Nhập địa chỉ email hợp lệ, như name@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "Không có máy chủ công cộng nào được tích hợp sẵn. Hãy nhập máy chủ https:// Lingva của riêng bạn để sử dụng.",
 };

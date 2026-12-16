@@ -32,7 +32,8 @@ describe('les ecritures non latines, sur du chat', () => {
   it('ne se trompe plus une seule fois sur cent dix', () => {
     // 97 / 13 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
     // 98 / 12 / 0 before the data-driven Han lists: one Cantonese line with no Cantonese marker is now named Traditional (2026-11-26)
-    expect(plain(SURE.total)).toEqual({ right: 98, silent: 11, wrong: 1 });
+    // 98 / 11 / 1 avant st3all-lin ; 103 / 6 / 1 avec st3all-lin (2026-12-12)
+    expect(plain(SURE.total)).toEqual({ right: 103, silent: 6, wrong: 1 });
   });
 
   // LES DEUX ERREURS ETAIENT DU PERSAN ECRIT ENTIEREMENT AVEC LE JEU ARABE,

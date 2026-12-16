@@ -263,4 +263,9 @@ export const ca: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "Cantonès: un xat majoritàriament cantonès es reconeix a partir de les seves pròpies línies, de manera que aquestes es tradueixen en lloc d'ometre's com si ja fossin en el vostre idioma.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "Detecció d'idiomes: es van comparar una xarxa petita i un model lineal senzill en línies de xat reals i la xarxa no va funcionar millor.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "Peticions del lector: cada sol·licitud es conserva com a expedient amb el que s'ha mesurat, el que ha canviat i el que no s'ha demostrat.",
+  "Needs a server URL": "Necessita un URL de servidor",
+  "Contact email (optional)": "Correu electrònic de contacte (opcional)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Augmenta el límit gratuït de MyMemory de 5.000 a 50.000 paraules/dia. Es queda en aquest dispositiu.",
+  "Enter a valid email address, like name@example.com.": "Introduïu una adreça electrònica vàlida, com ara nom@example.com.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "No hi ha cap servidor públic integrat. Introduïu el vostre propi servidor https:// Lingva per utilitzar-lo.",
 };

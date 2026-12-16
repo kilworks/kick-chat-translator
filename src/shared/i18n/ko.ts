@@ -263,4 +263,9 @@ export const ko: Record<string, string> = {
   "Cantonese: a mostly Cantonese chat is recognised from its own lines, so its lines are translated instead of skipped as already in your language.": "광동어: 광동어가 대부분인 채팅은 그 채팅 자체의 줄로 인식하므로, 해당 줄은 이미 사용자의 언어라고 건너뛰지 않고 번역합니다.",
   "Language detection: a small network and a plain linear model were compared on real chat lines, and the network did not do better.": "언어 감지: 실제 채팅 줄을 대상으로 소규모 신경망과 단순 선형 모델을 비교한 결과, 신경망이 더 낫지 않았습니다.",
   "Reader requests: each request is kept as a case file with what was measured, what changed and what was not proven.": "독자 요청: 각 요청은 측정한 내용, 바뀐 내용, 입증하지 못한 내용을 적은 사례 기록 문서로 보관합니다.",
+  "Needs a server URL": "서버 URL이 필요합니다",
+  "Contact email (optional)": "연락처 이메일(선택사항)",
+  "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory의 무료 한도를 하루 5,000 단어에서 50,000 단어로 늘립니다. 이 기기에 유지됩니다.",
+  "Enter a valid email address, like name@example.com.": "name@example.com과 같은 유효한 이메일 주소를 입력하세요.",
+  "No public server is built in. Enter your own https:// Lingva server to use it.": "공용 서버가 내장되어 있지 않습니다. 사용하려면 자신의 https:// Lingva 서버를 입력하세요.",
 };
