@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { toastSpy } = vi.hoisted(() => ({ toastSpy: vi.fn() }));
 vi.mock('./injector', () => ({ showToast: toastSpy }));
 
-import { insertIntoComposer, readComposerText } from './composeUi';
+import {
+  insertIntoComposer,
+  mountComposePreview,
+  readComposerText,
+  unmountComposePreview,
+  updateComposePreview,
+} from './composeUi';
 
 const writeText = vi.fn(() => Promise.resolve());
 
@@ -42,6 +48,38 @@ describe('readComposerText', () => {
 
   it('returns empty string for an empty composer', () => {
     expect(readComposerText(document.createElement('div'))).toBe('');
+  });
+});
+
+// The numbers are kick.com's (2026-12-17). The list's box grows with its padding
+// once the padding is taller than it, as a real one does.
+describe('the preview while a menu is open at the top of the chat', () => {
+  const box = (el: HTMLElement, left: number, top: number, width: number, height: () => number): void => {
+    el.getBoundingClientRect = () => new DOMRect(left, top, width, height());
+  };
+
+  it('stays on the composer and leaves the chat list alone', () => {
+    vi.stubGlobal('innerHeight', 895);
+    vi.stubGlobal('innerWidth', 1920);
+    document.body.innerHTML = `
+      <div id="channel-chatroom">
+        <div id="kt-float-lang-menu-list" role="listbox"></div>
+        <div id="chatroom-messages"></div>
+        <div id="composer"></div>
+      </div>`;
+    const list = document.getElementById('chatroom-messages')!;
+    const composer = document.getElementById('composer')!;
+    box(document.getElementById('kt-float-lang-menu-list')!, 1443, 130, 396, () => 359);
+    box(list, 1500, 176, 420, () => Math.max(548, parseFloat(list.style.paddingBottom) || 0));
+    box(composer, 1565, 770, 293, () => 71);
+
+    mountComposePreview(composer, 'en', { onInsert: () => {} });
+    updateComposePreview({ kind: 'ready', text: 'hello everyone', provider: 'google' });
+    for (let i = 0; i < 5; i++) window.dispatchEvent(new Event('scroll'));
+
+    expect(document.getElementById('kt-compose-bar')!.style.bottom).toBe('131px'); // 895 - 770 + 6
+    expect(list.style.paddingBottom).toBe('');
+    unmountComposePreview();
   });
 });
 

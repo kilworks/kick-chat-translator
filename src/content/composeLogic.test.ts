@@ -6,6 +6,7 @@ import {
   Sequencer,
   chatReserve,
   computePanelGeom,
+  overlayCoversPanel,
   decideComposeAction,
   isLinkOrMentionOnly,
   maskProtected,
@@ -290,11 +291,41 @@ describe('toucheEchange', () => {
 // last line. The reserve is that overlap, and nothing when there is none.
 describe('chatReserve', () => {
   it('is the part of the list the panel covers', () => {
-    expect(chatReserve(580, 590)).toBe(10);
-    expect(chatReserve(579.4, 590)).toBe(11);
+    expect(chatReserve(580, 590, 548)).toBe(10);
+    expect(chatReserve(579.4, 590, 548)).toBe(11);
   });
 
   it('is zero when the panel clears the list', () => {
-    expect(chatReserve(600, 590)).toBe(0);
+    expect(chatReserve(600, 590, 548)).toBe(0);
+  });
+
+  // Padding past the list's own height makes its box grow, so the next reading
+  // asks for more: 548px became 5740px in 4s on kick.com (2026-12-17).
+  it('is zero when the panel was lifted off the foot of the list', () => {
+    expect(chatReserve(88, 724, 548)).toBe(0);
+  });
+});
+
+describe('overlayCoversPanel', () => {
+  // Measured on kick.com, 2026-12-17.
+  const composer = { left: 1565, top: 770, width: 293 };
+  const covers = (left: number, top: number, width: number, height: number) =>
+    overlayCoversPanel({ left, top, right: left + width, bottom: top + height }, composer, 728);
+
+  it('is true for a popup standing on the composer', () => {
+    expect(covers(1520, 360, 380, 404)).toBe(true);
+  });
+
+  it('is false for our language menu at the top of the chat', () => {
+    expect(covers(1443, 130, 396, 359)).toBe(false);
+  });
+
+  it('is false for a dialog beside the chat, however low it ends', () => {
+    expect(covers(960, 76, 410, 690)).toBe(false);
+  });
+
+  it('is false for what opens below the composer or over it', () => {
+    expect(covers(1565, 780, 293, 60)).toBe(false);
+    expect(covers(1500, 48, 400, 856)).toBe(false);
   });
 });
