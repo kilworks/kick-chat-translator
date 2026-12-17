@@ -1,7 +1,7 @@
-Better language detection, on your own device. A new small language classifier runs inside the extension's background worker and replaces the old detector. On 5,248 real chat lines from 1,020 channels it made 43 to 58 % fewer costly mistakes depending on the browser, and the script that runs on Kick pages is 40 % lighter. Nothing leaves your browser for this step.
+The chat no longer scrolls by itself while you write. With a translated draft on screen, opening a menu or a window in the upper part of the page (our own language menu, Kick's clip window) sent the preview to the top of the chat, and the messages then scrolled without end and pushed the message box off screen. The preview now stays above the message box.
 
-New optional MyMemory contact email in the Providers settings: MyMemory gives a larger free daily quota to requests that carry one. Kick pages can never read it.
+The translation of your draft also comes back after you change channel, and two emotes typed in a row keep the space between them.
 
-The public Lingva server lingva.lunar.icu, offline for weeks, is removed along with its permission; settings that still used it switch to the remaining engines on their own. The unused DeepL budget setting is gone too.
+The MyMemory contact email now stays on this device. 3.9.0 saved it with your synced settings; an email already synced is moved over once. Kick pages no longer receive the address of your own Lingva server.
 
-Also in this version: the floating bar's language menu labels "auto" as your reading language, English and Norwegian DeepL users are no longer ranked behind the free engines, the composer no longer translates a draft you changed mid-detection, and several smaller fixes to caching and timing.
+Also fixed: the anonymous statistics of people who chose to share them were lost when the browser was idle at midnight, and the arrow of the lists in the options no longer sits on the text in right-to-left languages.

@@ -248,6 +248,28 @@ export function computePanelGeom(
 }
 
 /**
+ * Whether an open popup takes the place the preview would use: standing on the
+ * composer, over its width. Anything else leaves the preview where it is. Only
+ * the vertical side was asked before, so our own language menu at the top of
+ * the chat, or a dialog beside it, pulled the preview up there (2026-12-17).
+ *
+ * @param panelTop viewport Y the preview's top edge has with no popup open
+ */
+export function overlayCoversPanel(
+  box: { left: number; right: number; top: number; bottom: number },
+  composer: { left: number; top: number; width: number },
+  panelTop: number,
+): boolean {
+  return (
+    box.top < composer.top &&
+    box.bottom <= composer.top + 8 &&
+    box.bottom > panelTop &&
+    box.left < composer.left + composer.width &&
+    box.right > composer.left
+  );
+}
+
+/**
  * Room to add under Kick's chat list so its newest lines sit above the panel.
  *
  * Measured on kick.com (1280x720 and 1500x950, 2026-11-20): the list ends 34px
@@ -258,9 +280,14 @@ export function computePanelGeom(
  *
  * @param panelTop viewport Y of the panel's top edge
  * @param listBottom viewport Y of the chat list's bottom edge
+ * @param listHeight the list's height. A panel reaching past half of it was lifted
+ *   over a popup and no longer sits at the foot of the list: nothing to clear.
+ *   Padding taller than the list also makes its box grow, which asked for more
+ *   padding at the next scroll, without end (2026-12-17).
  */
-export function chatReserve(panelTop: number, listBottom: number): number {
-  return Math.max(0, Math.ceil(listBottom - panelTop));
+export function chatReserve(panelTop: number, listBottom: number, listHeight: number): number {
+  const covered = Math.max(0, Math.ceil(listBottom - panelTop));
+  return covered > listHeight / 2 ? 0 : covered;
 }
 
 /** Sliding-window rate limiter. */

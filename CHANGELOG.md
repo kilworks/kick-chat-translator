@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.1] - 2026-12-17
+
 ### Fixed
 
+- **The chat no longer scrolls by itself while a draft is being translated (#150).** Any menu or window open in the upper part of the page, our own language menu included, pulled the preview to the top of the chat, and the room kept for it under the messages then grew without end, pushing the message box off screen. The preview now moves only for a popup that takes its place, and that room can no longer feed itself.
 - **The MyMemory contact email stays on this device**, as its field says. 3.9.0 saved it with the synced settings, so it travelled to every browser signed into the same account. It is now kept beside the DeepL key, and an email already synced is moved over once.
 - **Two emotes typed in a row keep the space between them** when the composer inserts a translation. They came out glued together, which is no emote at all.
 - **The composer's translation comes back after a change of channel.** Leaving a page while a check for the message box was pending blocked every later check in that tab.

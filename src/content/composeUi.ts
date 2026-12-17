@@ -9,7 +9,7 @@
  */
 import { getLang } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
-import { chatReserve, computePanelGeom, morceauxPourEditeur } from './composeLogic';
+import { COMPOSE_PANEL_GAP, chatReserve, computePanelGeom, morceauxPourEditeur, overlayCoversPanel } from './composeLogic';
 import { send } from '~/shared/messages';
 import { showToast } from './injector';
 import { readInsertHint, writeInsertHint } from './pageStore';
@@ -137,8 +137,8 @@ function positionPanel(panel: HTMLElement, composer: HTMLElement): void {
   // behind it. Falls back to the layout viewport on desktop.
   const vv = window.visualViewport;
   const keyboardInset = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-  const overlay = findOverlayTopAbove(composer, r.top);
   const chip = chipTopAbove(r.top);
+  const overlay = findOverlayTopAbove(composer, r, (chip ?? r.top) - COMPOSE_PANEL_GAP - panel.offsetHeight);
   const geom = computePanelGeom(
     { left: r.left, top: r.top, width: r.width },
     { innerWidth: window.innerWidth, innerHeight: window.innerHeight, keyboardInset },
@@ -168,7 +168,8 @@ function reserveChat(composer: HTMLElement, panelTop: number): void {
   const list = composer.closest('#channel-chatroom')?.querySelector<HTMLElement>('#chatroom-messages');
   if (!list) return releaseChat();
   if (reserved && reserved.list !== list) releaseChat();
-  const px = chatReserve(panelTop, list.getBoundingClientRect().bottom);
+  const box = list.getBoundingClientRect();
+  const px = chatReserve(panelTop, box.bottom, box.height);
   if (reserved?.px === px) return; // also what stops the scroll below from looping back here
   if (px === 0) return releaseChat();
   // Following the chat at the bottom: stay at the bottom. Reading back up: no jump.
@@ -228,7 +229,11 @@ const OVERLAY_SELECTORS = [
  * Viewport-relative top of an overlay that opens *above* the composer, or undefined
  * when none is open — so the panel can sit above the overlay rather than under it.
  */
-function findOverlayTopAbove(composer: HTMLElement, composerTop: number): number | undefined {
+function findOverlayTopAbove(
+  composer: HTMLElement,
+  rect: DOMRect,
+  panelTop: number,
+): number | undefined {
   for (const sel of OVERLAY_SELECTORS) {
     let nodes: NodeListOf<HTMLElement>;
     try {
@@ -240,8 +245,7 @@ function findOverlayTopAbove(composer: HTMLElement, composerTop: number): number
       if (el.id === COMPOSE_ID || el.contains(composer) || composer.contains(el)) continue;
       const box = el.getBoundingClientRect();
       if (box.width < 40 || box.height < 40) continue; // ignore icons / toggle buttons
-      // A popover sitting above the composer (not the chat list below, nor a side panel).
-      if (box.top < composerTop && box.bottom <= composerTop + 8) return box.top;
+      if (overlayCoversPanel(box, rect, panelTop)) return box.top;
     }
   }
   return undefined;
