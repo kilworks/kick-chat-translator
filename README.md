@@ -242,6 +242,8 @@ No. It is an independent open-source project, not affiliated with Kick.
 
 ## What's new
 
+3.9.1 fixes the composer: with a translated draft on screen, a menu or window open in the upper part of the page sent the preview to the top of the chat and made the messages scroll without end ([#150](https://github.com/kilworks/kick-chat-translator/issues/150)). It also keeps the MyMemory contact email on this device instead of the synced settings, and brings the preview back after a change of channel.
+
 In 3.9.0, language detection moves to an on-device classifier in the background worker:
 
 - **`st3all-lin` replaces `franc-min`.** A small linear model (3.01 MB of int8 weights, checksum verified before use) runs once in the service worker, only for lines the deterministic rules did not settle; nothing leaves the browser. On 5,248 annotated chat lines from 1,020 channels the detection error cost fell by 58 % on Brave, 49 % on Chrome and 43 % on Firefox, and `content.js` is 40 % smaller (269,928 to 161,212 bytes).
