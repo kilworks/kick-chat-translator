@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Two emotes typed in a row keep the space between them** when the composer inserts a translation. They came out glued together, which is no emote at all.
 - **The composer's translation comes back after a change of channel.** Leaving a page while a check for the message box was pending blocked every later check in that tab.
 - **The anonymous statistics of a finished day are sent when the browser was idle at midnight.** The hourly alarm woke the worker and looked at your choice before it was read from storage, took it for a no and threw the day away.
-- A channel named with digits only is no longer the first one forgotten by the remembered languages, and one named like a built-in property no longer gets a broken reading language.
+- The language just chosen on a channel named with digits only is no longer forgotten at once when the memory is full, and one named like a built-in property no longer gets a broken reading language.
 - The arrow of the lists in the options no longer sits on the text in right-to-left languages.
 - Kick pages no longer receive the address of your own Lingva server, which can hold a token.
 
