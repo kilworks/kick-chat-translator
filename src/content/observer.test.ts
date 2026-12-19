@@ -327,6 +327,19 @@ describe('a list at its bottom', () => {
     expect(list.scrollTop).toBe(4300);
   });
 
+  it('lets a wheel turned up leave the bottom, even when a row grows before the first pixel', () => {
+    vi.useFakeTimers();
+    const { list, grow } = attach(5000, 4400);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }));
+    grow(5023);
+    expect(list.scrollTop).toBe(4400);
+    vi.advanceTimersByTime(2000);
+    list.scrollTop = 4423;
+    grow(5046);
+    expect(list.scrollTop).toBe(5046);
+    vi.useRealTimers();
+  });
+
   it('leaves the scroll alone when the list shrinks, and lets go of it on stop', () => {
     const { list, grow, observer } = attach(5000, 4390);
     grow(4995);

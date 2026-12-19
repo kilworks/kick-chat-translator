@@ -5,7 +5,7 @@ Measurements and fixes from 2026-12-18 and 2026-12-19, on Kick Chat Translator 3
 In short:
 
 - **The fault.** Kick's new list scrolls down when a message arrives, not when a message grows. A translation makes a message grow, so the newest line slid under the edge of the chat until the next message came (3.7).
-- **The fix.** The extension now brings a chat that was at its bottom back to its bottom when a translation lengthens it. Time spent off the bottom: 40.5 % down to 2.7 % on a fast chat, 32.7 % down to 0.5 % on a slow one. Somebody who scrolled back up is not moved (4.3).
+- **The fix.** The extension now brings a chat that was at its bottom back to its bottom when a translation lengthens it. Time spent off the bottom: 40.5 % down to 2.7 % on a fast chat, 32.7 % down to 0.5 % on a slow one, in Chromium. In Firefox, 22.5 and 29.0 % down to 10.9 and 8.4 % on a fast chat. Somebody who scrolled back up is not moved (4.3).
 - **The cost of the extension.** On the new chat it adds about 40 % to the work of Kick's own page, which is 5 % of one processor core on a very fast chat. 3.9.2 does not change that figure. It is not a regression of a recent version; it comes from how Kick's new theme is written (1.3, 3.1, 4.4).
 - **Fewer "…".** The waiting mark now appears after one second instead of a quarter of a second: about ten times fewer on a fast chat (4.2).
 
@@ -199,7 +199,29 @@ Distance from the bottom, sampled every 200 ms, three browsers side by side, cou
 | slow chat: samples more than 4 px off the bottom | 0 % | 32.7 % | 0.5 % |
 | slow chat: longest time off the bottom | 0 s | 2.8 s | 0.2 s |
 
-What must not happen is a reader being pulled down while reading older messages. Checked on a live fast chat with 13 to 23 translated lines in the list while scrolled up, three browsers side by side (no extension, 3.9.1, 3.9.2): wheel up by 100 px, by 600 px, then by 3 px as a touchpad does, and wait 15 s each time while messages keep coming. In the three cases and the three browsers Kick's "Chat paused for scrolling" button came up and stayed, the distance from the bottom only grew, and scrolling back down resumed the chat.
+Firefox (installed release, headless, signed out, 150 s, five browsers side by side, each version opened twice, fast chat):
+
+| | no extension | 3.9.1 | 3.9.1, second copy | 3.9.2 | 3.9.2, second copy |
+|---|---|---|---|---|---|
+| samples more than 4 px off the bottom | 0.7 % | 22.5 % | 29.0 % | 10.9 % | 8.4 % |
+| longest time off the bottom | 0.4 s | 1.2 s | 2.0 s | 0.6 s | 0.4 s |
+| lines translated | 0 | 394 | 459 | 363 | 289 |
+
+The fix helps there too, but leaves more behind than in Chromium. It is not the load of five browsers: 3.9.2 alone on the PC gave 9.8 % over 120 s. In 47 of the 59 samples off the bottom in that run, the list was at its bottom at its last resize or scroll. That points to the short moment between a row growing and Kick updating the height of the list, which an extension does not control; it was not proven further. A first run of one copy each was thrown away: 3.9.1 had translated 90 lines against 477 for 3.9.2.
+
+What must not happen is a reader being pulled down while reading older messages, and the first version of this fix did it. A wheel turned up starts a smooth scroll, and for its first pixels the list still looks like it is at its bottom. If a row grew at that moment, the fix scrolled back down and cancelled the reader's gesture. One try per gesture in three browsers had shown nothing; 60 tries did. Kick protects its own list from this by ignoring the scroll position for 400 ms after a wheel turned up. The same 400 ms was not enough for us on a busy chat, where Firefox had frames of up to 790 ms, so the fix now stands aside for 2 s.
+
+Each try: a chat at its bottom, the mouse over it, wheel up by 300 px with smooth scrolling on, distance read one second later. A failure is a reader still within 150 px of the bottom.
+
+| failures | Firefox | Chromium |
+|---|---|---|
+| no extension | 0 of 60 | not run |
+| 3.9.1 | 0 of 59 | 0 of 80 |
+| fix without a delay (never released) | 14 of 60, then 19 of 79 | no result, that browser translated nothing |
+| fix with Kick's 400 ms (never released) | 2 of 60, then 5 of 77 | 3 of 80 |
+| 3.9.2, 2 s | 0 of 77 and 0 of 80 | 0 of 80 and 0 of 80 |
+
+One of the two Chromium copies of 3.9.2 had only 10 translated lines on screen over its 80 tries, so it counts for little. The shares of time off the bottom above were measured before the 2 s were added; the delay only acts after a wheel turned up, and nobody touched the wheel in those runs.
 
 Price: more scrolling means Kick mounts rows again more often: 420 and 462 remounts against 328 and 353 in run 9, about 30 % more. It does not show in the total work (next section).
 
@@ -224,6 +246,7 @@ The two versions are inside each other's noise. 3.9.2 repairs the reading; it do
 - **Where the remaining cost is.** A build that translates but never writes the result into the page still cost about half of the extension's overhead (run 5, on a loaded PC, so an order of magnitude). The other half is the insertion of translations, each in a frame of its own. Writing them together with Kick's next batch of messages would save frames, at the price of showing a translation up to 100 ms later. Not tried.
 - **The "…" without touching the list of children.** An attribute and a CSS pseudo-element instead of a `span` would not wake Kick's `:has()` rules. With 45 placeholders in four minutes it is no longer worth the change.
 - **Signed-in use was not measured.** Every run was signed out, so the composer, its draft preview and 7TV were not part of it.
-- **Firefox was not measured.** The fix uses ResizeObserver, which Firefox has, but no Firefox run backs the figures.
+- **Firefox keeps 8 to 11 % of its time off the bottom** on a fast chat, in moments of 0.6 s at most (4.3). The cost of the extension in main thread time was measured in Chromium only.
+- **Scrolling up by touch, keyboard or scrollbar was not tested.** The 2 s delay answers the wheel and the touchpad only.
 - **The late start on a saturated PC** (section 2) has no explanation yet.
 - **Kick can change again.** The fix depends on `#chatroom-messages` and on the row container inside it. If either is renamed, the extension behaves as 3.9.1 did: translations keep working, the chat drifts off its bottom again.

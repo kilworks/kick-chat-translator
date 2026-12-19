@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **The newest message is no longer cut off at the bottom of Kick's new chat.** When a translation made a message taller, the last line slid under the edge of the chat and stayed there until the next message, without Kick's "Chat paused" button to say so. With 3.9.1 the chat was off its bottom 40.5 % of the time on a fast channel and 32.7 % on a slow one, against 0.5 % or less without the extension. It is now 2.7 % and 0.5 %. If you scrolled up to read older messages, nothing moves you.
+- **The newest message is no longer cut off at the bottom of Kick's new chat.** When a translation made a message taller, the last line slid under the edge of the chat and stayed there until the next message, without Kick's "Chat paused" button to say so. With 3.9.1 the chat was off its bottom 40.5 % of the time on a fast channel and 32.7 % on a slow one, against 0.5 % or less without the extension. It is now 2.7 % and 0.5 %. Those figures are for Chrome; on Firefox a fast channel goes from 22.5 to 29 % down to 8 to 11 %, in moments of 0.6 s at most. If you scrolled up to read older messages, nothing moves you.
 
 ### Changed
 
