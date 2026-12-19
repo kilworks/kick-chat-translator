@@ -48,9 +48,45 @@ function dropStaleStamp(target: Node): void {
   target.removeAttribute('data-kt-tr');
 }
 
+/**
+ * Kick (2026-12) scrolls to the newest message when one arrives, never when a
+ * row grows: a translation landing after that left the newest line under the
+ * fold until the next message, 40 % of the time on a fast chat against 0.5 %
+ * without us (docs/kick-chat-2026-12-perf.md). `sizer` is the element Kick gives
+ * the height of the whole list. Only a list that was at its bottom before it
+ * grew is moved, so a reader gone back up stays where they are.
+ */
+function keepAtBottom(sizer: Element): (() => void) | undefined {
+  const list = sizer.closest('#chatroom-messages');
+  if (!list || list === sizer || typeof ResizeObserver === 'undefined') return undefined;
+  // A wheel turned up starts a smooth scroll whose first pixels still look like the bottom. Kick's own list
+  // distrusts the position for 400 ms; on a busy chat that still pulled readers back 5 times in 77 (Firefox).
+  let leavingUntil = 0;
+  const onWheel = (event: Event): void => {
+    if ((event as WheelEvent).deltaY < 0) leavingUntil = Date.now() + 2000;
+  };
+  list.addEventListener('wheel', onWheel, { passive: true });
+  let height: number | undefined;
+  const watcher = new ResizeObserver((entries) => {
+    const now = entries[entries.length - 1]!.contentRect.height;
+    const grown = now - (height ?? now);
+    height = now;
+    if (grown <= 0 || Date.now() < leavingUntil) return;
+    // Read right after layout, so nothing is recalculated for it.
+    const gap = list.scrollHeight - list.scrollTop - list.clientHeight;
+    if (gap >= 1 && gap - grown <= 2) list.scrollTop = list.scrollHeight;
+  });
+  watcher.observe(sizer);
+  return () => {
+    watcher.disconnect();
+    list.removeEventListener('wheel', onWheel);
+  };
+}
+
 export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
+  private releaseBottom: (() => void) | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private cb: Callback;
@@ -80,7 +116,7 @@ export class ChatObserver {
     if (this.running) this.tryAttach();
   }
 
-  /** Single teardown path: both observers are dropped together or neither is. */
+  /** Single teardown path: the observers are dropped together or none is. */
   private detach(): void {
     this.misses = 0;
     // A pending poll is part of what is attached: left running, it attaches a
@@ -92,6 +128,8 @@ export class ChatObserver {
     this.listObserver = undefined;
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
+    this.releaseBottom?.();
+    this.releaseBottom = undefined;
     this.container = undefined;
   }
 
@@ -157,6 +195,7 @@ export class ChatObserver {
       for (const row of candidates) this.process(row);
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
+    this.releaseBottom = keepAtBottom(container);
 
     // Detect re-mount of the container (channel switch) at the document level.
     //

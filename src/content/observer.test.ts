@@ -280,3 +280,72 @@ describe('a translation removed by the site', () => {
     obs.stop();
   });
 });
+
+// Kick's 2026-12 list follows a new message, not a row that grows: a translation
+// landing on the last lines pushed the newest one under the fold.
+describe('a list at its bottom', () => {
+  let resize: (height: number) => void = () => undefined;
+  let live = 0;
+  class FakeResize {
+    constructor(cb: ResizeObserverCallback) {
+      live++;
+      resize = (height) => cb([{ contentRect: { height } } as ResizeObserverEntry], this as unknown as ResizeObserver);
+    }
+    observe(): void {}
+    disconnect(): void {
+      live--;
+    }
+  }
+
+  /** The list as Kick lays it out: a 600 px scroller around a sizer as tall as every row. */
+  function attach(total: number, scrollTop: number): { list: HTMLElement; grow: (to: number) => void; observer: ChatObserver } {
+    live = 0;
+    vi.stubGlobal('ResizeObserver', FakeResize);
+    document.body.innerHTML =
+      '<div id="channel-chatroom"><div id="chatroom-messages"><div class="no-scrollbar"><div data-index="1"></div></div></div></div>';
+    const list = document.getElementById('chatroom-messages')!;
+    let height = total;
+    Object.defineProperty(list, 'scrollHeight', { get: () => height });
+    Object.defineProperty(list, 'clientHeight', { get: () => 600 });
+    list.scrollTop = scrollTop;
+    const observer = new ChatObserver(() => undefined);
+    observer.start();
+    resize(total);
+    return { list, observer, grow: (to) => resize((height = to)) };
+  }
+
+  it('stays there when a translation makes a row taller', () => {
+    const { list, grow } = attach(5000, 4400);
+    grow(5023);
+    expect(list.scrollTop).toBe(5023);
+  });
+
+  it('leaves a reader who went back up where they are', () => {
+    const { list, grow } = attach(5000, 4300);
+    grow(5023);
+    grow(5123);
+    expect(list.scrollTop).toBe(4300);
+  });
+
+  it('lets a wheel turned up leave the bottom, even when a row grows before the first pixel', () => {
+    vi.useFakeTimers();
+    const { list, grow } = attach(5000, 4400);
+    list.dispatchEvent(new WheelEvent('wheel', { deltaY: -100 }));
+    grow(5023);
+    expect(list.scrollTop).toBe(4400);
+    vi.advanceTimersByTime(2000);
+    list.scrollTop = 4423;
+    grow(5046);
+    expect(list.scrollTop).toBe(5046);
+    vi.useRealTimers();
+  });
+
+  it('leaves the scroll alone when the list shrinks, and lets go of it on stop', () => {
+    const { list, grow, observer } = attach(5000, 4390);
+    grow(4995);
+    expect(list.scrollTop).toBe(4390);
+    expect(live).toBe(1);
+    observer.stop();
+    expect(live).toBe(0);
+  });
+});

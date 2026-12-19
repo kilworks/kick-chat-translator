@@ -244,7 +244,9 @@ No. It is an independent open-source project, not affiliated with Kick.
 
 ## What's new
 
-3.9.1 fixes the composer: with a translated draft on screen, a menu or window open in the upper part of the page sent the preview to the top of the chat and made the messages scroll without end ([#150](https://github.com/kilworks/kick-chat-translator/issues/150)). It also keeps the MyMemory contact email on this device instead of the synced settings, and brings the preview back after a change of channel.
+**3.9.2 is an emergency update that repairs the problems caused by Kick's chat update.** In mid-December 2026 Kick overhauled the architecture of its chat, and the new list no longer follows a message that gets taller, which is what a translation does: the newest message was cut off at the bottom of the chat for a third of the time or more. The chat now stays on its latest line, and leaves you alone when you scroll up. The "…" on a waiting line appears after one second, so it no longer flashes on every message. How it was measured, and what the extension costs on the new chat: [docs/kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md).
+
+3.9.1 fixed the composer, whose draft preview could jump to the top of the chat and make the messages scroll without end ([#150](https://github.com/kilworks/kick-chat-translator/issues/150)), and keeps the MyMemory contact email on this device.
 
 In 3.9.0, language detection moves to an on-device classifier in the background worker:
 
@@ -332,6 +334,10 @@ drift verdict (`--temoin-seul` runs the page without the extension, `--recyclage
 measure on kick.com, read only, timing each message from its WebSocket frame to its row (`--moteur-reel` uses the
 real engine, 15 minutes at most).
 
+`test/e2e/perf-probe.mjs` opens several builds on the same live channel at the same time, with or without the extension,
+and compares them: main thread time, style recalcs, layouts, and with `--bas 200` how often the chat is off its bottom.
+`test/e2e/perf-trace.mjs` does the same with a Chrome trace, to see which CSS rules and which calls cost the most.
+
 A line no deterministic rule recognises is classified locally in the service worker by a small hashed linear model
 (`st3all-lin`, loaded lazily once from `lid/st3all-lin.bin`, 0.9 confidence threshold) before falling back to the
 browser's `i18n.detectLanguage` when uncertain. That replaces `franc-min`, cuts `content.js` by 40 %, and lowers
@@ -358,6 +364,7 @@ fresh annotated chat lines across 1,020 channels, it lowers detection cost from 
 - [kct-detection-langue](https://github.com/kilworks/kct-detection-langue), language identification research, with a live demo
 - [kick-translator-research](https://github.com/kilworks/kick-translator-research), the linguistic and architectural limits of real-time chat translation, measured on this extension
 - [docs/han-detection.md](docs/han-detection.md), the measurements behind the Chinese, Japanese and Cantonese changes
+- [docs/kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), Kick's December 2026 chat overhaul: how the new list works, what the extension costs on it and what 3.9.2 repairs
 
 ## Usage stats
 
