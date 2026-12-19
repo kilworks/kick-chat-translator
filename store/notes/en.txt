@@ -1,7 +1,5 @@
-The chat no longer scrolls by itself while you write. With a translated draft on screen, opening a menu or a window in the upper part of the page (our own language menu, Kick's clip window) sent the preview to the top of the chat, and the messages then scrolled without end and pushed the message box off screen. The preview now stays above the message box.
+Emergency update, made to repair the problems caused by Kick's chat update of December 2026. Kick rebuilt its chat, and the new one no longer follows a message that gets taller, which is what a translation does.
 
-The translation of your draft also comes back after you change channel, and two emotes typed in a row keep the space between them.
+The newest message is no longer cut off at the bottom of the chat. With the previous version the last line could slide under the edge each time a translation arrived and stay there until the next message. The chat now stays on its latest line. If you scroll up to read older messages, it leaves you where you are.
 
-The MyMemory contact email now stays on this device. 3.9.0 saved it with your synced settings; an email already synced is moved over once. Kick pages no longer receive the address of your own Lingva server.
-
-Also fixed: the anonymous statistics of people who chose to share them were lost when the browser was idle at midnight, and the arrow of the lists in the options no longer sits on the text in right-to-left languages.
+The "…" on a line waiting for its translation now appears after one second instead of a quarter of a second, so it no longer flashes on messages that are translated right away. Translations arrive as fast as before.

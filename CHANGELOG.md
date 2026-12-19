@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.9.2] - 2026-12-19
+
+**Emergency update, made to repair the problems caused by Kick's chat update.** In mid-December 2026 Kick overhauled the architecture of its chat. The new list keeps only about 27 messages in the page instead of some 300, places each one by its measured height, and scrolls down when a message arrives but not when a message grows. A translation is exactly that: a message that grows. The measurements, what was tried and what is left are in [docs/kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md).
+
+### Fixed
+
+- **The newest message is no longer cut off at the bottom of Kick's new chat.** When a translation made a message taller, the last line slid under the edge of the chat and stayed there until the next message, without Kick's "Chat paused" button to say so. With 3.9.1 the chat was off its bottom 40.5 % of the time on a fast channel and 32.7 % on a slow one, against 0.5 % or less without the extension. It is now 2.7 % and 0.5 %. If you scrolled up to read older messages, nothing moves you.
+
+### Changed
+
+- **The "…" that marks a line waiting for its translation appears after one second instead of a quarter of a second.** Most answers take about half a second, so it flashed on a third of a fast chat's messages only to be replaced at once. There are now about ten times fewer, and translations arrive as fast as before. In "translate on hover" mode the "…" still comes at once, since you asked for that line.
+
+### Known
+
+- The extension adds about 40 % to the work of Kick's own page on a very fast chat, about 5 % of one processor core. 3.9.2 costs the same as 3.9.1. The older 3.6.2 costs as much on the new chat: the price comes from the new page, whose style rules are checked again from the top at every change in the chat.
+
 ## [3.9.1] - 2026-12-17
 
 ### Fixed
