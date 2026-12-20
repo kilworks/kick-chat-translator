@@ -26,6 +26,6 @@ Không có tài khoản và không có máy chủ của tôi. Phân tích luôn 
 
 Mỗi quyền dùng để làm gì: storage cho cài đặt và bộ nhớ đệm bản dịch; quyền truy cập kick.com để hiện bản dịch trong chat; quyền truy cập các công cụ dịch mà nó có thể gọi (Google, DeepL, MyMemory và Lingva); một bộ hẹn giờ đánh thức để trình dịch luôn sẵn sàng khi bạn xem; và quyền nạp lại script của chính nó vào các tab Kick đang mở khi bạn cài đặt hoặc cập nhật, để chúng tiếp tục dịch mà không cần tải lại trang. Nó cũng đọc trang GitHub releases để báo cho bạn khi có phiên bản mới, và không gửi gì kèm theo yêu cầu đó.
 
-MIỄN PHÍ VÀ MÃ NGUỒN MỞ
+MIỄN PHÍ VÀ CÓ SẴN MÃ NGUỒN
 
-Mã nguồn công khai theo giấy phép MIT tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases.
+Mã nguồn công khai theo giấy phép MITNC-1.0 tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases.

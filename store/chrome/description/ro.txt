@@ -26,6 +26,6 @@ Nu există cont și nici server al meu. Analiticele sunt oprite, dacă nu accep�
 
 La ce folosește fiecare permisiune: stocarea, pentru setările tale și memoria cache a traducerilor; kick.com, pentru a afișa traducerile în chat; motoarele pe care le poate apela (Google, DeepL, MyMemory și Lingva); un cronometru de trezire, ca traducătorul să rămână pregătit cât timp te uiți; și reîncărcarea propriului script în filele Kick deja deschise la instalare sau actualizare, ca să continue să traducă fără reîmprospătare. Citește și pagina de versiuni de pe GitHub pentru a te anunța când există o versiune mai nouă, și nu trimite nimic cu acea cerere.
 
-GRATUIT ȘI CU COD SURSĂ DESCHIS
+GRATUIT ȘI CU COD SURSĂ DISPONIBIL
 
-Codul este public, sub licență MIT, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă; pagina de versiuni arată ce s-a schimbat în fiecare.
+Codul este public, sub licență MITNC-1.0, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă; pagina de versiuni arată ce s-a schimbat în fiecare.

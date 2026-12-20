@@ -26,6 +26,6 @@ Nincs fiók és nincs saját szerverem. Az analitika ki van kapcsolva, amíg be 
 
 Mire való az egyes engedély: tárhely a beállításaidhoz és a fordítási gyorsítótárhoz; a kick.com, hogy a fordítások megjelenjenek a chatben; a hívható motorok (Google, DeepL, MyMemory és Lingva); egy ébresztő időzítő, hogy a fordító kész maradjon, amíg nézel; valamint saját szkriptjének újratöltése a telepítéskor vagy frissítéskor már nyitott Kick lapokba, így frissítés nélkül is fordítanak tovább. A GitHub kiadási oldalát is olvassa, hogy jelezze, ha új verzió érhető el, és ezzel a kéréssel semmit nem küld.
 
-INGYENES ÉS NYÍLT FORRÁSKÓDÚ
+INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
-A kód nyilvános, MIT licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban.
+A kód nyilvános, MITNC-1.0 licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban.

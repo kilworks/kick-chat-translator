@@ -1,4 +1,4 @@
-Source: https://github.com/kilworks/kick-chat-translator, public, MIT, tag v{{VERSION}}.
+Source: https://github.com/kilworks/kick-chat-translator, public, MITNC-1.0, tag v{{VERSION}}.
 The submitted zip is built from that tag with no patching in between.
 
 Build:

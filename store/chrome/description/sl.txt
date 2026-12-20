@@ -26,6 +26,6 @@ Računa ni in mojega strežnika tudi ne. Analitika je izklopljena, dokler je ne 
 
 Za kaj je vsako dovoljenje: shramba za vaše nastavitve in predpomnilnik prevodov; kick.com, da se prevodi prikažejo v chatu; pogoni, ki jih lahko pokliče (Google, DeepL, MyMemory in Lingva); časovnik, da prevajalnik ostane pripravljen, medtem ko gledate; in ponovno nalaganje lastnega skripta v zavihke Kick, ki so ob namestitvi ali posodobitvi že odprti, tako da prevajajo naprej brez osvežitve strani. Bere tudi stran z izdajami na GitHubu, da vam sporoči, če obstaja novejša različica, pri tej zahtevi pa ne pošlje ničesar.
 
-BREZPLAČNO IN ODPRTOKODNO
+BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 
-Koda je javna pod licenco MIT na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici.
+Koda je javna pod licenco MITNC-1.0 na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici.

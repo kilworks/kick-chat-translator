@@ -26,6 +26,6 @@ Nie ma konta ani mojego serwera. Analityka jest wyłączona, dopóki jej nie wł
 
 Do czego służy każde uprawnienie: pamięć na twoje ustawienia i pamięć podręczną tłumaczeń; kick.com, żeby pokazywać tłumaczenia w czacie; silniki, z którymi może się łączyć (Google, DeepL, MyMemory i Lingva); budzik, dzięki któremu tłumacz pozostaje gotowy, gdy oglądasz; oraz ponowne wczytanie własnego skryptu w kartach Kick otwartych już w chwili instalacji lub aktualizacji, żeby dalej tłumaczyły bez odświeżania. Rozszerzenie odczytuje też stronę wydań na GitHubie, żeby dać ci znać o nowszej wersji, i nie wysyła przy tym niczego.
 
-ZA DARMO I Z OTWARTYM KODEM
+ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 
-Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam; strona wydań wymienia, co zmieniło się w każdej wersji.
+Kod jest publiczny na licencji MITNC-1.0 pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam; strona wydań wymienia, co zmieniło się w każdej wersji.

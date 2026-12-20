@@ -26,6 +26,6 @@ Det finns inget konto och ingen server av mig. Analys är avstängd om du inte s
 
 Vad varje behörighet är till för: lagring för dina inställningar och översättningscachen; kick.com, för att visa översättningar i chatten; de motorer det kan anropa (Google, DeepL, MyMemory och Lingva); en väckningstimer, så att översättaren är redo medan du tittar; och att ladda om sitt eget skript i Kick-flikar som redan är öppna när du installerar eller uppdaterar, så att de fortsätter översätta utan omladdning. Tillägget läser också GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den förfrågan.
 
-GRATIS OCH ÖPPEN KÄLLKOD
+GRATIS MED TILLGÄNGLIG KÄLLKOD
 
-Koden är öppen under MIT-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där; releasesidan listar vad som ändrats i varje version.
+Koden är tillgänglig under MITNC-1.0-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där; releasesidan listar vad som ändrats i varje version.

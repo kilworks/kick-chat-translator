@@ -26,6 +26,6 @@ MI HAGYJA EL A BÖNGÉSZŐDET
 
 A chat szövege csak az általad választott fordítómotorhoz jut el. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és az általad választott motorral kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
 
-INGYENES ÉS NYÍLT FORRÁSKÓDÚ
+INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
-A kód nyilvános, MIT licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz.
+A kód nyilvános, MITNC-1.0 licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz.

@@ -26,6 +26,6 @@ Nėra nei paskyros, nei mano serverio. Analitika išjungta, kol pats jos neįjun
 
 Kam skirtas kiekvienas leidimas: saugykla tavo nustatymams ir vertimų talpyklai; kick.com, kad pokalbyje būtų rodomi vertimai; varikliai, kuriuos plėtinys gali kviesti (Google, DeepL, MyMemory ir Lingva); pažadinimo laikmatis, kad vertėjas išliktų pasirengęs, kol žiūri; ir savo skripto įkėlimas iš naujo į Kick korteles, kurios jau atidarytos diegiant ar atnaujinant, kad jos toliau versty be perkrovimo. Plėtinys taip pat skaito GitHub leidimų puslapį, kad praneštų apie naujesnę versiją, su ta užklausa nieko nesiųsdamas.
 
-NEMOKAMA IR ATVIRO KODO
+NEMOKAMA IR PRIEINAMO PIRMINIO KODO
 
-Kodas viešas pagal MIT licenciją adresu github.com/kilworks/kick-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje.
+Kodas viešas pagal MITNC-1.0 licenciją adresu github.com/kilworks/kick-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje.

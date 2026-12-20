@@ -26,6 +26,6 @@ Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēd
 
 Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; kick.com, lai čatā parādītu tulkojumus; dzinēji, ko paplašinājums var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; un sava skripta atkārtota ielāde Kick cilnēs, kas instalēšanas vai atjaunināšanas brīdī jau ir atvērtas, lai tās turpinātu tulkot bez atsvaidzināšanas. Paplašinājums arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
 
-BEZMAKSAS UN AR ATVĒRTO KODU
+BEZMAKSAS UN AR PIEEJAMU PIRMKODU
 
-Kods ir publisks ar MIT licenci vietnē github.com/kilworks/kick-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā.
+Kods ir publisks ar MITNC-1.0 licenci vietnē github.com/kilworks/kick-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā.

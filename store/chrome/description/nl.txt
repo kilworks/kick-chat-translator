@@ -26,6 +26,6 @@ Er is geen account en geen server van mij. Analytics blijven uit, tenzij je inst
 
 Waar elk recht voor dient: opslag voor je instellingen en de vertaalcache; kick.com, om vertalingen in de chat te tonen; de engines die hij kan aanroepen (Google, DeepL, MyMemory en Lingva); een wekker, zodat de vertaler klaarstaat terwijl je kijkt; en het opnieuw laden van zijn eigen script in Kick-tabbladen die al openstaan bij installatie of update, zodat ze blijven vertalen zonder te verversen. Hij leest ook de GitHub-releasepagina om je te laten weten wanneer er een nieuwere versie is, en stuurt daarbij niets mee.
 
-GRATIS EN OPEN SOURCE
+GRATIS, BRONCODE BESCHIKBAAR
 
-De code is openbaar onder de MIT-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal; op de releasepagina staat wat er in elke versie is veranderd.
+De code is openbaar onder de MITNC-1.0-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal; op de releasepagina staat wat er in elke versie is veranderd.

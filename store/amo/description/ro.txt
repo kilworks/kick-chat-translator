@@ -26,6 +26,6 @@ CE IESE DIN BROWSERUL TĂU
 
 Textul din chat ajunge doar la motorul de traducere ales de tine. Cu Google, MyMemory sau Lingva, este textul fiecărui mesaj, fără canal și fără numele celui care l-a scris. Cu DeepL, ultimele rânduri din chat merg drept context, împreună cu numele celor care le-au scris, ca traducerea să se potrivească conversației. La asta se referă rândul "conținutul site-ului" din permisiunile de mai sus. Nu există cont și nici server al meu, iar extensia vorbește doar cu Kick și cu motorul ales de tine. Dacă bifezi opțiunea facultativă "date tehnice și de interacțiune", trimite și către Google Analytics o numărare zilnică anonimă a motoarelor folosite, a erorilor și a vitezei, niciodată mesajele, numele sau canalele tale.
 
-GRATUIT ȘI CU COD SURSĂ DESCHIS
+GRATUIT ȘI CU COD SURSĂ DISPONIBIL
 
-Codul este public, sub licență MIT, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă.
+Codul este public, sub licență MITNC-1.0, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă.

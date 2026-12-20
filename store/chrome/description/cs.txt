@@ -26,6 +26,6 @@ Neexistuje žádný účet ani můj server. Analytika je vypnutá, dokud ji sami
 
 K čemu slouží jednotlivá oprávnění: úložiště pro vaše nastavení a mezipaměť překladů; kick.com, aby se překlady zobrazily v chatu; enginy, které může volat (Google, DeepL, MyMemory a Lingva); časovač, aby překladač zůstal připravený, zatímco se díváte; a opětovné načtení vlastního skriptu do karet Kick, které jsou při instalaci nebo aktualizaci už otevřené, aby dál překládaly bez obnovení stránky. Čte také stránku vydání na GitHubu, aby vám oznámilo novější verzi, a s tímto požadavkem neposílá nic.
 
-ZDARMA A S OTEVŘENÝM KÓDEM
+ZDARMA A S DOSTUPNÝM ZDROJOVÝM KÓDEM
 
-Kód je veřejný pod licencí MIT na github.com/kilworks/kick-chat-translator. Chyby a žádosti o nové jazyky hlaste tam; stránka vydání uvádí, co se v které verzi změnilo.
+Kód je veřejný pod licencí MITNC-1.0 na github.com/kilworks/kick-chat-translator. Chyby a žádosti o nové jazyky hlaste tam; stránka vydání uvádí, co se v které verzi změnilo.

@@ -16,7 +16,7 @@
 [![Firefox Add-on](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
 
 <img src="screenshots/demo.gif" alt="スペイン語のチャットが一件ずつ届き、それぞれの下に英語の訳が付く。続いて英語の返信を入力すると、チャット欄の上にスペイン語のプレビューが現れ、Tab で置き換わる" width="360">
 
@@ -193,7 +193,7 @@ Kick はときどきチャットの構造を変えます。[issue](https://githu
 <summary><b>Kick の公式？</b></summary>
 <br>
 
-いいえ。Kick とは関係のない、独立したオープンソースのプロジェクトです。
+いいえ。Kick とは関係のない、独立した、ソースコード公開のプロジェクトです。
 
 </details>
 
@@ -293,4 +293,4 @@ franc のフォールバックに置き換えるための、学習済みの言�
 
 ## ライセンス
 
-MIT。Kick とは関係ありません。
+[MITNC-1.0](LICENSE)。Kick とは関係ありません。

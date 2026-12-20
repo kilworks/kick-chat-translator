@@ -26,6 +26,6 @@ Il n'y a ni compte ni serveur de mon côté. Les statistiques restent désactiv�
 
 À quoi sert chaque permission : le stockage, pour tes réglages et le cache des traductions ; kick.com, pour afficher les traductions dans le chat ; les moteurs qu'elle peut appeler (Google, DeepL, MyMemory et Lingva) ; un minuteur de réveil, pour que le traducteur reste prêt pendant que tu regardes ; et le rechargement de son propre script dans les onglets Kick déjà ouverts quand tu l'installes ou la mets à jour, pour qu'ils continuent de traduire sans actualisation. Elle lit aussi la page des versions GitHub pour te signaler qu'une version plus récente existe, et n'envoie rien avec cette requête.
 
-GRATUIT ET OPEN SOURCE
+GRATUIT, CODE SOURCE DISPONIBLE
 
-Le code est public sous licence MIT : github.com/kilworks/kick-chat-translator. Signales-y les bugs ou demande une langue ; la page des versions liste ce qui a changé dans chaque version.
+Le code est public sous licence MITNC-1.0 : github.com/kilworks/kick-chat-translator. Signales-y les bugs ou demande une langue ; la page des versions liste ce qui a changé dans chaque version.

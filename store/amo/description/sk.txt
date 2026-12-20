@@ -26,6 +26,6 @@ V nastaveniach nájdete aj veľkosť textu, riadkovanie, písmo, farbu zvýrazne
 
 Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy, bez kanála a bez mena autora. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Na to sa vzťahuje riadok „obsah webových stránok“ v povoleniach vyššie. Neexistuje žiadny účet ani môj server a rozšírenie komunikuje len s Kickom a s enginom, ktorý ste zvolili. Ak zaškrtnete voliteľnú položku "technické údaje a údaje o interakcii", posiela navyše do Google Analytics denný anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály.
 
-ZADARMO A S OTVORENÝM KÓDOM
+ZADARMO A S DOSTUPNÝM ZDROJOVÝM KÓDOM
 
-Kód je verejný pod licenciou MIT na github.com/kilworks/kick-chat-translator. Chyby a žiadosti o nové jazyky hláste tam.
+Kód je verejný pod licenciou MITNC-1.0 na github.com/kilworks/kick-chat-translator. Chyby a žiadosti o nové jazyky hláste tam.

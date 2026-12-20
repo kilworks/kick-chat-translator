@@ -31,6 +31,11 @@ const die = (msg) => {
   process.exit(1);
 };
 const API = endpoint('AMO_API', 'https://addons.mozilla.org/api/v5', die);
+// Sent with every version: without it AMO keeps the previous version's licence.
+const LICENCE = {
+  name: { 'en-US': 'MIT + NO CLAUDE License (MITNC-1.0)' },
+  text: { 'en-US': fs.readFileSync(new URL('../../LICENSE', import.meta.url), 'utf8') },
+};
 
 // AMO allows five minutes at most; a fresh token per request stays well inside.
 function auth() {
@@ -138,7 +143,7 @@ if (cmd === 'previews') {
   vf.set('upload', up.uuid);
   vf.set('source', src, path.basename(source));
   const version = await call('POST', `${addon}/versions/`, vf);
-  await call('PATCH', `${addon}/versions/${version.id}/`, { release_notes: localised(notes), approval_notes: rev });
+  await call('PATCH', `${addon}/versions/${version.id}/`, { release_notes: localised(notes), approval_notes: rev, custom_license: LICENCE });
   const after = await call('GET', `${addon}/versions/${version.id}/`, undefined, true);
   console.log(JSON.stringify({
     version: after.version,
