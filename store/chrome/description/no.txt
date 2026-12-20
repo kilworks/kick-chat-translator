@@ -26,6 +26,6 @@ Det finnes ingen konto og ingen server fra meg. Analyse er slått av med mindre 
 
 Hva hver tillatelse brukes til: lagring for innstillingene dine og oversettelsesbufferen; kick.com, for å vise oversettelser i chatten; motorene den kan kalle (Google, DeepL, MyMemory og Lingva); en vekkeklokke, slik at oversetteren er klar mens du ser på; og å laste inn sitt eget skript på nytt i Kick-faner som allerede er åpne ved installasjon eller oppdatering, slik at de fortsetter å oversette uten å lastes på nytt. Utvidelsen leser også GitHub-utgivelsessiden for å si fra når det finnes en nyere versjon, og sender ingenting med den forespørselen.
 
-GRATIS OG ÅPEN KILDEKODE
+GRATIS MED TILGJENGELIG KILDEKODE
 
-Koden er offentlig under MIT-lisensen på github.com/kilworks/kick-chat-translator. Meld fra om feil eller be om et språk der; utgivelsessiden viser hva som er endret i hver versjon.
+Koden er offentlig under MITNC-1.0-lisensen på github.com/kilworks/kick-chat-translator. Meld fra om feil eller be om et språk der; utgivelsessiden viser hva som er endret i hver versjon.

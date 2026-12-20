@@ -26,6 +26,6 @@ WAS DEINEN BROWSER VERLÄSST
 
 Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir, und die Erweiterung spricht nur mit Kick und mit der Engine, die du gewählt hast. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
-KOSTENLOS UND OPEN SOURCE
+KOSTENLOS, QUELLCODE EINSEHBAR
 
-Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten.
+Der Code ist öffentlich, unter der MITNC-1.0-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten.

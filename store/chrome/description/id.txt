@@ -26,6 +26,6 @@ Tidak ada akun dan tidak ada server milikku. Analitik mati kecuali kamu setuju m
 
 Untuk apa tiap izin: storage untuk pengaturan dan cache terjemahanmu; akses ke kick.com untuk menampilkan terjemahan di chat; akses ke mesin yang bisa dipanggilnya (Google, DeepL, MyMemory, dan Lingva); timer pembangun supaya penerjemah tetap siap selagi kamu menonton; dan hak untuk memuat ulang skripnya sendiri ke tab Kick yang sudah terbuka saat dipasang atau diperbarui, supaya tetap menerjemahkan tanpa perlu refresh. Ia juga membaca halaman rilis GitHub untuk memberi tahu kalau ada versi lebih baru, tanpa mengirim apa pun bersama permintaan itu.
 
-GRATIS DAN OPEN SOURCE
+GRATIS, KODE SUMBER TERSEDIA
 
-Kodenya terbuka untuk umum dengan lisensi MIT di github.com/kilworks/kick-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis.
+Kodenya terbuka untuk umum dengan lisensi MITNC-1.0 di github.com/kilworks/kick-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis.

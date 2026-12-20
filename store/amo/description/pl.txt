@@ -26,6 +26,6 @@ CO OPUSZCZA TWOJĄ PRZEGLĄDARKĘ
 
 Tekst czatu trafia tylko do wybranego przez ciebie silnika. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości, bez kanału i bez nazwy autora. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej. Nie ma konta ani mojego serwera, a rozszerzenie łączy się tylko z Kick i z wybranym przez ciebie silnikiem. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
 
-ZA DARMO I Z OTWARTYM KODEM
+ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 
-Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam.
+Kod jest publiczny na licencji MITNC-1.0 pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam.

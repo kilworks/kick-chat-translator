@@ -26,6 +26,6 @@ Hesap yok, bana ait sunucu yok. Analiz, günlük anonim bir sayıma (kullanılan
 
 Her iznin ne işe yaradığı: ayarların ve çeviri önbelleği için depolama; çevirileri sohbette göstermek için kick.com; çağırabileceği motorlar (Google, DeepL, MyMemory ve Lingva); sen izlerken çevirmenin hazır kalması için bir uyandırma zamanlayıcısı; ve kurulumda ya da güncellemede kendi betiğini zaten açık olan Kick sekmelerine yeniden yükleme, böylece o sekmeler sayfa yenilenmeden çevirmeye devam eder. Ayrıca daha yeni bir sürüm çıktığında haber vermek için GitHub sürümler sayfasını okur, bu istekle hiçbir şey göndermez.
 
-ÜCRETSİZ VE AÇIK KAYNAK
+ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 
-Kod MIT lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin, her sürümde nelerin değiştiği sürümler sayfasında yazıyor.
+Kod MITNC-1.0 lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin, her sürümde nelerin değiştiği sürümler sayfasında yazıyor.

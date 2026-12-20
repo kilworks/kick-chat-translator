@@ -26,6 +26,6 @@ Walang account at walang sarili kong server. Naka-off ang analytics maliban kung
 
 Para saan ang bawat permiso: storage para sa mga setting mo at sa translation cache; kick.com, para ipakita ang mga salin sa chat; ang mga engine na puwede nitong tawagan (Google, DeepL, MyMemory at Lingva); isang wake-up timer para laging handa ang tagasalin habang nanonood ka; at ang pag-reload ng sarili nitong script sa mga Kick tab na bukas na kapag in-install o in-update mo ito, para tuloy ang pagsasalin nang hindi nagre-refresh. Binabasa rin nito ang GitHub releases page para sabihin sa iyo kapag may mas bagong bersyon, at walang ipinapadalang anuman sa request na iyon.
 
-LIBRE AT OPEN SOURCE
+LIBRE, AVAILABLE ANG SOURCE CODE
 
-Pampubliko ang code sa ilalim ng MIT license sa github.com/kilworks/kick-chat-translator. Doon ka mag-ulat ng bug o humiling ng wika; nasa releases page ang listahan ng nagbago sa bawat bersyon.
+Pampubliko ang code sa ilalim ng MITNC-1.0 license sa github.com/kilworks/kick-chat-translator. Doon ka mag-ulat ng bug o humiling ng wika; nasa releases page ang listahan ng nagbago sa bawat bersyon.

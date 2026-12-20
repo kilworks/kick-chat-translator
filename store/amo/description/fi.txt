@@ -26,6 +26,6 @@ MITÄ SELAIMESTASI LÄHTEE
 
 Chatin teksti menee vain valitsemallesi käännösmoottorille. Googlen, MyMemoryn tai Lingvan kanssa se on jokaisen viestin teksti ilman kanavaa ja ilman kirjoittajan nimeä. DeepLin kanssa viimeiset chat-rivit lähtevät mukana asiayhteytenä kirjoittajien nimineen, jotta käännös sopii keskusteluun. Tähän viittaa yllä olevien käyttöoikeuksien rivi "verkkosivuston sisältö". Tiliä ei ole, eikä minulla ole palvelinta, ja laajennus keskustelee vain Kickin ja valitsemasi moottorin kanssa. Jos valitset vapaaehtoisen kohdan "tekniset ja vuorovaikutustiedot", laajennus lähettää myös Google Analyticsiin päivittäisen nimettömän laskennan käytetyistä moottoreista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia.
 
-ILMAINEN JA AVOIN LÄHDEKOODI
+ILMAINEN JA LÄHDEKOODI SAATAVILLA
 
-Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä.
+Koodi on julkinen MITNC-1.0-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä.

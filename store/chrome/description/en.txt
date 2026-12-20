@@ -26,6 +26,6 @@ There is no account and no server of mine. Analytics stay off unless you opt in 
 
 What each permission is for: storage, for your settings and the translation cache; kick.com, to show translations in the chat; the engines it can call (Google, DeepL, MyMemory and Lingva); a wake-up timer, so the translator stays ready while you watch; and reloading its own script into Kick tabs that are already open when you install or update it, so they keep translating without a refresh. It also reads the GitHub releases page to tell you when a newer version exists, and sends nothing with that request.
 
-FREE AND OPEN SOURCE
+FREE, SOURCE AVAILABLE
 
-The code is public under the MIT licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there; the releases page lists what changed in each version.
+The code is public under the MITNC-1.0 licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there; the releases page lists what changed in each version.

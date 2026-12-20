@@ -26,6 +26,6 @@ Tiliä ei ole, eikä minulla ole palvelinta. Analytiikka pysyy pois päältä, e
 
 Mihin kukin käyttöoikeus on tarkoitettu: tallennustila asetuksillesi ja käännösvälimuistille; kick.com, jotta käännökset näkyvät chatissa; moottorit, joita laajennus voi kutsua (Google, DeepL, MyMemory ja Lingva); herätysajastin, jotta kääntäjä pysyy valmiina katsoessasi; ja oman skriptin lataaminen uudelleen jo avoimiin Kick-välilehtiin asennuksen tai päivityksen yhteydessä, jotta ne jatkavat kääntämistä ilman sivun päivitystä. Laajennus lukee myös GitHubin julkaisusivua kertoakseen, kun uudempi versio on olemassa, eikä lähetä pyynnön mukana mitään.
 
-ILMAINEN JA AVOIN LÄHDEKOODI
+ILMAINEN JA LÄHDEKOODI SAATAVILLA
 
-Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut.
+Koodi on julkinen MITNC-1.0-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut.

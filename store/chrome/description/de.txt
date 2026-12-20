@@ -26,6 +26,6 @@ Es gibt kein Konto und keinen Server von mir. Die Analyse bleibt aus, solange du
 
 Wofür welche Berechtigung da ist: Speicher für deine Einstellungen und den Übersetzungs-Cache; kick.com, um Übersetzungen im Chat anzuzeigen; die Engines, die aufgerufen werden können (Google, DeepL, MyMemory und Lingva); ein Weckzeitgeber, damit der Übersetzer bereit bleibt, während du schaust; und das Neuladen des eigenen Skripts in bereits geöffnete Kick-Tabs bei Installation oder Update, damit sie ohne Neuladen weiter übersetzen. Die Erweiterung liest außerdem die GitHub-Releases-Seite, um dir zu sagen, wenn es eine neuere Version gibt, und sendet dabei nichts mit.
 
-KOSTENLOS UND OPEN SOURCE
+KOSTENLOS, QUELLCODE EINSEHBAR
 
-Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten; die Releases-Seite listet, was sich in jeder Version geändert hat.
+Der Code ist öffentlich, unter der MITNC-1.0-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten; die Releases-Seite listet, was sich in jeder Version geändert hat.

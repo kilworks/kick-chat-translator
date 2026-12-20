@@ -26,6 +26,6 @@ Kick Chat Translator 是一款免费的 Kick 直播聊天翻译扩展。用你�
 
 各项权限的用途：存储权限，用于保存你的设置和翻译缓存；访问 kick.com，用于在聊天中显示译文；访问它可能调用的引擎（Google、DeepL、MyMemory 和 Lingva）；一个唤醒定时器，让翻译器在你观看时保持就绪；以及在安装或更新时，把自己的脚本重新载入已经打开的 Kick 标签页，这样无需刷新就能继续翻译。它还会读取 GitHub 的发布页面，以便在有新版本时通知你，这个请求不携带任何内容。
 
-免费开源
+免费，源代码公开
 
-代码以 MIT 许可证公开：github.com/kilworks/kick-chat-translator。错误报告和语言请求都可以在那里提交，发布页面列出了每个版本的更新内容。
+代码以 MITNC-1.0 许可证公开：github.com/kilworks/kick-chat-translator。错误报告和语言请求都可以在那里提交，发布页面列出了每个版本的更新内容。

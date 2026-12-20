@@ -26,6 +26,6 @@ QUÉ SALE DE TU NAVEGADOR
 
 El texto del chat va solo al motor de traducción que elegiste. Con Google, MyMemory o Lingva, es el texto de cada mensaje, sin el canal ni el nombre de quien lo escribió. Con DeepL, las últimas líneas del chat van como contexto, con los nombres de quienes las escribieron, para que la traducción encaje con la conversación. A eso se refiere la línea «contenido del sitio» en los permisos de arriba. No hay cuenta ni servidor mío, y la extensión solo habla con Kick y con el motor que elegiste. Si marcas la opción opcional "datos técnicos y de interacción", también envía a Google Analytics un recuento diario anónimo de motores usados, errores y velocidad, nunca tus mensajes, nombres ni canales.
 
-GRATIS Y DE CÓDIGO ABIERTO
+GRATIS Y CON EL CÓDIGO DISPONIBLE
 
-El código es público, con licencia MIT, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma.
+El código es público, con licencia MITNC-1.0, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma.

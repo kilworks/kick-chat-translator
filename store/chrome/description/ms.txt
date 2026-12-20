@@ -26,6 +26,6 @@ Tiada akaun dan tiada pelayan milik saya. Analitik kekal mati melainkan kamu mem
 
 Kegunaan setiap kebenaran: storan, untuk tetapan dan cache terjemahan; kick.com, untuk memaparkan terjemahan dalam chat; enjin yang boleh dipanggilnya (Google, DeepL, MyMemory dan Lingva); pemasa kejutan, supaya penterjemah sentiasa sedia semasa kamu menonton; dan memuatkan semula skripnya sendiri ke dalam tab Kick yang sudah dibuka apabila kamu memasang atau mengemas kininya, supaya tab itu terus menterjemah tanpa muat semula. Ia juga membaca halaman keluaran GitHub untuk memberitahu kamu apabila versi baharu wujud, dan tidak menghantar apa-apa bersama permintaan itu.
 
-PERCUMA DAN SUMBER TERBUKA
+PERCUMA DAN KOD SUMBER TERSEDIA
 
-Kod ini terbuka kepada umum di bawah lesen MIT di github.com/kilworks/kick-chat-translator. Laporkan pepijat atau minta bahasa di sana; halaman keluaran menyenaraikan perubahan dalam setiap versi.
+Kod ini terbuka kepada umum di bawah lesen MITNC-1.0 di github.com/kilworks/kick-chat-translator. Laporkan pepijat atau minta bahasa di sana; halaman keluaran menyenaraikan perubahan dalam setiap versi.

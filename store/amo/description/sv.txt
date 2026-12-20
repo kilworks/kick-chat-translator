@@ -26,6 +26,6 @@ VAD SOM LÄMNAR DIN WEBBLÄSARE
 
 Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande, utan kanalen och utan namnet på den som skrev. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Det är vad raden "webbplatsinnehåll" i behörigheterna ovan syftar på. Det finns inget konto och ingen server av mig, och tillägget pratar bara med Kick och med den motor du valt. Om du kryssar i det valfria "teknisk data och interaktionsdata" skickar tillägget också en daglig anonym räkning av använda motorer, fel och hastighet till Google Analytics, aldrig dina meddelanden, namn eller kanaler.
 
-GRATIS OCH ÖPPEN KÄLLKOD
+GRATIS MED TILLGÄNGLIG KÄLLKOD
 
-Koden är öppen under MIT-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där.
+Koden är tillgänglig under MITNC-1.0-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där.
