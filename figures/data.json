@@ -1600,5 +1600,940 @@
         "sister": 325
       }
     ]
+  },
+  "global_reach_ga4": {
+    "queried_at_utc": "2026-12-21T06:35:31.052824+00:00",
+    "date_range_28d": "2026-11-23..2026-12-20",
+    "privacy_note": "GA4 Measurement Protocol omits IP geolocation by design (country = (not set)). Public opt-in breakdowns publish shares (%) only with K_ANON = 3 (groups under 3 users folded into Other).",
+    "k_anon": 3,
+    "store_totals_2026_12_20": {
+      "KCT": {
+        "date": "2026-12-20",
+        "chrome": 362,
+        "firefox": 18,
+        "total": 380,
+        "start_2026_11_23": 279,
+        "delta_4wk": 101,
+        "growth_4wk_pct": 36.2
+      },
+      "TCT": {
+        "date": "2026-12-20",
+        "chrome": 193,
+        "firefox": 15,
+        "total": 208,
+        "start_2026_11_23": 88,
+        "delta_4wk": 120,
+        "growth_4wk_pct": 136.4
+      }
+    },
+    "store_history": {
+      "KCT": [
+        {
+          "date": "2026-11-23",
+          "chrome": 263,
+          "firefox": 16,
+          "total": 279
+        },
+        {
+          "date": "2026-11-24",
+          "chrome": 263,
+          "firefox": 16,
+          "total": 279
+        },
+        {
+          "date": "2026-11-25",
+          "chrome": 265,
+          "firefox": 16,
+          "total": 281
+        },
+        {
+          "date": "2026-11-26",
+          "chrome": 269,
+          "firefox": 16,
+          "total": 285
+        },
+        {
+          "date": "2026-11-27",
+          "chrome": 269,
+          "firefox": 16,
+          "total": 285
+        },
+        {
+          "date": "2026-11-28",
+          "chrome": 272,
+          "firefox": 17,
+          "total": 289
+        },
+        {
+          "date": "2026-11-29",
+          "chrome": 270,
+          "firefox": 17,
+          "total": 287
+        },
+        {
+          "date": "2026-11-30",
+          "chrome": 273,
+          "firefox": 17,
+          "total": 290
+        },
+        {
+          "date": "2026-12-01",
+          "chrome": 268,
+          "firefox": 17,
+          "total": 285
+        },
+        {
+          "date": "2026-12-02",
+          "chrome": 272,
+          "firefox": 17,
+          "total": 289
+        },
+        {
+          "date": "2026-12-03",
+          "chrome": 276,
+          "firefox": 17,
+          "total": 293
+        },
+        {
+          "date": "2026-12-04",
+          "chrome": 274,
+          "firefox": 18,
+          "total": 292
+        },
+        {
+          "date": "2026-12-05",
+          "chrome": 297,
+          "firefox": 18,
+          "total": 315
+        },
+        {
+          "date": "2026-12-06",
+          "chrome": 317,
+          "firefox": 18,
+          "total": 335
+        },
+        {
+          "date": "2026-12-07",
+          "chrome": 329,
+          "firefox": 18,
+          "total": 347
+        },
+        {
+          "date": "2026-12-08",
+          "chrome": 333,
+          "firefox": 18,
+          "total": 351
+        },
+        {
+          "date": "2026-12-09",
+          "chrome": 339,
+          "firefox": 18,
+          "total": 357
+        },
+        {
+          "date": "2026-12-12",
+          "chrome": 349,
+          "firefox": 19,
+          "total": 368
+        },
+        {
+          "date": "2026-12-13",
+          "chrome": 346,
+          "firefox": 18,
+          "total": 364
+        },
+        {
+          "date": "2026-12-14",
+          "chrome": 350,
+          "firefox": 18,
+          "total": 368
+        },
+        {
+          "date": "2026-12-15",
+          "chrome": 352,
+          "firefox": 18,
+          "total": 370
+        },
+        {
+          "date": "2026-12-16",
+          "chrome": 357,
+          "firefox": 18,
+          "total": 375
+        },
+        {
+          "date": "2026-12-17",
+          "chrome": 358,
+          "firefox": 18,
+          "total": 376
+        },
+        {
+          "date": "2026-12-18",
+          "chrome": 358,
+          "firefox": 18,
+          "total": 376
+        },
+        {
+          "date": "2026-12-19",
+          "chrome": 359,
+          "firefox": 18,
+          "total": 377
+        },
+        {
+          "date": "2026-12-20",
+          "chrome": 362,
+          "firefox": 18,
+          "total": 380
+        }
+      ],
+      "TCT": [
+        {
+          "date": "2026-11-23",
+          "chrome": 84,
+          "firefox": 4,
+          "total": 88
+        },
+        {
+          "date": "2026-11-24",
+          "chrome": 84,
+          "firefox": 4,
+          "total": 88
+        },
+        {
+          "date": "2026-11-25",
+          "chrome": 87,
+          "firefox": 5,
+          "total": 92
+        },
+        {
+          "date": "2026-11-26",
+          "chrome": 89,
+          "firefox": 5,
+          "total": 94
+        },
+        {
+          "date": "2026-11-27",
+          "chrome": 89,
+          "firefox": 5,
+          "total": 94
+        },
+        {
+          "date": "2026-11-28",
+          "chrome": 96,
+          "firefox": 6,
+          "total": 102
+        },
+        {
+          "date": "2026-11-29",
+          "chrome": 102,
+          "firefox": 6,
+          "total": 108
+        },
+        {
+          "date": "2026-11-30",
+          "chrome": 105,
+          "firefox": 6,
+          "total": 111
+        },
+        {
+          "date": "2026-12-01",
+          "chrome": 109,
+          "firefox": 6,
+          "total": 115
+        },
+        {
+          "date": "2026-12-02",
+          "chrome": 115,
+          "firefox": 7,
+          "total": 122
+        },
+        {
+          "date": "2026-12-03",
+          "chrome": 116,
+          "firefox": 7,
+          "total": 123
+        },
+        {
+          "date": "2026-12-04",
+          "chrome": 117,
+          "firefox": 7,
+          "total": 124
+        },
+        {
+          "date": "2026-12-05",
+          "chrome": 121,
+          "firefox": 7,
+          "total": 128
+        },
+        {
+          "date": "2026-12-06",
+          "chrome": 120,
+          "firefox": 8,
+          "total": 128
+        },
+        {
+          "date": "2026-12-07",
+          "chrome": 128,
+          "firefox": 8,
+          "total": 136
+        },
+        {
+          "date": "2026-12-08",
+          "chrome": 131,
+          "firefox": 9,
+          "total": 140
+        },
+        {
+          "date": "2026-12-09",
+          "chrome": 134,
+          "firefox": 9,
+          "total": 143
+        },
+        {
+          "date": "2026-12-10",
+          "chrome": 139,
+          "firefox": 10,
+          "total": 149
+        },
+        {
+          "date": "2026-12-12",
+          "chrome": 142,
+          "firefox": 11,
+          "total": 153
+        },
+        {
+          "date": "2026-12-13",
+          "chrome": 148,
+          "firefox": 12,
+          "total": 160
+        },
+        {
+          "date": "2026-12-14",
+          "chrome": 154,
+          "firefox": 12,
+          "total": 166
+        },
+        {
+          "date": "2026-12-15",
+          "chrome": 165,
+          "firefox": 13,
+          "total": 178
+        },
+        {
+          "date": "2026-12-16",
+          "chrome": 170,
+          "firefox": 13,
+          "total": 183
+        },
+        {
+          "date": "2026-12-17",
+          "chrome": 173,
+          "firefox": 14,
+          "total": 187
+        },
+        {
+          "date": "2026-12-18",
+          "chrome": 178,
+          "firefox": 14,
+          "total": 192
+        },
+        {
+          "date": "2026-12-19",
+          "chrome": 189,
+          "firefox": 15,
+          "total": 204
+        },
+        {
+          "date": "2026-12-20",
+          "chrome": 193,
+          "firefox": 15,
+          "total": 208
+        }
+      ]
+    },
+    "ga4_ui_lang_28d_shares": {
+      "KCT": [
+        {
+          "code": "en-US",
+          "label": "English (US)",
+          "share_pct": 33.3
+        },
+        {
+          "code": "pt-BR",
+          "label": "Portuguese (BR)",
+          "share_pct": 12.8
+        },
+        {
+          "code": "pl",
+          "label": "Polish",
+          "share_pct": 10.3
+        },
+        {
+          "code": "fr",
+          "label": "French",
+          "share_pct": 7.7
+        },
+        {
+          "code": "ja",
+          "label": "Japanese",
+          "share_pct": 7.7
+        },
+        {
+          "code": "tr",
+          "label": "Turkish",
+          "share_pct": 7.7
+        },
+        {
+          "code": "Other",
+          "label": "Other (<3 each)",
+          "share_pct": 20.5
+        }
+      ],
+      "TCT": [
+        {
+          "code": "en-US",
+          "label": "English (US)",
+          "share_pct": 33.3
+        },
+        {
+          "code": "fr",
+          "label": "French",
+          "share_pct": 13.3
+        },
+        {
+          "code": "ko",
+          "label": "Korean",
+          "share_pct": 10.0
+        },
+        {
+          "code": "Other",
+          "label": "Other (<3 each)",
+          "share_pct": 43.3
+        }
+      ]
+    },
+    "kct_cws_countries_2026_11_02": {
+      "date_range_installs": "2026-06-05..2026-11-02",
+      "date_weekly_users": "2026-11-01",
+      "total_countries": 58,
+      "continents": 6,
+      "total_installs_known_country": 516,
+      "total_weekly_users": 210,
+      "outside_us_weekly_pct": 65.2,
+      "top15_by_weekly": [
+        {
+          "country": "United States",
+          "iso2": "US",
+          "continent": "North America",
+          "weekly_users": 73,
+          "installs": 250
+        },
+        {
+          "country": "Japan",
+          "iso2": "JP",
+          "continent": "Asia",
+          "weekly_users": 18,
+          "installs": 30
+        },
+        {
+          "country": "Turkey",
+          "iso2": "TR",
+          "continent": "Europe",
+          "weekly_users": 13,
+          "installs": 27
+        },
+        {
+          "country": "Poland",
+          "iso2": "PL",
+          "continent": "Europe",
+          "weekly_users": 11,
+          "installs": 16
+        },
+        {
+          "country": "Brazil",
+          "iso2": "BR",
+          "continent": "South America",
+          "weekly_users": 9,
+          "installs": 12
+        },
+        {
+          "country": "Argentina",
+          "iso2": "AR",
+          "continent": "South America",
+          "weekly_users": 5,
+          "installs": 12
+        },
+        {
+          "country": "Germany",
+          "iso2": "DE",
+          "continent": "Europe",
+          "weekly_users": 5,
+          "installs": 12
+        },
+        {
+          "country": "Canada",
+          "iso2": "CA",
+          "continent": "North America",
+          "weekly_users": 5,
+          "installs": 10
+        },
+        {
+          "country": "Russia",
+          "iso2": "RU",
+          "continent": "Europe",
+          "weekly_users": 5,
+          "installs": 10
+        },
+        {
+          "country": "India",
+          "iso2": "IN",
+          "continent": "Asia",
+          "weekly_users": 5,
+          "installs": 4
+        },
+        {
+          "country": "Peru",
+          "iso2": "PE",
+          "continent": "South America",
+          "weekly_users": 4,
+          "installs": 7
+        },
+        {
+          "country": "United Kingdom",
+          "iso2": "GB",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 5
+        },
+        {
+          "country": "Norway",
+          "iso2": "NO",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 4
+        },
+        {
+          "country": "Ukraine",
+          "iso2": "UA",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 4
+        },
+        {
+          "country": "Thailand",
+          "iso2": "TH",
+          "continent": "Asia",
+          "weekly_users": 3,
+          "installs": 5
+        }
+      ],
+      "all_58": [
+        {
+          "country": "United States",
+          "iso2": "US",
+          "continent": "North America",
+          "weekly_users": 73,
+          "installs": 250
+        },
+        {
+          "country": "Romania",
+          "iso2": "RO",
+          "continent": "Europe",
+          "weekly_users": 0,
+          "installs": 41
+        },
+        {
+          "country": "Japan",
+          "iso2": "JP",
+          "continent": "Asia",
+          "weekly_users": 18,
+          "installs": 30
+        },
+        {
+          "country": "Turkey",
+          "iso2": "TR",
+          "continent": "Europe",
+          "weekly_users": 13,
+          "installs": 27
+        },
+        {
+          "country": "Poland",
+          "iso2": "PL",
+          "continent": "Europe",
+          "weekly_users": 11,
+          "installs": 16
+        },
+        {
+          "country": "Germany",
+          "iso2": "DE",
+          "continent": "Europe",
+          "weekly_users": 5,
+          "installs": 12
+        },
+        {
+          "country": "Argentina",
+          "iso2": "AR",
+          "continent": "South America",
+          "weekly_users": 5,
+          "installs": 12
+        },
+        {
+          "country": "Brazil",
+          "iso2": "BR",
+          "continent": "South America",
+          "weekly_users": 9,
+          "installs": 12
+        },
+        {
+          "country": "Canada",
+          "iso2": "CA",
+          "continent": "North America",
+          "weekly_users": 5,
+          "installs": 10
+        },
+        {
+          "country": "Russia",
+          "iso2": "RU",
+          "continent": "Europe",
+          "weekly_users": 5,
+          "installs": 10
+        },
+        {
+          "country": "Peru",
+          "iso2": "PE",
+          "continent": "South America",
+          "weekly_users": 4,
+          "installs": 7
+        },
+        {
+          "country": "Australia",
+          "iso2": "AU",
+          "continent": "Oceania",
+          "weekly_users": 1,
+          "installs": 6
+        },
+        {
+          "country": "United Kingdom",
+          "iso2": "GB",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 5
+        },
+        {
+          "country": "Thailand",
+          "iso2": "TH",
+          "continent": "Asia",
+          "weekly_users": 3,
+          "installs": 5
+        },
+        {
+          "country": "Spain",
+          "iso2": "ES",
+          "continent": "Europe",
+          "weekly_users": 3,
+          "installs": 4
+        },
+        {
+          "country": "India",
+          "iso2": "IN",
+          "continent": "Asia",
+          "weekly_users": 5,
+          "installs": 4
+        },
+        {
+          "country": "Norway",
+          "iso2": "NO",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 4
+        },
+        {
+          "country": "Ukraine",
+          "iso2": "UA",
+          "continent": "Europe",
+          "weekly_users": 4,
+          "installs": 4
+        },
+        {
+          "country": "South Korea",
+          "iso2": "KR",
+          "continent": "Asia",
+          "weekly_users": 3,
+          "installs": 3
+        },
+        {
+          "country": "France",
+          "iso2": "FR",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 3
+        },
+        {
+          "country": "Israel",
+          "iso2": "IL",
+          "continent": "Asia",
+          "weekly_users": 3,
+          "installs": 3
+        },
+        {
+          "country": "Czechia",
+          "iso2": "CZ",
+          "continent": "Europe",
+          "weekly_users": 2,
+          "installs": 3
+        },
+        {
+          "country": "Singapore",
+          "iso2": "SG",
+          "continent": "Asia",
+          "weekly_users": 2,
+          "installs": 3
+        },
+        {
+          "country": "Taiwan",
+          "iso2": "TW",
+          "continent": "Asia",
+          "weekly_users": 2,
+          "installs": 3
+        },
+        {
+          "country": "Ecuador",
+          "iso2": "EC",
+          "continent": "South America",
+          "weekly_users": 2,
+          "installs": 3
+        },
+        {
+          "country": "South Africa",
+          "iso2": "ZA",
+          "continent": "Africa",
+          "weekly_users": 0,
+          "installs": 2
+        },
+        {
+          "country": "Chile",
+          "iso2": "CL",
+          "continent": "South America",
+          "weekly_users": 2,
+          "installs": 2
+        },
+        {
+          "country": "Iraq",
+          "iso2": "IQ",
+          "continent": "Asia",
+          "weekly_users": 1,
+          "installs": 2
+        },
+        {
+          "country": "Slovakia",
+          "iso2": "SK",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 2
+        },
+        {
+          "country": "Sweden",
+          "iso2": "SE",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 2
+        },
+        {
+          "country": "Egypt",
+          "iso2": "EG",
+          "continent": "Africa",
+          "weekly_users": 1,
+          "installs": 2
+        },
+        {
+          "country": "Saudi Arabia",
+          "iso2": "SA",
+          "continent": "Asia",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Austria",
+          "iso2": "AT",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Belgium",
+          "iso2": "BE",
+          "continent": "Europe",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Bolivia",
+          "iso2": "BO",
+          "continent": "South America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Bulgaria",
+          "iso2": "BG",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Cambodia",
+          "iso2": "KH",
+          "continent": "Asia",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Cyprus",
+          "iso2": "CY",
+          "continent": "Europe",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Colombia",
+          "iso2": "CO",
+          "continent": "South America",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Costa Rica",
+          "iso2": "CR",
+          "continent": "North America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Honduras",
+          "iso2": "HN",
+          "continent": "North America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Hong Kong",
+          "iso2": "HK",
+          "continent": "Asia",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Indonesia",
+          "iso2": "ID",
+          "continent": "Asia",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Italy",
+          "iso2": "IT",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Lithuania",
+          "iso2": "LT",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Malaysia",
+          "iso2": "MY",
+          "continent": "Asia",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Morocco",
+          "iso2": "MA",
+          "continent": "Africa",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Mexico",
+          "iso2": "MX",
+          "continent": "North America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Pakistan",
+          "iso2": "PK",
+          "continent": "Asia",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Paraguay",
+          "iso2": "PY",
+          "continent": "South America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Philippines",
+          "iso2": "PH",
+          "continent": "Asia",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Portugal",
+          "iso2": "PT",
+          "continent": "Europe",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "Dominican Rep.",
+          "iso2": "DO",
+          "continent": "North America",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Switzerland",
+          "iso2": "CH",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 1
+        },
+        {
+          "country": "Venezuela",
+          "iso2": "VE",
+          "continent": "South America",
+          "weekly_users": 0,
+          "installs": 1
+        },
+        {
+          "country": "China",
+          "iso2": "CN",
+          "continent": "Asia",
+          "weekly_users": 1,
+          "installs": 0
+        },
+        {
+          "country": "Nigeria",
+          "iso2": "NG",
+          "continent": "Africa",
+          "weekly_users": 1,
+          "installs": 0
+        },
+        {
+          "country": "Netherlands",
+          "iso2": "NL",
+          "continent": "Europe",
+          "weekly_users": 1,
+          "installs": 0
+        }
+      ]
+    }
   }
 }

@@ -20,7 +20,7 @@ Free, no account, zero server of its own. 43 languages in the chat and in the in
 
 <img src="screenshots/demo.gif" alt="Spanish chat messages arrive one by one, each with its English translation underneath; then an English reply is typed, a Spanish preview appears above the chat box, and Tab swaps it in" width="380">
 
-[Watch it on a real chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY) &nbsp;·&nbsp; Watching Twitch too? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) shares 325 byte-identical files with this repository.
+[Watch it on a real chat](https://www.youtube.com/watch?v=Kg1bu-LjDpY) &nbsp;·&nbsp; [Join the Discord community](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; Watching Twitch too? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) shares 325 byte-identical files with this repository.
 
 Know GitHub Actions, InstaBox or Modal well? [The problems my projects are stuck on](https://discord.gg/jXSfz4sp9c) are listed with the exact errors, and anyone can answer.
 
@@ -34,7 +34,52 @@ Know GitHub Actions, InstaBox or Modal well? [The problems my projects are stuck
 
 </div>
 
-**Call for peer review, counter-examples, and independent replications.** Beyond shipping a daily-use browser extension, this repository and its companion public research repositories ([kick-translator-research](https://github.com/kilworks/kick-translator-research), [kct-detection-langue](https://github.com/kilworks/kct-detection-langue), [kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request), [twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)) document the empirical engineering behind real-time stream chat translation. Every rejected model, failed hypothesis, adversarial probe, and bug caught by red witnesses stays documented below so other engineers can audit, replicate, or break these claims. Open an [issue](https://github.com/kilworks/kick-chat-translator/issues) with a channel, a failing line, or a counter-measurement.
+**Call for peer review, counter-examples, and independent replications.** Beyond shipping a daily-use browser extension, this repository and its companion public research repositories ([kick-translator-research](https://github.com/kilworks/kick-translator-research), [kct-detection-langue](https://github.com/kilworks/kct-detection-langue), [kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request), [twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)) document the empirical engineering behind real-time stream chat translation. Every rejected model, failed hypothesis, adversarial probe, and bug caught by red witnesses stays documented below so other engineers can audit, replicate, or break these claims. Open an [issue](https://github.com/kilworks/kick-chat-translator/issues) with a channel, a failing line, or a counter-measurement, or join the [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) for live feedback, daily `#stats` updates, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
+
+---
+
+## Global Reach, Live Google Analytics & Community
+
+![Kick Chat Translator Geographic Reach and Live GA4 Opt-In Locales](figures/fig0_global_reach_and_ga4.png)
+*Figure 0: Left: Chrome Web Store reach snapshot (`2026-11-01` weekly active Chrome users and `2026-06-05` to `2026-11-02` installs across 58 countries and 6 continents; `65.2%` of weekly users outside the US). Right: live 28-day opt-in GA4 interface locales (`2026-11-23` to `2026-12-20`, `K >= 3`, shares only).*
+
+Live daily chart auto-updated from `origin/stats` (store totals count every install; breakdowns come strictly from users who opted in to anonymous usage telemetry, with groups under 3 users folded into `Other`):
+
+![Usage stats of Kick Chat Translator and Twitch Chat Translator](https://raw.githubusercontent.com/kilworks/kick-chat-translator/stats/stats.png)
+
+| Signal | Current Figure | Window / Source | Privacy & Methodology Note |
+|---|---|---|---|
+| **Live store users (combined)** | **380** (`362` Chrome + `18` Firefox ADU; `+36%` vs `279` on `2026-11-23`) | `2026-12-20` (`origin/stats:users.json` + AMO API) | Counts every Chrome and Firefox install (`users.json` badge tracks Chrome only). |
+| **Live GA4 opt-in UI locales (`28d`)** | `en-US 33.3%`, `pt-BR 12.8%`, `pl 10.3%`, `fr 7.7%`, `ja 7.7%`, `tr 7.7%`, `Other 20.5%` | `2026-11-23`..`2026-12-20` (GA4 property `559336585`) | Opt-in only (off by default); shares `%` only; `K_ANON = 3` folds `<3` users into `Other`. |
+| **GA4 Measurement Protocol country** | `(not set)` by design | All dates (`2026-10-16`..`2026-12-20`) | Events use GA4 Measurement Protocol without `user_location`, so GA4 does not record IP country. |
+| **Chrome Web Store geographic reach** | **58 countries across 6 continents** (`210` weekly Chrome users, `516` installs; `65.2%` outside US) | Dated CWS dashboard snapshot (`2026-11-01` weekly / `2026-06-05`..`2026-11-02` installs) | Chrome-only historical dashboard CSV (`store/kick/kit/countries.js`); predates growth from `210` to `362` Chrome users. |
+| **Community & daily `#stats`** | [Join the Discord](https://discord.gg/udDzxQRyQ9) · [`#open-problems`](https://discord.gg/jXSfz4sp9c) | Live daily & weekly telemetry posts | Ask questions, report Kick DOM breaks, or inspect daily public stats directly in `#stats`. |
+
+<details>
+<summary>Dated Chrome Web Store Top 15 Countries Snapshot (2026-11-01 weekly users / 2026-06-05..2026-11-02 installs, 58 countries total)</summary>
+<br>
+
+| Rank | Country | Weekly Chrome Users (`2026-11-01`) | Installs (`2026-06-05`..`2026-11-02`) | Continent |
+|---:|---|---:|---:|---|
+| 1 | United States (`US`) | 73 | 250 | North America |
+| 2 | Japan (`JP`) | 18 | 30 | Asia |
+| 3 | Turkey (`TR`) | 13 | 27 | Europe |
+| 4 | Poland (`PL`) | 11 | 16 | Europe |
+| 5 | Brazil (`BR`) | 9 | 12 | South America |
+| 6 | Argentina (`AR`) | 5 | 12 | South America |
+| 7 | Germany (`DE`) | 5 | 12 | Europe |
+| 8 | Canada (`CA`) | 5 | 10 | North America |
+| 9 | Russia (`RU`) | 5 | 10 | Europe |
+| 10 | India (`IN`) | 5 | 4 | Asia |
+| 11 | Peru (`PE`) | 4 | 7 | South America |
+| 12 | United Kingdom (`GB`) | 4 | 5 | Europe |
+| 13 | Norway (`NO`) | 4 | 4 | Europe |
+| 14 | Ukraine (`UA`) | 4 | 4 | Europe |
+| 15 | Thailand (`TH`) | 3 | 5 | Asia |
+
+*43 additional countries account for the remaining `41` weekly Chrome users and `120` installs (including Romania with `41` installs / `0` weekly users on `2026-11-01`).*
+
+</details>
 
 ---
 
@@ -533,9 +578,7 @@ Unit tests alone missed real integration failures (a truncated fallback chain pa
 ![Live Production Telemetry Snapshot (2026-12-19): Store Totals, Cache Absorption, and Browsers](figures/fig9_production_telemetry_and_ecosystem.png)
 *Figure 9: Snapshot of production telemetry on 2026-12-19 (`origin/stats`): 588 combined store users (`380` KCT `+16/wk`, `208` TCT `+48/wk`) translating `300.0k` opt-in chat lines/week. Local caching absorbs `38%` of KCT volume (saving `~96k` cloud calls/week) and `19%` of TCT volume; Firefox represents `35% to 37%` of active opt-in users across both extensions.*
 
-Live chart updated daily from `origin/stats` (store totals count every install; breakdowns come strictly from users who opted in to anonymous stats, with groups of fewer than 3 users rolled into `Other`):
-
-![Usage stats of Kick Chat Translator and Twitch Chat Translator](https://raw.githubusercontent.com/kilworks/kick-chat-translator/stats/stats.png)
+For the daily auto-updated `stats.png` chart, live GA4 28-day opt-in UI locale shares, and the 58-country Chrome Web Store reach breakdown, see [Global Reach, Live Google Analytics & Community](#global-reach-live-google-analytics--community) at the top of this page (or `#stats` on the [Chat Translator Discord](https://discord.gg/udDzxQRyQ9)).
 
 ---
 
@@ -604,7 +647,10 @@ Add a free [DeepL API key](https://www.deepl.com/pro-api) (`1,000,000` character
 Yes. VOD replays work the same way as live streams, and the entire interface (popup, options, chat bar, skip reasons) switches to any of the 43 languages from the top of Options.
 
 **It broke after a Kick update.**
-Kick periodically changes its chat DOM (as in the December 2026 TanStack Virtual overhaul). Open an [issue](https://github.com/kilworks/kick-chat-translator/issues) and it gets measured and patched.
+Kick periodically changes its chat DOM (as in the December 2026 TanStack Virtual overhaul). Open an [issue](https://github.com/kilworks/kick-chat-translator/issues) or post it in the [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) and it gets measured and patched.
+
+**Where can I ask questions, follow daily stats, or help with open technical problems?**
+Join the [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) for support, release notes, and daily `#stats`, or check [`#open-problems`](https://discord.gg/jXSfz4sp9c) for the exact blockers across the project's tooling and CI.
 
 **Is this affiliated with Kick?**
 No. It is an independent, source-available project (`MITNC-1.0`), not affiliated with Kick.
@@ -657,13 +703,13 @@ KCT_BENCH=/path/to/bench npx vitest run src/content/realBench.test.ts
 node test/e2e/exclusivity-check.mjs
 ```
 
-### Regenerate All 10 Data-Driven README Figures
+### Regenerate All 11 Data-Driven README Figures
 
 Requires Python 3, `matplotlib`, and `numpy`. Reads strictly from [figures/data.json](figures/data.json):
 
 ```bash
-python figures/make_figures.py                  # regenerate all 10 PNGs (fig1 to fig10, 150 DPI)
-python figures/make_figures.py --only fig1 fig6 # regenerate a subset
+python figures/make_figures.py                  # regenerate all 11 PNGs (fig0 to fig10, 150 DPI)
+python figures/make_figures.py --only fig0 fig6 # regenerate a subset
 ```
 
 ### Sync Byte-Identical Sister Files Across Platforms
@@ -680,7 +726,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `src/popup/` & `src/options/`: Preact 11 + Tailwind 4 toolbar popup (`164 KB` lazy 1-locale) and 6-tab Options page.
 - `public/lid/st3all-lin.bin`: `3,014,974`-byte int8 language-identification weights (FNV-1a verified, lazy-loaded in SW).
 - `docs/`: [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md).
-- `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 10 rendered figures (`fig1` to `fig10`).
+- `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `43` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation).
@@ -696,8 +742,9 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 5. **Firefox virtual-list residual:** lowering Firefox's remaining `8.4% to 10.9%` transient off-bottom samples toward Chrome's `2.7%` without reintroducing wheel-up pullbacks.
 6. **Stream lexicon phases 1 to 3 (`docs/STREAM-LEXICON.md`):** shipping the `>= 3`-channel case-sensitive emote set (`< 20 KB`, `0` Tatoeba/brand collisions) and confident-language slang expansions.
 
-### Related Public Research & Sister Repositories
+### Community, Related Public Research & Sister Repositories
 
+- **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
 - **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (325 shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
