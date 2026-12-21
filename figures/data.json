@@ -1,0 +1,1604 @@
+{
+  "platform": "kick",
+  "sources": [
+    "kilworks/kick-chat-translator (docs/language-identification.md, docs/han-detection.md, docs/kick-chat-2026-12-perf.md, CHANGELOG.md, origin/stats)",
+    "kilworks/twitch-chat-translator (docs/han-detection.md, CHANGELOG.md, origin/stats)",
+    "kilworks/kct-detection-langue (docs/data.json, journal.md, REVUE.md)",
+    "kilworks/kick-translator-research (thesis/01..15, appendix/E..H)",
+    "kilworks/twitch-chat-translator-request (cases/001, cases/002, google-probe)"
+  ],
+  "lid": {
+    "test2_n_lines": 5248,
+    "test2_n_channels": 1020,
+    "test2_models": [
+      {
+        "id": "master_362",
+        "label": "3.6.2\n(franc-min)",
+        "brave": 0.6261,
+        "chrome": 0.4941,
+        "firefox": 0.4723
+      },
+      {
+        "id": "base_b15",
+        "label": "base-b15\n(det 0.5, no sl)",
+        "brave": 0.459,
+        "chrome": 0.472,
+        "firefox": 0.472
+      },
+      {
+        "id": "st3all_shipped",
+        "label": "st3all-lin\n(shipped SW)",
+        "brave": 0.2629,
+        "chrome": 0.2538,
+        "firefox": 0.268,
+        "ci_delta_brave": [
+          -0.3986,
+          -0.3263
+        ],
+        "ci_delta_chrome": [
+          -0.2727,
+          -0.2086
+        ],
+        "ci_delta_firefox": [
+          -0.2303,
+          -0.1788
+        ]
+      },
+      {
+        "id": "st3all_adapt",
+        "label": "st3all-lin\n+ adapt (bench)",
+        "brave": 0.1878,
+        "chrome": 0.1873,
+        "firefox": 0.197
+      },
+      {
+        "id": "mlp_adapt",
+        "label": "MLP d32-h128\n+ adapt (rej.)",
+        "brave": 0.1966,
+        "chrome": 0.1934,
+        "firefox": 0.2025
+      }
+    ],
+    "dev_progression": [
+      {
+        "label": "master\n(franc-min)",
+        "arch": "rule",
+        "mb": 0.175,
+        "plain": 0.4647,
+        "adapted": null
+      },
+      {
+        "label": "fastText\nlid.176.ftz",
+        "arch": "ref",
+        "mb": 0.917,
+        "plain": 0.39,
+        "adapted": null
+      },
+      {
+        "label": "base-b15\n(32k bkt)",
+        "arch": "lin",
+        "mb": 1.508,
+        "plain": 0.3425,
+        "adapted": null
+      },
+      {
+        "label": "base-b16\n(65k bkt)",
+        "arch": "lin",
+        "mb": 3.015,
+        "plain": 0.3257,
+        "adapted": 0.251
+      },
+      {
+        "label": "accrom-b16\n(+acc/rom)",
+        "arch": "lin",
+        "mb": 3.015,
+        "plain": 0.3058,
+        "adapted": 0.2102
+      },
+      {
+        "label": "st-kick-b16\n(Hinglish bug)",
+        "arch": "lin_bad",
+        "mb": 3.015,
+        "plain": 0.331,
+        "adapted": 0.2335
+      },
+      {
+        "label": "st-twitch-b16\n(42.6k x5)",
+        "arch": "lin",
+        "mb": 3.015,
+        "plain": 0.2752,
+        "adapted": 0.1997
+      },
+      {
+        "label": "st2tw-b16\n(3.83M)",
+        "arch": "lin",
+        "mb": 3.015,
+        "plain": 0.2605,
+        "adapted": 0.1859
+      },
+      {
+        "label": "st3all-lin\n(4.10M, shipped)",
+        "arch": "lin_win",
+        "mb": 3.015,
+        "plain": 0.2108,
+        "adapted": 0.1562
+      }
+    ],
+    "nn_sweep": [
+      {
+        "run": "st2tw-lr003-d32-h128",
+        "src": "lid-st2tw",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 3833466,
+        "plain": 0.288665,
+        "adapted": 0.18107,
+        "bench_acc": 0.975794,
+        "dev_acc": 0.895921,
+        "ece_raw": 0.159015,
+        "ece_cal": 0.042625
+      },
+      {
+        "run": "st2tw-lr01-d32-h128",
+        "src": "lid-st2tw",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 3833466,
+        "plain": 0.272933,
+        "adapted": 0.191045,
+        "bench_acc": 0.977183,
+        "dev_acc": 0.902954,
+        "ece_raw": 0.143024,
+        "ece_cal": 0.057551
+      },
+      {
+        "run": "st2tw-lr03-d32-h128",
+        "src": "lid-st2tw",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 3833466,
+        "plain": 0.287727,
+        "adapted": 0.204902,
+        "bench_acc": 0.977778,
+        "dev_acc": 0.902954,
+        "ece_raw": 0.12385,
+        "ece_cal": 0.043328
+      },
+      {
+        "run": "st2tw-lr01-d32-h256",
+        "src": "lid-st2tw",
+        "arch": "mlp",
+        "bytes": 2436422,
+        "rows": 3833466,
+        "plain": 0.282049,
+        "adapted": 0.206933,
+        "bench_acc": 0.981944,
+        "dev_acc": 0.90436,
+        "ece_raw": 0.138687,
+        "ece_cal": 0.039341
+      },
+      {
+        "run": "st2tw-lr01-d64-h128",
+        "src": "lid-st2tw",
+        "arch": "mlp",
+        "bytes": 4511558,
+        "rows": 3833466,
+        "plain": 0.311872,
+        "adapted": 0.205006,
+        "bench_acc": 0.984127,
+        "dev_acc": 0.901547,
+        "ece_raw": 0.133815,
+        "ece_cal": 0.043926
+      },
+      {
+        "run": "st3tw-lin",
+        "src": "lid-st3tw",
+        "arch": "lin",
+        "bytes": 3014974,
+        "rows": 3816936,
+        "plain": 0.249324,
+        "adapted": 0.162245,
+        "bench_acc": 0.979365,
+        "dev_acc": 0.901547,
+        "ece_raw": 0.177832,
+        "ece_cal": 0.0321
+      },
+      {
+        "run": "st3tw-lr01-d32-h128",
+        "src": "lid-st3tw",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 3816936,
+        "plain": 0.23169,
+        "adapted": 0.17681,
+        "bench_acc": 0.980952,
+        "dev_acc": 0.901547,
+        "ece_raw": 0.138545,
+        "ece_cal": 0.046022
+      },
+      {
+        "run": "st3all-lr003-d32-h128",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 4098036,
+        "plain": 0.228672,
+        "adapted": 0.151269,
+        "bench_acc": 0.969841,
+        "dev_acc": 0.902954,
+        "ece_raw": 0.159036,
+        "ece_cal": 0.023759
+      },
+      {
+        "run": "st3tw-lr003-d32-h128",
+        "src": "lid-st3tw",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 3816936,
+        "plain": 0.219257,
+        "adapted": 0.169632,
+        "bench_acc": 0.969246,
+        "dev_acc": 0.890295,
+        "ece_raw": 0.161531,
+        "ece_cal": 0.033485
+      },
+      {
+        "run": "st3all-lr003-d32-h256",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 2436422,
+        "rows": 4098036,
+        "plain": 0.2281,
+        "adapted": 0.177903,
+        "bench_acc": 0.976587,
+        "dev_acc": 0.911392,
+        "ece_raw": 0.141021,
+        "ece_cal": 0.036072
+      },
+      {
+        "run": "st3all-lr003-d64-h128",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 4511558,
+        "rows": 4098036,
+        "plain": 0.226072,
+        "adapted": 0.166042,
+        "bench_acc": 0.979365,
+        "dev_acc": 0.909986,
+        "ece_raw": 0.140927,
+        "ece_cal": 0.041835
+      },
+      {
+        "run": "st3all-lin",
+        "src": "lid-st3all",
+        "arch": "lin",
+        "bytes": 3014974,
+        "rows": 4098036,
+        "plain": 0.21083,
+        "adapted": 0.156211,
+        "bench_acc": 0.982143,
+        "dev_acc": 0.907173,
+        "ece_raw": 0.170148,
+        "ece_cal": 0.034844
+      },
+      {
+        "run": "st3all-lr001-d64-h256",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 4566342,
+        "rows": 4098036,
+        "plain": 0.227216,
+        "adapted": 0.173221,
+        "bench_acc": 0.971032,
+        "dev_acc": 0.909986,
+        "ece_raw": 0.155443,
+        "ece_cal": 0.036331
+      },
+      {
+        "run": "st3all-lr001-d32-h128",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 4098036,
+        "plain": 0.234707,
+        "adapted": 0.171348,
+        "bench_acc": 0.950992,
+        "dev_acc": 0.901547,
+        "ece_raw": 0.170837,
+        "ece_cal": 0.022075
+      },
+      {
+        "run": "st3all-lr0005-d32-h128",
+        "src": "lid-st3all",
+        "arch": "mlp",
+        "bytes": 2398022,
+        "rows": 4098036,
+        "plain": 0.269351,
+        "adapted": 0.183417,
+        "bench_acc": 0.885714,
+        "dev_acc": 0.877637,
+        "ece_raw": 0.173515,
+        "ece_cal": 0.031158
+      }
+    ],
+    "tatoeba_per_lang": {
+      "ar": {
+        "n": 120,
+        "master": 119,
+        "model": 120
+      },
+      "bg": {
+        "n": 120,
+        "master": 101,
+        "model": 120
+      },
+      "bn": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "ca": {
+        "n": 120,
+        "master": 65,
+        "model": 119
+      },
+      "cs": {
+        "n": 120,
+        "master": 99,
+        "model": 118
+      },
+      "da": {
+        "n": 120,
+        "master": 55,
+        "model": 111
+      },
+      "de": {
+        "n": 120,
+        "master": 111,
+        "model": 118
+      },
+      "el": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "en": {
+        "n": 120,
+        "master": 93,
+        "model": 118
+      },
+      "es": {
+        "n": 120,
+        "master": 100,
+        "model": 120
+      },
+      "et": {
+        "n": 120,
+        "master": 74,
+        "model": 118
+      },
+      "fa": {
+        "n": 120,
+        "master": 119,
+        "model": 120
+      },
+      "fi": {
+        "n": 120,
+        "master": 62,
+        "model": 120
+      },
+      "fr": {
+        "n": 120,
+        "master": 99,
+        "model": 119
+      },
+      "he": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "hi": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "hu": {
+        "n": 120,
+        "master": 105,
+        "model": 120
+      },
+      "id": {
+        "n": 120,
+        "master": 50,
+        "model": 114
+      },
+      "it": {
+        "n": 120,
+        "master": 86,
+        "model": 118
+      },
+      "ja": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "ko": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "lt": {
+        "n": 120,
+        "master": 84,
+        "model": 117
+      },
+      "lv": {
+        "n": 120,
+        "master": 108,
+        "model": 120
+      },
+      "ms": {
+        "n": 120,
+        "master": 70,
+        "model": 79
+      },
+      "nl": {
+        "n": 120,
+        "master": 110,
+        "model": 120
+      },
+      "no": {
+        "n": 120,
+        "master": 52,
+        "model": 109
+      },
+      "pl": {
+        "n": 120,
+        "master": 114,
+        "model": 120
+      },
+      "pt": {
+        "n": 120,
+        "master": 100,
+        "model": 120
+      },
+      "ro": {
+        "n": 120,
+        "master": 110,
+        "model": 120
+      },
+      "ru": {
+        "n": 120,
+        "master": 105,
+        "model": 118
+      },
+      "sk": {
+        "n": 120,
+        "master": 50,
+        "model": 114
+      },
+      "sl": {
+        "n": 120,
+        "master": 69,
+        "model": 117
+      },
+      "sv": {
+        "n": 120,
+        "master": 102,
+        "model": 115
+      },
+      "ta": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "th": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      },
+      "tl": {
+        "n": 120,
+        "master": 93,
+        "model": 119
+      },
+      "tr": {
+        "n": 120,
+        "master": 105,
+        "model": 120
+      },
+      "uk": {
+        "n": 120,
+        "master": 108,
+        "model": 119
+      },
+      "vi": {
+        "n": 120,
+        "master": 119,
+        "model": 120
+      },
+      "yue": {
+        "n": 120,
+        "master": 114,
+        "model": 118
+      },
+      "zh": {
+        "n": 120,
+        "master": 119,
+        "model": 120
+      },
+      "zh-tw": {
+        "n": 120,
+        "master": 120,
+        "model": 120
+      }
+    },
+    "dev_reliability": [
+      {
+        "lo": 0.0,
+        "n": 0,
+        "acc": null,
+        "conf": null
+      },
+      {
+        "lo": 0.1,
+        "n": 12,
+        "acc": 0.0,
+        "conf": 0.17363826040342636
+      },
+      {
+        "lo": 0.2,
+        "n": 20,
+        "acc": 0.35,
+        "conf": 0.2552666410486423
+      },
+      {
+        "lo": 0.3,
+        "n": 32,
+        "acc": 0.3125,
+        "conf": 0.3423610246489978
+      },
+      {
+        "lo": 0.4,
+        "n": 25,
+        "acc": 0.44,
+        "conf": 0.46133017313711633
+      },
+      {
+        "lo": 0.5,
+        "n": 38,
+        "acc": 0.6578947368421053,
+        "conf": 0.5566552554409547
+      },
+      {
+        "lo": 0.6,
+        "n": 30,
+        "acc": 0.6666666666666666,
+        "conf": 0.6428020799255759
+      },
+      {
+        "lo": 0.7,
+        "n": 35,
+        "acc": 0.8,
+        "conf": 0.7551308757318205
+      },
+      {
+        "lo": 0.8,
+        "n": 59,
+        "acc": 0.9661016949152542,
+        "conf": 0.8616894315266652
+      },
+      {
+        "lo": 0.9,
+        "n": 460,
+        "acc": 0.9717391304347827,
+        "conf": 0.9767756945284526
+      }
+    ],
+    "dev_curve": [
+      {
+        "det": 0.3,
+        "sl": "off",
+        "none": 0.4299109235818097,
+        "chrome": 0.42233161431473676,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.3,
+        "sl": 0.95,
+        "none": 0.37701203313017656,
+        "chrome": 0.3435693077043288,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.4,
+        "sl": "off",
+        "none": 0.41029848413814657,
+        "chrome": 0.42233161431473676,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.4,
+        "sl": 0.95,
+        "none": 0.35739959368651353,
+        "chrome": 0.3435693077043288,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.5,
+        "sl": "off",
+        "none": 0.3955305516486951,
+        "chrome": 0.42233161431473676,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.5,
+        "sl": 0.95,
+        "none": 0.34263166119706207,
+        "chrome": 0.3435693077043288,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.6,
+        "sl": "off",
+        "none": 0.38677918424753865,
+        "chrome": 0.4242069073292702,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.6,
+        "sl": 0.95,
+        "none": 0.33388029379590567,
+        "chrome": 0.34544460071886235,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.7,
+        "sl": "off",
+        "none": 0.3832630098452883,
+        "chrome": 0.42295671198624785,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.7,
+        "sl": 0.95,
+        "none": 0.33036411939365523,
+        "chrome": 0.34419440537584,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.8,
+        "sl": "off",
+        "none": 0.3819346772933271,
+        "chrome": 0.4231911236130646,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.8,
+        "sl": 0.95,
+        "none": 0.32903578684169404,
+        "chrome": 0.34442881700265665,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.9,
+        "sl": "off",
+        "none": 0.3959212376933896,
+        "chrome": 0.42780121894045947,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.9,
+        "sl": 0.95,
+        "none": 0.3430223472417565,
+        "chrome": 0.3490389123300516,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.95,
+        "sl": "off",
+        "none": 0.4027973120800125,
+        "chrome": 0.43030160962650416,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.95,
+        "sl": 0.95,
+        "none": 0.3498984216283794,
+        "chrome": 0.35153930301609626,
+        "firefox": 0.35403969370214095
+      },
+      {
+        "det": 0.98,
+        "sl": "off",
+        "none": 0.422878574777309,
+        "chrome": 0.43795905610251606,
+        "firefox": 0.42428504453820903
+      },
+      {
+        "det": 0.98,
+        "sl": 0.95,
+        "none": 0.3498984216283794,
+        "chrome": 0.35153930301609626,
+        "firefox": 0.35403969370214095
+      }
+    ],
+    "dev_master_cost": {
+      "none": 0.531020471948742,
+      "chrome": 0.438740428191905,
+      "firefox": 0.42428504453820903
+    },
+    "dev_per_lang_adapted": {
+      "en": {
+        "n": 91,
+        "right": 69,
+        "silent": 21
+      },
+      "ja": {
+        "n": 76,
+        "right": 74,
+        "silent": 2
+      },
+      "th": {
+        "n": 61,
+        "right": 61,
+        "silent": 0
+      },
+      "fi": {
+        "n": 48,
+        "right": 42,
+        "silent": 5
+      },
+      "tr": {
+        "n": 47,
+        "right": 42,
+        "silent": 5
+      },
+      "pl": {
+        "n": 46,
+        "right": 42,
+        "silent": 4
+      },
+      "ar": {
+        "n": 45,
+        "right": 42,
+        "silent": 1
+      },
+      "pt": {
+        "n": 39,
+        "right": 28,
+        "silent": 10
+      },
+      "he": {
+        "n": 32,
+        "right": 32,
+        "silent": 0
+      },
+      "ru": {
+        "n": 28,
+        "right": 17,
+        "silent": 9
+      },
+      "es": {
+        "n": 26,
+        "right": 20,
+        "silent": 5
+      },
+      "id": {
+        "n": 22,
+        "right": 14,
+        "silent": 8
+      },
+      "cs": {
+        "n": 21,
+        "right": 15,
+        "silent": 5
+      },
+      "hi": {
+        "n": 21,
+        "right": 8,
+        "silent": 13
+      },
+      "sk": {
+        "n": 19,
+        "right": 18,
+        "silent": 1
+      },
+      "ro": {
+        "n": 15,
+        "right": 12,
+        "silent": 2
+      },
+      "fa": {
+        "n": 12,
+        "right": 9,
+        "silent": 3
+      },
+      "ko": {
+        "n": 12,
+        "right": 12,
+        "silent": 0
+      },
+      "sv": {
+        "n": 12,
+        "right": 11,
+        "silent": 1
+      },
+      "de": {
+        "n": 11,
+        "right": 9,
+        "silent": 1
+      },
+      "fr": {
+        "n": 11,
+        "right": 10,
+        "silent": 1
+      },
+      "tl": {
+        "n": 8,
+        "right": 6,
+        "silent": 2
+      },
+      "bn": {
+        "n": 4,
+        "right": 1,
+        "silent": 3
+      },
+      "it": {
+        "n": 4,
+        "right": 4,
+        "silent": 0
+      }
+    },
+    "content_js_bytes_before": 269928,
+    "content_js_bytes_after": 160989
+  },
+  "han": {
+    "heldout_lists": [
+      {
+        "origin": "Mainland (4,505)",
+        "target": "zh",
+        "before": 37.8,
+        "after": 82.4
+      },
+      {
+        "origin": "Taiwan (1,889)",
+        "target": "zh-tw",
+        "before": 59.3,
+        "after": 77.8
+      },
+      {
+        "origin": "HK Written (3,907)",
+        "target": "zh-tw",
+        "before": 18.8,
+        "after": 34.8
+      },
+      {
+        "origin": "Japan ds4 (29,301)",
+        "target": "ja (A2b)",
+        "before": 0.0,
+        "after": 16.77
+      },
+      {
+        "origin": "Cantonese (6,492)",
+        "target": "yue",
+        "before": 52.0,
+        "after": 52.0
+      },
+      {
+        "origin": "Cantonese -> zh-tw*",
+        "target": "price",
+        "before": 25.1,
+        "after": 36.6
+      },
+      {
+        "origin": "Japan -> ZH leak",
+        "target": "leak",
+        "before": 1.13,
+        "after": 0.73
+      }
+    ],
+    "design_hidden": [
+      {
+        "label": "EN reader\nZH channel",
+        "v363": 35.5,
+        "no_prior": 0.5,
+        "with_prior": 0.5
+      },
+      {
+        "label": "EN reader\nJA channel",
+        "v363": 2.6,
+        "no_prior": 1.8,
+        "with_prior": 1.8
+      },
+      {
+        "label": "ZH reader\nJA channel",
+        "v363": 2.01,
+        "no_prior": 1.86,
+        "with_prior": 0.0
+      },
+      {
+        "label": "JA reader\nZH channel",
+        "v363": 0.93,
+        "no_prior": 1.06,
+        "with_prior": 0.4
+      }
+    ],
+    "yue_counter": [
+      {
+        "origin": "Cantonese\n(LIHKG/CV)",
+        "before": 36.7,
+        "after": 0.1,
+        "marked": 100.0
+      },
+      {
+        "origin": "HK Standard\nWritten",
+        "before": 33.1,
+        "after": 0.1,
+        "marked": 100.0
+      },
+      {
+        "origin": "50/50 Mix\nTW + Yue",
+        "before": 52.7,
+        "after": 4.5,
+        "marked": 93.8
+      },
+      {
+        "origin": "Taiwan\n(control)",
+        "before": 69.7,
+        "after": 69.7,
+        "marked": 0.0
+      },
+      {
+        "origin": "Mainland\n(control)",
+        "before": 82.0,
+        "after": 82.0,
+        "marked": 0.0
+      }
+    ]
+  },
+  "engines": {
+    "mqm": [
+      {
+        "label": "Google (matched 454)",
+        "penalty": 0.9,
+        "serious_pct": 12.4,
+        "group": "google"
+      },
+      {
+        "label": "Google (baseline 686)",
+        "penalty": 1.3,
+        "serious_pct": 15.2,
+        "group": "google"
+      },
+      {
+        "label": "Chrome Translator\n(on-device, 454)",
+        "penalty": 1.38,
+        "serious_pct": 19.8,
+        "group": "local"
+      },
+      {
+        "label": "MyMemory (685)",
+        "penalty": 2.34,
+        "serious_pct": 29.3,
+        "group": "fallback"
+      },
+      {
+        "label": "Google (hard 154)",
+        "penalty": 2.45,
+        "serious_pct": 23.1,
+        "group": "google_hard"
+      },
+      {
+        "label": "Gemini Nano (154,\nrejected)",
+        "penalty": 2.82,
+        "serious_pct": 31.2,
+        "group": "rejected"
+      },
+      {
+        "label": "Google wrong auto-SL\n(34 lines)",
+        "penalty": 6.75,
+        "serious_pct": null,
+        "group": "fault"
+      }
+    ],
+    "google_probe": [
+      {
+        "label": "zh_trad_marked\n(n=60)",
+        "right": 0.0,
+        "wrong_en": 100.0,
+        "wrong_other": 0.0
+      },
+      {
+        "label": "zh_trad_unmarked\n(n=150)",
+        "right": 0.0,
+        "wrong_en": 98.7,
+        "wrong_other": 1.3
+      },
+      {
+        "label": "yue_unmarked\n(n=60)",
+        "right": 3.3,
+        "wrong_en": 66.7,
+        "wrong_other": 30.0
+      },
+      {
+        "label": "ja_kanji_only\n(n=50)",
+        "right": 70.0,
+        "wrong_en": 10.0,
+        "wrong_other": 20.0
+      },
+      {
+        "label": "ru_short\n(n=60)",
+        "right": 85.0,
+        "wrong_en": 0.0,
+        "wrong_other": 15.0
+      },
+      {
+        "label": "ar_short\n(n=60)",
+        "right": 96.7,
+        "wrong_en": 0.0,
+        "wrong_other": 3.3
+      },
+      {
+        "label": "zh_simp_unmarked\n(n=150)",
+        "right": 100.0,
+        "wrong_en": 0.0,
+        "wrong_other": 0.0
+      },
+      {
+        "label": "ko/th/el/he\n(n=240)",
+        "right": 100.0,
+        "wrong_en": 0.0,
+        "wrong_other": 0.0
+      }
+    ]
+  },
+  "runtime": {
+    "latency_ms": [
+      {
+        "stage": "LID st3all-lin (p50)",
+        "ms": 0.013,
+        "p95": 0.044,
+        "cat": "local"
+      },
+      {
+        "stage": "Row DOM paint (p50)",
+        "ms": 0.2,
+        "p95": 0.3,
+        "cat": "local"
+      },
+      {
+        "stage": "Chrome Translator (live, n=8)",
+        "ms": 22.0,
+        "p95": 210.0,
+        "cat": "ondevice"
+      },
+      {
+        "stage": "Warm offline e2e (40ms batch)",
+        "ms": 44.0,
+        "p95": 45.0,
+        "cat": "local"
+      },
+      {
+        "stage": "Post-eviction SW wake",
+        "ms": 81.0,
+        "p95": 81.0,
+        "cat": "local"
+      },
+      {
+        "stage": "Cold start first paint (p50)",
+        "ms": 278.0,
+        "p95": 300.0,
+        "cat": "local"
+      },
+      {
+        "stage": "Live Kick cloud (Run 9 med)",
+        "ms": 450.0,
+        "p95": 1557.0,
+        "cat": "cloud"
+      },
+      {
+        "stage": "Cloud 200-msg live (p50)",
+        "ms": 1618.0,
+        "p95": 2134.0,
+        "cat": "cloud"
+      }
+    ],
+    "heap_slopes": {
+      "product_400": 0.52,
+      "leak_400": 1.38,
+      "product_h1": 0.582,
+      "product_h2": 0.051,
+      "product_decay": 0.09,
+      "product_plateau_lo_kb": 2464,
+      "product_plateau_hi_kb": 2484,
+      "leak_h1": 1.45,
+      "leak_h2": 0.914,
+      "leak_decay": 0.63,
+      "leak_final_kb": 3522
+    },
+    "placeholder_survival": [
+      {
+        "marker": "[n]",
+        "google": 99,
+        "mymemory": 93
+      },
+      {
+        "marker": "{n}",
+        "google": 98,
+        "mymemory": null
+      },
+      {
+        "marker": "[[n]] (math)",
+        "google": 98,
+        "mymemory": 61
+      },
+      {
+        "marker": "__n__",
+        "google": 97,
+        "mymemory": null
+      },
+      {
+        "marker": "#n",
+        "google": 95,
+        "mymemory": null
+      },
+      {
+        "marker": "PUA char",
+        "google": 67,
+        "mymemory": null
+      }
+    ]
+  },
+  "kick_dec2026": {
+    "off_bottom_pct": [
+      {
+        "env": "Chrome\nFast (~7/s)",
+        "no_ext": 0.5,
+        "v391": 40.5,
+        "v392": 2.7
+      },
+      {
+        "env": "Chrome\nSlow (~1/s)",
+        "no_ext": 0.0,
+        "v391": 32.7,
+        "v392": 0.5
+      },
+      {
+        "env": "Firefox\nFast (~7/s)",
+        "no_ext": 0.7,
+        "v391": 25.8,
+        "v392": 9.7
+      }
+    ],
+    "pullback_trials": [
+      {
+        "build": "Fix: no delay\n(FF, 139 trials)",
+        "fail_pct": 23.741007194244606,
+        "fails": 33,
+        "total": 139
+      },
+      {
+        "build": "Fix: 400 ms\n(FF+Cr, 217 trials)",
+        "fail_pct": 4.608294930875576,
+        "fails": 10,
+        "total": 217
+      },
+      {
+        "build": "3.9.2: 2 s guard\n(FF+Cr, 317 trials)",
+        "fail_pct": 0.0,
+        "fails": 0,
+        "total": 317
+      },
+      {
+        "build": "3.9.1 control\n(FF+Cr, 139 trials)",
+        "fail_pct": 0.0,
+        "fails": 0,
+        "total": 139
+      }
+    ],
+    "run9_240s": {
+      "labels": [
+        "No ext",
+        "3.9.1\n(avg 2x)",
+        "3.9.2\n(avg 2x)"
+      ],
+      "task_s": [
+        31.5,
+        44.0,
+        44.45
+      ],
+      "recalc_s": [
+        11.4,
+        17.5,
+        18.55
+      ],
+      "ellipsis": [
+        0,
+        516,
+        44.5
+      ]
+    }
+  },
+  "twitch_resilience": {
+    "gains": [
+      {
+        "metric": "Popup JS bundle\n(1,011 -> 163 KB)",
+        "pct": -84.0,
+        "ver": "1.1.2"
+      },
+      {
+        "metric": "Wait '...' at 25/s\n(780 -> 145 /min)",
+        "pct": -81.4,
+        "ver": "1.1.1"
+      },
+      {
+        "metric": "Layout recalcs\n(fast chat, 25/s)",
+        "pct": -60.0,
+        "ver": "1.1.1"
+      },
+      {
+        "metric": "Unnecessary retries\n(598 -> 310 / 2,900)",
+        "pct": -48.2,
+        "ver": "1.3.0"
+      },
+      {
+        "metric": "content.js bundle\n(270 -> 161 KB)",
+        "pct": -40.4,
+        "ver": "1.4.0"
+      },
+      {
+        "metric": "Twitch LID wrong\n(375 -> 313 / 46,935)",
+        "pct": -16.5,
+        "ver": "1.3.0"
+      }
+    ],
+    "family_matrix": {
+      "platforms": [
+        "Kick",
+        "Twitch",
+        "Douyin",
+        "Bilibili",
+        "SOOP",
+        "YouTube"
+      ],
+      "features": [
+        "43 UI & Chat Langs",
+        "st3all-lin SW LID",
+        "Han Prior + Yue",
+        "4-Engine + Local",
+        "Store Published",
+        "Live + Replay",
+        "Emote API Sync",
+        "Scroll Keeper",
+        "Opt-in GA4"
+      ],
+      "values": [
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.5,
+          0.5,
+          0.5,
+          0.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.5,
+          0.5,
+          0.0,
+          0.5
+        ],
+        [
+          0.5,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.5,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        [
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "linguistics": {
+    "pathologies": [
+      {
+        "label": "Same-user repeats\n(% of skips, 213/234)",
+        "pct": 91.0
+      },
+      {
+        "label": "ALL CAPS messages\n(804-msg live session)",
+        "pct": 67.0
+      },
+      {
+        "label": "Han-only share of\nZH chat (6,847/10,315)",
+        "pct": 66.4
+      },
+      {
+        "label": "Under 20-char floor\n(franc blind zone)",
+        "pct": 61.0
+      },
+      {
+        "label": "Google mangles\nunstripped emotes",
+        "pct": 44.0
+      },
+      {
+        "label": "Single-word messages\n(804-msg session)",
+        "pct": 28.0
+      },
+      {
+        "label": "Zero-content noise\nchars (15,155 lines)",
+        "pct": 7.1
+      },
+      {
+        "label": "Code-switched lines\n(91/2,000 stratified)",
+        "pct": 4.6
+      }
+    ],
+    "filter_fixes": [
+      {
+        "label": "EN abbrev raw leaks\n(952/1,386 -> 0)",
+        "before": 68.7,
+        "after": 0.0
+      },
+      {
+        "label": "Arabizi gaming FP\n(10/16 -> 1/16)",
+        "before": 62.5,
+        "after": 6.25
+      },
+      {
+        "label": "Emote stripper FP\n(30 -> 13 words)",
+        "before": 100.0,
+        "after": 43.3
+      },
+      {
+        "label": "Tatoeba sure wrong\n(90 -> 3 / 5,040)",
+        "before": 1.79,
+        "after": 0.06
+      },
+      {
+        "label": "Smash FP on words\n(62 -> 0 / 27,297)",
+        "before": 0.23,
+        "after": 0.0
+      },
+      {
+        "label": "Han EN-reader drops\n(329 -> 0 / 1,133)",
+        "before": 29.0,
+        "after": 0.0
+      }
+    ]
+  },
+  "telemetry_2026_12_19": {
+    "date": "2026-12-19",
+    "kct": {
+      "store_users": 380,
+      "weekly_delta": 16,
+      "lines_7d_k": 252.4,
+      "sources": {
+        "Google": 59,
+        "Cache": 38,
+        "Other": 2
+      },
+      "browsers": {
+        "Firefox": 35,
+        "Chrome": 35,
+        "Brave": 20,
+        "Other": 10
+      },
+      "ui_langs": {
+        "en-US": 35,
+        "pt-BR": 12,
+        "pl": 10,
+        "fr": 8,
+        "ja": 8,
+        "tr": 8,
+        "Other": 19
+      }
+    },
+    "tct": {
+      "store_users": 208,
+      "weekly_delta": 48,
+      "lines_7d_k": 47.6,
+      "sources": {
+        "Google": 78,
+        "Cache": 19,
+        "Other": 3
+      },
+      "browsers": {
+        "Chrome": 40,
+        "Firefox": 37,
+        "Brave": 13,
+        "Edge": 10
+      },
+      "ui_langs": {
+        "en-US": 33,
+        "fr": 13,
+        "ko": 10,
+        "Other": 44
+      }
+    }
+  },
+  "evolution_kct": {
+    "bundle_kb": [
+      {
+        "ver": "3.2.0\n(43 UI in CS)",
+        "content_kb": 364.6,
+        "popup_kb": 1006.2
+      },
+      {
+        "ver": "3.3.0\n(i18n to SW)",
+        "content_kb": 236.3,
+        "popup_kb": 1006.2
+      },
+      {
+        "ver": "3.6.3\n(lazy popup)",
+        "content_kb": 236.3,
+        "popup_kb": 164.3
+      },
+      {
+        "ver": "3.8.0\n(+Han lists)",
+        "content_kb": 269.9,
+        "popup_kb": 164.3
+      },
+      {
+        "ver": "3.9.0\n(st3all SW)",
+        "content_kb": 161.0,
+        "popup_kb": 164.3
+      }
+    ],
+    "tests_milestones": [
+      {
+        "ver": "2.0",
+        "tests": 57,
+        "test_files": 11,
+        "ui_langs": 1
+      },
+      {
+        "ver": "2.1",
+        "tests": 91,
+        "test_files": 14,
+        "ui_langs": 1
+      },
+      {
+        "ver": "2.2",
+        "tests": 116,
+        "test_files": 15,
+        "ui_langs": 1
+      },
+      {
+        "ver": "2.10",
+        "tests": 621,
+        "test_files": 63,
+        "ui_langs": 10
+      },
+      {
+        "ver": "3.2",
+        "tests": 1034,
+        "test_files": 84,
+        "ui_langs": 43
+      },
+      {
+        "ver": "3.5",
+        "tests": 2051,
+        "test_files": 101,
+        "ui_langs": 43
+      },
+      {
+        "ver": "3.9.2",
+        "tests": 2550,
+        "test_files": 143,
+        "ui_langs": 43
+      }
+    ]
+  },
+  "evolution_tct": {
+    "bundle_kb": [
+      {
+        "ver": "1.0.0\n(port 3.3)",
+        "content_kb": 236.3,
+        "popup_kb": 1010.7
+      },
+      {
+        "ver": "1.1.2\n(lazy popup)",
+        "content_kb": 236.3,
+        "popup_kb": 162.9
+      },
+      {
+        "ver": "1.3.0\n(+Han/rules)",
+        "content_kb": 269.9,
+        "popup_kb": 162.9
+      },
+      {
+        "ver": "1.4.0\n(st3all SW)",
+        "content_kb": 161.0,
+        "popup_kb": 162.9
+      }
+    ],
+    "tests_milestones": [
+      {
+        "ver": "1.0.0",
+        "test_files": 90,
+        "sister": 0
+      },
+      {
+        "ver": "1.1.0",
+        "test_files": 105,
+        "sister": 0
+      },
+      {
+        "ver": "1.1.2",
+        "test_files": 112,
+        "sister": 0
+      },
+      {
+        "ver": "1.2.0",
+        "test_files": 121,
+        "sister": 0
+      },
+      {
+        "ver": "1.3.0",
+        "test_files": 140,
+        "sister": 320
+      },
+      {
+        "ver": "1.4.0",
+        "test_files": 143,
+        "sister": 326
+      },
+      {
+        "ver": "1.4.1",
+        "test_files": 143,
+        "sister": 325
+      }
+    ]
+  }
+}
