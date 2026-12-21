@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate publication-quality figures (fig1 to fig10) for README.md.
+"""Generate publication-quality figures (fig0 to fig10) for README.md.
 Every data point is loaded directly from figures/data.json (compiled from
 versioned measurements across kilworks public repositories).
 
@@ -8,6 +8,7 @@ DejaVu Sans, white canvas, dimgrey typography, lightgrey subtle frames,
 despined axes, zero-length ticks, 150 DPI, restrained ColorBrewer palette.
 """
 import argparse
+import datetime
 import json
 import pathlib
 import matplotlib
@@ -67,6 +68,203 @@ def save_fig(fig, name):
     fig.savefig(out, dpi=150, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(f"Saved {out}")
+
+
+def fig0_global_reach_and_ga4():
+    """Fig 0: Global reach / 28-day store growth + live GA4 28d opt-in UI locales."""
+    g = DATA["global_reach_ga4"]
+    st = g["store_totals_2026_12_20"]
+
+    if PLATFORM == "kick":
+        cws = g["kct_cws_countries_2026_11_02"]
+        top15 = cws["top15_by_weekly"]
+        locales = g["ga4_ui_lang_28d_shares"]["KCT"]
+
+        fig, (ax1, ax2) = plt.subplots(
+            1, 2, figsize=(13.8, 5.8), gridspec_kw={"width_ratios": [1.18, 0.92], "wspace": 0.34}
+        )
+        fig.suptitle(
+            "Kick Chat Translator: Geographic Reach (CWS) & Live GA4 Opt-In Locales",
+            x=0.03, y=1.03, ha="left", fontsize=13.5, weight="semibold", color="dimgrey",
+        )
+        fig.text(
+            0.03, 0.96,
+            "Left: 58 countries across 6 continents (CWS snapshot, 2026-11-01 weekly / Jun 5 to Nov 2 installs). Right: live GA4 28d opt-in UI locales (2026-11-23..12-20, K>=3).",
+            ha="left", fontsize=9.1, color="dimgrey",
+        )
+
+        # Panel (a): Top 15 countries by weekly Chrome users
+        style_ax(ax1, grid_axis="x", frame=True)
+        y = np.arange(len(top15))
+        vals = [r["weekly_users"] for r in top15]
+        cols = [ACCENT_RED if i == 0 else (ACCENT_BLUE if i < 5 else LIGHT_GREY) for i in range(len(top15))]
+        bars = ax1.barh(y, vals, height=0.68, color=cols, edgecolor="white", lw=0.6)
+        ax1.set_yticks(y)
+        ax1.set_yticklabels([r["country"] for r in top15], fontsize=8.8)
+        ax1.invert_yaxis()
+        ax1.axvline(0, color="lightgrey", lw=0.8, zorder=0)
+        for i, (b, r) in enumerate(zip(bars, top15)):
+            tc = ACCENT_RED if i == 0 else (ACCENT_BLUE if i < 5 else "dimgrey")
+            wt = "semibold" if i < 5 else "normal"
+            ax1.text(
+                b.get_width() + 1.3, b.get_y() + b.get_height() / 2,
+                f"{r['weekly_users']} wk  ({r['installs']} inst.)",
+                va="center", ha="left", fontsize=7.9, color=tc, weight=wt,
+            )
+        ax1.set_xlim(0, 108)
+        ax1.set_xlabel("Weekly Active Chrome Users (2026-11-01 CWS Snapshot)")
+        ax1.set_title(
+            r"$\bf{(a)}$  Top 15 Countries by Weekly Chrome Users (2026-11-01)",
+            loc="left", fontsize=10.8, color="dimgrey", pad=10,
+        )
+        ax1.text(
+            0.97, 0.08,
+            f"{cws['total_countries']} countries across {cws['continents']} continents\n"
+            f"{cws['total_weekly_users']} weekly Chrome users (2026-11-01)\n"
+            f"{cws['total_installs_known_country']} installs (2026-06-05 to 11-02)\n"
+            f"{cws['outside_us_weekly_pct']:.1f}% of weekly users outside US",
+            transform=ax1.transAxes, ha="right", va="bottom", fontsize=8.0, color="dimgrey",
+            bbox=dict(boxstyle="round,pad=0.45", facecolor="#fafafa", edgecolor="lightgrey", lw=0.8),
+        )
+
+        # Panel (b): Live GA4 28d opt-in interface locales (K_ANON=3, shares only)
+        style_ax(ax2, grid_axis="x", frame=True)
+        y2 = np.arange(len(locales))
+        s2 = [r["share_pct"] for r in locales]
+        c2 = [
+            LIGHT_GREY if r["code"] == "Other" else (ACCENT_BLUE if r["code"] == "en-US" else ACCENT_RED)
+            for r in locales
+        ]
+        b2 = ax2.barh(y2, s2, height=0.60, color=c2, edgecolor="white", lw=0.6)
+        ax2.set_yticks(y2)
+        ax2.set_yticklabels([r["label"] for r in locales], fontsize=9.0)
+        ax2.invert_yaxis()
+        ax2.axvline(0, color="lightgrey", lw=0.8, zorder=0)
+        for b, r in zip(b2, locales):
+            tc = "dimgrey" if r["code"] == "Other" else (ACCENT_BLUE if r["code"] == "en-US" else ACCENT_RED)
+            ax2.text(
+                b.get_width() + 0.8, b.get_y() + b.get_height() / 2,
+                f"{r['share_pct']:.1f}%",
+                va="center", ha="left", fontsize=8.6, color=tc, weight="semibold",
+            )
+        ax2.set_xlim(0, 47)
+        ax2.set_xlabel("Share of Opt-In Active Users (%, 28d to 2026-12-20)")
+        ax2.set_title(
+            r"$\bf{(b)}$  Live GA4 Opt-In UI Locales (28d, K>=3)",
+            loc="left", fontsize=10.8, color="dimgrey", pad=10,
+        )
+        ax2.text(
+            0.97, 0.48,
+            "GA4 Measurement Protocol omits\n"
+            "IP country by privacy design\n"
+            "(country = (not set)).\n"
+            "Shares only; <3 users in Other.\n"
+            f"Live store total: {st['KCT']['total']} ({st['KCT']['date']}).",
+            transform=ax2.transAxes, ha="right", va="center", fontsize=7.9, color="dimgrey",
+            bbox=dict(boxstyle="round,pad=0.45", facecolor="#fafafa", edgecolor="lightgrey", lw=0.8),
+        )
+    else:
+        hist = g["store_history"]
+        locales = g["ga4_ui_lang_28d_shares"]["TCT"]
+        d0 = datetime.date.fromisoformat(hist["TCT"][0]["date"])
+        tx = [(datetime.date.fromisoformat(r["date"]) - d0).days for r in hist["TCT"]]
+        ty = [r["total"] for r in hist["TCT"]]
+        kx = [(datetime.date.fromisoformat(r["date"]) - d0).days for r in hist["KCT"]]
+        ky = [r["total"] for r in hist["KCT"]]
+
+        fig, (ax1, ax2) = plt.subplots(
+            1, 2, figsize=(13.8, 5.4), gridspec_kw={"width_ratios": [1.15, 0.95], "wspace": 0.34}
+        )
+        fig.suptitle(
+            "Twitch Chat Translator: Store-User Growth & Live GA4 Opt-In Locales",
+            x=0.03, y=1.03, ha="left", fontsize=13.5, weight="semibold", color="dimgrey",
+        )
+        fig.text(
+            0.03, 0.96,
+            "Left: 28-day combined store users from store_history.csv (Chrome + Firefox, 2026-11-23..12-20). Right: live GA4 28d opt-in UI locales (K>=3).",
+            ha="left", fontsize=9.1, color="dimgrey",
+        )
+
+        # Panel (a): 28-day store-user growth curve
+        style_ax(ax1, grid_axis="y", frame=True)
+        ax1.plot(kx, ky, color=ACCENT_BLUE, lw=2.0, ls="--", marker="s", ms=3.5, alpha=0.9, label="KCT")
+        ax1.plot(tx, ty, color=ACCENT_RED, lw=2.6, marker="o", ms=4.2, label="TCT")
+        ax1.fill_between(tx, 0, ty, color=ACCENT_RED, alpha=0.07)
+
+        ax1.annotate(
+            f"{ky[0]}", xy=(kx[0], ky[0]), xytext=(4, 10), textcoords="offset points",
+            fontsize=8.4, color=ACCENT_BLUE, weight="semibold",
+        )
+        ax1.annotate(
+            f"{ty[0]}", xy=(tx[0], ty[0]), xytext=(4, 10), textcoords="offset points",
+            fontsize=8.4, color=ACCENT_RED, weight="semibold",
+        )
+        ax1.text(
+            kx[-1] + 0.8, ky[-1], f"KCT: {ky[-1]}\n(+{st['KCT']['growth_4wk_pct']:.0f}%)",
+            va="center", ha="left", fontsize=8.8, color=ACCENT_BLUE, weight="semibold",
+        )
+        ax1.text(
+            tx[-1] + 0.8, ty[-1], f"TCT: {ty[-1]}\n(+{st['TCT']['growth_4wk_pct']:.0f}%)",
+            va="center", ha="left", fontsize=8.8, color=ACCENT_RED, weight="semibold",
+        )
+        tick_days = [0, 7, 14, 21, 27]
+        ax1.set_xticks(tick_days)
+        ax1.set_xticklabels([(d0 + datetime.timedelta(days=d)).strftime("%b %d") for d in tick_days], fontsize=8.8)
+        ax1.set_xlim(-1.5, 35.5)
+        ax1.set_ylim(0, 445)
+        ax1.set_xlabel("Date (2026-11-23 to 2026-12-20)")
+        ax1.set_ylabel("Combined Store Users (Chrome + Firefox ADU)")
+        ax1.set_title(
+            r"$\bf{(a)}$  28-Day Store-User Growth (TCT +136% vs KCT +36%)",
+            loc="left", fontsize=10.8, color="dimgrey", pad=10,
+        )
+        ax1.text(
+            0.97, 0.07,
+            f"TCT: {st['TCT']['start_2026_11_23']} -> {st['TCT']['total']} (+{st['TCT']['delta_4wk']} users, +136%)\n"
+            f"{st['TCT']['chrome']} Chrome + {st['TCT']['firefox']} Firefox ADU ({st['TCT']['date']})\n"
+            "Daily series: store_history.csv",
+            transform=ax1.transAxes, ha="right", va="bottom", fontsize=7.9, color="dimgrey",
+            bbox=dict(boxstyle="round,pad=0.45", facecolor="#fafafa", edgecolor="lightgrey", lw=0.8),
+        )
+
+        # Panel (b): Live GA4 28d opt-in interface locales (K_ANON=3, shares only)
+        style_ax(ax2, grid_axis="x", frame=True)
+        y2 = np.arange(len(locales))
+        s2 = [r["share_pct"] for r in locales]
+        c2 = [
+            LIGHT_GREY if r["code"] == "Other" else (ACCENT_BLUE if r["code"] == "en-US" else ACCENT_RED)
+            for r in locales
+        ]
+        b2 = ax2.barh(y2, s2, height=0.52, color=c2, edgecolor="white", lw=0.6)
+        ax2.set_yticks(y2)
+        ax2.set_yticklabels([r["label"] for r in locales], fontsize=9.2)
+        ax2.invert_yaxis()
+        ax2.axvline(0, color="lightgrey", lw=0.8, zorder=0)
+        for b, r in zip(b2, locales):
+            tc = "dimgrey" if r["code"] == "Other" else (ACCENT_BLUE if r["code"] == "en-US" else ACCENT_RED)
+            ax2.text(
+                b.get_width() + 0.9, b.get_y() + b.get_height() / 2,
+                f"{r['share_pct']:.1f}%",
+                va="center", ha="left", fontsize=8.8, color=tc, weight="semibold",
+            )
+        ax2.set_xlim(0, 56)
+        ax2.set_xlabel("Share of Opt-In Active Users (%, 28d to 2026-12-20)")
+        ax2.set_title(
+            r"$\bf{(b)}$  Live GA4 Opt-In UI Locales (28d, K>=3)",
+            loc="left", fontsize=10.8, color="dimgrey", pad=10,
+        )
+        ax2.text(
+            0.97, 0.50,
+            "GA4 Measurement Protocol omits\n"
+            "IP country by privacy design\n"
+            "(country = (not set)).\n"
+            "Shares only; <3 users in Other.\n"
+            "CWS country export not yet attached.",
+            transform=ax2.transAxes, ha="right", va="center", fontsize=7.9, color="dimgrey",
+            bbox=dict(boxstyle="round,pad=0.45", facecolor="#fafafa", edgecolor="lightgrey", lw=0.8),
+        )
+
+    save_fig(fig, "fig0_global_reach_and_ga4")
 
 
 def fig1_lid_browser_frontier():
@@ -1021,6 +1219,7 @@ def fig10_per_language_gain_matrix():
 
 
 ALL_FUNCS = {
+    "fig0": fig0_global_reach_and_ga4,
     "fig1": fig1_lid_browser_frontier,
     "fig2": fig2_lid_tatoeba_and_calibration,
     "fig3": fig3_han_script_and_prior,
