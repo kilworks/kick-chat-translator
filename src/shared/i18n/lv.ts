@@ -270,4 +270,9 @@ export const lv: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nav iebūvēts neviens publiskais serveris. Lai to izmantotu, ievadiet savu https:// Lingva serveri.",
   "Not started on this channel": "Šajā kanālā vēl nav palaists",
   "Start": "Palaist",
+  "Help out": "Palīdzi",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Katra poga nokopē veidlapu un atver Discord. Nekas netiek nosūtīts, līdz tu to tur ielīmē ierakstā.",
+  "Report a bug": "Ziņot par kļūdu",
+  "Correct the interface text": "Labot saskarnes tekstus",
+  "The browser refused the copy. Select the text and copy it yourself.": "Pārlūks neļāva kopēt. Atlasi tekstu un nokopē to pats.",
 };

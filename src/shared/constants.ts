@@ -129,6 +129,9 @@ export const CHROME_STORE_URL = `https://chromewebstore.google.com/detail/kick-c
 
 /** Permanent invite to the extension's Discord server (shared with Twitch Chat Translator), lands in #welcome. */
 export const DISCORD_URL = 'https://discord.gg/x3AvjdmAUk';
+/** Same server, landing in #translation-reports and in #help. */
+export const DISCORD_REPORT_URL = 'https://discord.gg/p3aBq2q52X';
+export const DISCORD_BUG_URL = 'https://discord.gg/py5uc4nhGU';
 
 /** The sister extension, the same translator for Twitch chat: named in the About tab. */
 export const TWITCH_EXTENSION_URLS = {

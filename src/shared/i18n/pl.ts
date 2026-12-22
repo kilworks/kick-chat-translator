@@ -306,4 +306,9 @@ export const pl: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nie jest wbudowany żaden serwer publiczny. Aby z niego skorzystać, wpisz swój własny serwer https:// Lingva.",
   "Not started on this channel": "Jeszcze nie uruchomiono na tym kanale",
   "Start": "Uruchom",
+  "Help out": "Pomóż nam",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Każdy przycisk kopiuje formularz i otwiera Discorda. Nic nie zostanie wysłane, dopóki nie wkleisz go tam w poście.",
+  "Report a bug": "Zgłoś błąd",
+  "Correct the interface text": "Popraw teksty interfejsu",
+  "The browser refused the copy. Select the text and copy it yourself.": "Przeglądarka odmówiła kopiowania. Zaznacz tekst i skopiuj go samodzielnie.",
 };

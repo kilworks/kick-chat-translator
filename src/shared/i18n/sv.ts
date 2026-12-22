@@ -459,4 +459,9 @@ export const sv: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server är inbyggd. Ange din egen https:// Lingva-server för att använda den.",
   "Not started on this channel": "Inte startad på den här kanalen",
   "Start": "Starta",
+  "Help out": "Hjälp till",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Varje knapp kopierar ett formulär och öppnar Discord. Inget skickas förrän du klistrar in det i ett inlägg där.",
+  "Report a bug": "Rapportera en bugg",
+  "Correct the interface text": "Rätta texterna i gränssnittet",
+  "The browser refused the copy. Select the text and copy it yourself.": "Webbläsaren nekade kopieringen. Markera texten och kopiera den själv.",
 };

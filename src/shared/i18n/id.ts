@@ -270,4 +270,9 @@ export const id: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Tidak ada server publik yang terpasang. Masukkan server https:// Lingva Anda sendiri untuk menggunakannya.",
   "Not started on this channel": "Belum dimulai di channel ini",
   "Start": "Mulai",
+  "Help out": "Ikut membantu",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Setiap tombol menyalin formulir dan membuka Discord. Tidak ada yang dikirim sampai kamu menempelkannya di postingan di sana.",
+  "Report a bug": "Laporkan bug",
+  "Correct the interface text": "Perbaiki teks antarmuka",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browser menolak menyalin. Pilih teksnya lalu salin sendiri.",
 };

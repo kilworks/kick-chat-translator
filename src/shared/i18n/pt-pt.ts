@@ -270,4 +270,9 @@ export const pt_pt: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nenhum servidor público está integrado. Insira o seu próprio servidor https:// Lingva para o utilizar.",
   "Not started on this channel": "Ainda não iniciado neste canal",
   "Start": "Iniciar",
+  "Help out": "Dar uma ajuda",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Cada botão copia um formulário e abre o Discord. Nada é enviado até o colares lá numa publicação.",
+  "Report a bug": "Comunicar um erro",
+  "Correct the interface text": "Corrigir os textos da interface",
+  "The browser refused the copy. Select the text and copy it yourself.": "O navegador recusou a cópia. Seleciona o texto e copia-o tu.",
 };

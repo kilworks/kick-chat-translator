@@ -300,4 +300,9 @@ export const zh_tw: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
   "Not started on this channel": "此頻道尚未開始",
   "Start": "開始",
+  "Help out": "幫個忙",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "每個按鈕都會複製一份表單並開啟 Discord。在你貼到貼文之前，不會送出任何內容。",
+  "Report a bug": "回報錯誤",
+  "Correct the interface text": "修正介面文字",
+  "The browser refused the copy. Select the text and copy it yourself.": "瀏覽器拒絕複製。請選取文字自行複製。",
 };

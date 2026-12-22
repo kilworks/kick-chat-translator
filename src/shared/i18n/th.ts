@@ -270,4 +270,9 @@ export const th: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "ไม่มีเซิร์ฟเวอร์สาธารณะในตัว ป้อน https:// เซิร์ฟเวอร์ Lingva ของคุณเองเพื่อใช้งาน",
   "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
   "Start": "เริ่ม",
+  "Help out": "มาช่วยกัน",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "แต่ละปุ่มจะคัดลอกแบบฟอร์มแล้วเปิด Discord ไม่มีการส่งอะไรจนกว่าคุณจะวางลงในโพสต์ที่นั่น",
+  "Report a bug": "รายงานบั๊ก",
+  "Correct the interface text": "แก้ข้อความในอินเทอร์เฟซ",
+  "The browser refused the copy. Select the text and copy it yourself.": "เบราว์เซอร์ไม่ยอมให้คัดลอก เลือกข้อความแล้วคัดลอกเอง",
 };

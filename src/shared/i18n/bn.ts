@@ -270,4 +270,9 @@ export const bn: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "কোনো পাবলিক সার্ভার বিল্ট ইন নেই৷ এটি ব্যবহার করতে আপনার নিজস্ব https:// Lingva সার্ভার লিখুন৷",
   "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
   "Start": "শুরু করুন",
+  "Help out": "সাহায্য করুন",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "প্রতিটি বোতাম একটি ফর্ম কপি করে Discord খোলে। সেখানে পোস্টে পেস্ট না করা পর্যন্ত কিছু পাঠানো হয় না।",
+  "Report a bug": "বাগ রিপোর্ট করুন",
+  "Correct the interface text": "ইন্টারফেসের লেখা ঠিক করুন",
+  "The browser refused the copy. Select the text and copy it yourself.": "ব্রাউজার কপি করতে দেয়নি। লেখাটি নির্বাচন করে নিজে কপি করুন।",
 };

@@ -306,4 +306,9 @@ export const sk: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nie je zabudovaný žiadny verejný server. Ak ho chcete použiť, zadajte svoj vlastný server https:// Lingva.",
   "Not started on this channel": "Na tomto kanáli zatiaľ nespustené",
   "Start": "Spustiť",
+  "Help out": "Pomôž nám",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Každé tlačidlo skopíruje formulár a otvorí Discord. Nič sa neodošle, kým ho tam nevložíš do príspevku.",
+  "Report a bug": "Nahlásiť chybu",
+  "Correct the interface text": "Opraviť texty rozhrania",
+  "The browser refused the copy. Select the text and copy it yourself.": "Prehliadač kopírovanie odmietol. Označ text a skopíruj ho ručne.",
 };

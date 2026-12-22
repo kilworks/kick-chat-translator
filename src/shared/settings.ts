@@ -144,6 +144,8 @@ export const SettingsSchema = z.object({
   // change it any time. On Firefox the browser's own data consent decides.
   usageStats: z.boolean().default(false),
   usageStatsAsked: z.boolean().default(false),
+  // The chat invites the reader once to report wrong translations on Discord.
+  helpAsked: z.boolean().default(false),
   // Language of the extension's own UI (options + popup). 'auto' follows the browser.
   // Must list every entry of UI_LOCALES in src/shared/i18n.ts. This is the gate
   // that decides whether a pick can be SAVED, so a locale offered by the picker
