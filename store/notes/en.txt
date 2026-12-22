@@ -1,5 +1,9 @@
-Emergency update, made to repair the problems caused by Kick's chat update of December 2026. Kick rebuilt its chat, and the new one no longer follows a message that gets taller, which is what a translation does.
+Fixes only.
 
-The newest message is no longer left cut off at the bottom of the chat. With the previous version the last line slid under the edge when a translation arrived and stayed there until the next message: 40 % of the time on a fast chat in Chrome, now under 3 %. In Firefox it goes from 22 to 29 % down to 8 to 11 %, for 0.6 seconds at most each time. If you scroll up to read older messages, the chat leaves you where you are.
+If you chose to start each channel yourself, the popup said "Paused on this channel" about a channel you had not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
 
-The "…" on a line waiting for its translation now appears after one second instead of a quarter of a second: about ten times fewer of them on a fast chat. Translations arrive as fast as before.
+What you write on a channel that is offline goes out in its language again when the extension does not list that language, such as Croatian, Serbian or Urdu. It went out in English.
+
+One very busy chat no longer uses up the requests of your other open channels (800 lines a minute for all of them by default), and a repeated message still waiting for its answer no longer counts against the channel.
+
+When Google starts refusing messages one by one, it is left alone for 1.5 to 10 seconds instead of being asked again at once, and the other services take over.
