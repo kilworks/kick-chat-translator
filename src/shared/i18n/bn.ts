@@ -268,4 +268,6 @@ export const bn: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory-এর বিনামূল্যের সীমা 5,000 থেকে 50,000 শব্দ/দিনে উন্নীত করে। এই ডিভাইসে থাকে।",
   "Enter a valid email address, like name@example.com.": "একটি বৈধ ইমেল ঠিকানা লিখুন, যেমন name@example.com।",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "কোনো পাবলিক সার্ভার বিল্ট ইন নেই৷ এটি ব্যবহার করতে আপনার নিজস্ব https:// Lingva সার্ভার লিখুন৷",
+  "Not started on this channel": "এই চ্যানেলে এখনও শুরু হয়নি",
+  "Start": "শুরু করুন",
 };

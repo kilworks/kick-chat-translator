@@ -268,4 +268,6 @@ export const ru: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Повышает бесплатный лимит MyMemory с 5000 до 50 000 слов в день. Остается на этом устройстве.",
   "Enter a valid email address, like name@example.com.": "Введите действительный адрес электронной почты, например name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ни один общедоступный сервер не встроен. Чтобы использовать его, введите свой собственный сервер https:// Lingva.",
+  "Not started on this channel": "Ещё не запущено на этом канале",
+  "Start": "Запустить",
 };

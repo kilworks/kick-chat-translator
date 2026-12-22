@@ -304,4 +304,6 @@ export const cs: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Zvyšuje bezplatný limit MyMemory z 5 000 na 50 000 slov/den. Zůstane na tomto zařízení.",
   "Enter a valid email address, like name@example.com.": "Zadejte platnou e-mailovou adresu, například jméno@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Není zabudován žádný veřejný server. Chcete-li jej používat, zadejte svůj vlastní server https:// Lingva.",
+  "Not started on this channel": "Na tomto kanálu zatím nespuštěno",
+  "Start": "Spustit",
 };

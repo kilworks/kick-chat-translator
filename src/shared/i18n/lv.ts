@@ -268,4 +268,6 @@ export const lv: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Palielina MyMemory bezmaksas ierobežojumu no 5000 līdz 50 000 vārdiem dienā. Paliek šajā ierīcē.",
   "Enter a valid email address, like name@example.com.": "Ievadiet derīgu e-pasta adresi, piemēram, vārds@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nav iebūvēts neviens publiskais serveris. Lai to izmantotu, ievadiet savu https:// Lingva serveri.",
+  "Not started on this channel": "Šajā kanālā vēl nav palaists",
+  "Start": "Palaist",
 };

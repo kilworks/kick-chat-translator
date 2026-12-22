@@ -268,4 +268,6 @@ export const hu: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "A MyMemory ingyenes korlátját napi 5000 szóról 50.000 szóra emeli. Ezen az eszközön marad.",
   "Enter a valid email address, like name@example.com.": "Adjon meg egy érvényes e-mail címet, például név@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nincs beépített nyilvános szerver. A használatához adja meg a saját https:// Lingva szerverét.",
+  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
+  "Start": "Indítás",
 };

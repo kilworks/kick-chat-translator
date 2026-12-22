@@ -89,6 +89,14 @@ describe('pageStore', () => {
     expect(await setHint({} as unknown as number)).toBe(false);
     expect(await setHint(3)).toBe(true);
   });
+
+  // Compose targets the live channel's language whatever it is: refused here, a Croatian
+  // channel was written to in Croatian while live and in English once offline.
+  it('remembers a channel language outside the interface list', async () => {
+    fakeLocal();
+    expect(await setLastLang('balkan', 'hr')).toBe(true);
+    expect(await getLastLang('balkan')).toBe('hr');
+  });
 });
 
 // Two tabs saving different channels at once read the same list and one entry was lost,
@@ -113,10 +121,10 @@ describe('pageStore, last language writes', () => {
     expect(await getLastLang('two')).toBe('ko');
   });
 
-  it('refuses a code the product does not know, and skips a write that changes nothing', async () => {
+  it('refuses what is not a language code, and skips a write that changes nothing', async () => {
     const sets = vi.fn(async () => undefined);
     vi.stubGlobal('chrome', { storage: { local: { get: async () => ({ 'kt.lastlang.v2': [['one', 'ja']] }), set: sets, remove: async () => undefined } } });
-    expect(await setLastLang('x', 'qq')).toBe(false);
+    expect(await setLastLang('x', 'not a code')).toBe(false);
     expect(await setLastLang('one', 'ja')).toBe(true);
     expect(sets).not.toHaveBeenCalled();
   });

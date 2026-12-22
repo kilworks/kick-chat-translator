@@ -268,4 +268,6 @@ export const ja: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory の無料制限を 1 日あたり 5,000 ワードから 50,000 ワードに引き上げます。このデバイス上に残ります。",
   "Enter a valid email address, like name@example.com.": "name@example.com のような有効なメールアドレスを入力してください。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "パブリックサーバーは組み込まれていません。独自の https:// Lingva サーバーを入力して使用してください。",
+  "Not started on this channel": "このチャンネルではまだ開始していません",
+  "Start": "開始",
 };

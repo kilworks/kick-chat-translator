@@ -268,4 +268,6 @@ export const ta: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory இன் இலவச வரம்பை 5,000 முதல் 50,000 வார்த்தைகள்/நாள் வரை உயர்த்துகிறது. இந்த சாதனத்தில் இருக்கும்.",
   "Enter a valid email address, like name@example.com.": "name@example.com போன்ற சரியான மின்னஞ்சல் முகவரியை உள்ளிடவும்.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "பொது சேவையகம் எதுவும் கட்டமைக்கப்படவில்லை. அதைப் பயன்படுத்த உங்கள் சொந்த https:// Lingva சேவையகத்தை உள்ளிடவும்.",
+  "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
+  "Start": "தொடங்கவும்",
 };

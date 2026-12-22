@@ -268,4 +268,6 @@ export const th: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "เพิ่มขีดจำกัดการใช้งานฟรีของ MyMemory จาก 5,000 เป็น 50,000 คำ/วัน อยู่ในอุปกรณ์นี้",
   "Enter a valid email address, like name@example.com.": "ป้อนที่อยู่อีเมลที่ถูกต้อง เช่น name@example.com",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "ไม่มีเซิร์ฟเวอร์สาธารณะในตัว ป้อน https:// เซิร์ฟเวอร์ Lingva ของคุณเองเพื่อใช้งาน",
+  "Not started on this channel": "ยังไม่ได้เริ่มในช่องนี้",
+  "Start": "เริ่ม",
 };
