@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With "Translate a channel only after I switch it on in the bar", the popup said "Paused on this channel" about a channel you had simply not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
+- The language of a channel that broadcasts in one the extension does not list (Croatian, Serbian, Urdu) is remembered again: what you write there while the channel is offline is translated into that language, not into English.
+- A single very busy chat no longer uses up the request budget shared by all the channels you have open, and a message repeated while its translation is still on the way no longer counts against its channel's budget.
+- When Google's answer for a group of messages cannot be read and it starts refusing them one by one, the extension leaves it alone for a moment instead of asking again at once. The other services take over meanwhile.
+
 ## [3.9.2] - 2026-12-19
 
 **Emergency update, made to repair the problems caused by Kick's chat update.** In mid-December 2026 Kick overhauled the architecture of its chat. The new list keeps only about 27 messages in the page instead of some 300, places each one by its measured height, and scrolls down when a message arrives but not when a message grows. A translation is exactly that: a message that grows. The measurements, what was tried and what is left are in [docs/kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md).

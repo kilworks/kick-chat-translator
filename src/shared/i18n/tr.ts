@@ -268,4 +268,6 @@ export const tr: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory'nin ücretsiz sınırını günde 5.000'den 50.000 kelimeye yükseltir. Bu cihazda kalır.",
   "Enter a valid email address, like name@example.com.": "ad@example.com gibi geçerli bir e-posta adresi girin.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Hiçbir genel sunucu yerleşik değildir. Kullanmak için kendi https:// Lingva sunucunuzu girin.",
+  "Not started on this channel": "Bu kanalda henüz başlatılmadı",
+  "Start": "Başlat",
 };

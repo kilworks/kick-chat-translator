@@ -355,6 +355,21 @@ describe('malformed requests from a Kick tab', () => {
     expect(out.filter((o) => o.includes('channel_budget'))).toHaveLength(0);
   });
 
+  // The ceiling was charged before the channel's own budget: the lines one loud channel
+  // was refused still used it up, and every other tab went untranslated with it.
+  it('does not let the refused lines of one channel use up the ceiling of the others', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    const tr = async (channel: string, targetLang: string) =>
+      JSON.stringify(await w.ask({ type: 'translate', payload: { messageId: 'm', text: 'hello there', targetLang, channel, noCache: true } }, KICK_TAB));
+    // Ten languages spend the channel's ten requests, then 50 lines in an eleventh are refused.
+    const loud = await Promise.all(
+      ['fr', 'es', 'de', 'it', 'pl', 'pt', 'nl', 'sv', 'da', 'fi', ...Array<string>(50).fill('cs')].map((l) => tr('loud', l)),
+    );
+    expect(loud.filter((o) => o.includes('channel_budget'))).toHaveLength(50);
+    expect(await tr('calm', 'fr')).not.toContain('channel_budget');
+  });
+
   // The cap above bounds memory only: a name that is new each time got a full
   // bucket each time, so the per-channel budget meant nothing to a hostile page.
   it('stops a page that rotates channel names, with a ceiling over all channels', async () => {

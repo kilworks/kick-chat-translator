@@ -1,5 +1,3 @@
-import { isSupportedLang } from '~/shared/languages';
-
 /**
  * What a Kick tab may remember, kept by the worker.
  *
@@ -39,7 +37,8 @@ export function setLastLang(slug: string, lang: string): Promise<boolean> {
 }
 
 async function writeLastLang(slug: string, lang: string): Promise<boolean> {
-  if (!SLUG_RE.test(slug) || !LANG_RE.test(lang) || !isSupportedLang(lang)) return false;
+  // Shape only: compose writes to a live channel in its language even outside the interface list, offline must match.
+  if (!SLUG_RE.test(slug) || !LANG_RE.test(lang)) return false;
   const got = await chrome.storage.local.get(LASTLANG_KEY);
   const prev = got[LASTLANG_KEY] as LastLangs | undefined;
   // Same answer as the one held: nothing to write (this is sent on every channel load).

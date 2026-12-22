@@ -268,4 +268,6 @@ export const da: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Hæver MyMemorys gratis grænse fra 5.000 til 50.000 ord/dag. Forbliver på denne enhed.",
   "Enter a valid email address, like name@example.com.": "Indtast en gyldig e-mailadresse, f.eks. navn@eksempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Der er ikke indbygget en offentlig server. Indtast din egen https:// Lingva-server for at bruge den.",
+  "Not started on this channel": "Ikke startet i denne kanal",
+  "Start": "Start",
 };

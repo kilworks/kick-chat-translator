@@ -268,4 +268,6 @@ export const ar: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "رفع الحد المجاني لـ MyMemory من 5000 إلى 50000 كلمة في اليوم. يبقى على هذا الجهاز.",
   "Enter a valid email address, like name@example.com.": "أدخل عنوان بريد إلكتروني صالحًا، مثل name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "لا يوجد خادم عام مدمج. أدخل خادم https:// Lingva الخاص بك لاستخدامه.",
+  "Not started on this channel": "لم تبدأ بعد في هذه القناة",
+  "Start": "بدء",
 };

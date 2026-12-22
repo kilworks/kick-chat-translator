@@ -268,4 +268,6 @@ export const et: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Tõstab MyMemory tasuta limiiti 5000 sõnalt 50 000 sõnale päevas. Jääb sellesse seadmesse.",
   "Enter a valid email address, like name@example.com.": "Sisestage kehtiv e-posti aadress, nt nimi@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
+  "Not started on this channel": "Sellel kanalil veel käivitamata",
+  "Start": "Käivita",
 };

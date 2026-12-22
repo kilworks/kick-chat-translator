@@ -268,4 +268,6 @@ export const vi: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Tăng giới hạn miễn phí của MyMemory từ 5.000 lên 50.000 từ/ngày. Vẫn ở trên thiết bị này.",
   "Enter a valid email address, like name@example.com.": "Nhập địa chỉ email hợp lệ, như name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Không có máy chủ công cộng nào được tích hợp sẵn. Hãy nhập máy chủ https:// Lingva của riêng bạn để sử dụng.",
+  "Not started on this channel": "Chưa bắt đầu ở kênh này",
+  "Start": "Bắt đầu",
 };

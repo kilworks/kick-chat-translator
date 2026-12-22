@@ -268,4 +268,6 @@ export const el: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Αυξάνει το δωρεάν όριο του MyMemory από 5.000 σε 50.000 λέξεις/ημέρα. Παραμένει σε αυτήν τη συσκευή.",
   "Enter a valid email address, like name@example.com.": "Εισαγάγετε μια έγκυρη διεύθυνση ηλεκτρονικού ταχυδρομείου, όπως name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Δεν υπάρχει ενσωματωμένος δημόσιος διακομιστής. Εισαγάγετε τον δικό σας διακομιστή https:// Lingva για να τον χρησιμοποιήσετε.",
+  "Not started on this channel": "Δεν έχει ξεκινήσει σε αυτό το κανάλι",
+  "Start": "Έναρξη",
 };

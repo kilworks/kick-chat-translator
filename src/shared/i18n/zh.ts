@@ -298,4 +298,6 @@ export const zh: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "将 MyMemory 的免费限额从 5,000 词/天提高到 50,000 词/天。仅保存在此设备上。",
   "Enter a valid email address, like name@example.com.": "请输入有效的电子邮件地址，例如 name@example.com。",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "未内置公共服务器。请输入你自己的 https:// Lingva 服务器以使用它。",
+  "Not started on this channel": "此频道尚未开始",
+  "Start": "开始",
 };

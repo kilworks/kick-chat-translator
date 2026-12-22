@@ -457,4 +457,6 @@ export const sv: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Höjer MyMemorys gratisgräns från 5 000 till 50 000 ord/dag. Blir kvar på den här enheten.",
   "Enter a valid email address, like name@example.com.": "Ange en giltig e-postadress, som namn@exempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Ingen offentlig server är inbyggd. Ange din egen https:// Lingva-server för att använda den.",
+  "Not started on this channel": "Inte startad på den här kanalen",
+  "Start": "Starta",
 };

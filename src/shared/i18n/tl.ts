@@ -268,4 +268,6 @@ export const tl: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Itinataas ang libreng limitasyon ng MyMemory mula 5,000 hanggang 50,000 salita/araw. Nananatili sa device na ito.",
   "Enter a valid email address, like name@example.com.": "Maglagay ng wastong email address, tulad ng name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Walang naka-built in na pampublikong server. Ipasok ang iyong sariling https:// Lingva server upang magamit ito.",
+  "Not started on this channel": "Hindi pa nasisimulan sa channel na ito",
+  "Start": "Simulan",
 };
