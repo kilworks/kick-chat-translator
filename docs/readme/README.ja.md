@@ -93,7 +93,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 6. [翻訳エンジン・MQM 品質評価・プロバイダー障害モード](#6-翻訳エンジンmqm-品質評価プロバイダー障害モード)
 7. [ライブチャットの言語特性：短文・翻字・笑い表現・キーボードスマッシュ・エモートノイズ](#7-ライブチャットの言語特性短文翻字笑い表現キーボードスマッシュエモートノイズ)
 8. [実行時性能・ヒープ安定性・2026年12月 Kick 仮想チャット刷新への対応](#8-実行時性能ヒープ安定性2026年12月-kick-仮想チャット刷新への対応)
-9. [バンドル設計・リリース年表（v2.0.0 から v3.9.2）・6 プラットフォーム姉妹拡張機能ファミリー](#9-バンドル設計リリース年表v200-から-v3926-プラットフォーム姉妹拡張機能ファミリー)
+9. [バンドル設計・リリース年表（v2.0.0 から v3.9.3）・6 プラットフォーム姉妹拡張機能ファミリー](#9-バンドル設計リリース年表v200-から-v3936-プラットフォーム姉妹拡張機能ファミリー)
 10. [プライバシー・セキュリティ攻撃面・秘密情報分離・サプライチェーン来歴](#10-プライバシーセキュリティ攻撃面秘密情報分離サプライチェーン来歴)
 11. [検証エンジニアリング：2,550 件の単体テスト・43 個のオフラインブラウザゲート・実運用テレメトリ](#11-検証エンジニアリング2550-件の単体テスト43-個のオフラインブラウザゲート実運用テレメトリ)
 12. [棄却仮説・行き止まり・赤証人により検出されたバグの全目録](#12-棄却仮説行き止まり赤証人により検出されたバグの全目録)
@@ -137,7 +137,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 
 ### 本番稼働状況と正直な制約事項
 
-`Kick Chat Translator v3.9.2` は Chrome Web Store と Mozilla Add-ons の両方で公開中です（2026-12-19 時点でストア合計 `380` ユーザー、7 日間のオプトイン翻訳行数は `252.4k` 行）。すべての主張を反証可能な状態に保つため、既知の制約 6 点を先に明示します。
+`Kick Chat Translator v3.9.3` は Chrome Web Store と Mozilla Add-ons の両方で公開中です（2026-12-19 時点でストア合計 `380` ユーザー、7 日間のオプトイン翻訳行数は `252.4k` 行）。すべての主張を反証可能な状態に保つため、既知の制約 6 点を先に明示します。
 
 1. **層化サンプルと自然言語分布の差異。** 主要な多言語チャットベンチマーク（`2,000` 行 + `963` 行 + `5,248` 行）は配信言語宣言ごとに層化抽出しています（可能な言語で各 `>=30` 行）。言語別の挙動と誤りコストを実証するものであり、Kick 全体の世界的な自然トラフィック比率ではありません。
 2. **モデル審査員・モデルアノテーターのみによる評価。** MQM 翻訳スコアとチャット言語ラベルは、2 名の独立したブラインド LLM 審査員/アノテーターにより作成されており（言語の審査員間 kappa `0.95 から 0.96`、MQM kappa `0.73 から 0.81`）、有償のネイティブ人間アノテーターではありません。配信者のチャンネル言語宣言自体も、漢字のみの行では日本語の **11.0%**、中国語の **4.5%** でアノテーターと不一致でした。
@@ -494,7 +494,7 @@ Total          3,014,974   bytes (3.01 MB 生バイナリ、base64 なし、WAR 
 
 ---
 
-## 9. バンドル設計・リリース年表（v2.0.0 から v3.9.2）・6 プラットフォーム姉妹拡張機能ファミリー
+## 9. バンドル設計・リリース年表（v2.0.0 から v3.9.3）・6 プラットフォーム姉妹拡張機能ファミリー
 
 ![バンドル重量推移と検証規模の成長（KCT v2.0.0 から v3.9.2）](../../figures/fig7_bundle_and_engineering_evolution.png)
 *図 7：(a) 3 回の構造的軽量化により `content.js` は `364.6 KB -> 161.0 KB`（`-55.8%`）、`popup.js` は `1,006.2 KB -> 164.3 KB`（`-84.0%`）へ縮小。(b) 通過する Vitest 単体テスト数は `v2.0.0` の `57` 件（`11` ファイル）から `v3.9.2` の `2,550` 件（`143` ファイル）へ 45 倍に成長し、`43` 個のオフライン Playwright ブラウザゲートと `43` UI ロケールが並走する。*
@@ -505,17 +505,18 @@ Total          3,014,974   bytes (3.01 MB 生バイナリ、base64 なし、WAR 
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *（本リポジトリ）* | Kick（`kick.com`） | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 121`；オプトイン GA4。 |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *（本リポジトリ）* | Kick（`kick.com`） | **3.9.3** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | ライブ・VOD リプレイ；TanStack Virtual `keepAtBottom` + `2 s` ガード；7TV エモート；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 121`；オプトイン GA4。 |
 | **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch（`www`/`m`/`dashboard.twitch.tv`） | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 サーフェス（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（429 キャッシュ保持）；モデレーター削除同期；7TV/BTTV に Tab 優先譲渡；`Alt+Shift+T`；Firefox `>= 121`；オプトイン GA4。 |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin（`live.douyin.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO 審査中 | 仮想リスト（約 `20` 行）；ハッシュ化クラス回避；ギフト・フォロー通知スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili（`live.bilibili.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO 審査中 | 通常 `#chat-items` リスト（上限 `300` 行）；`.gift-item`/`.chat-emoticon` スキップ；中国語ルーム固定；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP（`play.sooplive.com`） | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO 審査中 | `#chat_area`（上限 `200` 行）；既定韓国語ルーム；`>60 px` 見切れ対策の `followBottom.ts`；SOOP 標準翻訳を無視；テレメトリなし；Firefox `>= 128`。 |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube（`youtube.com/live_chat*`） | **1.0.0** | 手動 zip リリース | Polymer ライト DOM（`yt-live-chat-text-message-renderer` とスーパーチャット）；`#chatframe` + ポップアウト（`all_frames: true`）；`followBottom.ts`；テレメトリなし；Firefox `>= 128`。 |
 
-### 9.2 リリース年表（`v2.0.0` から `v3.9.2`：1,041 コミット、39 リリース）
+### 9.2 リリース年表（`v2.0.0` から `v3.9.3`：1,055 コミット、40 リリース）
 
 | バージョン（日付） | 主要な構造変更と厳密な実測改善 |
 |---|---|
+| **3.9.3**（`2026-12-22`） | `v3.6.3` から `v3.9.2` までの全体レビューによる修正：共有上限（既定 `800` 行/分）を各チャンネルの予算の後に消費し、あるチャットで拒否された行が他のチャンネルを圧迫しないように変更；応答待ち中の重複行は再び無料；1 行ずつの問い合わせを Google が拒否した場合は `1.5 s` から `10 s` 休止；UI の `43` 言語にないチャンネル言語も記憶；手動開始時のポップアップは「このチャンネルではまだ開始していません」と表示。 |
 | **3.9.2**（`2026-12-19`） | Kick 2026年12月 TanStack Virtual 刷新への緊急修復：`keepAtBottom` + `2 s` ホイールガード（見切れ **40.5% -> 2.7%** Chrome、**25.8% -> 9.7%** FF、引き戻し **0/317**）+ `1,000 ms` `"..."` 遅延（**516 -> 45**、`-91%`）。 |
 | **3.9.1**（`2026-12-17`） | 入力欄のスクロール暴走を修正（[#150](https://github.com/kilworks/kick-chat-translator/issues/150)）；MyMemory メールを `storage.sync` から DeepL キー隣の `storage.local` へ移動；Kick ページから Lingva URL を遮断；深夜アイドル GA4 アラームと隣接エモート間隔の修正。 |
 | **3.9.0**（`2026-12-12`） | `franc-min` を置き換える SW 内 **`st3all-lin`**（`3.01 MB` int8、FNV-1a）を出荷：`test2` コスト **Brave -58% / Chrome -49% / Firefox -43%**、`content.js` **269,928 -> 161,212 B（-40%）**；MyMemory 連絡先メール対応；停止済み `lingva.lunar.icu` を削除。 |
