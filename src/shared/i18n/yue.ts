@@ -300,4 +300,9 @@ export const yue: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "沒有內建公共伺服器，輸入您自己的 https://Lingva 伺服器即可使用。",
   "Not started on this channel": "呢個頻道仲未開始",
   "Start": "開始",
+  "Help out": "幫手",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "每個掣都會複製一份表格同開 Discord。未貼去嗰邊嘅帖之前，唔會送出任何嘢。",
+  "Report a bug": "回報問題",
+  "Correct the interface text": "改正介面文字",
+  "The browser refused the copy. Select the text and copy it yourself.": "瀏覽器唔畀複製。請揀選文字自己複製。",
 };

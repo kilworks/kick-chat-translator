@@ -270,4 +270,9 @@ export const ms: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Tiada pelayan awam terbina dalam. Masukkan pelayan https:// Lingva anda sendiri untuk menggunakannya.",
   "Not started on this channel": "Belum dimulakan pada saluran ini",
   "Start": "Mulakan",
+  "Help out": "Bantu kami",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Setiap butang menyalin borang dan membuka Discord. Tiada apa-apa dihantar sehingga anda menampalnya dalam siaran di sana.",
+  "Report a bug": "Laporkan pepijat",
+  "Correct the interface text": "Betulkan teks antara muka",
+  "The browser refused the copy. Select the text and copy it yourself.": "Pelayar enggan menyalin. Pilih teks dan salin sendiri.",
 };

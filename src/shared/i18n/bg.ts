@@ -270,4 +270,9 @@ export const bg: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Няма вграден публичен сървър. Въведете свой собствен https:// Lingva сървър, за да го използвате.",
   "Not started on this channel": "Още не е стартирано в този канал",
   "Start": "Стартиране",
+  "Help out": "Помогни",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Всеки бутон копира формуляр и отваря Discord. Нищо не се изпраща, докато не го поставиш там в публикация.",
+  "Report a bug": "Докладвай грешка",
+  "Correct the interface text": "Поправи текстовете на интерфейса",
+  "The browser refused the copy. Select the text and copy it yourself.": "Браузърът отказа копирането. Маркирай текста и го копирай ръчно.",
 };

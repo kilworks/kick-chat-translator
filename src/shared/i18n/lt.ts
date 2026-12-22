@@ -270,4 +270,9 @@ export const lt: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Viešasis serveris nėra įmontuotas. Norėdami juo naudotis, įveskite savo https:// Lingva serverį.",
   "Not started on this channel": "Šiame kanale dar nepaleista",
   "Start": "Paleisti",
+  "Help out": "Prisidėk",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kiekvienas mygtukas nukopijuoja formą ir atidaro Discord. Niekas nesiunčiama, kol neįklijuoji jos ten į įrašą.",
+  "Report a bug": "Pranešti apie klaidą",
+  "Correct the interface text": "Taisyti sąsajos tekstus",
+  "The browser refused the copy. Select the text and copy it yourself.": "Naršyklė neleido kopijuoti. Pažymėk tekstą ir nukopijuok pats.",
 };

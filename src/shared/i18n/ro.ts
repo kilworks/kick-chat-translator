@@ -270,4 +270,9 @@ export const ro: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
   "Not started on this channel": "Încă nepornit pe acest canal",
   "Start": "Pornește",
+  "Help out": "Dă o mână de ajutor",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Fiecare buton copiază un formular și deschide Discord. Nu se trimite nimic până nu îl lipești acolo într-o postare.",
+  "Report a bug": "Raportează o eroare",
+  "Correct the interface text": "Corectează textele interfeței",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browserul a refuzat copierea. Selectează textul și copiază-l tu.",
 };

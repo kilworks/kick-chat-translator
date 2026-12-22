@@ -270,4 +270,9 @@ export const et: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Avalikku serverit pole sisse ehitatud. Sisesta oma https:// Lingva server selle kasutamiseks.",
   "Not started on this channel": "Sellel kanalil veel käivitamata",
   "Start": "Käivita",
+  "Help out": "Löö kaasa",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Iga nupp kopeerib vormi ja avab Discordi. Midagi ei saadeta enne, kui kleebid selle seal postitusse.",
+  "Report a bug": "Teata veast",
+  "Correct the interface text": "Paranda liidese tekste",
+  "The browser refused the copy. Select the text and copy it yourself.": "Brauser keeldus kopeerimast. Vali tekst ja kopeeri see ise.",
 };

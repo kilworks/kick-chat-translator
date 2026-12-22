@@ -270,4 +270,9 @@ export const vi: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Không có máy chủ công cộng nào được tích hợp sẵn. Hãy nhập máy chủ https:// Lingva của riêng bạn để sử dụng.",
   "Not started on this channel": "Chưa bắt đầu ở kênh này",
   "Start": "Bắt đầu",
+  "Help out": "Góp một tay",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Mỗi nút sao chép một biểu mẫu và mở Discord. Không có gì được gửi cho đến khi bạn dán nó vào bài đăng ở đó.",
+  "Report a bug": "Báo lỗi",
+  "Correct the interface text": "Sửa chữ trong giao diện",
+  "The browser refused the copy. Select the text and copy it yourself.": "Trình duyệt không cho sao chép. Hãy chọn đoạn văn bản và tự sao chép.",
 };

@@ -270,4 +270,9 @@ export const uk: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Загальнодоступний сервер не вбудований. Введіть власний https:// сервер Lingva, щоб використовувати його.",
   "Not started on this channel": "Ще не запущено на цьому каналі",
   "Start": "Запустити",
+  "Help out": "Допомогти проєкту",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Кожна кнопка копіює форму й відкриває Discord. Нічого не надсилається, доки ти не вставиш її там у допис.",
+  "Report a bug": "Повідомити про помилку",
+  "Correct the interface text": "Виправити тексти інтерфейсу",
+  "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дозволив копіювання. Виділи текст і скопіюй його вручну.",
 };

@@ -270,4 +270,9 @@ export const ar: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "لا يوجد خادم عام مدمج. أدخل خادم https:// Lingva الخاص بك لاستخدامه.",
   "Not started on this channel": "لم تبدأ بعد في هذه القناة",
   "Start": "بدء",
+  "Help out": "ساعدنا",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "كل زر ينسخ نموذجًا ويفتح Discord. لا يُرسل شيء حتى تلصقه في منشور هناك.",
+  "Report a bug": "الإبلاغ عن خطأ",
+  "Correct the interface text": "تصحيح نصوص الواجهة",
+  "The browser refused the copy. Select the text and copy it yourself.": "رفض المتصفح النسخ. حدد النص وانسخه بنفسك.",
 };

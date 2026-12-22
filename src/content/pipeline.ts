@@ -758,7 +758,7 @@ export class TranslationPipeline {
       provider: result.provider,
       cached: false,
     };
-    inject(msg.injectionTarget, full, this.settings, () => void this.forceRetranslate(msg, real));
+    inject(msg.injectionTarget, full, this.settings, () => void this.forceRetranslate(msg, real), msg.text);
     this.note(real, 'translated');
     incrementFloatingCount();
     updateActiveProvider(result.provider);

@@ -270,4 +270,9 @@ export const ta: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "பொது சேவையகம் எதுவும் கட்டமைக்கப்படவில்லை. அதைப் பயன்படுத்த உங்கள் சொந்த https:// Lingva சேவையகத்தை உள்ளிடவும்.",
   "Not started on this channel": "இந்தச் சேனலில் இன்னும் தொடங்கப்படவில்லை",
   "Start": "தொடங்கவும்",
+  "Help out": "உதவுங்கள்",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "ஒவ்வொரு பொத்தானும் ஒரு படிவத்தை நகலெடுத்து Discord ஐத் திறக்கும். அங்கு பதிவில் ஒட்டும் வரை எதுவும் அனுப்பப்படாது.",
+  "Report a bug": "பிழையைப் புகாரளி",
+  "Correct the interface text": "இடைமுக உரைகளைத் திருத்து",
+  "The browser refused the copy. Select the text and copy it yourself.": "உலாவி நகலெடுக்க மறுத்தது. உரையைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.",
 };

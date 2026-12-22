@@ -270,4 +270,9 @@ export const fa: Record<string, string> = {
   "No public server is built in. Enter your own https:// Lingva server to use it.": "هیچ سرور عمومی ساخته نشده است. برای استفاده از آن، سرور https:// Lingva خود را وارد کنید.",
   "Not started on this channel": "در این کانال هنوز شروع نشده",
   "Start": "شروع",
+  "Help out": "کمک کن",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "هر دکمه یک فرم را کپی و Discord را باز می‌کند. تا وقتی آن را آنجا در پستی نچسبانی، چیزی ارسال نمی‌شود.",
+  "Report a bug": "گزارش اشکال",
+  "Correct the interface text": "اصلاح متن‌های رابط کاربری",
+  "The browser refused the copy. Select the text and copy it yourself.": "مرورگر اجازهٔ کپی نداد. متن را انتخاب کن و خودت کپی کن.",
 };

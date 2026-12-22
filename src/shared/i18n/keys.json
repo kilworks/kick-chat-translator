@@ -268,5 +268,10 @@
   "Enter a valid email address, like name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.",
   "Not started on this channel",
-  "Start"
+  "Start",
+  "Help out",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.",
+  "Report a bug",
+  "Correct the interface text",
+  "The browser refused the copy. Select the text and copy it yourself."
 ]
