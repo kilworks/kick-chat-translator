@@ -1,0 +1,39 @@
+name: Kick DOM drift
+
+# Daily: opens live Kick channels signed out and runs the real selectors of
+# src/content/selectors.ts on them (test/e2e/kick-drift.mjs). Red means Kick moved
+# something the extension reads, or served nothing to measure, before a reader
+# reports it. Not a required check: Kick being down must not block a fix.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * *'
+  pull_request:
+    paths:
+      - src/content/selectors.ts
+      - test/e2e/kick-drift.mjs
+      - .github/workflows/kick-dom.yml
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: echo "UX_KIT=$RUNNER_TEMP/kit" >> "$GITHUB_ENV"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: |
+          mkdir -p "$UX_KIT"
+          cp .github/uxkit/package.json .github/uxkit/package-lock.json "$UX_KIT/"
+          npm ci --prefix "$UX_KIT" --no-audit --no-fund
+          "$UX_KIT/node_modules/.bin/playwright" install --with-deps chromium
+      # Twice before it is called drift: one slow page is not a redesign.
+      - run: node test/e2e/kick-drift.mjs || { sleep 60; node test/e2e/kick-drift.mjs; }
