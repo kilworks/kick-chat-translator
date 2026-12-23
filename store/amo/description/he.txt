@@ -28,4 +28,4 @@ Kick Chat Translator הוא תוסף חינמי לתרגום צ'אט חי ב-Kic
 
 חינמי וקוד המקור זמין
 
-הקוד פומבי ברישיון MITNC-1.0 ב-github.com/kilworks/kick-chat-translator. אפשר לדווח שם על באגים או לבקש שפה.
+הקוד פומבי ברישיון MIT ב-github.com/kilworks/kick-chat-translator. אפשר לדווח שם על באגים או לבקש שפה.

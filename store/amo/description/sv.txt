@@ -28,4 +28,4 @@ Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory e
 
 GRATIS MED TILLGÄNGLIG KÄLLKOD
 
-Koden är tillgänglig under MITNC-1.0-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där.
+Koden är tillgänglig under MIT-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där.

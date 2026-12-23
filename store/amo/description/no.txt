@@ -28,4 +28,4 @@ Chatteksten går bare til oversettelsesmotoren du har valgt. Med Google, MyMemor
 
 GRATIS MED TILGJENGELIG KILDEKODE
 
-Koden er offentlig under MITNC-1.0-lisensen på github.com/kilworks/kick-chat-translator. Meld fra om feil eller be om et språk der.
+Koden er offentlig under MIT-lisensen på github.com/kilworks/kick-chat-translator. Meld fra om feil eller be om et språk der.

@@ -28,4 +28,4 @@ Kick Chat Translator는 Kick을 위한 무료 실시간 채팅 번역 확장 프
 
 무료, 소스 코드 공개
 
-코드는 MITNC-1.0 라이선스로 공개되어 있습니다: github.com/kilworks/kick-chat-translator. 버그 제보와 언어 요청은 그곳에서 받습니다.
+코드는 MIT 라이선스로 공개되어 있습니다: github.com/kilworks/kick-chat-translator. 버그 제보와 언어 요청은 그곳에서 받습니다.

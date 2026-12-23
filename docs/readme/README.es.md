@@ -16,7 +16,7 @@ Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz
 [![Complemento de Firefox](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](../../LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
 <img src="../../screenshots/demo.gif" alt="Mensajes de chat en español llegan uno tras otro, cada uno con su traducción al inglés debajo; después se escribe una respuesta en inglés, aparece una vista previa en español encima del cuadro de chat y la tecla Tab la inserta" width="380">
 
@@ -653,7 +653,7 @@ Kick cambia periódicamente el DOM de su chat (como en el rediseño TanStack Vir
 Únete al [Discord de Chat Translator](https://discord.gg/udDzxQRyQ9) para soporte, notas de versión y `#stats` diarios, o consulta [`#open-problems`](https://discord.gg/jXSfz4sp9c) para ver los bloqueos exactos en las herramientas y CI del proyecto.
 
 **¿Tiene relación oficial con Kick?**
-No. Es un proyecto independiente con código disponible (`MITNC-1.0`), sin afiliación con Kick.
+No. Es un proyecto independiente de código abierto (`MIT`), sin afiliación con Kick.
 
 ---
 
@@ -754,4 +754,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 ### Licencia
 
-**Licencia MIT + NO CLAUDE (`MITNC-1.0`)**: términos MIT para todo el mundo salvo Anthropic, PBC, que no recibe ningún derecho (incluida exclusión expresa de TDM). Código fuente disponible, no es software libre OSI. Véase [LICENSE](../../LICENSE). Sin afiliación con Kick.
+[MIT](../../LICENSE). Sin afiliación con Kick.

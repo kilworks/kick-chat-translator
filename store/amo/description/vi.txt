@@ -28,4 +28,4 @@ Nội dung chat chỉ được gửi đến công cụ dịch mà bạn đã ch�
 
 MIỄN PHÍ VÀ CÓ SẴN MÃ NGUỒN
 
-Mã nguồn công khai theo giấy phép MITNC-1.0 tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó.
+Mã nguồn công khai theo giấy phép MIT tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó.

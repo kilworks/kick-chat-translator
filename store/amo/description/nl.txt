@@ -28,4 +28,4 @@ De chattekst gaat alleen naar de vertaalengine die je hebt gekozen. Bij Google, 
 
 GRATIS, BRONCODE BESCHIKBAAR
 
-De code is openbaar onder de MITNC-1.0-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal.
+De code is openbaar onder de MIT-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal.

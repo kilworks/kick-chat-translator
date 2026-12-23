@@ -16,7 +16,7 @@ Free, no account, zero server of its own. 43 languages in the chat and in the in
 [![Firefox Add-on](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 <img src="screenshots/demo.gif" alt="Spanish chat messages arrive one by one, each with its English translation underneath; then an English reply is typed, a Spanish preview appears above the chat box, and Tab swaps it in" width="380">
 
@@ -656,7 +656,7 @@ Kick periodically changes its chat DOM (as in the December 2026 TanStack Virtual
 Join the [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) for support, release notes, and daily `#stats`, or check [`#open-problems`](https://discord.gg/jXSfz4sp9c) for the exact blockers across the project's tooling and CI.
 
 **Is this affiliated with Kick?**
-No. It is an independent, source-available project (`MITNC-1.0`), not affiliated with Kick.
+No. It is an independent open source project (`MIT`), not affiliated with Kick.
 
 ---
 
@@ -757,4 +757,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 ### License
 
-**MIT + NO CLAUDE License (`MITNC-1.0`)**: MIT terms for everyone except Anthropic, PBC, which receives no rights (including express TDM opt-out). Source available, not OSI open source. See [LICENSE](LICENSE). Not affiliated with Kick.
+[MIT](LICENSE). Not affiliated with Kick.

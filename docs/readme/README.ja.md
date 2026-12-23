@@ -16,7 +16,7 @@
 [![Firefox Add-on](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](../../LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
 <img src="../../screenshots/demo.gif" alt="スペイン語のチャットメッセージが1件ずつ届き、それぞれの原文の下に英語訳が表示されます。続いて英語の返信を入力すると、入力欄の上にスペイン語のプレビューが表示され、Tab キーで入力欄に置き換わります" width="380">
 
@@ -654,7 +654,7 @@ Kick は定期的にチャット DOM を変更します（2026 年 12 月の Tan
 サポート、リリースノート、毎日の `#stats` は [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) へどうぞ。プロジェクトのツールや CI に関する正確なブロッカー一覧は [`#open-problems`](https://discord.gg/jXSfz4sp9c) にあります。
 
 **Kick 公式の拡張機能ですか？**
-いいえ。独立したソース公開プロジェクト（`MITNC-1.0`）であり、Kick とは一切関係ありません。
+いいえ。独立したオープンソースプロジェクト（`MIT`）であり、Kick とは一切関係ありません。
 
 ---
 
@@ -756,4 +756,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 ### ライセンス
 
-**MIT + NO CLAUDE ライセンス（`MITNC-1.0`）**：Anthropic, PBC を除くすべての者に対する MIT 条件（Anthropic, PBC には明示的な TDM オプトアウトを含め一切の権利を付与しない）。ソース公開（Source available）であり、OSI オープンソースではありません。詳細は [LICENSE](../../LICENSE) を参照してください。Kick とは一切関係ありません。
+[MIT](../../LICENSE)。Kick とは一切関係ありません。
