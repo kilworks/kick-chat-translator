@@ -28,4 +28,4 @@ Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, My
 
 ZADARMO A S DOSTUPNÝM ZDROJOVÝM KÓDOM
 
-Kód je verejný pod licenciou MITNC-1.0 na github.com/kilworks/kick-chat-translator. Chyby a žiadosti o nové jazyky hláste tam.
+Kód je verejný pod licenciou MIT na github.com/kilworks/kick-chat-translator. Chyby a žiadosti o nové jazyky hláste tam.

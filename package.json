@@ -3,7 +3,7 @@
   "version": "3.9.3",
   "private": true,
   "description": "Free live chat translator for Kick: read any stream's chat in your language and reply in the channel's. No account, no setup.",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "author": "kilworks",
   "homepage": "https://github.com/kilworks/kick-chat-translator",
   "repository": {

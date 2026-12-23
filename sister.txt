@@ -17,7 +17,6 @@
 .nojekyll
 .nvmrc
 .prettierrc
-LICENSE
 docs/HANDOFF-lang-matrix.md
 docs/STREAM-LEXICON.md
 eslint.config.js

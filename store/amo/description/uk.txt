@@ -28,4 +28,4 @@ Kick Chat Translator є безкоштовним перекладачем чат
 
 БЕЗКОШТОВНО І З ДОСТУПНИМ ВИХІДНИМ КОДОМ
 
-Код доступний за ліцензією MITNC-1.0: github.com/kilworks/kick-chat-translator. Про помилки й запити на нові мови пиши там же.
+Код доступний за ліцензією MIT: github.com/kilworks/kick-chat-translator. Про помилки й запити на нові мови пиши там же.

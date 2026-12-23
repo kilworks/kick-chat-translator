@@ -28,4 +28,4 @@ Der Chattext geht nur an die Übersetzungs-Engine, die du gewählt hast. Bei Goo
 
 KOSTENLOS, QUELLCODE EINSEHBAR
 
-Der Code ist öffentlich, unter der MITNC-1.0-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten.
+Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten.

@@ -28,4 +28,4 @@ Kick Chat Translator 是一款免费的 Kick 直播聊天翻译扩展。用你�
 
 免费，源代码公开
 
-代码以 MITNC-1.0 许可证公开：github.com/kilworks/kick-chat-translator。错误报告和语言请求都可以在那里提交。
+代码以 MIT 许可证公开：github.com/kilworks/kick-chat-translator。错误报告和语言请求都可以在那里提交。

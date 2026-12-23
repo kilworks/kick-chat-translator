@@ -28,4 +28,4 @@ El texto del chat va solo al motor de traducción que elegiste. Con Google, MyMe
 
 GRATIS Y CON EL CÓDIGO DISPONIBLE
 
-El código es público, con licencia MITNC-1.0, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma.
+El código es público, con licencia MIT, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma.

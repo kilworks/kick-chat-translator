@@ -28,4 +28,4 @@ A chat szövege csak az általad választott fordítómotorhoz jut el. Google, M
 
 INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
-A kód nyilvános, MITNC-1.0 licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz.
+A kód nyilvános, MIT licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz.

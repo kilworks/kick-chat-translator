@@ -57,7 +57,7 @@ const srv = http.createServer(async (req, res) => {
   }
   if (req.method === 'PATCH' && url === '/addons/addon/kick-chat-translator/versions/42/') {
     const j = JSON.parse(body);
-    seen.push(`notes:${Object.keys(j.release_notes).sort().join(',')}|${j.approval_notes}|${/MITNC-1\.0/.test(j.custom_license?.text?.['en-US'])}`);
+    seen.push(`notes:${Object.keys(j.release_notes).sort().join(',')}|${j.approval_notes}|${j.license === 'MIT'}`);
     return send(200, {});
   }
   if (req.method === 'GET' && url === '/addons/addon/kick-chat-translator/versions/42/') {
