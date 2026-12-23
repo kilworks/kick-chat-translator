@@ -57,7 +57,14 @@ if (!slugs.length) await stop(2, 'not measured: no live channel listed');
 let read = 0;
 let drift = 0;
 for (const [i, slug] of slugs.entries()) {
-  await page.goto(`https://kick.com/${slug}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  const answer = await page
+    .goto(`https://kick.com/${slug}`, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    .catch(() => null);
+  // A refused page (429, challenge) says nothing about our selectors.
+  if (!answer?.ok()) {
+    console.log(`channel ${i + 1}: not served, ${answer?.status() ?? 'no answer'}`);
+    continue;
+  }
   await page.evaluate(code + ';globalThis.KT = KT;');
   const seen = await page
     .waitForFunction(
@@ -76,4 +83,4 @@ for (const [i, slug] of slugs.entries()) {
   console.log(`channel ${i + 1}: ${seen ? `${seen.rows} rows, composer ${seen.composer ? 'found' : 'absent'}` : 'NO READABLE ROW'}`);
 }
 // One quiet or closed chat is not a redesign: every channel must be unreadable.
-await stop(read ? 0 : 1, `${read} read, ${drift} unreadable`);
+await stop(read ? 0 : drift ? 1 : 2, `${read} read, ${drift} unreadable`);
