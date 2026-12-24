@@ -29,12 +29,26 @@ export type ComposeAction =
   | 'skip-same-lang'
   | 'skip-unchanged';
 
+/** The part of a link after its name. Chinese, Japanese and Thai put no space behind it. */
+const LINK_REST = String.raw`[^\s\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\u3000-\u303f\uff00-\uffef]*`;
+/**
+ * @handles and links the translator must leave untouched in YOUR outgoing message. Links are mostly typed
+ * without https: "va sur twitch.tv/lapin" went out as "twitch.tv/rabbit" in five languages of five. An
+ * ending that is also a word needs a path, since "trop fort.gg", "hola.me gusta" and "ciao.io sono" are
+ * sentences. "com" is a word too, but a link far more often.
+ */
+const PROTECT_RE = new RegExp(
+  String.raw`https?:\/\/\S+|@[\w.]+|\bwww\.${LINK_REST}` +
+    String.raw`|\b(?:[a-z0-9-]+\.)+(?:com|tv|net|org|io|gg|me|be|ly|pl|br|xyz|app|link|bet|fr|de|es|it|uk|co|eu|ru|jp|kr|cn|ca|ch|nl|se|info|live|shop|store|dev|ai|to)\/${LINK_REST}` +
+    String.raw`|\b(?:[a-z0-9-]+\.)+(?:com|tv|net|org|pl|br|xyz|app)\b`,
+  'giu',
+);
+
 /** True when the text is nothing but links and/or @mentions — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {
   if (!/\S/.test(text)) return false;
   const stripped = text
-    .replace(/https?:\/\/\S+/gi, ' ')
-    .replace(/@\w+/g, ' ')
+    .replace(PROTECT_RE, ' ')
     .replace(/[\s\p{P}\p{S}]+/gu, '');
   return stripped.length === 0;
 }
@@ -44,7 +58,7 @@ const EMOTE_TOKEN_RE = /\[emote:\d+:[^\]\s]+\]/g;
 // The same, plus emote names typed as words (7TV turns "pepe" + Tab into
 // "PepePls" as plain text). Google mangles those 44% of the time (peepoJoyeux).
 // Not inside a link or a mention: taking the part out sent "@" alone and broke the link.
-const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!https?:\\/\\/\\S*|@[\\w.]*)(?:${EMOTE_NAME_RE.source})`, 'g');
+const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!https?:\\/\\/\\S*|\\.[a-z]{2,}\\/\\S*|@[\\w.]*)(?:${EMOTE_NAME_RE.source})`, 'g');
 
 /**
  * What the engine is asked to translate: the words, without the emotes, line
@@ -142,9 +156,6 @@ export function splitCommand(text: string): { command: string; body: string } | 
 export function sansEmotes(text: string): string {
   return text.replace(ANY_EMOTE_RE, ' ').replace(/\s+/g, ' ').trim();
 }
-
-// @handles and URLs the translator must leave untouched in YOUR outgoing message.
-const PROTECT_RE = /(?:https?:\/\/\S+|@[\w.]+)/g;
 
 /**
  * Replace @mentions and URLs with inert placeholders so the translation engine

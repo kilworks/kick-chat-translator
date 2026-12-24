@@ -179,6 +179,18 @@ describe('maskProtected / unmaskProtected', () => {
     expect(restored).toContain('@cool.user');
     expect(restored).toContain('https://kick.com/x');
   });
+  it('shields a link typed without https, and no sentence', () => {
+    for (const link of ['twitch.tv/lapin', 'kick.com/soleil', 'www.lapin.fr', 'boutique.fr/soleil', 'clips.twitch.tv/catJam', 'kick.com', 'discord.gg/cadeau', 'Twitch.TV/Lapin']) {
+      expect(maskProtected(motsPourMoteur(`va sur ${link} ce soir`)), link).toEqual({ masked: 'va sur ⟦0⟧ ce soir', tokens: [link] });
+      expect(isLinkOrMentionOnly(link), link).toBe(true);
+    }
+    for (const said of ['trop fort.gg les gars', 'hola.me gusta mucho', 'demain.be careful', 'ok.so what... e.g. this', 'et/ou 5.5/10', 'fin.merci', 'ciao.io sono qui', 'trop cher.et/ou nul']) {
+      expect(maskProtected(said).tokens, said).toEqual([]);
+    }
+    // No space behind a link in Chinese or Japanese.
+    expect(maskProtected('去twitch.tv/lapin看直播吧').masked).toBe('去⟦0⟧看直播吧');
+    expect(maskProtected('twitch.tv/lapinを見てください').masked).toBe('⟦0⟧を見てください');
+  });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {
     expect(unmaskProtected('⟦ 0 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'])).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
