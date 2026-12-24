@@ -91,6 +91,16 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
+  it.each(['/w some_user hola amigo como estas', '/me hola a todos los amigos', '/ban some_user por decir tonterias', '!sr la cancion mas bonita del mundo', '!hola', '  /w some_user hola amigo'])(
+    'leaves the command "%s" alone',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
+  );
+
+  it.each(['hola / adios amigos', '¡hola amigos!', '/ hola amigos', 'usa /w para hablar conmigo'])(
+    'does not take "%s" for a command',
+    (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate'),
+  );
+
   it('skips empty / whitespace-only input', () => {
     expect(decideComposeAction('', undefined, undefined, 'en')).toBe('skip-empty');
     expect(decideComposeAction('   ', undefined, undefined, 'en')).toBe('skip-empty');

@@ -5,6 +5,7 @@
  * (`composeUi.ts`) so the fluidity-critical bits — what to translate, request
  * ordering, and rate limiting — are deterministic and unit-testable in isolation.
  */
+import { COMMAND } from './botCommand';
 import { isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
 import { EMOTE_NAME_RE } from './emoteParser';
@@ -20,6 +21,7 @@ export const COMPOSE_MAX_PER_MIN = 30;
 
 export type ComposeAction =
   | 'translate'
+  | 'skip-command'
   | 'skip-empty'
   | 'skip-short'
   | 'skip-long'
@@ -165,6 +167,9 @@ export function decideComposeAction(
   minLen: number = COMPOSE_MIN_LEN,
 ): ComposeAction {
   const full = text.trim();
+  // `/w name text`, `/ban name`, `!sr title`: the site or a bot reads these words as typed.
+  // Translated, the name or the command itself came back changed, and Tab put that in the box.
+  if (COMMAND.test(full)) return 'skip-command';
   // Gates judge the words: an emote-only message has nothing to translate.
   const t = sansEmotes(full);
   if (t.length === 0) return 'skip-empty';

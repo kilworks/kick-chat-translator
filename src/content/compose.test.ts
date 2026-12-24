@@ -128,6 +128,44 @@ describe('accepting the compose preview', () => {
 
 // Going back to a language already in memory asks nothing, so no newer question
 // outdates the answer still on its way: it used to land over the right one.
+describe('a chat command in the box', () => {
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '!sr la cancion mas bonita del mundo'])(
+    'is never sent to an engine nor replaced: %s',
+    async (command) => {
+      const el = composer();
+      typeInto(el, command);
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(ui.state).toBe('hidden');
+      pressTab(el);
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(net.asked).toEqual([]);
+      expect(ui.inserted).toEqual([]);
+    },
+  );
+
+  it('gives the preview back once the command is taken off', async () => {
+    const el = composer();
+    await previewFor(el, 'buenos dias amigo mio');
+    typeInto(el, '/w some_user buenos dias amigo mio');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+    await previewFor(el, 'buenos dias amigo mio');
+  });
+
+  // The preview of the older text is still up while the command is being typed in front of it.
+  it('is not replaced by the preview of the text it was added to', async () => {
+    const el = composer();
+    await previewFor(el, 'buenas tardes amigo mio');
+    net.asked = [];
+    typeInto(el, '/w some_user buenas tardes amigo mio');
+    pressTab(el);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.inserted).toEqual([]);
+    expect(net.asked).toEqual([]);
+    expect(ui.state).toBe('hidden');
+  });
+});
+
 describe('changing the output language while a preview is on its way', () => {
   it('drops the answer in the language left behind', async () => {
     const el = composer();

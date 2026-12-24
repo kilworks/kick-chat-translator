@@ -328,10 +328,9 @@ export class ComposeController {
       // 'skip-unchanged' → the panel already shows the right thing, leave it.
       if (action !== 'skip-unchanged') {
         updateComposePreview({ kind: 'hidden' });
-        if (action === 'skip-empty') {
-          this.lastSource = undefined;
-          this.sessionCounted = false;
-        }
+        // The text may come back once the command is taken off: it must not read as unchanged.
+        if (action === 'skip-empty' || action === 'skip-command') this.lastSource = undefined;
+        if (action === 'skip-empty') this.sessionCounted = false;
       }
       return;
     }
