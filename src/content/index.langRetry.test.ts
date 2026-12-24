@@ -20,6 +20,7 @@ vi.mock('./kickApi', async (orig) => ({
 const applied: (string | undefined)[] = [];
 vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
+    setChannelGame(): void {}
     setChannelLang(_slug: string, lang: string | undefined): void {
       applied.push(lang);
     }

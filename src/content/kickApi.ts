@@ -7,7 +7,7 @@ interface ChannelResponse {
   user?: { username?: string };
   // Present only while the channel is live. `lang_iso` is a clean ISO-639-1 code
   // (e.g. "en", "es", "ja") set by the streamer — the language the channel chats in.
-  livestream?: { lang_iso?: string; language?: string } | null;
+  livestream?: { lang_iso?: string; language?: string; categories?: { name?: string }[] } | null;
 }
 
 // Known non-channel routes. Module level: this runs for every chat line.
@@ -50,6 +50,8 @@ export function extractChannelSlug(pathname: string): string | undefined {
 export interface ChannelMeta {
   /** The channel's broadcast language as a supported ISO-2 code, when live. */
   langIso?: string;
+  /** The game or category of the live broadcast, as Kick names it. */
+  game?: string;
 }
 
 interface CachedMeta extends ChannelMeta {
@@ -87,6 +89,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       const rawLang = data.livestream?.lang_iso;
       const meta: CachedMeta = {
         langIso: rawLang ? langOfTag(rawLang) : cached?.langIso,
+        game: data.livestream?.categories?.[0]?.name || undefined,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
@@ -115,4 +118,9 @@ export async function fetchChannelLangIso(slug: string): Promise<string | undefi
   // Older versions stored a bare `pt` for every Portuguese channel.
   const last = await readLastLang(slug);
   return last && langOfTag(last);
+}
+
+/** The game of the live broadcast, whose name its chat keeps as typed; nothing when offline or unknown. */
+export async function fetchChannelGame(slug: string): Promise<string | undefined> {
+  return (await fetchChannelMeta(slug)).game;
 }

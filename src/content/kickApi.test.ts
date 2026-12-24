@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { extractChannelSlug, fetchChannelLangIso } from './kickApi';
+import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso } from './kickApi';
 
 const mockFetch = (body: unknown, status = 200): void => {
   globalThis.fetch = vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -160,5 +160,19 @@ describe('extractChannelSlug', () => {
     expect(extractChannelSlug('/browse')).toBeUndefined();
     expect(extractChannelSlug('/Categories/x')).toBeUndefined();
     expect(extractChannelSlug('/')).toBeUndefined();
+  });
+});
+
+describe('fetchChannelGame', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('names the game of the live broadcast, and nothing offline', async () => {
+    mockFetch({ livestream: { lang_iso: 'en', categories: [{ id: 1, name: 'Among Us' }] } });
+    expect(await fetchChannelGame('kt-test-game')).toBe('Among Us');
+    mockFetch({ livestream: null });
+    expect(await fetchChannelGame('kt-test-game-off')).toBeUndefined();
   });
 });

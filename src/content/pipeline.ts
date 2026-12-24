@@ -11,6 +11,7 @@ import { hasBrackets, linkFree, placeholders, placeLinks, trimAroundMarks, words
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { parseChatContent } from './emoteParser';
+import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
@@ -250,6 +251,16 @@ export class TranslationPipeline {
     this.channelLang = lang ? { slug, lang } : undefined;
   }
 
+  /** The game played on `slug`, whose name is kept as typed in its chat. */
+  setChannelGame(slug: string, game: string | undefined): void {
+    this.keptWords.setGame(slug, game);
+  }
+
+  /** Names of this chat and the game, kept as typed. */
+  private readonly keptWords = new KeptWords();
+  /** The links of a line with the words kept beside them, as it went out. */
+  private readonly keptLinks = new WeakMap<IncomingDomMessage, string[]>();
+
   updateSettings(next: Settings): void {
     const before = this.settings;
     const read = this.effTarget;
@@ -348,7 +359,7 @@ export class TranslationPipeline {
    */
   private async prepare(
     rawText: string,
-    meta: { rowElement: Element; username: string; channel: string; isBot: boolean },
+    meta: IncomingDomMessage,
   ): Promise<Prepared | Skip> {
     // An empty reason means "skipped, but there is nothing worth telling this
     // line about": the two gates below are about the whole tab, not the message.
@@ -377,6 +388,9 @@ export class TranslationPipeline {
     }
 
     const content = parseChatContent(rawText);
+    // Someone of this chat named without the @, or the game: kept as typed, like a link (keptWords.ts).
+    const kept = hasBrackets(rawText) ? { text: content.linked, links: [...content.links] } : this.keptWords.keep(meta.channel, content.linked, content.links);
+    this.keptWords.noteAuthor(meta.channel, meta.username);
     const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     const realText = trimForEngine(parsed);
@@ -467,8 +481,10 @@ export class TranslationPipeline {
           : saySlangWords(spellOutForLanguage(typed, hint), hint),
       );
     };
-    const linked = content.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(content.linked, trimForEngine))) : undefined;
+    const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;
     const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
+    // Read again when the answer is shown: the names seen since must not move the marks.
+    if (real === linked && kept.links.length > content.links.length) this.keptLinks.set(meta, kept.links);
     return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
@@ -1080,7 +1096,8 @@ export class TranslationPipeline {
 
   /** The answer as the reader sees it, and its words alone. The one place where names and links come back. */
   private shown(msg: IncomingDomMessage, real: string, result: RawResult): { text: string; words: string } {
-    const { links, mentions } = parseChatContent(msg.text);
+    const { links: typed, mentions } = parseChatContent(msg.text);
+    const links = this.keptLinks.get(msg) ?? typed;
     return placeLinks(restoreNames(result.translatedText, real), msg.text, links, (t) => applyUserGlossary(t, this.settings.glossary), mentions);
   }
 

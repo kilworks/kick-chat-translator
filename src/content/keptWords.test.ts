@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
+import { KeptWords } from './keptWords';
+
+const kept = (setup: (k: KeptWords) => void, text: string, links: string[] = []) => {
+  const k = new KeptWords();
+  setup(k);
+  return k.keep('chat', text, links);
+};
+
+describe('the name of someone seen in this chat, without its @', () => {
+  it('is kept when it cannot be a word', () => {
+    const out = kept((k) => { k.noteAuthor('chat', 'Bob_99'); k.noteAuthor('chat', 'xQc'); }, 'gg bob_99 and xQc, well played');
+    expect(out.text).toBe(`gg ${linkMark(0)} and ${linkMark(1)}, well played`);
+    expect(out.links).toEqual(['bob_99', 'xQc']);
+  });
+
+  it('is translated when it is a word, or typed as one', () => {
+    for (const name of ['pepper', 'Gato', 'ok']) expect(kept((k) => k.noteAuthor('chat', name), `i like ${name.toLowerCase()} a lot`).links).toEqual([]);
+    expect(kept((k) => k.noteAuthor('chat', 'xQc'), 'xqc is here').links).toEqual([]);
+  });
+
+  it('is someone of this chat only', () => {
+    const k = new KeptWords();
+    k.noteAuthor('one', 'Bob_99');
+    expect(k.keep('two', 'gg Bob_99', []).links).toEqual([]);
+  });
+
+  it('takes the next mark after the links, and the same one twice', () => {
+    const out = kept((k) => k.noteAuthor('chat', 'Zer0'), `see ${linkMark(0)} Zer0 zer0`, ['x.com/a']);
+    expect(out.text).toBe(`see ${linkMark(0)} ${linkMark(1)} ${linkMark(2)}`);
+    expect(out.links).toEqual(['x.com/a', 'Zer0', 'zer0']);
+  });
+
+  it('leaves the letters of a mark alone', () => {
+    expect(kept((k) => k.noteAuthor('chat', 'KTURLC'), `see ${linkMark(0)}`, ['x.com/a']).text).toBe(`see ${linkMark(0)}`);
+  });
+});
+
+describe('the name of the game being played', () => {
+  it('is kept in any case when it has several words', () => {
+    const out = kept((k) => k.setGame('chat', 'Among Us'), 'who wants to play among us later');
+    expect(out.text).toBe(`who wants to play ${linkMark(0)} later`);
+    expect(out.links).toEqual(['among us']);
+  });
+
+  it('is kept as one plain word only with its capital, inside the sentence', () => {
+    const game = (k: KeptWords) => k.setGame('chat', 'Rust');
+    expect(kept(game, 'I love Rust so much').links).toEqual(['Rust']);
+    expect(kept(game, 'the rust on my car').links).toEqual([]);
+    expect(kept(game, 'Rust is hard').links).toEqual([]);
+  });
+
+  it('is no game for a category of words', () => {
+    expect(kept((k) => k.setGame('chat', 'Just Chatting'), 'just chatting today').links).toEqual([]);
+  });
+});

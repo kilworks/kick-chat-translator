@@ -40,7 +40,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
-import { extractChannelSlug, fetchChannelLangIso } from './kickApi';
+import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso } from './kickApi';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
 import { logPlatform, refresh7TV } from './platform';
@@ -472,6 +472,10 @@ async function main(): Promise<void> {
       compose.setChannelLang(lang);
       pipeline.setChannelLang(slug, lang);
       if (!lang) again();
+    });
+    // Its name stays as typed in the chat; the answer is cached, so this asks nothing more.
+    void fetchChannelGame(slug).then((game) => {
+      if (!estOrphelin() && slug === currentSlug) pipeline.setChannelGame(slug, game);
     });
   }
 
