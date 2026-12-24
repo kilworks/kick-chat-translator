@@ -637,7 +637,11 @@ async function main(): Promise<void> {
     if (stoppedWhileHidden) {
       stoppedWhileHidden = false;
       // Whatever the settings say now: it was this handler that stopped it.
-      if (vueLocale().enabled) observer.start();
+      if (vueLocale().enabled) {
+        observer.start();
+        // A line deleted meanwhile was just drawn: the words blocked meanwhile hide it too.
+        pipeline.reapplyBlocked();
+      }
     }
     if (!vueLocale().enabled || !settings.pauseWhenHidden) return;
     retryUntranslated(document, 'tab visible again');
@@ -752,7 +756,10 @@ async function main(): Promise<void> {
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
     // Off takes every kept line away at once.
+    const wasKept = kept.enabled;
     kept.setEnabled(next.keepDeleted);
+    // Just turned on: the lines on screen are read again, to be known.
+    if (!wasKept && kept.enabled) observer.reset();
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;

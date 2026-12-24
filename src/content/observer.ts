@@ -195,6 +195,7 @@ export class ChatObserver {
     this.listObserver = new MutationObserver((mutations) => {
       const candidates = new Set<Element>();
       const gone: Gone = new Map();
+      const added = new Set<Element>();
       for (const mut of mutations) {
         // A translation taken out by the site (Kick or 7TV re-rendering the row)
         // leaves the stamp that hides the original behind: take it off.
@@ -205,8 +206,10 @@ export class ChatObserver {
         }
         for (const node of mut.addedNodes) {
           if (!(node instanceof Element)) continue;
-          if (matchesMessageRow(node)) candidates.add(node);
-          else {
+          if (matchesMessageRow(node)) {
+            candidates.add(node);
+            added.add(node);
+          } else {
             for (const row of findAllRows(node)) candidates.add(row);
           }
         }
@@ -226,7 +229,7 @@ export class ChatObserver {
       }
       // Last, once the batch is over: a line moved rather than removed, a chat emptied or a list
       // trimmed several lines at once in the same batch keeps nothing (keepGone checks).
-      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget);
+      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget, added);
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
     this.releaseBottom = keepAtBottom(container);
@@ -292,7 +295,11 @@ export class ChatObserver {
 
     // If the row already carries our id mark AND it matches, we already processed it.
     const mark = `${INSTANCE}:${id}`;
-    if (row.getAttribute(PROCESSED_MARK) === mark) return;
+    if (row.getAttribute(PROCESSED_MARK) === mark) {
+      // On screen before the option was turned on: known from now on, or a redraw would take what hangs under it for a stranger's.
+      this.kept?.rememberAgain(row, text, username);
+      return;
+    }
     const reused = row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
