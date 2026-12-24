@@ -611,7 +611,8 @@ async function main(): Promise<void> {
     if (retried === 0) return;
     log.debug(`${why}: retrying ${retried} untranslated rows`);
     observer.reset();
-    observer.start();
+    // The reset may have met the first line of a paused channel, which stops the observer.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 
@@ -718,7 +719,8 @@ async function main(): Promise<void> {
     }
     log.debug(`display settings changed: re-running ${rows.length} rows`);
     observer.reset();
-    observer.start();
+    // The reset may have met the first line of a paused channel, which stops the observer.
+    if (vueLocale().enabled) observer.start();
     pipeline.reapplyBlocked();
   }
 

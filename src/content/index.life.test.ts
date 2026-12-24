@@ -452,6 +452,24 @@ describe('a tab hidden between the change of address and the poll', () => {
   });
 });
 
+describe('a setting changed when the page is already on a paused channel', () => {
+  it('leaves the paused chat unread, and gives its lines once resumed', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('oo');
+    history.replaceState(null, '', '/kt-pause');
+    liste().innerHTML = rangee('buenas noches a todos', 5);
+    // Before the observer and the address poll: the redraw is the first to meet the new line.
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    recues.length = 0;
+    enPause = [];
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('oo:'))).toEqual(['oo:buenas noches a todos']);
+  });
+});
+
 describe('a copy that was replaced', () => {
   it('takes its document listeners with it', async () => {
     page('/kt-vie');
