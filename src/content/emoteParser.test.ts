@@ -130,13 +130,67 @@ describe('the inline emote-name stripper leaves ordinary words alone', () => {
 // 2026-10-16 (scratchpad classify-mixedcase / classify-heldout).
 describe('names and brands survive, 7TV emote names do not', () => {
   it('keeps brand and person names', () => {
-    for (const w of ['iPhone', 'eBay', 'YouTube', 'TikTok', 'PlayStation', 'PayPal', 'LeBron', 'McDonald', 'xQc', 'KaiCenat', 'GitHub', 'ChatGPT']) {
+    for (const w of ['iPhone', 'eBay', 'YouTube', 'TikTok', 'PlayStation', 'PayPal', 'LeBron', 'McDonald', 'iPad', 'DeVito', 'GitHub', 'ChatGPT']) {
       expect(parseChatContent(`I saw ${w} today`).realText).toBe(`I saw ${w} today`);
     }
   });
 
+  it('keeps a real name typed with a lowercase start', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen'];
+    const lost = names.filter((w) => parseChatContent(`I saw ${w} today`).realText !== `I saw ${w} today`);
+    expect(lost).toEqual([]);
+    expect(parseChatContent("macOS's update, youTube!").realText).toBe("macOS's update, youTube!");
+  });
+
+  it('keeps the words of a sentence shouted whole', () => {
+    for (const line of ['ERKEK ARKADASI GELDI MI', 'ESPERO QUE SEJAM FELIZES', 'WHO PUT IT IN THE MICROWAVE', 'FELUL IN CARE JOACA']) {
+      expect(parseChatContent(line).realText).toBe(line);
+    }
+    expect(parseChatContent('that was RATJAM for real').realText).toBe('that was for real');
+    expect(parseChatContent('THAT WAS OMEGALUL AND CATJAM').realText).toBe('THAT WAS AND');
+    for (const [line, words] of [
+      ['RATJAM', ''],
+      ['RATJAM RATJAM RATJAM', ''],
+      ['GG RATJAM', 'GG'],
+      ['진짜 웃기다 RATJAM', '진짜 웃기다'],
+      ['今日は楽しい RATJAM', '今日は楽しい'],
+      ['هذا مضحك جدا RATJAM', 'هذا مضحك جدا'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
+  it('reads the capitals of a sentence without the emotes around it', () => {
+    for (const [line, words] of [
+      ['WHO PUT IT IN THE MICROWAVE pepeLaugh', 'WHO PUT IT IN THE MICROWAVE'],
+      ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
+      ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
+  it('does not take chat shorthand for a sentence, and removes a known emote from one', () => {
+    for (const [line, words] of [
+      ['GG WP RATJAM', 'GG WP'],
+      ['LETS GO RATJAM', 'LETS GO'],
+      ['LETS GO SOMEJAM', 'LETS GO'],
+      ['OMG LOL SOMEJAM', 'OMG LOL'],
+      ['WHO IS THIS RATJAM', 'WHO IS THIS'],
+      ['ERKEK ARKADASI GELDI MEGALUL', 'ERKEK ARKADASI GELDI'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
+  });
+
+  it('still removes an emote name that ends like a product or holds one', () => {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'donkPC', 'kekTV', 'omegaPC', 'pogOS']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
+  });
+
   it('removes emote names typed as text', () => {
-    for (const w of ['pepeLaugh', 'catJam', 'monkaS', 'peepoHappy', 'widepeepoHappy', 'modCheck', 'xqcL', 'PogChamp', 'PepeHands', 'FeelsBadMan', 'BibleThump']) {
+    for (const w of ['pepeLaugh', 'catJam', 'monkaS', 'peepoHappy', 'widepeepoHappy', 'modCheck', 'peepoClap', 'PogChamp', 'PepeHands', 'FeelsBadMan', 'BibleThump']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });
