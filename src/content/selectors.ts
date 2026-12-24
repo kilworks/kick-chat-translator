@@ -173,7 +173,10 @@ export function extractMessageText(row: Element): string {
   const native = Array.from(row.querySelectorAll<HTMLElement>('span.font-normal')).filter(
     (s) => !s.classList.contains('font-bold'),
   );
-  return joinTexts(native);
+  if (native.length > 0) return joinTexts(native);
+  // A message sent with a gift or a reward is drawn on a card, without font-normal
+  // (live, 2026-12-24): these paid lines were never translated.
+  return joinTexts(Array.from(row.querySelectorAll<HTMLElement>('span.whitespace-pre-line')));
 }
 
 function joinTexts(els: HTMLElement[]): string {
