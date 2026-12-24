@@ -43,6 +43,38 @@ describe('normalizeForKey', () => {
     expect(cacheKey('why? because', 'fr')).toBe(cacheKey('why? because.', 'fr'));
   });
 
+  // Read through both caches: the second line showed the first one's translation, sign included.
+  it('keeps lines apart when only a sign, a currency or a smile tells them apart', () => {
+    for (const [a, b] of [
+      ['+1 for him', '-1 for him'],
+      ['+20 viewers', '20 viewers'],
+      ['$20', '20€'],
+      ['20€', '20£'],
+      ['now 20 %', 'now 20'],
+      ['i love it :)', 'i love it :('],
+      ['i love it', 'i love it :('],
+      ['ну ок))', 'ну ок(('],
+      ['<3 you', '3 you'],
+    ] as const) {
+      expect(cacheKey(a, 'fr'), `${a} / ${b}`).not.toBe(cacheKey(b, 'fr'));
+    }
+  });
+
+  it('still shares a key when the ends say nothing more', () => {
+    for (const [a, b] of [
+      ['great :)', 'GREAT :)))'],
+      ['great', 'great...'],
+      ['great', '"great"!'],
+      ['(great)', 'great'],
+      ['great 😂', 'great'],
+      ['1 for him', '1 for him!'],
+      ['$20', '$20!!'],
+      ['- hola', 'hola'],
+    ] as const) {
+      expect(cacheKey(a, 'fr'), `${a} / ${b}`).toBe(cacheKey(b, 'fr'));
+    }
+  });
+
   it('still folds elongation, emoji runs and punctuation runs', () => {
     expect(normalizeForKey('goooood')).toBe(normalizeForKey('goood'));
     expect(normalizeForKey('LOOOOOL')).toBe(normalizeForKey('lool'));

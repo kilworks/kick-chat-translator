@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A line no longer shows the translation of another one that differs only by a sign. After "i love it :(", the line "i love it :)" came back with ":(", and "+1 for him", "$20" or "20%" could show the translation of "-1 for him", "20€" or "20".
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile. Blocking a word of a line no longer hides the message kept under it, turning the option on also covers the lines already on screen, and a line the site draws again beside the old one is no longer shown as deleted.
 - Arriving on a paused or not yet started channel takes our translations of the previous one off the lines still on screen, so they can never sit under the new channel's messages.

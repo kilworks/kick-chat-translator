@@ -46,10 +46,33 @@ export function normalizeForKey(text: string): string {
 /** A question mark among the punctuation normalizeForKey strips at the ends (an opening one counts too). */
 const ASKED = /^[\s\p{P}\p{S}]*[¿?？؟]|[?？؟][\s\p{P}\p{S}]*$/u;
 
+/** The punctuation and symbols normalizeForKey strips before and after the words. */
+const ENDS = /^([\s\p{P}\p{S}]*)[^]*?([\s\p{P}\p{S}]*)$/u;
+/** A smile or a frown typed with signs, mirrored ones included, and the bare brackets Russian speakers use. */
+const FACE = /[:;=]['-]?[()[\]|/\\<>*]+|[()[\]]+['-]?[:;=]|\){2,}|\({2,}/gu;
+
+/**
+ * The end signs that change what a line says: a face, and the sign, currency or percent of the number
+ * they touch. Stripped with the rest, "+1 for him" replayed the translation of "-1 for him", "20 €" the
+ * one of "$20", and "i love it :)" showed ":(".
+ */
+function tellingSigns(text: string): string {
+  const [, before = '', after = ''] = ENDS.exec(text.normalize('NFKC').trim()) ?? [];
+  const words = text.normalize('NFKC').trim().slice(before.length);
+  const lead = /^\p{N}/u.test(words) ? (/(?:[+<>~\u2212-]|\p{Sc} ?)+$/u.exec(before)?.[0] ?? '') : '';
+  const body = words.slice(0, words.length - after.length);
+  const tail = /\p{N}$/u.test(body) ? (/^\s*[\p{Sc}%+]+/u.exec(after)?.[0] ?? '') : '';
+  // One bracket more or less is the same face.
+  const faces = (s: string): string => (s.match(FACE) ?? []).join('').replace(/(.)\1+/gu, '$1');
+  const signs = [lead, tail, faces(before) + faces(after)].map((s) => s.replace(/\s/g, ''));
+  return signs.some(Boolean) ? `|${signs.join('|')}` : '';
+}
+
 /**
  * A question and the same words said as a statement translate differently, so they
- * never share an answer. The other end punctuation changes nothing worth a request.
+ * never share an answer, and neither do lines whose end signs say something else.
+ * The other end punctuation changes nothing worth a request.
  */
 export function cacheKey(text: string, targetLang: string): string {
-  return `${targetLang}::${normalizeForKey(text)}${ASKED.test(text) ? '?' : ''}`;
+  return `${targetLang}::${normalizeForKey(text)}${ASKED.test(text) ? '?' : ''}${tellingSigns(text)}`;
 }
