@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // What the Filters tab decides about a line, from the row on screen to the service's answer.
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
@@ -40,6 +40,11 @@ const answer = (detectedLang: string, provider = 'google') =>
   sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'une traduction', detectedLang, provider } } });
 const asked = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').length;
 const reason = () => vi.mocked(markSkipped).mock.calls.at(-1)?.[1];
+
+/** The browser's own detector, which answers where our tables do not. */
+const browserSays = (language: string) =>
+  vi.stubGlobal('chrome', { i18n: { detectLanguage: async () => ({ isReliable: true, languages: [{ language, percentage: 99 }] }), getMessage: () => '', getUILanguage: () => 'en' } });
+afterEach(() => vi.unstubAllGlobals());
 
 beforeEach(() => {
   document.body.innerHTML = '';
@@ -130,7 +135,7 @@ describe('languages already read', () => {
 
   it('asks the service rather than the model on the device, which cannot say what language it was', async () => {
     // Our tables do not name this line, the browser calls it English: a guess the model is told.
-    vi.stubGlobal('chrome', { i18n: { detectLanguage: async () => ({ isReliable: true, languages: [{ language: 'en', percentage: 99 }] }), getMessage: () => '', getUILanguage: () => 'en' } });
+    browserSays('en');
     localPresent = true;
     answer('en');
     const onDevice = (readLangs: string[]) => new TranslationPipeline(settings({ readLangs, engineMode: 'local-first', localEnabled: true }));
@@ -141,8 +146,19 @@ describe('languages already read', () => {
     // Nothing ticked: the model takes it, as before.
     await onDevice([]).onDomMessage(line('insane aim'));
     await flush();
-    vi.unstubAllGlobals();
     expect(asked()).toBe(1);
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not fall back on the model for such a guess when the service fails', async () => {
+    browserSays('en');
+    localPresent = true;
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    await new TranslationPipeline(settings({ readLangs: ['en'], localEnabled: true })).onDomMessage(line('insane aim'));
+    await flush();
+    expect(inject).not.toHaveBeenCalled();
+    await new TranslationPipeline(settings({ localEnabled: true })).onDomMessage(line('insane aim'));
+    await flush();
     expect(inject).toHaveBeenCalledTimes(1);
   });
 
@@ -181,6 +197,14 @@ describe('the allowlist and a line no detector names', () => {
     expect(inject).not.toHaveBeenCalled();
     expect(reason()).toBe('its language is not on your allowed list');
     expect(p.langBlockedCount()).toBe(3);
+  });
+
+  it('keeps a line already found to be in the list, whatever neighbour the service takes it for', async () => {
+    browserSays('es');
+    answer('pt');
+    await new TranslationPipeline(settings({ sourceLangAllowlist: ['es'] })).onDomMessage(line('wacho re copado'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
   });
 
   it('counts nothing for an answer that lands on another channel', async () => {

@@ -592,7 +592,7 @@ export class TranslationPipeline {
 
   /** Cloud-first's fallback, under the same rule as local-first for which lines a model may take. */
   private async answerOnDevice(msg: IncomingDomMessage, real: string, sourceLang?: string, hint?: string): Promise<boolean> {
-    const source = hint ?? (sourceLang === 'en' ? sourceLang : undefined);
+    const source = hint ?? (sourceLang === 'en' && !isReadLang(sourceLang, this.settings) ? sourceLang : undefined);
     if (this.settings.engineMode !== 'cloud-first' || !this.settings.localEnabled || !source || !localEngine.present()) return false;
     localEngine.noteSeen(source, this.effTarget);
     if (!localEngine.isReady(source, this.effTarget)) return false;
@@ -779,7 +779,7 @@ export class TranslationPipeline {
       const same = readsTheSame(tt, restoreNames(real, real));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       const doubt = !same && !opts.channelAsked && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
-      const left = this.leftByVerdict(result, real);
+      const left = this.leftByVerdict(result, real, this.langAwaited.has(awaited));
       // A doubted answer names no language to act on until the channel's own has been asked.
       if (left?.group === 'skip_lang' && !doubt) return this.leaveLine(msg, left);
       if (same || doubt) {
@@ -857,17 +857,18 @@ export class TranslationPipeline {
   private lastProvider: string | undefined;
 
   /**
-   * The service named the language of a line: one the reader already reads, or one outside the
-   * allowlist, and the line stays as it is. A model on the device only repeats the language it was
-   * told, which was asked before the call.
+   * The service named the language of a line: one the reader already reads, or, for a line nobody
+   * could name before (`unnamed`), one outside the allowlist. The line stays as it is. A line already
+   * found to be in the allowlist is not judged again: the service takes short lines for a neighbour.
+   * A model on the device only repeats the language it was told.
    */
-  private leftByVerdict(result: RawResult, text: string): Skip | undefined {
+  private leftByVerdict(result: RawResult, text: string, unnamed: boolean): Skip | undefined {
     if (result.provider === 'local') return undefined;
     const said = result.detectedLang;
     if (isReadLang(said, this.settings) && skipOnVerdictForStream(said, said, true, text, confidentLanguage(text), this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
-    const byLang = shouldDropBySourceLang(said, this.settings);
+    const byLang = unnamed ? shouldDropBySourceLang(said, this.settings) : undefined;
     return byLang ? leave(dropReasons()[byLang] ?? byLang, 'skip_rule') : undefined;
   }
 
@@ -876,10 +877,9 @@ export class TranslationPipeline {
     removeAllArtifacts(msg.injectionTarget);
   }
 
-  /** The service answered: the allowlist's count takes the lines that waited for it, and those it drops late. */
+  /** The service answered: the allowlist's count takes a line that waited for it. */
   private markAnswered(msg: IncomingDomMessage, dropped: boolean): void {
-    const waited = this.langAwaited.delete(msg);
-    if ((waited || dropped) && msg.channel === this.langChannel) this.langMark(msg.channel, dropped);
+    if (this.langAwaited.delete(msg) && msg.channel === this.langChannel) this.langMark(msg.channel, dropped);
   }
 
   /** #7, Rate-limited toast: max 1 every 30s. */
@@ -899,7 +899,7 @@ export class TranslationPipeline {
   /** The line was deleted while its answer was on the way: what is kept of it still takes the translation. */
   private translateDeleted(msg: IncomingDomMessage, real: string, result: RawResult): void {
     const tt = applyUserGlossary(restoreNames(result.translatedText, real), this.settings.glossary);
-    if (!tt || readsTheSame(tt, restoreNames(real, real)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, real)) return;
+    if (!tt || readsTheSame(tt, restoreNames(real, real)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, real, this.langAwaited.has(msg))) return;
     translateKept(msg.rowElement, msg.text, [...mentionsOf(msg.text), tt].join(' '));
   }
 

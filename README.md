@@ -643,6 +643,9 @@ The whole word, in any case: `rat` does not hide `congrats`. A letter held three
 **A line in a language I did not allow was sent to the translation service.**
 When the extension cannot tell a line's language by itself, it asks the service instead of dropping the line. If the service answers with a language outside your allowlist, the line is left as it is.
 
+**A line in a language I already read was still translated.**
+The extension leaves a line before translating it only when it is sure of the language, and otherwise follows the translation service's answer. With **on-device only**, no service answers, so a line whose language is only guessed is still translated.
+
 **The chat bar says "Not translated here".**
 Your channel allowlist or blocklist excludes the current channel. Use the popup's shortcut button to **Filters** to adjust it.
 
