@@ -41,6 +41,9 @@ describe('the report a reader pastes on Discord', () => {
   });
 
   it('leaves an unknown language without a code, so no reviewer is called', () => {
+    const glued = translationReport({ ...line, original: 'thanks to @Alice for the raid', translated: '@Aliceのレイドに感謝します' }, 'Slang', '@alice、レイドありがとう', 'x');
+    expect(glued).toContain('What you got: @userのレイドに感謝します\n');
+    expect(glued).toContain('What it should say: @user、レイドありがとう\n');
     expect(translationReport({ ...line, from: 'auto' }, 'Slang', '', 'x')).toContain('Its language: unknown\n');
   });
 
@@ -70,5 +73,26 @@ describe('links in a public post', () => {
   it('leaves dots that are not a link', () => {
     for (const text of ['wait...what', 'e.g. this', 'v1.2 at 3.50', 'ok. bye', 'clip.mp4'])
       expect(said(text)).toBe(text);
+  });
+});
+
+describe('an address in the translation of a line that also names someone', () => {
+  const got = (original: string, translated: string) =>
+    translationReport({ ...line, original, translated }, 'Slang', translated, 'x').split('\n').filter((l) => l.startsWith('What'));
+
+  it.each([
+    ['write bob@gmail.com @gmail', 'écris à bob@gmail.com @gmail'],
+    ['mail jean.dupont@gmail.com', 'écris à jean.dupont@gmail.com'],
+    ['see @stream.tv', 'regarde @stream.tv'],
+    ['@bob write bob@gmail.com', '@bob écris à bob@gmail.com'],
+  ])('takes the whole address out of %s', (original, translated) => {
+    for (const shown of got(original, translated)) {
+      expect(shown).toContain('[link]');
+      expect(shown).not.toMatch(/@user\.|gmail|stream/);
+    }
+  });
+
+  it('still takes out a name before a full stop', () => {
+    expect(got('thanks @bob.', 'merci @bob.')[0]).toBe('What you got: merci @user.');
   });
 });
