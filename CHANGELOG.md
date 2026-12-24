@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
 - The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
 - The writing preview leaves chat commands alone: "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it.
+- A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview: these languages put no space between words, so the whole sentence counted as one word.
 - Resuming a channel, or starting it by hand, also translates the lines already on the screen.
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - A question is no longer given the translation remembered for the same words without the question mark.
