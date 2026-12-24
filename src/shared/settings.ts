@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
+import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
@@ -389,6 +389,21 @@ export function parseSettingsJson(json: string): Settings {
   return parsed.data;
 }
 
+const CHANNEL_KEYS = ['pausedChannels', 'channelLangs', 'rememberChannelLang'] as const satisfies readonly (keyof Settings)[];
+
+/**
+ * What an older file does not have about channels stays as it is here. An empty list is an answer: nothing was
+ * paused. From the file, only languages we know, and as many channels as are kept here.
+ */
+function ownChannels(json: string, file: Settings, current: Settings): Partial<Settings> {
+  const raw = JSON.parse(json) as object;
+  const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
+  return {
+    channelLangs: Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),
+    ...(pick(current, CHANNEL_KEYS.filter((k) => !Object.hasOwn(raw, k))) as Partial<Settings>),
+  };
+}
+
 /**
  * Import settings from a JSON string. Returns the settings now in force.
  *
@@ -401,7 +416,7 @@ export function parseSettingsJson(json: string): Settings {
 export async function importSettings(json: string): Promise<Settings> {
   const file = parseSettingsJson(json);
   const current = await loadSettings();
-  const next = { ...file, ...pick(current, DEVICE_ONLY) };
+  const next = { ...file, ...ownChannels(json, file, current), ...pick(current, DEVICE_ONLY) };
   await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
   return next;
 }

@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Options, Advanced: a line beside the export button says that channel names are in the file. Importing an older file that does not have your paused channels or channel languages keeps yours.
+- Options, Filters: a comma in the blocked words separates two of them. "fish, spam" on one line hid nothing, it now hides both. A list saved before is read that way too, and the comma of a number ("10,000") is left alone.
+- Options, Filters: the name of an emote in the blocked words hides the messages that use it. "KEKW" only hid messages where the name was typed as text, not those showing the picture.
 - Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
 - With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
 
@@ -31,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
 - The language button in the message box comes and goes with its setting, without reloading the page.
 - Plurals and more names stay in the sentence ("gamingPCs", "liverpoolFC"), and so do the words of a short line in capitals ("BRO THE MICROWAVE").
+- A word shouted at its end is no longer taken for an emote, in the chat and in the writing preview: "noOOOO way he missed" lost its "noOOOO", and "letsGOOOO" was not translated at all.
+- Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, channels, users, bots, minimum length and glossary. Taken off, it gives the translations back.
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "que onda" as "what a wave", "ないす" as "Noisu". The message on screen does not change.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
@@ -61,6 +66,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - A translation you double-click to copy no longer stays pale.
+- In a translation into Arabic, Hebrew or Persian, the @name a reply starts with keeps its place at the start of the sentence, on the right, and the punctuation goes to the correct end. The name used to turn the whole sentence left to right. The same goes for the writing preview and for deleted messages you keep.
+- Options say what three settings really do. "On-device only" covers the chat you read: what you type, a line you translate again, and a few lines your device hands back untranslated still go online. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off.
+- After a channel change without a reload, the preview follows the message box of the chat on screen, not the hidden one Kick keeps from another channel, going back to that channel included.
 - The invitation to report goes away with the bar.
 - The button of the bar that downloads the on-device model is as tall as the others, so it is easier to hit.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
@@ -496,7 +504,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine reads: sent as placeholders they had Chinese come back blank on 7
   lines out of 36.
 - **Brand and person names are no longer deleted before translation**
-  (iPhone, YouTube, PlayStation, LeBron, McDonald's, xQc): the emote-name
+  (iPhone, YouTube, PlayStation, LeBron, McDonald's): the emote-name
   filter took every mixed-case word. 7TV emote names typed as text are
   still removed.
 - **"Hide messages containing" hides what is already on screen.** A keyword
