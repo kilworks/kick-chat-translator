@@ -535,8 +535,12 @@ const USAGE_ASK_ID = 'kt-usage-ask';
 /** Set while the question is open (Firefox asks in its install prompt, so never there). */
 let usageAnswer: ((share: boolean) => void) | undefined;
 
+/** The stats question was on this page: the bar can be remounted with the count already past the next one. */
+let usageAskShown = false;
+
 function showUsageAsk(bar: HTMLElement): void {
   if (document.getElementById(USAGE_ASK_ID)) return;
+  usageAskShown = true;
   const ask = document.createElement('section');
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
@@ -811,7 +815,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   setBarEnabled(bar, label, settings.enabled, settings.targetLang, blockedHere(settings));
   usageAnswer = settings.usageStatsAsked ? undefined : h.onUsageAnswer;
   // Never on the page that asked about the stats: one question at a time.
-  helpAsked = settings.usageStatsAsked && !settings.helpAsked ? h.onHelpAsked : undefined;
+  helpAsked = settings.usageStatsAsked && !usageAskShown && !settings.helpAsked ? h.onHelpAsked : undefined;
 
   // Only the power button toggles. The whole bar used to, and a click that
   // missed the language button by a pixel paused the translation.

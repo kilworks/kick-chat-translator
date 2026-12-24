@@ -1229,4 +1229,20 @@ describe('the counter when the site drops the bar', () => {
     expect(count().dataset.n).toBe('0');
     expect(count().style.display).toBe('none');
   });
+
+  it('does not bring the second question on the page that asked the first', () => {
+    history.replaceState(null, '', '/kt_count_d');
+    const bar = (asked: boolean): void => {
+      document.body.innerHTML = '<div id="channel-chatroom"><div data-index="0"></div><div id="hote"></div></div>';
+      const handlers = { onToggle: vi.fn(), onTargetLang: vi.fn(), onOpenOptions: vi.fn(), onEnableLocal: vi.fn(), onUsageAnswer: vi.fn(), onHelpAsked: vi.fn() };
+      mountFloatingBar(document.querySelector('#hote')!, { ...defaultSettings(), enabled: true, usageStatsAsked: asked, helpAsked: false }, handlers);
+    };
+    bar(false);
+    for (let i = 0; i < 250; i++) incrementFloatingCount();
+    expect(document.querySelector('#kt-usage-ask')).not.toBeNull();
+    bar(true);
+    incrementFloatingCount();
+    expect(count().dataset.n).toBe('251');
+    expect(document.querySelector('#kt-help-ask')).toBeNull();
+  });
 });
