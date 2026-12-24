@@ -246,8 +246,8 @@ export const NON_LATIN_TARGETS = new Set([
 ]);
 
 /**
- * Reading languages worth a second try on a short line the engine took for English or for a language
- * of another script, and so spelled out by sound ("bon stream", "bel stream", "ni modo"). Measured on
+ * Reading languages worth a second try on a short line the engine took for English, and so spelled out
+ * by sound ("petit stream", "bel stream"). Another answer stands: "kya haal hai" is Hindi in Latin letters. Measured on
  * Google, 26 short English lines and 31 game names against each: these four repair more than they
  * spoil. German and Turkish spoil more (loser, nice hat, pro player), and Google names theirs itself.
  */
@@ -257,7 +257,7 @@ const OWN_LANG_HELPS = new Set(['fr', 'es', 'pt', 'it']);
 export function ownLangToAsk(text: string, answered: string, own: string, target: string): string | undefined {
   const base = own.split('-')[0]!;
   if (!OWN_LANG_HELPS.has(base) || !NON_LATIN_TARGETS.has(target.toLowerCase())) return undefined;
-  if (answered !== 'auto' && answered !== 'en' && !NON_LATIN_TARGETS.has(answered)) return undefined;
+  if (answered !== 'auto' && answered !== 'en') return undefined;
   const words = text.trim();
-  return /^(?:\P{L}|\p{Script=Latin})+$/u.test(words) && words.split(/\s+/).length <= 4 ? own : undefined;
+  return words.split(/\s+/).length <= 4 && /^[\P{L}\p{Script=Latin}]+$/u.test(words) ? own : undefined;
 }

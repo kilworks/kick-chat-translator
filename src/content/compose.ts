@@ -57,6 +57,9 @@ const metrics = createMetrics('content');
 /** Drafts whose translation is kept, so going back to one asks nothing. */
 const DRAFTS_MAX = 100;
 
+/** How long the preview waits for its second try. */
+const SECOND_TRY_MS = 1_500;
+
 export class ComposeController {
   private settings: Settings;
   private composer: HTMLElement | undefined;
@@ -429,9 +432,18 @@ export class ComposeController {
       // the user reads is most often what they write. An answer that names a real language stands.
       if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider !== 'local') {
         const own = ownLangToAsk(words, res.payload.result.detectedLang, resolveTargetLang(this.settings.targetLang), target);
-        if (own && this.seq.isCurrent(id)) {
-          const again = await send({ ...request, payload: { ...request.payload, sourceLangHint: own } });
-          if (again.type === 'translate.result' && again.payload.ok && !rienAEchanger(masked, again.payload.result.translatedText)) res = again;
+        const still = this.seq.isCurrent(id) && this.composer && readComposerText(this.composer).trim() === trimmed;
+        if (own && still && this.limiter.tryAcquire()) {
+          // An extra: late, failed, handed back or spelled out itself, it leaves the first answer in place.
+          const again = await Promise.race([
+            send({ ...request, payload: { ...request.payload, sourceLangHint: own } }).catch(() => undefined),
+            new Promise<undefined>((ok) => setTimeout(ok, SECOND_TRY_MS)),
+          ]);
+          if (again?.type === 'translate.result' && again.payload.ok) {
+            const said = again.payload.result.translatedText;
+            const bySound = target === 'ja' && /^[\p{Script=Katakana}\P{L}ー]+$/u.test(said);
+            if (!bySound && !rienAEchanger(masked, said)) res = again;
+          }
         }
       }
       // Drop stale responses (user kept typing) or ones for text that's since changed.
