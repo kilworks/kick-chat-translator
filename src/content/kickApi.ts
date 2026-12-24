@@ -1,5 +1,5 @@
 import { KICK_CHANNEL_API } from '~/shared/constants';
-import { langOfTag } from '~/shared/languages';
+import { langOfTag, tagOfLang } from '~/shared/languages';
 import { readLastLang, writeLastLang } from './pageStore';
 
 interface ChannelResponse {
@@ -91,7 +91,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       };
       metaCache.set(slug, meta);
       if (meta.langIso) {
-        writeLastLang(slug, meta.langIso);
+        writeLastLang(slug, tagOfLang(meta.langIso));
       }
       return meta;
     } catch {

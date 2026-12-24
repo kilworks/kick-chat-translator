@@ -116,6 +116,9 @@ describe('a tag that only says Portuguese', () => {
     expect(browser('pt', 'en')).toBe('pt-br');
     expect(browser('pt', 'pt-BR')).toBe('pt-br');
     expect(browser('pt', 'pt-PT', 'en')).toBe('pt');
+    expect(browser('pt', 'pt-BR', 'pt-PT')).toBe('pt-br');
+    expect(browser('pt', 'pt-PT', 'pt-BR')).toBe('pt');
+    expect(browser('en', 'pt-PT')).toBe('en');
     expect(browser('pt-PT', 'pt')).toBe('pt');
   });
 });
