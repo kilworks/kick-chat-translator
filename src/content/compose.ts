@@ -185,6 +185,11 @@ export class ComposeController {
     this.syncChip();
   }
 
+  /** A draft's key: its words, the language asked for, and the one read, which the second try is asked in (see ownLangToAsk). */
+  private draftKey(target: string, body: string): string {
+    return `${target}\n${resolveTargetLang(this.settings.targetLang)}\n${body}`;
+  }
+
   /**
    * The channel's chat language, set from Kick's API on each route change. When the
    * target is 'auto' (the default), this becomes the compose target — so the user
@@ -368,7 +373,9 @@ export class ComposeController {
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = this.drafts.get(`${target}\n${body}`);
+    // Taken now: the settings may change while the answer is on its way.
+    const draftKey = this.draftKey(target, body);
+    const cached = this.drafts.get(draftKey);
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
@@ -456,7 +463,7 @@ export class ComposeController {
         const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
         setComposeThrottle(false);
         if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
-        this.drafts.set(`${target}\n${body}`, {
+        this.drafts.set(draftKey, {
           translatedText: finalText,
           detectedLang: r.detectedLang,
           provider: r.provider,

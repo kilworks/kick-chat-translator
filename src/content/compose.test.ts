@@ -478,6 +478,17 @@ describe('a short line whose language nobody names', () => {
     // Written in Latin letters, and rightly named.
     expect(await start('kya haal hai', 'hi')).toHaveLength(1);
   });
+  // The second try depends on the language the user reads: a draft kept under another one is not reused.
+  it('is asked again once the user reads another language', async () => {
+    net.second = said('FR[petit stream]');
+    const settings = { ...defaultSettings(), targetLang: 'fr', composeTargetLang: 'ko' };
+    await start('petit stream', 'en', settings);
+    controller!.updateSettings({ ...settings, targetLang: 'es' });
+    await previewFor(composer(), 'otra cosa');
+    net.hints = [];
+    await previewFor(composer(), 'petit stream');
+    expect(net.hints).toEqual([undefined, 'es']);
+  });
   it('is not where it was measured to help nobody', async () => {
     expect(await start('nice hat', 'en', { targetLang: 'de' })).toEqual([undefined]);
     expect(await start('petit stream', 'en', { composeTargetLang: 'es' })).toEqual([undefined]);
