@@ -191,7 +191,7 @@ describe('a corrected DeepL key', () => {
     let refuseLate: () => void = () => undefined;
     let asked = 0;
     globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
-      if (url.includes('translate.googleapis.com')) return new Response(googleBody('google'), { status: 200 });
+      if (new URL(url).hostname === 'translate.googleapis.com') return new Response(googleBody('google'), { status: 200 });
       asked++;
       const auth = new Headers(init?.headers).get('Authorization') ?? '';
       if (auth.includes('good')) {
