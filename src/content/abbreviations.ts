@@ -93,8 +93,88 @@ export function spellOutForLanguage(text: string, language: string | undefined):
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
 const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the)[^\p{L}]+$/iu;
 
+/** Who the slang is about: "he is cooked" is chat, "the chicken is cooked" is dinner. */
+const WHO = String.raw`(?:i|he|she|we|you|they|u|bro|bruh|chat|dude|streamer|this guy|my guy|this man)`;
+const IS = String.raw`(?:\s+(?:am|is|are|was|were|r|look|looks)|['’](?:m|s|re)|(?<=(?<!\p{L})i)m|(?<=he)s|(?<=they|you)re|(?<=(?<!\p{L})u)r)`;
+const VERY = String.raw`(?:\s+(?:so|absolutely|totally|completely|actually|really|just|too|literally|straight|pure|kinda|pretty|fully|all|always))*`;
+/** The sentence stops here, or goes on with a chat tail: "he is cooked fr", never "he got cooked food". */
+const END = String.raw`(?=\s*(?:$|[^\p{L}\p{N}\s]|(?:fr|frfr|bro|bruh|man|dude|chat|guys|lol|lmao|ngl|tbh|rn|now|today|tonight|again|already|and|but|because|cuz|if|when|after|though|tho)(?![\p{L}\p{N}])))`;
+
+/**
+ * Chat slang that Google translates word for word, and its plain English.
+ *
+ * Measured on the free endpoint, 68 English chat lines into French, Spanish, German and
+ * Portuguese: "he is cooked" came back as "il est cuit", "no cap this is good" as "pas de
+ * plafond", "stop glazing" as "arrêter le vitrage", "he got clapped" as "il a été applaudi",
+ * "he is so goated" as "il est tellement capricieux". Said plainly, the 42 of them
+ * a rule reaches come back as meant, read one by one in French, Spanish and Polish.
+ *
+ * Every rule holds the whole expression and what must stand around it, because the words
+ * have an ordinary meaning too: a mid lane, cooked food, a tilted screen, a cap on a bottle.
+ * Left out for having both in a chat: "he fell off", "he choked", "he is cooking", "he sold",
+ * "I'm dead", "he is a bot". Same gate as the abbreviations: an English line, another reader.
+ */
+const SAID_PLAINLY: [RegExp, string][] = ([
+  [`(got|get|gets|getting) (?:cooked|clapped)${END}`, '$1 destroyed'],
+  [`(${WHO}${IS}${VERY}) cooked${END}`, '$1 doomed'],
+  [`let (him|her|them|me|bro|us) cook${END}`, 'let $1 do it'],
+  [String.raw`(?<!there(?:['’]?s| is) )no cap(?! (?:on|for|to|space|limit))`, 'seriously'],
+  [String.raw`((?:that|this|it)(?:['’]?s| is)|all) cap${END}`, '$1 a lie'],
+  [`stop (?:the cap|capping|cappin)${END}`, 'stop lying'],
+  [`(${WHO}${IS}${VERY}) cappin(?:g|['’])?${END}`, '$1 lying'],
+  [`(${WHO}${IS})${VERY} cracked(?= at |${END})`, '$1 insanely good'],
+  ['(?:go )?touch(?: some)? grass', 'go outside'],
+  [String.raw`((?:this|that|the|new|his|her) (?:song|track|beat|music|album|intro|remix|playlist)) slaps(?: hard)?${END}`, '$1 is amazing'],
+  [`(this|it) slaps(?: hard)?${END}`, '$1 is amazing'],
+  [String.raw`throwing (?:the|this) (?:game|match|round)`, 'losing the game on purpose'],
+  [`stop throwing${END}`, 'stop losing on purpose'],
+  [`((?:this|that|it|song|beat|track|clip|outfit|fit|intro|game|stream)(?:['’]?s| is| was)${VERY}) fire${END}`, '$1 amazing'],
+  [`((?:that|this) was(?: so)?) sick${END}`, '$1 awesome'],
+  ['(what|such) a banger', '$1 a great one'],
+  [`((?:this|that|it|game|song|stream|show|movie|food|map|skin|update|content|one)(?:['’]?s| is| was)${VERY}|so|kinda|pretty|super) mid${END}`, '$1 mediocre'],
+  [`(${WHO}${IS})${VERY} washed(?: up)?${END}`, '$1 not as good as before'],
+  ['w take', 'good opinion'],
+  ['an l take', 'a bad opinion'],
+  ['l take', 'bad opinion'],
+  ['hot take', 'controversial opinion'],
+  ['ate and left no crumbs', 'did it perfectly'],
+  [`((?:he|bro)(?:['’]?s| is| thinks he(?:['’]?s| is))) him${END}`, '$1 the best'],
+  [`built different${END}`, 'on another level'],
+  [String.raw`(?<!(?:\ba|it|be|stay|very|keep|more|so|pretty|['’]s|is) )(?:lowkey|low-key)(?= \p{L})`, 'kind of'],
+  [String.raw`(?<!(?:\ba|it|be|very|more|so|pretty) )(?:highkey|high-key)(?= \p{L})`, 'really'],
+  [`(${WHO}${IS}${VERY}) tilted${END}`, '$1 angry'],
+  [`(${WHO}${IS}${VERY}) trippin(?:g|['’])?${END}`, '$1 talking nonsense'],
+  [`(${WHO}${IS}${VERY}) salty${END}`, '$1 upset'],
+  [`stop glazing${END}`, 'stop flattering people'],
+  [String.raw`(stop|keep|keeps|${WHO}${IS}${VERY}) glazing (him|her|them|me|this guy|bro)`, '$1 flattering $2'],
+  [`(${WHO}${IS}${VERY}) glazing${END}`, '$1 flattering people'],
+  [`(${WHO}${IS})${VERY} locked in${END}`, '$1 fully focused'],
+  [`((?:^|time to|need to|gotta|have to|let['’]?s) ?)lock in${END}`, '$1focus'],
+  ['caught lacking', 'caught off guard'],
+  [`crazy work${END}`, 'insane'],
+  ['a goated', 'an amazing'],
+  ['so goated', 'so good'],
+  ['(?:the )?goated', 'the best'],
+  ['(got|get|gets|was|were|been) one[ -]?tapped', '$1 killed in one shot'],
+  ['one[ -]?tapped (him|her|them|me|you|us)', 'killed $1 in one shot'],
+  ['clutch or kick', 'win it or get kicked'],
+  [String.raw`fumbled the bag`, 'wasted the chance'],
+  [`(${WHO}(?: really| just)?) fumbled${END}`, '$1 messed up'],
+] as [string, string][]).map(([re, plain]) => [new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${re})(?![\p{L}\p{N}])`, 'giu'), plain]);
+
+/** Nearly every line holds none of these: one look instead of forty. */
+const MAYBE_SLANG =
+  /cook|cap|crack|grass|slap|throwing|clapped|fire|sick|banger|mid|wash|take|crumbs|him|built|key|tilted|trippin|salty|glazing|lock|lacking|crazy|goated|tapped|clutch|fumbled/i;
+
+function sayPlainly(text: string): string {
+  if (!MAYBE_SLANG.test(text)) return text;
+  let out = text;
+  for (const [re, plain] of SAID_PLAINLY) out = out.replace(re, plain);
+  return out;
+}
+
 export function spellOutAbbreviations(text: string): string {
-  return text.replace(/[\p{L}\p{N}']+/gu, (word, offset: number) => {
+  return sayPlainly(text).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const lower = word.toLowerCase();
     if (lower === 'ig' && INSTAGRAM_BEFORE.test(text.slice(0, offset))) return word;
     // A lone letter against a dot or a slash is an initial or a shorthand:
