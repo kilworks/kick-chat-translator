@@ -136,7 +136,7 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 
   it('keeps a real name typed with a lowercase start', () => {
-    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen'];
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
     const lost = names.filter((w) => parseChatContent(`I saw ${w} today`).realText !== `I saw ${w} today`);
     expect(lost).toEqual([]);
     expect(parseChatContent("macOS's update, youTube!").realText).toBe("macOS's update, youTube!");
@@ -165,6 +165,8 @@ describe('names and brands survive, 7TV emote names do not', () => {
       ['WHO PUT IT IN THE MICROWAVE pepeLaugh', 'WHO PUT IT IN THE MICROWAVE'],
       ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
       ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
+      ['BRO THE MICROWAVE', 'BRO THE MICROWAVE'],
+      ['GIVE ME A BEARHUG PLEASE', 'GIVE ME A BEARHUG PLEASE'],
     ] as const) {
       expect(parseChatContent(line).realText).toBe(words);
     }

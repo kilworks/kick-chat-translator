@@ -20,8 +20,8 @@ const URL_RE =
  */
 const REAL_NAMES = [
   // Sites, apps and brands
-  'YouTube', 'YouTuber', 'YouTubers', 'TikTok', 'TikToker', 'TikTokers', 'WhatsApp', 'FaceBook', 'FaceTime', 'SnapChat', 'LinkedIn', 'PayPal',
-  'GitHub', 'GitLab', 'OnlyFans', 'SoundCloud', 'StreamElements', 'StreamLabs', 'DoorDash', 'McDonald', 'McDonalds',
+  'YouTube', 'YouTuber', 'TikTok', 'TikToker', 'WhatsApp', 'FaceBook', 'FaceTime', 'SnapChat', 'LinkedIn', 'PayPal',
+  'GitHub', 'GitLab', 'OnlyFans', 'SoundCloud', 'StreamElements', 'StreamLabs', 'DoorDash', 'McDonald',
   'RedBull', 'PlayStation', 'GameBoy', 'GameCube', 'GamePass', 'SteamDeck', 'AirPods', 'MacBook', 'AliExpress', 'BitCoin', 'MasterCard',
   'GeForce', 'NVidia', 'OnePlus', 'PowerPoint', 'PhotoShop', 'AfterEffects', 'DeepSeek', 'DeepMind', 'JavaScript', 'TypeScript',
   'WordPress', 'FreeBSD', 'MySQL', 'DeepL', 'FireFox', 'BlueSky', 'LibreOffice', 'OpenOffice', 'OneDrive', 'DropBox',
@@ -30,10 +30,11 @@ const REAL_NAMES = [
   'HearthStone', 'RimWorld', 'FaceIt', 'SpeedRun', 'SpeedRunner', 'RuneScape', 'EldenRing', 'GeoGuessr', 'BeamNG', 'TrackMania',
   // Products that end with an acronym. Whole names, not "anything ending in PC": donkPC is an emote.
   'macOS', 'iPadOS', 'watchOS', 'tvOS', 'visionOS', 'webOS', 'wearOS', 'steamOS', 'chromeOS', 'hyperOS', 'harmonyOS',
-  'openAI', 'metaAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
+  'openAI', 'metaAI', 'characterAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
   'appleTV', 'googleTV', 'androidTV', 'fireTV', 'smartTV', 'youTubeTV', 'plutoTV', 'twitchTV', 'kickTV', 'lastFM',
-  'twitchAPI', 'kickAPI', 'youTubeAPI', 'discordAPI', 'steamVR', 'metaVR', 'psVR', 'gtaRP', 'fiveM', 'redM', 'eaFC', 'fifaFC',
-  'touchID', 'faceID', 'appleID', 'steamID', 'userID', 'discordID', 'gamingPC', 'miniPC',
+  'restAPI', 'twitchAPI', 'kickAPI', 'youTubeAPI', 'discordAPI', 'steamVR', 'metaVR', 'psVR', 'gtaRP', 'fiveM', 'redM', 'eaFC', 'fifaFC',
+  'liverpoolFC', 'chelseaFC', 'arsenalFC', 'barcelonaFC', 'bayernFC', 'portoFC',
+  'touchID', 'faceID', 'appleID', 'steamID', 'userID', 'playerID', 'discordID', 'gamingPC', 'miniPC',
   // People
   'LeBron', 'DeBruyne', 'VanDijk', 'DiCaprio', 'McGregor', 'McLaren', 'DeRozan', 'DeNiro',
 ];
@@ -45,7 +46,7 @@ const REAL_NAMES = [
  */
 function notAnEmote(): string {
   const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
-  return String.raw`(?:${REAL_NAMES.map(anyCase).join('|')}|[a-z]{4,}Innen)\b`;
+  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})s?|[a-z]{4,}Innen)\b`;
 }
 
 /**
@@ -156,14 +157,16 @@ const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
 /** Emotes of that shape by their stem: never words, so removed from a shouted sentence too. */
 const KNOWN_CAPS_EMOTE_RE =
-  /\b(?:RAT|DUCK|FROG|BEAR|BUNNY|PEPO|POG|KEK|LUL|SAD|DANK|GACHI|GIGA|MEGA|HYPER|EXTREME|TRIPLE|WIDE|VIBE|ALIEN|CHIPI|TOP)(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
+  /\b(?:RAT|DUCK|FROG|PEPO|POG|KEK|LUL|SAD|DANK|GACHI|GIGA|MEGA|HYPER|EXTREME|TRIPLE|WIDE|VIBE|ALIEN|CHIPI|TOP)(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
 /** Chat shorthand and cheers: beside an emote they are no sentence ("GG WP", "LETS GO"). */
 const SHOUTS = new Set([
   ...SLANG,
   'lets', 'go', 'goo', 'gooo', 'lfg', 'ggwp', 'gl', 'hf', 'lol', 'omg', 'omfg', 'wtf', 'wth', 'idk', 'idc', 'tbh', 'imo', 'rn', 'irl', 'smh', 'af',
-  'btw', 'pls', 'plz', 'thx', 'ty', 'tysm', 'gn', 'gm', 'wb', 'brb', 'afk', 'nt', 'ns', 'mvp', 'op', 'rip', 'xd', 'bro',
+  'btw', 'pls', 'plz', 'thx', 'ty', 'tysm', 'gn', 'gm', 'wb', 'brb', 'afk', 'nt', 'ns', 'mvp', 'rip', 'xd',
 ]);
+// Slang that is also an ordinary word says there is a sentence.
+for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 'clap']) SHOUTS.delete(w);
 
 /**
  * A sentence in capitals: no lowercase letter, and two capital words that are neither chat
