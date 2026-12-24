@@ -26,6 +26,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -43,6 +45,12 @@ const PROCESSED_MARK = 'data-kt-id';
  * leur etre egale.
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
+
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
 
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
@@ -187,6 +195,7 @@ export class ChatObserver {
     this.listObserver = new MutationObserver((mutations) => {
       const candidates = new Set<Element>();
       const gone: Gone = new Map();
+      const added = new Set<Element>();
       for (const mut of mutations) {
         // A translation taken out by the site (Kick or 7TV re-rendering the row)
         // leaves the stamp that hides the original behind: take it off.
@@ -197,8 +206,10 @@ export class ChatObserver {
         }
         for (const node of mut.addedNodes) {
           if (!(node instanceof Element)) continue;
-          if (matchesMessageRow(node)) candidates.add(node);
-          else {
+          if (matchesMessageRow(node)) {
+            candidates.add(node);
+            added.add(node);
+          } else {
             for (const row of findAllRows(node)) candidates.add(row);
           }
         }
@@ -218,7 +229,7 @@ export class ChatObserver {
       }
       // Last, once the batch is over: a line moved rather than removed, a chat emptied or a list
       // trimmed several lines at once in the same batch keeps nothing (keepGone checks).
-      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget);
+      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget, added);
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
     this.releaseBottom = keepAtBottom(container);
@@ -252,10 +263,14 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
   }
 
+  /** Rows seen without a word (a lone emote, a deleted line): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
+
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
     const text = extractMessageText(row);
     if (!text) {
+      this.wordless.add(row);
       // A row the observer matched but whose text selector returned nothing. A
       // handful is normal (system lines, emote-only rows). A ratio climbing
       // toward dom.row.seen means the message selectors stopped matching, which
@@ -284,13 +299,19 @@ export class ChatObserver {
 
     // If the row already carries our id mark AND it matches, we already processed it.
     const mark = `${INSTANCE}:${id}`;
-    if (row.getAttribute(PROCESSED_MARK) === mark) return;
+    if (row.getAttribute(PROCESSED_MARK) === mark) {
+      // On screen before the option was turned on: known from now on, or a redraw would take what hangs under it for a stranger's.
+      this.kept?.rememberAgain(row, text, username);
+      return;
+    }
+    const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
     this.kept?.remember(row, target, text, username);
 
     this.cb({
       rowElement: row,
+      reused,
       injectionTarget: target,
       id,
       text,
