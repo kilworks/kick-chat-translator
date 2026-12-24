@@ -42,10 +42,17 @@ export const COMPOSE_SELECTORS = [
   '[contenteditable="true"][role="textbox"]',
 ] as const;
 
-/** Find the chat composer element, or null when not present (e.g. not on a channel page). */
+/**
+ * Find the chat composer element, or null when not present (e.g. not on a channel page).
+ *
+ * The one on screen first: after a channel switch Kick keeps the previous chat as a hidden
+ * copy that comes first in the page (see findChatContainer), and its box is never typed in.
+ */
 export function findComposer(root: ParentNode = document): HTMLElement | null {
-  const el = pickFirst(root, COMPOSE_SELECTORS);
-  return el instanceof HTMLElement ? el : null;
+  // Among the matches of one selector only: the last ones match any field of the page.
+  const sel = COMPOSE_SELECTORS.find((s) => root.querySelector(s));
+  const boxes = sel ? [...root.querySelectorAll<HTMLElement>(sel)] : [];
+  return boxes.find(isShown) ?? boxes[0] ?? null;
 }
 
 export function pickFirst(root: ParentNode, list: readonly string[]): Element | null {

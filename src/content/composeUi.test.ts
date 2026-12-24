@@ -194,3 +194,13 @@ describe('isComposePreviewVisible', () => {
     unmountComposePreview();
   });
 });
+
+describe('the box the page script writes in', () => {
+  it('is only ever the last one written to', () => {
+    document.body.innerHTML = '<div contenteditable="true"><img data-emote-id="1"></div>'.repeat(2);
+    const [old, live] = [...document.body.children] as [HTMLElement, HTMLElement];
+    insertIntoComposer(old, 'one', 'insert');
+    insertIntoComposer(live, 'two', 'insert');
+    expect([...document.querySelectorAll('[data-kt-composer]')]).toEqual([live]);
+  });
+});

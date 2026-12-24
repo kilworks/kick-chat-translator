@@ -11,6 +11,7 @@ import {
   pickFirst,
   pickInjectionTarget,
   SELECTORS,
+  findComposer,
 } from './selectors';
 
 /**
@@ -218,6 +219,26 @@ describe('findChatPanel', () => {
 // The two container watchers ask this twice a second while the chat runs.
 // Asked through boxes, each question forced a layout of a page the chat keeps
 // dirty; computed style answers it without one.
+describe('findComposer', () => {
+  // After a channel switch the previous chat stays in the page, hidden and first.
+  const page = (first: string, second: string) => {
+    document.body.innerHTML = `
+      <div id="channel-chatroom" style="${first}"><div contenteditable="true" data-which="old"></div></div>
+      <div id="channel-chatroom" style="${second}"><div contenteditable="true" data-which="new"></div></div>`;
+    return findComposer()?.dataset.which;
+  };
+
+  it('takes the box on screen, not the one of the chat left behind', () => {
+    expect(page('display:none', '')).toBe('new');
+  });
+
+  it('still answers while no box is on screen, and never with a field outside the chat', () => {
+    expect(page('display:none', 'display:none')).toBe('old');
+    document.body.insertAdjacentHTML('beforeend', '<div contenteditable="true" role="textbox" data-which="other"></div>');
+    expect(findComposer()?.dataset.which).toBe('old');
+  });
+});
+
 describe('isShown', () => {
   it('asks computed style, not geometry, where the browser can', () => {
     const el = document.createElement('div');

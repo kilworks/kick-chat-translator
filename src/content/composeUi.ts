@@ -476,6 +476,8 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // Emotes in the box: a select-all replace would delete them, so the page
     // world rewrites the editor state around them (background/lexicalWrite).
     if (el.querySelector('img[data-emote-id]')) {
+      // One marked box: the page script takes the first, which can be the previous channel's, hidden.
+      document.querySelector('[data-kt-composer]')?.removeAttribute('data-kt-composer');
       el.dataset.ktComposer = '';
       // No editor reachable (another layout, a browser without world MAIN): the
       // plain replace keeps the words, the emotes as [emote:id:name] text.

@@ -535,6 +535,7 @@ async function main(): Promise<void> {
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
     compose.start();
+    compose.followRoute();
     scheduleHealthCheck(slug);
 
     askChannelLang(slug);
