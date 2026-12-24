@@ -7,6 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { lowerShouted } from '~/shared/normalize';
+import { maskLinks, putLinksBack, unmaskLinks } from '~/shared/links';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
@@ -35,6 +36,12 @@ const THROTTLE_HOLD_MS = 5000;
 const LOADING_DELAY_MS = 1000;
 
 /** The worker's answer, or undefined once `ms` has passed; an answer after that is dropped. */
+/** The on-device model, under the same rule as the cloud: a link goes in as a placeholder and comes back as typed. */
+async function translateOnDevice(source: string, target: string, text: string): Promise<string> {
+  const sent = maskLinks(text);
+  return unmaskLinks(await localEngine.translate(source, target, sent.text), sent.links);
+}
+
 function withinDeadline<T>(answer: Promise<T>, ms: number): Promise<T | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => {
@@ -300,7 +307,8 @@ export class TranslationPipeline {
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
     }
 
-    const parsed = parseChatContent(rawText).realText;
+    const content = parseChatContent(rawText);
+    const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     const realText = trimForEngine(parsed);
     if (chatLength(realText) < this.settings.minTextLength) {
@@ -365,12 +373,19 @@ export class TranslationPipeline {
     // English gate as the skip above, so a Polish `w` or a French `l` stays.
     // Other languages spell out only on the looked-up answer, never on franc's guess.
     // Names the engines mistranslate leave as placeholders, after detection read the line as written.
-    const typed = lowerShouted(realText, hint);
-    const real = protectNames(
-      this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
-        ? spellOutAbbreviations(typed)
-        : spellOutForLanguage(typed, hint),
-    );
+    // Links go back in only now, as typed, where the line had them: detection and the filters
+    // above read the words alone, and nothing in between may lower or spell out a link.
+    // A line the links push past the size limit goes without them, as every line did before.
+    const engineText = (words: string): string => {
+      const typed = lowerShouted(words, hint);
+      return protectNames(
+        this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
+          ? spellOutAbbreviations(typed)
+          : spellOutForLanguage(typed, hint),
+      );
+    };
+    const linked = content.links.length > 0 ? putLinksBack(engineText(trimForEngine(content.linked)), content.links) : undefined;
+    const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
     return { real, detected, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
@@ -440,7 +455,7 @@ export class TranslationPipeline {
         showLoading(msg.injectionTarget);
         const t0 = performance.now();
         try {
-          const translatedText = await localEngine.translate(localSource, target, real);
+          const translatedText = await translateOnDevice(localSource, target, real);
           // Handed back as is, usually because the guessed source was wrong. The
           // cloud detects per line, so local-first asks it instead of skipping.
           // local-only has nowhere else to ask and keeps the skip below.
@@ -571,7 +586,7 @@ export class TranslationPipeline {
     localEngine.noteSeen(source, this.effTarget);
     if (!localEngine.isReady(source, this.effTarget)) return false;
     try {
-      const translatedText = await localEngine.translate(source, this.effTarget, real);
+      const translatedText = await translateOnDevice(source, this.effTarget, real);
       this.applyTranslation(msg, real, { translatedText, detectedLang: source, provider: 'local' }, { store: true });
       void send({ type: 'stats.local', payload: { lang: source, chars: real.length } }).catch(() => undefined);
       return true;

@@ -6,6 +6,7 @@ import { decodeHtmlEntities } from '~/shared/decode';
 import { isDeeplPremium, routeForBudget } from '~/shared/langTiers';
 import { normalizeLang } from '~/shared/languages';
 import { isTransliteration } from '~/shared/transliterationGuard';
+import { maskLinks, unmaskLinks } from '~/shared/links';
 import { CLOUD_ANSWER_DEADLINE_MS, PROVIDER_BATCH_DEADLINE_MS, PROVIDER_ITEM_DEADLINE_MS } from '~/shared/constants';
 import { ConcurrencyQueue } from '../queue';
 import { googleProvider } from './google';
@@ -201,6 +202,26 @@ function eligibleOrder(settings: Settings, ctx: ProviderContext, targetLang?: st
  * cascade to the next provider in the chain.
  */
 export async function translateGroup(
+  reqs: TranslationRequest[],
+  settings: Settings,
+  concurrency: number,
+): Promise<TranslationOutcome[]> {
+  // Every engine gets a link as a placeholder and the reader gets it back as typed
+  // (shared/links.ts): Google rewrote `x.com/someone` as `x.com/alguien`.
+  const sent = reqs.map((r) => maskLinks(r.text));
+  const outcomes = await translateMasked(
+    reqs.map((r, i) => (sent[i]!.links.length > 0 ? { ...r, text: sent[i]!.text } : r)),
+    settings,
+    concurrency,
+  );
+  return outcomes.map((o, i) =>
+    o.ok && sent[i]!.links.length > 0
+      ? { ...o, result: { ...o.result, translatedText: unmaskLinks(o.result.translatedText, sent[i]!.links) } }
+      : o,
+  );
+}
+
+async function translateMasked(
   reqs: TranslationRequest[],
   settings: Settings,
   concurrency: number,

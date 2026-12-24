@@ -386,3 +386,34 @@ describe('translateGroup, concurrency cap across groups', () => {
     expect(peak).toBeLessThanOrEqual(2);
   });
 });
+
+// Measured on the free Google endpoint: a link written without https came back
+// rewritten, `x.com/someone` as `x.com/alguien`, `www.example.com/path` as
+// `www.exemple.com/chemin`. The stub rewrites the same words wherever it sees them.
+describe('translateGroup, links', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  const rewrite = (q: string): string =>
+    q.replace('follow me on', 'sígueme en').replace('go to', 've a').replace('someone', 'alguien').replace('example', 'exemple').replace('path', 'chemin');
+
+  it('gives every link back as typed, alone and in a batch', async () => {
+    globalThis.fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      if (init?.body instanceof URLSearchParams) {
+        return new Response(JSON.stringify(init.body.getAll('q').map((q) => [rewrite(q), 'en'])), { status: 200 });
+      }
+      return new Response(googleBody(rewrite(new URL(url).searchParams.get('q') ?? '')), { status: 200 });
+    }) as unknown as typeof fetch;
+    const s = { ...defaultSettings(), providerOrder: ['google' as const], concurrency: 1 };
+    const one = { messageId: '1', text: 'follow me on x.com/someone', targetLang: 'es' };
+    const two = { messageId: '2', text: 'go to www.example.com/path now', targetLang: 'es' };
+
+    const [alone] = await translateGroup([one], s, 1);
+    expect(alone?.ok && alone.result.translatedText).toBe('sígueme en x.com/someone');
+
+    const batch = await translateGroup([one, two], s, 1);
+    expect(batch.map((o) => o.ok && o.result.translatedText)).toEqual(['sígueme en x.com/someone', 've a www.example.com/path now']);
+  });
+});

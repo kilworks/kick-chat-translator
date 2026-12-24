@@ -1,0 +1,110 @@
+/**
+ * Links in a chat line: found, kept out of what a translation engine may rewrite, and
+ * put back exactly as typed.
+ *
+ * Measured on the free Google endpoint (2026-12-24, tl=fr and es): a link written
+ * without https came back changed, `www.example.com/path` as `www.exemple.com/chemin`,
+ * `x.com/someone` as `x.com/alguien`, `lemonde.fr` as `limonde.fr`. The links the
+ * parser knew were taken out of the line instead, and the sentence lost them:
+ * "go to www.example.com/path for the giveaway" reached the reader as "allez pour le
+ * cadeau", "my discord is discord.gg/abcd come" as "ma discorde est venue".
+ */
+
+/**
+ * Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured on
+ * live chat they reached the engine, which has nothing to translate in them. A short
+ * list of endings, not any dot: "ok.so" or "e.g." must stay words. With subdomains:
+ * left out, `clips.twitch.tv/x` sent "clips." to be translated. With a subdomain, an
+ * ending that is also a word (me, be, gg) counts only before a path, and the country
+ * endings that are words (de, es, it, at) count only before a path: "look.at this" is a
+ * sentence. A link found where a word was meant is no loss here: it reaches the reader
+ * as typed. Any name with a path is a link (`x.com/someone`, `t.me/group`,
+ * `example.co.uk/rules`), and so are the country endings in the open list, which chat
+ * hardly writes as a word glued after a dot. Left out of it because they are words:
+ * eu (Portuguese "I"), ca, fi, ch, at. `fr` stays in for `lemonde.fr`, which came back
+ * as `limonde.fr`: "crazy.fr" with no space then keeps its "fr" as typed.
+ */
+export const LINK_RE =
+  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?|\b[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,}){0,3}\.(?:fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b(?:\/[^\s<>"']*)?|\b[a-z0-9-]+(?:\.[a-z0-9-]+){0,3}\.[a-z]{2,6}\/[^\s<>"']+|\bx\.com\b/gi;
+
+/**
+ * A link's place in a line while the content script reworks the words around it
+ * (capitals lowered, abbreviations spelled out): two private-use characters that no
+ * rule there reads as a letter, a symbol or an emoji, with the link's index between.
+ */
+export function linkMark(i: number): string {
+  return `\uE000KTURL${markLetters(i)}\uE001`;
+}
+
+/**
+ * The index in capital letters, A to Z then AZ, BZ...: a digit in the mark would collapse
+ * with a typed number in the word dedup of trimForEngine, which keeps letters and digits
+ * and folds doubled characters. Capitals, because a line typed in capitals must still
+ * read as one to lowerShouted; it lowers the mark too, and putLinksBack ignores case.
+ */
+function markLetters(i: number): string {
+  return String.fromCharCode(65 + (i % 26)) + (i >= 26 ? markLetters(Math.floor(i / 26) - 1) : '');
+}
+
+const MARK = /\uE000KTURL([A-Z]+)\uE001/gi;
+
+/** The links back in the places linkMark kept for them. A mark the rework dropped drops its link. */
+export function putLinksBack(text: string, links: readonly string[]): string {
+  if (links.length === 0) return text;
+  const byMark = new Map(links.map((l, i) => [markLetters(i), l]));
+  return text.replace(MARK, (_, m: string) => byMark.get(m.toUpperCase()) ?? '');
+}
+
+const PLACEHOLDER = /⟦\s*(\d+)\s*⟧/g;
+const BRACKET = /[⟦⟧]/;
+
+/**
+ * The text for an engine, each link swapped for a placeholder `⟦n⟧`, the form names
+ * already travel in (glossary.ts protectNames). Numbered after any placeholder the line
+ * carries, so a name and a link never share one. 40 of 40 survived on the endpoint, in
+ * five languages. A line with brackets of its own goes without its links, which
+ * unmaskLinks then adds at the end: links never reach an engine (PRIVACY.md).
+ */
+export function maskLinks(text: string): { text: string; links: { mark: number; link: string }[] } {
+  if (BRACKET.test(text.replace(PLACEHOLDER, ''))) {
+    // No placeholder can be told from the reader's brackets: the links stay home and
+    // follow the translation, as they did when the parser took every link out.
+    const links: { mark: number; link: string }[] = [];
+    const bare = text
+      .replace(LINK_RE, (link) => {
+        links.push({ mark: -1, link });
+        return ' ';
+      })
+      .replace(/\s+/g, ' ')
+      .trim();
+    return { text: bare, links };
+  }
+  let next = Math.max(0, ...[...text.matchAll(PLACEHOLDER)].map((m) => Number(m[1]))) + 1;
+  const links: { mark: number; link: string }[] = [];
+  const masked = text.replace(LINK_RE, (link) => {
+    links.push({ mark: next, link });
+    return `⟦${next++}⟧`;
+  });
+  return { text: masked, links };
+}
+
+/**
+ * The links back in the engine's answer, as typed. One whose placeholder the engine
+ * dropped goes at the end: the reader still gets the link, never a rewritten one.
+ */
+export function unmaskLinks(translated: string, links: readonly { mark: number; link: string }[]): string {
+  if (links.length === 0) return translated;
+  const placed = new Set<number>();
+  const byMark = new Map(links.map((l) => [l.mark, l.link]));
+  const out = translated.replace(PLACEHOLDER, (whole, n: string) => {
+    const link = byMark.get(Number(n));
+    if (link === undefined) return whole;
+    placed.add(Number(n));
+    return link;
+  });
+  const missing = links.filter((l) => !placed.has(l.mark)).map((l) => l.link);
+  // A bracket the engine pulled away from its number is ours or a name's, never the
+  // reader's (maskLinks sends no line with brackets of its own): only whole ones stay.
+  const clean = missing.length > 0 && links.some((l) => l.mark > 0) ? out.replace(/⟦\s*\d+\s*⟧|⟦\s*\d*\s*|\s*⟧/g, (m) => (/^⟦\s*\d+\s*⟧$/.test(m) ? m : '')) : out;
+  return missing.length > 0 ? `${clean} ${missing.join(' ')}` : out;
+}
