@@ -612,6 +612,21 @@ describe('hasBlockedKeyword, several words on one line', () => {
     expect(splitWords('3,5, spam')).toEqual(['3,5', 'spam']);
   });
 
+  it('keeps a number with a full-width or Arabic comma, and still cuts at the enumeration comma', () => {
+    expect(splitWords('10\uFF0C000 viewers')).toEqual(['10\uFF0C000 viewers']);
+    expect(hides('10\uFF0C000 viewers', 'top 10')).toBe(false);
+    expect(splitWords('\u0661\u0660\u060C\u0660\u0660\u0660')).toEqual(['\u0661\u0660\u060C\u0660\u0660\u0660']);
+    expect(splitWords('fish\uFF0Cspam')).toEqual(['fish', 'spam']);
+    expect(splitWords('10\u3001000')).toEqual(['10', '000']);
+  });
+
+  it('keeps a word made of symbols, and drops only punctuation alone', () => {
+    expect(splitWords('fish, $$$')).toEqual(['fish', '$$$']);
+    expect(splitWords('spam, \u2605')).toEqual(['spam', '\u2605']);
+    expect(splitWords('fish, :, )')).toEqual(['fish']);
+    expect(splitWords(':,)')).toEqual([':,)']);
+  });
+
   it('keeps a flag as an entry', () => {
     expect(splitWords('spam, \u{1F1F7}\u{1F1FA}')).toEqual(['spam', '\u{1F1F7}\u{1F1FA}']);
     expect(splitWords('\u{1F1F7}\u{1F1FA}, \u{1F1FA}\u{1F1E6}')).toEqual(['\u{1F1F7}\u{1F1FA}', '\u{1F1FA}\u{1F1E6}']);
