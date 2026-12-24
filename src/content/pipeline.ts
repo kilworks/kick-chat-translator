@@ -273,7 +273,7 @@ export class TranslationPipeline {
   /** Names of this chat and the game, kept as typed. */
   private readonly keptWords = new KeptWords();
   /** The links of a line with the words kept beside them, as it went out. */
-  private readonly keptLinks = new WeakMap<IncomingDomMessage, string[]>();
+  private readonly keptLinks = new WeakMap<IncomingDomMessage, { links: string[]; typed: number }>();
 
   updateSettings(next: Settings): void {
     const before = this.settings;
@@ -405,9 +405,14 @@ export class TranslationPipeline {
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
     }
 
-    const content = parseChatContent(rawText);
     // Someone of this chat named without the @, or the game: kept as typed, like a link (keptWords.ts).
-    const kept = hasBrackets(rawText) ? { text: content.linked, links: [...content.links] } : this.keptWords.keep(meta.channel, content.linked, content.links);
+    let typedLinks: number | undefined;
+    const content = parseChatContent(rawText, hasBrackets(rawText) ? undefined : (text, links) => {
+      const out = this.keptWords.keep(meta.channel, text, links);
+      if (out.links.length > links.length) typedLinks = links.length;
+      return out;
+    });
+    const kept = { text: content.linked, links: content.links };
     this.keptWords.noteAuthor(meta.channel, meta.username);
     const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
@@ -502,7 +507,7 @@ export class TranslationPipeline {
     const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;
     const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
     // Read again when the answer is shown: the names seen since must not move the marks.
-    if (real === linked && kept.links.length > content.links.length) this.keptLinks.set(meta, kept.links);
+    if (real === linked && typedLinks !== undefined) this.keptLinks.set(meta, { links: kept.links, typed: typedLinks });
     return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
@@ -1117,8 +1122,11 @@ export class TranslationPipeline {
   /** The answer as the reader sees it, and its words alone. The one place where names and links come back. */
   private shown(msg: IncomingDomMessage, real: string, result: RawResult): { text: string; words: string } {
     const { links: typed, mentions } = parseChatContent(msg.text);
-    const links = this.keptLinks.get(msg) ?? typed;
-    return placeLinks(restoreNames(result.translatedText, real), msg.text, links, (t) => applyUserGlossary(t, this.settings.glossary), mentions);
+    const glossary = (t: string): string => applyUserGlossary(t, this.settings.glossary);
+    const kept = this.keptLinks.get(msg);
+    // The reader's glossary wins over a kept word ("Among Us -> AU"): a link stays as typed, a word does not.
+    const links = kept ? kept.links.map((l, i) => (i < kept.typed ? l : glossary(l))) : typed;
+    return placeLinks(restoreNames(result.translatedText, real), msg.text, links, glossary, mentions);
   }
 
   /** The line was deleted while its answer was on the way: what is kept of it still takes the translation. */

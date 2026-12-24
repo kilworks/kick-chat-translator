@@ -7,9 +7,10 @@ import { linkMark } from '~/shared/links';
  * reader as somebody else, nor "Among Us" as "Parmi nous".
  *
  * In doubt, the word is translated: a damaged sentence costs more than a name translated. A
- * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`), a game when its name has
- * a digit or a sign (`Counter-Strike 2`), or is typed with its capitals: several words as named
- * ("Among Us", not "among us"), one word inside the sentence ("I love Rust", not "rust" nor "Rust is").
+ * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`, not `3rd` nor `100k`), a game
+ * in any case when its title holds such a word (`Counter-Strike 2`), otherwise only typed with its
+ * capitals: several words as named ("Among Us", not "among us"; "Don't Starve", not "don't starve"),
+ * one word inside its sentence ("I love Rust", not "rust", "Rust is" nor "nice. Rust is").
  */
 
 /** Categories that are no game: their words are meant as words. */
@@ -27,7 +28,16 @@ const AUTHORS_MAX = 3000;
  * or after the first one beside small letters (xQc, DrLupo). Not a word in capitals: shouted lines are full of them.
  */
 const looksLikeName = (word: string): boolean =>
-  [...word].length >= 3 && /\p{L}/u.test(word) && (/[\d_]/.test(word) || (/^.+\p{Lu}/u.test(word) && /\p{Ll}/u.test(word)));
+  [...word].length >= 3 &&
+  /\p{L}/u.test(word) &&
+  // "3rd", "100k", "10min": a number and its unit, words of every chat.
+  !/^\d+\p{L}{1,3}$/u.test(word) &&
+  (/[\d_]/.test(word) || (/^.+\p{Lu}/u.test(word) && /\p{Ll}/u.test(word)));
+
+/** The marks of links and kept words, which say nothing about where a sentence starts. */
+const MARKS = /\uE000KTURL[CFGHMNPQ]+\uE001/giu;
+/** Whether `before`, the text ahead of a word, holds a word of the same sentence: "nice. Control" starts one. */
+const inSentence = (before: string): boolean => /[\p{L}\p{N}][^.!?]*$/u.test(before.replace(MARKS, ' '));
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -69,9 +79,10 @@ export class KeptWords {
       if (/^\p{Lu}/u.test(typed) && typed.length >= 3) this.gameWord = typed;
       return;
     }
-    // Words alone are kept only with the capitals of the name: "there is a traitor among us" is a sentence.
-    const signed = /[^\p{L}\s]/u.test(typed);
-    this.game = new RegExp(String.raw`(?<![\p{L}\p{N}_\uE000])${words.map(escape).join(String.raw`\s+`)}(?![\p{L}\p{N}_])`, signed ? 'giu' : 'gu');
+    // A title of ordinary words is kept only with its capitals: "there is a traitor among us", "don't starve
+    // yourself" and "he has 7 days to die" are sentences. In any case only with a word that is none (Counter-Strike, CS2).
+    const named = words.some((w) => looksLikeName(w.replace(/[^\p{L}\p{N}_]+/gu, '')) || /\p{L}[^\p{L}\p{N}'’\s]+\p{L}/u.test(w));
+    this.game = new RegExp(String.raw`(?<![\p{L}\p{N}_\uE000])${words.map(escape).join(String.raw`\s+`)}(?![\p{L}\p{N}_])`, named ? 'giu' : 'gu');
   }
 
   /**
@@ -92,7 +103,7 @@ export class KeptWords {
       if (/[\uE000\uE001]/.test(whole[at - 1] ?? '') || whole[at + word.length] === '\uE001') return word;
       // As typed it must not be a word either: "xqc" in small letters may be anything.
       if (this.authors.has(word.toLowerCase()) && looksLikeName(word)) return mark(word);
-      if (word === this.gameWord && /[\p{L}\p{N}]/u.test(whole.slice(0, at))) return mark(word);
+      if (word === this.gameWord && inSentence(whole.slice(0, at))) return mark(word);
       return word;
     });
     return { text: out, links: all };

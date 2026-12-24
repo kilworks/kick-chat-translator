@@ -455,9 +455,11 @@ async function main(): Promise<void> {
    */
   function askChannelGame(slug: string): void {
     clearTimeout(gameRefresh);
+    // Off, paused or not started here: nothing is asked, and turning it on asks again (attachForRoute).
+    if (!vueLocale().enabled) return;
     const again = (): void => {
       gameRefresh = setTimeout(() => {
-        if (estOrphelin() || slug !== currentSlug) return;
+        if (estOrphelin() || slug !== currentSlug || !vueLocale().enabled) return;
         if (document.hidden) again();
         else askChannelGame(slug);
       }, CHANNEL_LANG_RETRY_MS);

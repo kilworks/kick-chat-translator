@@ -328,3 +328,37 @@ describe('TranslationPipeline, a kept name on a line the chat moved to another r
     expect(shownText()).toBe('qui veut jouer à Among Us après le stream');
   });
 });
+
+describe('TranslationPipeline, kept words beside emote names and the glossary', () => {
+  beforeEach(() => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+  });
+  const from = (username: string, line: string) => ({ ...domMsg(line), username, id: `${username}:${line}` });
+  const sent = (): string[] => sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
+
+  it('keeps a name an emote stripper would take for an emote', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
+    const p = reader({ localEnabled: false });
+    await p.onDomMessage(from('bobTheBuilder', 'hello everyone in the chat tonight'));
+    await p.onDomMessage(from('darknight12345', 'good evening to all of you here'));
+    await flush();
+    await p.onDomMessage(from('ana', 'gg bobTheBuilder that was clean'));
+    await p.onDomMessage(from('eve', 'darknight12345 you were right about that'));
+    await flush();
+    expect(sent()).toContain('gg \u27e62\u27e7 that was clean');
+    expect(sent()).toContain('\u27e62\u27e7 you were right about that');
+  });
+
+  it("lets the reader's glossary change a kept word", async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `qui joue à ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} ce soir`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false, glossary: ['Among Us -> AU'] });
+    p.setChannelGame('chan', 'Among Us');
+    await p.onDomMessage(from('ana', 'who plays Among Us tonight with me'));
+    await flush();
+    expect(shownText()).toBe('qui joue à AU ce soir');
+  });
+});

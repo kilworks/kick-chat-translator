@@ -26,6 +26,10 @@ describe('the name of someone seen in this chat, without its @', () => {
     expect(kept((k) => k.noteAuthor('chat', 'KING_99'), 'gg KING_99').links).toEqual(['KING_99']);
   });
 
+  it('is no number with its unit', () => {
+    for (const name of ['3rd', '100k', '10min']) expect(kept((k) => k.noteAuthor('chat', name), `the ${name} one`).links, name).toEqual([]);
+  });
+
   it('is someone of this chat only', () => {
     const k = new KeptWords();
     k.noteAuthor('one', 'Bob_99');
@@ -51,6 +55,19 @@ describe('the name of the game being played', () => {
     expect(kept((k) => k.setGame('chat', 'Among Us'), 'there is a traitor among us').links).toEqual([]);
     expect(kept((k) => k.setGame('chat', 'It Takes Two'), 'honestly it takes two hours').links).toEqual([]);
     expect(kept((k) => k.setGame('chat', 'Counter-Strike 2'), 'counter-strike 2 tonight').links).toEqual(['counter-strike 2']);
+  });
+
+  it('is a title of ordinary words only with its capitals, an apostrophe or a number notwithstanding', () => {
+    expect(kept((k) => k.setGame('chat', "Don't Starve"), "don't starve yourself").links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', '7 Days to Die'), 'he has 7 days to die').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', '7 Days to Die'), 'back to 7 Days to Die').links).toEqual(['7 Days to Die']);
+  });
+
+  it('is one word kept only inside its sentence, after a full stop or a link too', () => {
+    const game = (k: KeptWords) => k.setGame('chat', 'Control');
+    expect(kept(game, 'nice. Control the left side').links).toEqual([]);
+    expect(kept(game, `${linkMark(0)} Control yourself`, ['x.com/a']).links).toEqual(['x.com/a']);
+    expect(kept(game, 'I replay Control every year').links).toEqual(['Control']);
   });
 
   it('is the game of this chat only', () => {
