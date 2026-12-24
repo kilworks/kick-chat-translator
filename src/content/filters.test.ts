@@ -603,9 +603,19 @@ describe('hasBlockedKeyword, several words on one line', () => {
     expect(hides('bet365,1xbet', 'try 1xbet now')).toBe(true);
     expect(splitWords('10,000 viewers')).toEqual(['10,000 viewers']);
     expect(splitWords('1,000,000')).toEqual(['1,000,000']);
-    expect(splitWords('3,5')).toEqual(['3', '5']);
-    expect(splitWords('10,00')).toEqual(['10', '00']);
-    expect(splitWords('1234,567')).toEqual(['1234', '567']);
+    expect(splitWords('bet365,1xbet,casino777')).toEqual(['bet365', '1xbet', 'casino777']);
+  });
+
+  it('keeps a decimal comma, which cut would block every bare number', () => {
+    expect(splitWords('odds 2,5')).toEqual(['odds 2,5']);
+    expect(hides('odds 2,5', 'top 5 plays')).toBe(false);
+    expect(splitWords('3,5, spam')).toEqual(['3,5', 'spam']);
+  });
+
+  it('keeps a flag as an entry', () => {
+    expect(splitWords('spam, \u{1F1F7}\u{1F1FA}')).toEqual(['spam', '\u{1F1F7}\u{1F1FA}']);
+    expect(splitWords('\u{1F1F7}\u{1F1FA}, \u{1F1FA}\u{1F1E6}')).toEqual(['\u{1F1F7}\u{1F1FA}', '\u{1F1FA}\u{1F1E6}']);
+    expect(hides('spam, \u{1F1F7}\u{1F1FA}', 'go \u{1F1F7}\u{1F1FA}')).toBe(true);
   });
 
   it('hides nothing for a line of commas alone', () => {
