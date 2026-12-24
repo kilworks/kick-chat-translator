@@ -281,6 +281,7 @@ export class TranslationPipeline {
     const user = extractUsername(row) ?? '';
     const hidden = this.isHidden(extractMessageText(row), user, row);
     if (hidden || !deleted || (user !== '' && this.hiddenFor.get(row) !== user)) this.setHidden(row, hidden, user);
+    if (hidden) moveKept(row, matchesMessageRow, pickInjectionTarget);
   }
 
   /** Whose line each hidden row was hidden for. */

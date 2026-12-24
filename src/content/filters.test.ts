@@ -617,6 +617,11 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
     expect(hides('sikici', 'BU ÇOK SIKICI')).toBe(true);
   });
 
+  it('keeps Korean letters typed one by one apart', () => {
+    expect(hides('ㅋㅋ*', 'ㅋㅋㅠㅠ')).toBe(true);
+    expect(hides('아ㅋㅋ*', '아ㅋㅋㅏ')).toBe(true);
+  });
+
   it('finds a word in the bold or wide letters spammers paste', () => {
     expect(hides('casino', 'best 𝗖𝗮𝘀𝗶𝗻𝗼 here')).toBe(true);
     expect(hides('casino', 'best ｃａｓｉｎｏ here')).toBe(true);
