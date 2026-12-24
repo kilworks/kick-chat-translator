@@ -183,7 +183,6 @@ export const lv: Record<string, string> = {
   'Only here': 'Tikai šeit',
   'Never here': 'Nekad šeit',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Atslēgas vēl nav, tāpēc DeepL tiek izlaists un ķēde turpina tālāk.',
-  'used this month': 'izmantots šomēnes',
   'messages translated': 'ziņu iztulkots',
   'served from cache': 'no kešatmiņas',
   'sent to a provider': 'nosūtīts pakalpojumam',
@@ -283,4 +282,5 @@ export const lv: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Ziņas šajās valodās paliek, kā ir. Viss pārējais tiek tulkots.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Eksportētajā failā ir kanālu nosaukumi: pārbaudiet to pirms kopīgošanas.",
+  "characters used": "izmantotās rakstzīmes",
 };
