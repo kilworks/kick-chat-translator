@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The writing preview leaves chat commands alone: "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
 - A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview: these languages put no space between words, so the whole sentence counted as one word.
 - Resuming a channel, or starting it by hand, also translates the lines already on the screen.
+- Options, Filter: the channel lists know a channel by its name when its address is written differently. Kick writes the "_" of a recent channel as "-" in the address, so "some_name" on the blocklist did nothing, and on the allowlist kept that channel untranslated.
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
