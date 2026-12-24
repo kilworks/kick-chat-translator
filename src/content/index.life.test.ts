@@ -104,6 +104,38 @@ describe('a channel opened while it is paused', () => {
   });
 });
 
+describe('going from a channel that is on to a paused one', () => {
+  // The page's own address poll, or the new chat's first line, whichever comes first.
+  it.each(['address', 'line'])('leaves the paused chat unread until it is resumed (%s first)', async (premier) => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('q');
+    history.replaceState(null, '', '/kt-pause');
+    const lignes = (): void => {
+      liste().innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+    };
+    recues.length = 0;
+    if (premier === 'address') {
+      liste().innerHTML = '';
+      await attendre(20);
+      const parent = liste().parentElement!;
+      const neuve = liste().cloneNode() as Element;
+      neuve.innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+      liste().remove();
+      parent.prepend(neuve);
+      dispatchEvent(new PopStateEvent('popstate'));
+    } else lignes();
+    await attendre(60);
+    const lues = (): string[] => recues.filter((x) => x.startsWith('q:'));
+    expect(lues()).toEqual([]);
+
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['q:buenas noches a todos', 'q:que buena partida']);
+  });
+});
+
 describe('a copy that was replaced', () => {
   it('takes its document listeners with it', async () => {
     page('/kt-vie');

@@ -208,7 +208,14 @@ async function main(): Promise<void> {
     // la vue de la chaine quittee, elles etaient traduites sur une chaine en
     // pause : la ligne est marquee avant d'arriver ici, donc la remise a zero du
     // sondage ne la reprenait jamais. Rattraper la route d'abord.
-    if (extractChannelSlug(location.pathname) !== currentSlug) attachForRoute();
+    if (extractChannelSlug(location.pathname) !== currentSlug) {
+      attachForRoute();
+      // The channel just reached is off: hand its line back unread, for when it is resumed.
+      if (!vueLocale().enabled) {
+        msg.rowElement.removeAttribute('data-kt-id');
+        return;
+      }
+    }
     void pipeline.onDomMessage({
       rowElement: msg.rowElement,
       injectionTarget: msg.injectionTarget,
@@ -392,11 +399,12 @@ async function main(): Promise<void> {
     ensureStyles();
     refresh7TV();
     logPlatform();
-    observer.reset();
     // Off or paused here: nothing reads the chat. Read anyway, each line was marked as seen, so
     // resuming left everything on screen untranslated.
-    if (vue.enabled) observer.start();
-    else observer.stop();
+    if (vue.enabled) {
+      observer.reset();
+      observer.start();
+    } else observer.stop();
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.

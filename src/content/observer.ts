@@ -91,6 +91,8 @@ export class ChatObserver {
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private cb: Callback;
   private running = false;
+  /** Changes at every teardown, so a scan knows that a line it delivered took it down. */
+  private attachment = 0;
 
   /** True while a hidden tab should still be translated: "pause when hidden" is off. */
   private attachWhenHidden: () => boolean;
@@ -118,6 +120,7 @@ export class ChatObserver {
 
   /** Single teardown path: the observers are dropped together or none is. */
   private detach(): void {
+    this.attachment += 1;
     this.misses = 0;
     // A pending poll is part of what is attached: left running, it attaches a
     // second pair of observers beside the next one (two reset() calls while the
@@ -163,7 +166,12 @@ export class ChatObserver {
     log.debug('attached to', container.tagName, container.className);
     this.container = container;
 
-    for (const row of findAllRows(container)) this.process(row);
+    const mine = this.attachment;
+    for (const row of findAllRows(container)) {
+      this.process(row);
+      // The line was the first of another channel: the route change stopped or replaced this scan.
+      if (this.attachment !== mine) return;
+    }
 
     // Virtual scrollers recycle DOM nodes: when a row is reused its inner content
     // is REPLACED (a childList mutation on the subtree), so childList+subtree is
@@ -192,7 +200,10 @@ export class ChatObserver {
         const row = enclosingMessageRow(mut.target);
         if (row) candidates.add(row);
       }
-      for (const row of candidates) this.process(row);
+      for (const row of candidates) {
+        this.process(row);
+        if (this.attachment !== mine) return;
+      }
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
     this.releaseBottom = keepAtBottom(container);
