@@ -89,11 +89,10 @@ export function trimLink(match: string): string {
   }
 }
 
-function replaceLinks(text: string, put: (link: string, typed: Spaces) => string): string {
-  return text.replace(LINK_RE, (match, ...rest) => {
+function replaceLinks(text: string, put: (link: string) => string): string {
+  return text.replace(LINK_RE, (match) => {
     const link = trimLink(match);
-    const at = rest.find((r): r is number => typeof r === 'number') ?? 0;
-    return put(link, spaceAround(text, at, at + link.length)) + match.slice(link.length);
+    return put(link) + match.slice(link.length);
   });
 }
 
@@ -158,11 +157,9 @@ export function placeLinks(translated: string, line: string, links: readonly str
     : translated
         .replace(PLACEHOLDER, (whole, n: string, at: number, all: string) => {
           const i = Number(n) - NAME_COUNT - 1;
-          const link = links[i];
-          if (link === undefined) return '';
+          if (links[i] === undefined) return '';
           placed.add(i);
-          const typed = line.indexOf(link);
-          return respaced(linkMark(i), spaceAround(line, typed, typed + link.length), all, at, at + whole.length);
+          return respaced(linkMark(i), all, at, at + whole.length);
         })
         // The pieces of one the engine pulled apart.
         .replace(/⟦\s*\d*\s*|\s*⟧/g, '');
@@ -185,15 +182,18 @@ export function trimAroundMarks(text: string, trim: (words: string) => string): 
   return `${lead}${kept}${trim(words.slice(kept.length))}${tail}`;
 }
 
-interface Spaces {
-  before: boolean;
-  after: boolean;
-}
-const spaceAround = (line: string, start: number, end: number): Spaces => ({ before: !/\S/.test(line[start - 1] ?? ''), after: !/\S/.test(line[end] ?? '') });
+/** A letter or a digit of a script that puts spaces between words. Korean glues its particles on a link: left alone. */
+const SPACED = String.raw`(?![${GLUED}])[\p{L}\p{M}\p{N}]`;
+const TOUCHED_BEFORE = new RegExp(`(?:${SPACED}|⟧)$`, 'u');
+const TOUCHES_AFTER = new RegExp(`^${SPACED}`, 'u');
 
-/** An engine may glue two places, or one to a word ("x.com/amaintenant"): the space typed there comes back. */
-const respaced = (put: string, typed: Spaces, all: string, start: number, end: number): string =>
-  (typed.before && /[\p{L}\p{M}\p{N}⟧]$/u.test(all.slice(0, start)) ? ' ' : '') + put + (typed.after && /^[\p{L}\p{N}]/u.test(all.slice(end)) ? ' ' : '');
+/** An engine may glue a place to another, or to a word ("x.com/amaintenant"): a space goes back between them. */
+function respaced(put: string, all: string, start: number, end: number): string {
+  const next = /^⟦\s*(\d+)/.exec(all.slice(end));
+  // The next link sees this one before it; a kept name is put back later, and looks at nothing.
+  const after = next ? Number(next[1]) <= NAME_COUNT : TOUCHES_AFTER.test(all.slice(end));
+  return (TOUCHED_BEFORE.test(all.slice(0, start)) ? ' ' : '') + put + (after ? ' ' : '');
+}
 
 const PLACEHOLDER = /⟦\s*(\d+)\s*⟧/g;
 const BRACKET = /[⟦⟧]/;
@@ -208,7 +208,6 @@ const BRACKET = /[⟦⟧]/;
 interface MaskedLink {
   mark: number;
   link: string;
-  typed?: Spaces;
 }
 
 export function maskLinks(text: string): { text: string; links: MaskedLink[] } {
@@ -224,8 +223,8 @@ export function maskLinks(text: string): { text: string; links: MaskedLink[] } {
   }
   let next = Math.max(0, ...[...text.matchAll(PLACEHOLDER)].map((m) => Number(m[1]))) + 1;
   const links: MaskedLink[] = [];
-  const masked = replaceLinks(text, (link, typed) => {
-    links.push({ mark: next, link, typed });
+  const masked = replaceLinks(text, (link) => {
+    links.push({ mark: next, link });
     return `⟦${next++}⟧`;
   });
   return { text: masked, links };
@@ -238,12 +237,12 @@ export function maskLinks(text: string): { text: string; links: MaskedLink[] } {
 export function unmaskLinks(translated: string, links: readonly MaskedLink[]): string {
   if (links.length === 0) return translated;
   const placed = new Set<number>();
-  const byMark = new Map(links.map((l) => [l.mark, l]));
+  const byMark = new Map(links.map((l) => [l.mark, l.link]));
   const out = translated.replace(PLACEHOLDER, (whole, n: string, at: number, all: string) => {
     const link = byMark.get(Number(n));
     if (link === undefined) return whole;
     placed.add(Number(n));
-    return respaced(link.link, link.typed ?? { before: false, after: false }, all, at, at + whole.length);
+    return respaced(link, all, at, at + whole.length);
   });
   const missing = links.filter((l) => !placed.has(l.mark)).map((l) => l.link);
   // A bracket the engine pulled away from its number is ours or a name's, never the
