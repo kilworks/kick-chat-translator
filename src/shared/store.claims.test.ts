@@ -2,7 +2,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const dir = join(__dirname, '../../store/chrome/description');
+const root = join(__dirname, '../..');
+const dir = join(root, 'store/chrome/description');
 const read = (lang: string): string => readFileSync(join(dir, `${lang}.txt`), 'utf8');
 
 // The Chrome descriptions once said that with on-device translation nothing, or no
@@ -69,9 +70,24 @@ describe('Chrome store descriptions', () => {
     expect(found).toEqual([]);
   });
 
+  // Not one engine: these lines walk the cloud chain in the order set (background/translator/index.ts, eligibleOrder).
+  it('names no single engine for what on-device only mode still sends', () => {
+    expect(read('en')).not.toContain('still go to the engine you picked');
+  });
+
   it('says what still reaches the engine in on-device only mode', () => {
     expect(read('en')).toContain(
-      'In on-device only mode, the chat you read is translated on your computer; what you type in the preview, a line you translate again, and a few lines your device cannot translate still go to the engine you picked.',
+      'In on-device only mode, the chat you read is translated on your computer; what you type in the preview, a line you translate again, and a few lines your device cannot translate still go to the online engines in your settings.',
     );
+  });
+
+  // The dashboard answers, pasted by hand into Chrome's privacy form, said the same.
+  it('keeps the same claim out of the dashboard answers', () => {
+    for (const name of ['data-usage.txt', 'permission-justifications.txt']) {
+      const text = readFileSync(join(root, 'store/chrome/dashboard', name), 'utf8').replace(/\s+/g, ' ');
+      expect(text).not.toMatch(/on-device mode (?:nothing|no chat text) is sent|no text leaves the machine/);
+    }
+    const usage = readFileSync(join(root, 'store/chrome/dashboard/data-usage.txt'), 'utf8').replace(/\s+/g, ' ');
+    expect(usage).toContain('still go to the online engines in their settings');
   });
 });
