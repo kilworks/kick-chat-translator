@@ -110,47 +110,14 @@ export function matchesQuery(name: string, code: string, query: string, native =
   return fold(name).includes(q) || fold(code).includes(q) || fold(native).includes(q);
 }
 
-/** Kana, Chinese characters, bopomofo: only a method that offers candidates composes them. */
-const HAS_CANDIDATES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u;
-/** Letters only Korean and Vietnamese write. */
-const NO_CANDIDATES = /[\p{Script=Hangul}ăđơư\u1ea0-\u1ef9]/iu;
-/** What the input method is composing right now, as its events give it. */
-let composing = '';
-/** This composition has held kana or a character: its suggestions may still be an emoji, a symbol or a digit. */
-let sawCandidates = false;
 /**
- * Whether the reader writes with a method that offers candidates. Pinyin is still plain letters while it
- * is typed, as Vietnamese is: only the words before, or at first the browser's languages, tell them apart.
+ * The key belongs to an input method: Tab and the arrows walk its suggestions, Enter confirms one,
+ * Escape drops it. Chrome still names the key then, but gives it the code 229. Not `isComposing`, true
+ * as well for the last Korean or Vietnamese word, which stays open until the next key: a key the method
+ * gives back comes again after the word closes, with its own code (macOS), or only so (Linux).
  */
-let picksCandidates =
-  typeof navigator !== 'undefined' &&
-  /^(?:ja|zh|yue)/i.test((navigator.languages ?? []).find((l) => /^(?:ja|zh|yue|ko|vi)\b/i.test(l)) ?? '');
-
-function noteComposition(e: CompositionEvent): void {
-  composing = e.data ?? '';
-  // A start carries the text it replaces, not what is being written.
-  if (e.type === 'compositionstart') {
-    composing = '';
-    sawCandidates = false;
-  } else if (HAS_CANDIDATES.test(composing)) sawCandidates = picksCandidates = true;
-  // Plain letters prove nothing: a Chinese method writes "lol" too.
-  else if (NO_CANDIDATES.test(composing)) picksCandidates = false;
-}
-if (typeof document !== 'undefined') {
-  for (const type of ['compositionstart', 'compositionupdate', 'compositionend'] as const) document.addEventListener(type, noteComposition, true);
-}
-
-/**
- * The key belongs to an input method composing Japanese or Chinese: Tab and the arrows walk its
- * suggestions, Enter confirms one, Escape drops it. macOS and Linux still name the key then.
- * Korean and Vietnamese offer no suggestions and keep the last word open until the next key: there
- * the key is meant for us. Judged on the word being composed, not on the box, which may hold anything
- * after the caret.
- */
-export function imeHasKey(e: Pick<KeyboardEvent, 'isComposing'>): boolean {
-  if (!e.isComposing) return false;
-  // An accented letter is Vietnamese; ü alone is pinyin.
-  return sawCandidates || (picksCandidates && !/[\p{Script=Hangul}\u00c0-\u00db\u00dd-\u00fb\u00fd-\u024f\u1e00-\u1eff]/u.test(composing));
+export function imeHasKey(e: Pick<KeyboardEvent, 'keyCode'>): boolean {
+  return e.keyCode === 229;
 }
 
 /** Text in its own direction, isolated from the line around it. */

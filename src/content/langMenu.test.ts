@@ -114,31 +114,22 @@ describe('floating bar language menu fixes', () => {
   });
 });
 
-describe('a search still being composed by an input method', () => {
+describe('a key the input method has, in the search', () => {
   it('leaves Enter, Escape and the arrows to it', () => {
     const menu = makeLangMenu('kt-ime-test');
     document.body.appendChild(menu);
     const did: string[] = [];
     fillLangMenu(menu, { code: 'fr', favorites: [] }, { onPick: (c) => did.push(c), onAuto: () => did.push('auto') }, () => did.push('close'));
     const input = menu.querySelector<HTMLInputElement>('.kt-lang-input')!;
-    const press = (key: string, isComposing: boolean): KeyboardEvent => {
-      const e = new KeyboardEvent('keydown', { key, isComposing, bubbles: true, cancelable: true });
+    const press = (key: string, keyCode: number): KeyboardEvent => {
+      const e = new KeyboardEvent('keydown', { key, keyCode, isComposing: true, bubbles: true, cancelable: true });
       input.dispatchEvent(e);
       return e;
     };
-    const composing = (data: string) => input.dispatchEvent(Object.assign(new Event('compositionupdate', { bubbles: true }), { data }));
-    composing('にほん');
-    for (const key of ['Enter', 'Escape', 'ArrowDown']) expect(press(key, true).defaultPrevented).toBe(false);
+    for (const key of ['Enter', 'Escape', 'ArrowDown']) expect(press(key, 229).defaultPrevented).toBe(false);
     expect(did).toEqual([]);
-    press('Enter', false);
+    // Given back: Korean and Vietnamese have nothing to pick from.
+    press('Enter', 13);
     expect(did).toEqual(['close', 'auto']);
-    // Korean and Vietnamese offer nothing to pick from: Enter is for the list.
-    for (const data of ['한국', 'tiếng']) {
-      did.length = 0;
-      input.dispatchEvent(new Event('compositionstart', { bubbles: true }));
-      composing(data);
-      press('Enter', true);
-      expect(did).toEqual(['close', 'auto']);
-    }
   });
 });

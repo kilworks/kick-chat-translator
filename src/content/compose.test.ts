@@ -326,90 +326,44 @@ describe('text that arrives without a key', () => {
 });
 
 // Right click, then Paste or Cut: the editor writes the box itself and only this event reaches us.
-// macOS and Linux name the real key while an input method is composing: Tab moves through its
+// Chrome names the real key while an input method has it, with the code 229: Tab moves through its
 // suggestions there, Escape drops them, Enter confirms the word.
-describe('a word still being composed by an input method', () => {
-  const compose = (el: HTMLElement, type: string, data: string) => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { data }));
+describe('a key an input method has', () => {
   const press = (el: HTMLElement, init: KeyboardEventInit): KeyboardEvent => {
-    const e = new KeyboardEvent('keydown', { ...init, isComposing: true, bubbles: true, cancelable: true });
+    const e = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
     el.dispatchEvent(e);
     return e;
   };
-  const KEYS = [{ key: 'Tab' }, { key: 'Enter', ctrlKey: true }, { key: 'Escape' }];
-  const leftToTheMethod = (el: HTMLElement, init: KeyboardEventInit): void => {
-    expect(press(el, init).defaultPrevented).toBe(false);
-    expect(ui.inserted).toEqual([]);
-    expect(ui.state).toBe('ready');
-  };
-  // Forgets the word before.
-  beforeEach(() => {
-    compose(composer(), 'compositionend', 'được');
-    compose(composer(), 'compositionstart', '');
-  });
+  const KEYS = [{ key: 'Tab', own: 9 }, { key: 'Enter', ctrlKey: true, own: 13 }, { key: 'Escape', own: 27 }];
 
-  it.each(KEYS)('leaves $key to Japanese and Chinese', async (init) => {
-    const el = composer();
-    await previewFor(el, 'hola amigo como estas');
-    for (const data of ['にほん', '日本', '你好', 'ㄋㄧˇ']) {
-      compose(el, 'compositionupdate', data);
-      leftToTheMethod(el, init);
-    }
-  });
-
-  // Pinyin shows its letters until a character is picked: the word before says which method it is.
-  it.each(KEYS)('leaves $key to pinyin still in letters, after a Chinese word', async (init) => {
-    const el = composer();
-    await previewFor(el, '你好 zhong guo');
-    for (const before of ['你好', 'lol', 'é']) compose(el, 'compositionend', before);
-    for (const data of ['zhong guo', "xi'an", 'lü', 'nei5 hou2']) {
-      compose(el, 'compositionstart', '');
-      compose(el, 'compositionupdate', data);
-      leftToTheMethod(el, init);
-    }
-  });
-
-  it.each(KEYS)('leaves $key to it on a suggestion that is an emoji or a digit', async (init) => {
-    const el = composer();
-    await previewFor(el, 'hola amigo como estas');
-    for (const data of ['えがお', '😊', '１', '♪']) compose(el, 'compositionupdate', data);
-    leftToTheMethod(el, init);
-  });
-
-  // The site blurs the box on Escape, so it must not hear this one.
-  // Nor Ctrl+Enter, which sends the line as it is, untranslated.
-  it.each([{ key: 'Escape' }, { key: 'Enter', ctrlKey: true }])('keeps $key of the input method from the site', async (init) => {
+  it.each(KEYS)('leaves $key to it, and keeps it from the site', async ({ own: _, ...init }) => {
     const el = composer();
     await previewFor(el, 'hola amigo como estas');
     let heard = 0;
     el.addEventListener('keydown', () => heard++);
-    compose(el, 'compositionupdate', '日本');
-    press(el, init);
+    expect(press(el, { ...init, keyCode: 229, isComposing: true }).defaultPrevented).toBe(false);
+    expect(ui.inserted).toEqual([]);
+    expect(ui.state).toBe('ready');
+    // The site blurs the box on Escape, and Ctrl+Enter sends the line as it is, untranslated.
     expect(heard).toBe(0);
   });
 
-  // Both keep the last word open until the next key, and have no suggestions to walk. What the box
-  // holds after the caret says nothing about the word being written.
+  // No suggestions to walk: the last word stays open until the next key, which the method gives back.
+  // On macOS the same press comes twice, held then given back. Inserting on the first one closed the
+  // preview, and the second one, a plain Tab, left the box.
   describe.each([
-    ['Korean', '오늘 방송 정말 재미있어요', '요'],
-    ['Korean before an emoji', '오늘 방송 정말 재미있어요 😂', '요'],
-    ['Korean before "!"', '오늘 방송 정말 재미있어요!', '요'],
-    ['Korean before "lol"', '오늘 방송 정말 재미있어요 lol', '요'],
-    ['Vietnamese', 'hôm nay chơi hay quá', 'quá'],
-    ['Vietnamese without an accent', 'hôm nay anh chơi hay', 'hay'],
-  ])('%s', (_, text, data) => {
-    it.each(KEYS.slice(0, 2))('inserts on $key', async (init) => {
+    ['Korean', '오늘 방송 정말 재미있어요 lol'],
+    ['Vietnamese', 'hôm nay chơi hay quá'],
+    ['Vietnamese, a last word without an accent, after Chinese', '你好 hôm nay anh chơi hay'],
+  ])('%s', (_, text) => {
+    it.each(KEYS)('acts once on $key, when it is given back', async ({ own, ...init }) => {
       const el = composer();
       await previewFor(el, text);
-      compose(el, 'compositionupdate', data);
-      expect(press(el, init).defaultPrevented).toBe(true);
-      expect(ui.inserted).toEqual([`EN[${text}]`]);
-    });
-    it('closes the preview on Escape', async () => {
-      const el = composer();
-      await previewFor(el, text);
-      compose(el, 'compositionupdate', data);
-      press(el, { key: 'Escape' });
-      expect(ui.state).toBe('hidden');
+      press(el, { ...init, keyCode: 229, isComposing: true });
+      expect(ui.state).toBe('ready');
+      expect(press(el, { ...init, keyCode: own }).defaultPrevented).toBe(true);
+      if (init.key === 'Escape') expect(ui.state).toBe('hidden');
+      else expect(ui.inserted).toEqual([`EN[${text}]`]);
     });
   });
 });
