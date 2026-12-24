@@ -102,7 +102,7 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
     ['gol gol gol gol x.com/a', 'gol \u27e62\u27e7'],
     ['x.com/a !drop hola amigo mio que tal', '\u27e62\u27e7 hola amigo mio que tal'],
     ['!tts /hola amigo mio que tal x.com/a', '/hola amigo mio que tal \u27e62\u27e7'],
-    ['FAKER x.com/a', 'FAKER \u27e62\u27e7'],
+    ['BANANA x.com/a', 'BANANA \u27e62\u27e7'],
     // One capital word and an emote's name: a link beside them does not make a shouted sentence.
     ['MICROWAVE \u041f\u0420\u0418\u0412\u0415\u0422 x.com/a', '\u041f\u0420\u0418\u0412\u0415\u0422 \u27e62\u27e7'],
     ['I use macOS every day x.com/a', 'I use macOS every day \u27e62\u27e7'],
@@ -214,5 +214,29 @@ describe('TranslationPipeline, what the reader is shown around a link', () => {
   it('asks nothing about a link: the engines get its place alone', async () => {
     await shownFor('go to www.example.com/path now', (t) => t.replace('go to', 'va sur'));
     expect(sentText()).toBe('go to \u27e62\u27e7 now');
+  });
+
+  it('takes no name out of an address typed after an at sign', async () => {
+    expect(await shownFor('hi @mysite.com/drop come', (t) => t.replace('hi', 'salut').replace('come', 'viens'))).toBe('salut @mysite.com/drop viens');
+  });
+});
+
+describe('TranslationPipeline, a table answer beside a name that travels as a placeholder', () => {
+  const ask = async (typed: string, readLangs: string[]) => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: m.payload.text.replace('dommage', '\u6b8b\u5ff5'), detectedLang: 'fr', provider: 'local', cached: false } },
+    }));
+    await reader({ localEnabled: false, targetLang: 'ja', readLangs }).onDomMessage(domMsg(typed));
+    await flush();
+    return vi.mocked(inject).mock.calls.length;
+  };
+
+  it('is left alone when its language is one the reader reads', async () => {
+    expect(await ask('FACEIT dommage', ['fr'])).toBe(0);
+    expect(await ask('FACEIT dommage x.com/a', ['fr'])).toBe(0);
+    expect(await ask('FACEIT dommage', [])).toBe(1);
   });
 });

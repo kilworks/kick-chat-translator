@@ -26,8 +26,6 @@ describe('LINK_RE', () => {
     for (const [line, link] of [
       ['x.com/aを見てください', 'x.com/a'],
       ['discord.gg/abc来て', 'discord.gg/abc'],
-      ['www.example.com/pathカタカナ', 'www.example.com/path'],
-      ['https://example.com/p?v=Ab1에서 봐요', 'https://example.com/p?v=Ab1'],
       ['clips.twitch.tv/abcดูนี่', 'clips.twitch.tv/abc'],
       ['x.com/a、見て', 'x.com/a'],
       ['youtube.comを見て', 'youtube.com'],
@@ -38,9 +36,25 @@ describe('LINK_RE', () => {
       ['see https://例え.中国/a now', 'https://例え.中国/a'],
       ['www.example.comを見て.GG', 'www.example.com'],
       ['watch x.com/a！nice stream', 'x.com/a'],
-      // Pasted from an address bar that shows them: a part of the path written in such a script.
       ['https://ko.wikipedia.org/wiki/한국어', 'https://ko.wikipedia.org/wiki/한국어'],
       ['https://ja.wikipedia.org/wiki/日本_(曖昧) 見て', 'https://ja.wikipedia.org/wiki/日本_(曖昧)'],
+    ] as const) {
+      expect(found(line), line).toEqual([link]);
+    }
+  });
+
+  // Cut after "C", the end of the address went to an engine as words. A full address ends at the space.
+  it('takes a full address to the space once it is in its path', () => {
+    for (const [line, link] of [
+      ['https://ja.wikipedia.org/wiki/C言語 is good', 'https://ja.wikipedia.org/wiki/C言語'],
+      ['https://ko.wikipedia.org/wiki/K-팝 봐요', 'https://ko.wikipedia.org/wiki/K-팝'],
+      ['https://th.wikipedia.org/wiki/2ภาษา ok', 'https://th.wikipedia.org/wiki/2ภาษา'],
+      ['www.example.com/pathカタカナ ok', 'www.example.com/pathカタカナ'],
+      ['https://example.com/p?v=Ab1에서 봐요', 'https://example.com/p?v=Ab1에서'],
+      ['https://example.com?q=C言語 ok', 'https://example.com?q=C言語'],
+      ['（https://example.com/a）。', 'https://example.com/a'],
+      ['https://ja.wikipedia.org/wiki/C言語。', 'https://ja.wikipedia.org/wiki/C言語'],
+      ['https://ja.wikipedia.org/wiki/C（言語） ok', 'https://ja.wikipedia.org/wiki/C（言語）'],
     ] as const) {
       expect(found(line), line).toEqual([link]);
     }

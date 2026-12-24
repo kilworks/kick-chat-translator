@@ -23,11 +23,11 @@ const GLUED = String.raw`\p{scx=Han}\p{scx=Hiragana}\p{scx=Katakana}\p{scx=Hangu
 const IN_LINK = String.raw`[^\s<>"'${GLUED}\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65]`;
 
 /**
- * After https:// or www. the address may itself hold those scripts, and goes on to the
- * space then: a part of the path (`https://ko.wikipedia.org/wiki/한국어`), or the name
- * (`https://日本語.jp`, `https://例え.中国`). Cut there, its end went to an engine as words.
+ * After https:// or www. the address goes on to the space once it is in its path
+ * (`https://ja.wikipedia.org/wiki/C言語`): cut there, its end went to an engine as words. So does a
+ * name in such a script (`https://日本語.jp`, `https://例え.中国`); a plain name stops where one begins.
  */
-const FULL_LINK = String.raw`\b(?:https?://|www\.)(?:(?:[a-z0-9-]+\.|[${GLUED}0-9-]+\.)*${IN_LINK}+(?:(?<=[/=_])[^\s<>"']+)?|[^\s<>"']+)`;
+const FULL_LINK = String.raw`\b(?:https?://|www\.)(?:(?:[a-z0-9-]+\.|[${GLUED}0-9-]+\.)*(?:(?![/?#])${IN_LINK})+(?:[/?#][^\s<>"']*)?|[^\s<>"']+)`;
 
 /** A mail address, whole: its domain alone was taken for a link, and "jean@" stayed a word. */
 const EMAIL = String.raw`\b[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9_%+-])?@(?:[a-z0-9-]+\.)+[a-z]{2,}\b`;
@@ -73,7 +73,7 @@ export const LINK_RE = new RegExp(
   'giu',
 );
 
-const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{', '）': '（', '」': '「', '』': '『', '】': '【', '》': '《' };
 
 /** The link alone, without what belongs to the sentence: "seen x.com/a?", "(see x.com/a) ok". A bracket it opened itself stays. */
 export function trimLink(match: string): string {
@@ -82,7 +82,7 @@ export function trimLink(match: string): string {
     const last = link.at(-1) ?? '';
     const opener = CLOSERS[last];
     const stray = opener !== undefined && link.split(last).length > link.split(opener).length;
-    if (!stray && !/[.,!?;:…*’”»]/u.test(last)) return link;
+    if (!stray && !/[.,!?;:…*’”»。、，！？；：]/u.test(last)) return link;
     link = link.slice(0, -1);
   }
 }
@@ -234,12 +234,13 @@ export function unmaskLinks(translated: string, links: readonly { mark: number; 
 /** The words around every placeholder of a masked text. */
 export const wordsAlone = (masked: string): string => masked.replace(PLACEHOLDER, ' ').replace(/\s+/g, ' ').trim();
 
-/** What `lookup` answers to the words of `line` alone, with its links back: the one it began with first, the others after. */
+const AROUND = /^((?:\s*⟦\s*\d+\s*⟧)*\s*)(.*?)(\s*(?:⟦\s*\d+\s*⟧\s*)*)$/su;
+
+/** What `lookup` answers to the words of `line` alone, its links and names where they were. Nothing when one is among the words, or before a sign: its place there is for an engine to find. */
 export function answerAround(line: string, lookup: (words: string) => string | undefined): string | undefined {
   const { text, links } = maskLinks(line);
-  const answer = lookup(wordsAlone(text));
-  if (answer === undefined) return undefined;
-  const marks: string[] = text.match(PLACEHOLDER) ?? [];
-  const lead = marks[0] !== undefined && text.trimStart().startsWith(marks[0]) ? marks.splice(0, 1) : [];
-  return unmaskLinks([...lead, answer, ...marks].join(' '), links);
+  const [, lead = '', words = '', tail = ''] = AROUND.exec(text) ?? [];
+  if (new RegExp(PLACEHOLDER.source).test(words)) return undefined;
+  const answer = lookup(words);
+  return answer === undefined ? undefined : unmaskLinks(`${lead}${answer}${tail}`, links);
 }

@@ -7,7 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { asRead, lowerShouted } from '~/shared/normalize';
-import { hasBrackets, linkFree, placeholders, placeLinks, trimAroundMarks } from '~/shared/links';
+import { hasBrackets, linkFree, placeholders, placeLinks, trimAroundMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
@@ -414,7 +414,7 @@ export class TranslationPipeline {
     // A link leaves as a placeholder too, where the line had it, and comes back when the answer is
     // shown. A line with brackets of its own, or that placeholders push past the size limit, goes
     // without: its links then follow the translation.
-    // A mark is letters: counted as a word, it had a lone word in capitals ("FAKER x.com/a") lowered.
+    // A mark is letters: counted as a word, it had a lone word in capitals ("BANANA x.com/a") lowered.
     const shouted = lowerShouted(realText, hint) !== realText;
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
@@ -949,9 +949,11 @@ export class TranslationPipeline {
    */
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean, first?: string): Skip | undefined {
     if (result.provider === 'local') {
-      const row = rowLanguage(text, this.effTarget);
+      // The words the table was asked: a name's placeholder is not one of them.
+      const asked = wordsAlone(text);
+      const row = rowLanguage(asked, this.effTarget);
       if (!row) return undefined;
-      if (isReadLang(phraseLanguage(text, this.effTarget), this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+      if (isReadLang(phraseLanguage(asked, this.effTarget), this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
       const byRow = unnamed ? shouldDropBySourceLang(row, this.settings) : undefined;
       return byRow ? leave(dropReasons()[byRow] ?? byRow, 'skip_rule') : undefined;
     }
