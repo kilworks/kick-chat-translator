@@ -149,7 +149,10 @@ export function findChatPanel(root: ParentNode = document): Element | null {
 
 export const CHAT_PANEL_SELECTOR = '#channel-chatroom';
 
-/** What the shared pipeline asks of a row. Kick marks neither: the Twitch extension answers for real. */
+/**
+ * What the shared pipeline asks of a row. Kick needs neither: a deleted line loses the span its text
+ * is read from, so it reads as empty (observer.ts), and it has no replay chat.
+ */
 export const isDeletedRow = (_row: Element): boolean => false;
 export const isReplayRow = (_row: Element): boolean => false;
 
