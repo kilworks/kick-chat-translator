@@ -221,6 +221,9 @@ export async function translateGroup(
   );
 }
 
+/** An answer without a word, to a line that has some: the place of its link alone is no translation. */
+const isBlank = (req: TranslationRequest, answer: string): boolean => (wordsAlone(req.text) ? wordsAlone(answer) : answer.trim()) === '';
+
 /** isTransliteration on the words alone: a placeholder's digit hid `テスト ⟦1⟧`, the sounds of "test ⟦1⟧". */
 const spellsSounds = (req: TranslationRequest, answer: string): boolean =>
   isTransliteration(wordsAlone(req.text), wordsAlone(answer), req.targetLang);
@@ -290,7 +293,7 @@ async function translateMasked(
         if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
         out.forEach((r, k) => {
           const idx = indices[k]!;
-          if (!r.translatedText.trim()) {
+          if (isBlank(reqs[idx]!, r.translatedText)) {
             lastError = new ProviderError(id, 'empty', 'empty');
             return;
           }
@@ -328,7 +331,7 @@ async function translateMasked(
             const runItem = (): ReturnType<typeof provider.translate> =>
               withDeadline(id, PROVIDER_ITEM_DEADLINE_MS, ctx, (c) => provider.translate(reqs[idx]!, c));
             const r = __KT_METRICS__ ? await metrics.measure(`provider.${id}.item`, runItem) : await runItem();
-            if (!r.translatedText.trim()) throw new ProviderError(id, 'empty', 'empty');
+            if (isBlank(reqs[idx]!, r.translatedText)) throw new ProviderError(id, 'empty', 'empty');
             // Marked before the guard: the provider did answer, so its health is
             // not in question, only the usefulness of what it said.
             anySuccess = true;

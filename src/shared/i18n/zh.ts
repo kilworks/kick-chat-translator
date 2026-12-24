@@ -306,4 +306,8 @@ export const zh: Record<string, string> = {
   "Correct the interface text": "修正界面文字",
   "The browser refused the copy. Select the text and copy it yourself.": "浏览器拒绝了复制。请选中文字自行复制。",
   "Keep messages deleted by a moderator": "保留由版主删除的消息",
+  "Hide messages from blocked users": "隐藏黑名单用户的消息",
+  "Languages I already read": "我已经看得懂的语言",
+  "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
 };

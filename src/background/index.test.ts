@@ -490,3 +490,32 @@ describe('the DeepL allowance', () => {
     expect(await ask({ type: 'deepl.usage' }, OPTIONS_PAGE)).toMatchObject({ payload: { count: 2 } });
   });
 });
+
+/** The phrase table answers without a service: the language of its row is all that names the line. */
+describe('a line the phrase table answers', () => {
+  const stored = { [STORAGE_KEY_SETTINGS]: { engineModeMoved: true } };
+  const tr = async (text: string, extra: Record<string, unknown> = {}) => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    const res = (await w.ask({ type: 'translate', payload: { messageId: 'm', text, targetLang: 'ja', channel: 'c', ...extra } }, KICK_TAB)) as {
+      payload: { ok: boolean; result?: { detectedLang: string; provider: string } };
+    };
+    return res.payload.result;
+  };
+
+  it('names the language its row is written in', async () => {
+    expect(await tr('good game!')).toMatchObject({ provider: 'local', detectedLang: 'en' });
+    expect(await tr('merci')).toMatchObject({ provider: 'local', detectedLang: 'fr' });
+    // A hint may be only what the stream supposed: the row knows better.
+    expect(await tr('good game', { sourceLangHint: 'ja' })).toMatchObject({ detectedLang: 'en' });
+  });
+
+  it('names none for a row written in the language the reader reads', async () => {
+    expect(await tr('arigatou')).toMatchObject({ provider: 'local', translatedText: 'ありがとう', detectedLang: 'auto' });
+  });
+
+  it('names none for a row written in several languages, and keeps a language the page already named', async () => {
+    expect(await tr('bravo')).toMatchObject({ provider: 'local', detectedLang: 'auto' });
+    expect(await tr('bravo', { sourceLangHint: 'it' })).toMatchObject({ detectedLang: 'it' });
+  });
+});

@@ -276,4 +276,8 @@ export const de: Record<string, string> = {
   "Correct the interface text": "Texte der Oberfläche korrigieren",
   "The browser refused the copy. Select the text and copy it yourself.": "Der Browser hat das Kopieren verweigert. Markiere den Text und kopiere ihn selbst.",
   "Keep messages deleted by a moderator": "Von einem Moderator gelöschte Nachrichten behalten",
+  "Hide messages from blocked users": "Nachrichten gesperrter Nutzer ausblenden",
+  "Languages I already read": "Sprachen, die ich schon lese",
+  "Messages in these languages stay as they are. Everything else is translated.": "Nachrichten in diesen Sprachen bleiben, wie sie sind. Alles andere wird übersetzt.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Erfasst auch f1sh und fiiish. Ein Sternchen am Ende erfasst alle Wörter mit demselben Anfang: viewbot*",
 };

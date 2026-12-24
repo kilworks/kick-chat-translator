@@ -32,6 +32,14 @@ const FULL_LINK = String.raw`\b(?:https?://|www\.)(?:(?:[a-z0-9-]+\.|[${GLUED}0-
 /** A mail address, whole: its domain alone was taken for a link, and "jean@" stayed a word. */
 const EMAIL = String.raw`\b[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9_%+-])?@(?:[a-z0-9-]+\.)+[a-z]{2,}\b`;
 
+/** A part of a name, accents included: "página.com.br" was cut after its "á". */
+const PART = String.raw`[\p{Script=Latin}\p{M}0-9-]`;
+const START = String.raw`(?<![\p{Script=Latin}\p{M}\p{N}_])`;
+/** What may follow the ending: a port, a path, a query or an anchor. A lone "?" or ":" is the sentence's. */
+const TAIL = String.raw`(?:(?::\d{2,5}(?!\d))?(?:(?:/|\?[\w.%-]+=|#(?=[\w-]))${IN_LINK}*)?)`;
+/** Endings that count only before a path. Not any letters: "amigos/as" and "and.or/maybe" are words. */
+const PATH_ONLY = 'com|net|org|info|biz|tv|gg|io|be|ly|me|co|cc|app|dev|xyz|link|live|stream|online|site|store|shop|club|page|blog|news|wiki|space|website|pro|tech|cloud|chat|moe|art|bet|de|es|it|at|ca|ch|eu|fi|us|ai|sh|to|gl|im|ws|fm|pt|se|pl|br|ar|cl|pe|ie|au|nz|za|id|my|sg|th|tw|hk|il|ae|sa|eg|ma|lt|lv|ee|si|hr|rs|bg|by|kz|fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph';
+
 /**
  * Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured on
  * live chat they reached the engine, which has nothing to translate in them. A short
@@ -40,8 +48,8 @@ const EMAIL = String.raw`\b[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9_%+-])?@(?:[a-z0-9-]+
  * ending that is also a word (me, be, gg) counts only before a path, and the country
  * endings that are words (de, es, it, at) count only before a path: "look.at this" is a
  * sentence. A link found where a word was meant is no loss here: it reaches the reader
- * as typed. Any name with a path is a link (`x.com/someone`, `t.me/group`,
- * `example.co.uk/rules`), and so are the country endings in the open list, which chat
+ * as typed. A name with a path is a link for many more endings (`x.com/someone`,
+ * `t.me/group`, `example.co.uk/rules`), and so are the country endings in the open list, which chat
  * hardly writes as a word glued after a dot. Left out of it because they are words:
  * eu (Portuguese "I"), ca, fi, ch, at. `fr` stays in for `lemonde.fr`, which came back
  * as `limonde.fr`: "crazy.fr" with no space then keeps its "fr" as typed.
@@ -49,7 +57,19 @@ const EMAIL = String.raw`\b[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9_%+-])?@(?:[a-z0-9-]+
  * A match may end with the punctuation of the sentence: read it through trimLink.
  */
 export const LINK_RE = new RegExp(
-  String.raw`${EMAIL}|${FULL_LINK}|(?<!@[\w.-]*)(?:\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:/${IN_LINK}*)?|(?:gg|io|be|ly|me|link)/${IN_LINK}+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,}){0,3}\.(?:fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]+(?:\.[a-z0-9-]+){0,3}\.[a-z]{2,6}/${IN_LINK}+|\bx\.com\b)`,
+  [
+    EMAIL,
+    FULL_LINK,
+    // Behind an at sign, only with a path: "@name.tv" alone is someone's name.
+    String.raw`(?<=@)(?:${PART}+\.){1,4}(?:${PATH_ONLY})/${IN_LINK}+`,
+    String.raw`(?<!@[\w.-]*)${START}(?:${[
+      String.raw`(?:${PART}+\.){1,4}${PART}{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b${TAIL}|(?:gg|io|be|ly|me|link)/${IN_LINK}+)`,
+      String.raw`${PART}{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b${TAIL}`,
+      String.raw`${PART}{2,}(?:\.${PART}{2,}){0,3}\.(?:fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b${TAIL}`,
+      String.raw`${PART}+(?:\.${PART}+){0,3}\.(?:${PATH_ONLY})/${IN_LINK}+`,
+      String.raw`x\.com\b${TAIL}`,
+    ].join('|')})`,
+  ].join('|'),
   'giu',
 );
 
@@ -84,27 +104,23 @@ export function linkMark(i: number): string {
 }
 
 /**
- * The index in capital letters, A to Z then AZ, BZ...: a digit in the mark would collapse
- * with a typed number in the word dedup of trimForEngine, which keeps letters and digits
- * and folds doubled characters. Capitals, because a line typed in capitals must still
- * read as one to lowerShouted; it lowers the mark too, and swapMarks ignores case.
+ * The index in capital letters: a digit in the mark would collapse with a typed number in
+ * the word dedup of trimForEngine, which keeps letters and digits and folds doubled
+ * characters. Capitals, because a line typed in capitals must still read as one to
+ * lowerShouted; it lowers the mark too, and swapMarks ignores case. Not I, whose small
+ * letter is another one in Turkish, nor the letters of an emote's ending.
  */
-function markLetters(i: number): string {
-  return String.fromCharCode(65 + (i % 26)) + (i >= 26 ? markLetters(Math.floor(i / 26) - 1) : '');
-}
+const DIGITS = 'CFGHMNPQ';
+const markLetters = (i: number): string => i.toString(8).replace(/\d/g, (d) => DIGITS[Number(d)]!);
 
-const MARK = /\uE000KTURL([A-Z]+)\uE001/gi;
+const MARK = /\uE000KTURL([CFGHMNPQ]+)\uE001/gi;
 
 /** The words around the marks, for what counts words in capitals: a mark is letters too. */
 export const withoutMarks = (text: string): string => text.replace(MARK, ' ');
 
 /** Each mark swapped for `put` of its link's index. */
 function swapMarks(text: string, put: (i: number) => string): string {
-  return text.replace(MARK, (_, letters: string) => {
-    let n = 0;
-    for (const c of [...letters.toUpperCase()].reverse()) n = n * 26 + c.charCodeAt(0) - 64;
-    return put(n - 1);
-  });
+  return text.replace(MARK, (_, letters: string) => put(parseInt(letters.replace(/./g, (c) => String(DIGITS.indexOf(c.toUpperCase()))), 8)));
 }
 
 /**
@@ -158,7 +174,10 @@ const EDGE_MARKS = /^((?:\uE000KTURL[A-Z]+\uE001\s*)*)(.*?)((?:\s*\uE000KTURL[A-
 /** `trim` on a line with marks in it: once whole, then on the words between the marks at its ends, which hid them from it. */
 export function trimAroundMarks(text: string, trim: (words: string) => string): string {
   const [, lead = '', words = '', tail = ''] = EDGE_MARKS.exec(trim(text)) ?? [];
-  return `${lead}${trim(words)}${tail}`;
+  if (!lead && !tail) return words;
+  // With no mark before it, the line lost its command in the first pass: what follows is no second one.
+  const kept = lead ? '' : (/^[!/]/.exec(words)?.[0] ?? '');
+  return `${lead}${kept}${trim(words.slice(kept.length))}${tail}`;
 }
 
 const PLACEHOLDER = /⟦\s*(\d+)\s*⟧/g;

@@ -276,4 +276,8 @@ export const tr: Record<string, string> = {
   "Correct the interface text": "Arayüz metinlerini düzelt",
   "The browser refused the copy. Select the text and copy it yourself.": "Tarayıcı kopyalamaya izin vermedi. Metni seç ve kendin kopyala.",
   "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
+  "Hide messages from blocked users": "Engellenen kullanıcıların mesajlarını gizle",
+  "Languages I already read": "Zaten okuduğum diller",
+  "Messages in these languages stay as they are. Everything else is translated.": "Bu dillerdeki mesajlar olduğu gibi kalır. Diğer her şey çevrilir.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
 };

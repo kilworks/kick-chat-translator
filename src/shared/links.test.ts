@@ -65,6 +65,26 @@ describe('LINK_RE', () => {
     expect(found('hi @mail.orange.fr')).toEqual([]);
   });
 
+  it('takes the port, the query and the accents of an address, and the path behind a name after an at sign', () => {
+    for (const [line, link] of [
+      ['example.com?x=1 hi', 'example.com?x=1'],
+      ['example.com:8080/path is up', 'example.com:8080/path'],
+      ['ver minha página.com.br/x ok', 'página.com.br/x'],
+      ['promoção.com/x', 'promoção.com/x'],
+      ['hi @mysite.com/drop come', 'mysite.com/drop'],
+      ['lemonde.fr: read it', 'lemonde.fr'],
+    ] as const) {
+      expect(found(line), line).toEqual([link]);
+    }
+  });
+
+  // Any two to six letters before a slash passed for the ending of an address.
+  it('leaves words joined by a dot and a slash alone', () => {
+    for (const line of ['gracias.amigos/as los quiero', 'es genial.chicos/as', 'what.is/this', 'and.or/maybe']) {
+      expect(found(line), line).toEqual([]);
+    }
+  });
+
   it('leaves words joined by a dot alone', () => {
     for (const line of ['ok.so what now', 'e.g. this one', 'look.at this', 'kkk.eu também quero', 'isso.ca sim', 'nice.thanks', '1.5/10 game', 'es.es verdad']) {
       expect(found(line), line).toEqual([]);
@@ -105,6 +125,12 @@ describe('a chat line, from marks to placeholders to links', () => {
     const sent = placeholders(many.map((_, i) => linkMark(i)).join(' ').toLowerCase().replace(/kturl/g, 'KTURL'));
     expect(sent.startsWith('\u27e62\u27e7 \u27e63\u27e7')).toBe(true);
     expect(placeLinks(sent, many.join(' '), many, same).text).toBe(many.join(' '));
+  });
+
+  // The Turkish small letter of I is not i: the ninth mark was no mark any more.
+  it('survives a line in capitals lowered as Turkish', () => {
+    const marks = Array.from({ length: 30 }, (_, i) => linkMark(i)).join(' ');
+    expect(placeholders(marks.toLocaleLowerCase('tr'))).toBe(placeholders(marks));
   });
 
   it('reads a language on the words, a name included', () => {

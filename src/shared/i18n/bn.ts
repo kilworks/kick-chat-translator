@@ -276,4 +276,8 @@ export const bn: Record<string, string> = {
   "Correct the interface text": "ইন্টারফেসের লেখা ঠিক করুন",
   "The browser refused the copy. Select the text and copy it yourself.": "ব্রাউজার কপি করতে দেয়নি। লেখাটি নির্বাচন করে নিজে কপি করুন।",
   "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা বার্তা রাখুন",
+  "Hide messages from blocked users": "ব্লক করা ব্যবহারকারীদের মেসেজ লুকান",
+  "Languages I already read": "যেসব ভাষা আমি পড়তে পারি",
+  "Messages in these languages stay as they are. Everything else is translated.": "এই ভাষাগুলোর মেসেজ যেমন আছে তেমনই থাকে। বাকি সব অনুবাদ হয়।",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ও fiiish-ও ধরা পড়ে। শেষে তারা চিহ্ন দিলে একইভাবে শুরু হওয়া সব শব্দ ধরা পড়ে: viewbot*",
 };

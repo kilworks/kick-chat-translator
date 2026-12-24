@@ -276,4 +276,8 @@ export const ms: Record<string, string> = {
   "Correct the interface text": "Betulkan teks antara muka",
   "The browser refused the copy. Select the text and copy it yourself.": "Pelayar enggan menyalin. Pilih teks dan salin sendiri.",
   "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
+  "Hide messages from blocked users": "Sembunyikan mesej daripada pengguna yang disekat",
+  "Languages I already read": "Bahasa yang sudah saya fahami",
+  "Messages in these languages stay as they are. Everything else is translated.": "Mesej dalam bahasa ini dibiarkan seperti sedia ada. Yang lain diterjemahkan.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Turut mengesan f1sh dan fiiish. Tanda bintang di hujung mengesan semua perkataan yang bermula sama: viewbot*",
 };

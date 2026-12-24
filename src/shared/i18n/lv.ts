@@ -276,4 +276,8 @@ export const lv: Record<string, string> = {
   "Correct the interface text": "Labot saskarnes tekstus",
   "The browser refused the copy. Select the text and copy it yourself.": "Pārlūks neļāva kopēt. Atlasi tekstu un nokopē to pats.",
   "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
+  "Hide messages from blocked users": "Slēpt bloķēto lietotāju ziņas",
+  "Languages I already read": "Valodas, kuras jau saprotu",
+  "Messages in these languages stay as they are. Everything else is translated.": "Ziņas šajās valodās paliek, kā ir. Viss pārējais tiek tulkots.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
 };
