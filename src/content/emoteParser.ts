@@ -1,4 +1,5 @@
 import { SLANG } from '~/shared/glossary';
+import { SHOUTED_END } from '~/shared/normalize';
 import type { TextToken } from '~/shared/types';
 
 // Kick chat content uses [emote:<id>:<name>] tokens for emotes,
@@ -55,7 +56,7 @@ function notAnEmote(): string {
  * The measurement behind the shape is in stripInlineEmoteNames.
  */
 export const EMOTE_NAME_RE = new RegExp(
-  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
   'g',
 );
 

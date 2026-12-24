@@ -196,6 +196,19 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 });
 
+// "noOOOO way he missed" reached a French reader as "la façon dont il a raté".
+describe('a word shouted at its end is no emote', () => {
+  it('stays in the line', () => {
+    for (const t of ['letsGOOOO', 'noOOOO way he missed', 'vamosSSS equipo']) expect(parseChatContent(t).realText).toBe(t);
+  });
+
+  it('leaves emotes and laughter out as before', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA', 'hehEEE', 'hihiHIII', 'rsrsRSSS', 'widePEEPOOOO', 'ratJAMMM', 'forsenWWW', 'abCCCdE']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
+  });
+});
+
 describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
