@@ -44,6 +44,13 @@ describe('fetchChannelLangIso', () => {
     expect(await fetchChannelLangIso('kt-test-ptbr')).toBe('pt-br');
   });
 
+  it('takes a bare Portuguese for Brazilian, and leaves Portugal its own', async () => {
+    mockFetch({ livestream: { lang_iso: 'pt' } });
+    expect(await fetchChannelLangIso('kt-test-pt')).toBe('pt-br');
+    mockFetch({ livestream: { lang_iso: 'pt-PT' } });
+    expect(await fetchChannelLangIso('kt-test-ptpt')).toBe('pt');
+  });
+
   it('returns undefined for an offline channel', async () => {
     mockFetch({ chatroom: { id: 2 }, livestream: null });
     expect(await fetchChannelLangIso('kt-test-offline')).toBeUndefined();
@@ -132,6 +139,18 @@ describe('channel metadata requests', () => {
     // A channel remembered by an earlier build (one key per channel) is still read.
     stored['kt.lastlang.kt-test-persist-offline'] = 'ja';
     expect(await fetchChannelLangIso('kt-test-persist-offline')).toBe('ja');
+
+    // Portugal live stays Portugal offline, in a page opened later; the bare `pt` of an
+    // earlier build, stored for any Portuguese channel, is read as Brazilian.
+    mockFetch({ livestream: { lang_iso: 'pt-PT' } });
+    expect(await fetchChannelLangIso('kt-test-lisbon')).toBe('pt');
+    await vi.waitFor(() => expect(JSON.stringify(stored['kt.lastlang.v2'])).toContain('kt-test-lisbon'));
+    vi.resetModules();
+    const later = await import('./kickApi');
+    mockFetch({ livestream: null });
+    expect(await later.fetchChannelLangIso('kt-test-lisbon')).toBe('pt');
+    stored['kt.lastlang.kt-test-old-pt'] = 'pt';
+    expect(await later.fetchChannelLangIso('kt-test-old-pt')).toBe('pt-br');
   });
 });
 
