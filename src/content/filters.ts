@@ -75,7 +75,7 @@ const compiled = new WeakMap<string[], KeywordPattern[]>();
 const LOOK_ALIKES: Record<string, string> = { a: '4@', b: '8', e: '3', g: '9', i: '1!|', l: '1', o: '0', s: '5$', t: '7' };
 /** From this many letters on, a word is read through its disguises. Shorter, too many real words and scores look like it. */
 const DISGUISE_MIN = 4;
-/** Letters a trailing star needs before it: "a*" would hide half the chat. */
+/** Letters the starred word needs: "a*" would hide half the chat, and "what the f***" is a sentence with a masked word. */
 const STAR_MIN = 3;
 
 /** Each plain letter with its accented forms: "o" gives "oòóôõö…". */
@@ -94,7 +94,7 @@ const isLong = (word: string): boolean => lettersIn(word) >= DISGUISE_MIN;
 
 /**
  * The pattern of one blocked word. A letter held three times or more is the same letter ("fiiish"),
- * twice is another word ("baat" is not "bat"). From DISGUISE_MIN letters on, look-alikes and accents
+ * twice is another word ("baat" is not "bat"), and never fewer than typed ("kkkkk" is not in "kkk"). From DISGUISE_MIN letters on, look-alikes and accents
  * the reader did not type count as the letter.
  */
 function wordPattern(word: string): string {
@@ -112,10 +112,12 @@ function wordPattern(word: string): string {
     }
     const letter = disguised ? (ACCENTED.get(c) ?? c) : c;
     let alike = disguised ? (LOOK_ALIKES[c] ?? '') : '';
+    // "@lex" is someone's name, not "alex".
+    if (i === n) alike = alike.replace('@', '');
     // At the end of a word these two are punctuation: "taxi" is not in "tax!".
     if (i === chars.length) alike = alike.replace(/[!|]/g, '');
     // Look-alikes stay out of the held form: the runs of two neighbours never overlap, so no line is slow to read.
-    out += `(?:[${letter}${alike}]{${n}}|[${letter}]{3,})`;
+    out += `(?:[${letter}${alike}]{${n}}|[${letter}]{${Math.max(3, n)},})`;
   }
   return out;
 }
@@ -126,9 +128,9 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
   if (res) return res;
   res = [];
   for (const k of list) {
-    const typed = foldCase(k);
+    const typed = foldCase(k).normalize('NFC');
     const stem = typed.replace(/\*+$/, '');
-    const starred = stem !== typed && lettersIn(stem) >= STAR_MIN;
+    const starred = stem !== typed && lettersIn(stem.split(' ').at(-1)!) >= STAR_MIN;
     const w = starred ? stem : typed;
     const chars = Array.from(w);
     const first = chars[0];
@@ -152,7 +154,8 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
  * Compiled once per list, not per line.
  */
 export function hasBlockedKeyword(text: string, settings: Settings): boolean {
-  const t = foldCase(text);
+  // An accent may come as a character of its own.
+  const t = foldCase(text).normalize('NFC');
   return keywordPatterns(settings.blockedKeywords).some(({ re, disguised }) =>
     disguised ? [...t.matchAll(re)].some(([found]) => LETTER.test(found)) : t.search(re) !== -1,
   );

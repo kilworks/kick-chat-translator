@@ -443,6 +443,31 @@ describe('hasBlockedKeyword, a word in disguise', () => {
   });
 });
 
+describe('hasBlockedKeyword, what a disguise is not', () => {
+  const hides = (word: string, text: string) => hasBlockedKeyword(text, { ...defaultSettings(), blockedKeywords: [word] });
+  it('counts the letters before a star on the starred word, not on the whole entry', () => {
+    expect(hides('what the f***', 'what the first one')).toBe(false);
+    expect(hides('what the f***', 'what the f*** man')).toBe(true);
+    expect(hides('free view*', 'free viewers here')).toBe(true);
+  });
+  it('takes an at sign at the start of a word for a name', () => {
+    expect(hides('alex', '@lex hello')).toBe(false);
+    expect(hides('free alex', 'free @lex')).toBe(false);
+    expect(hides('alex', '@alex hello')).toBe(true);
+    expect(hides('casino', 'c@sino')).toBe(true);
+  });
+  it('asks for as many held letters as were typed', () => {
+    expect(hides('kkkkk', 'kkk')).toBe(false);
+    expect(hides('kkkkk', 'kkkkkkk')).toBe(true);
+    expect(hides('kkk', 'kkkkk')).toBe(true);
+  });
+  it('reads an accent written as a character of its own', () => {
+    for (const word of ['casino', 'casinò', 'casinò'.normalize('NFD')]) {
+      for (const text of ['casinò', 'casinò'.normalize('NFD')]) expect(hides(word, `il ${text} online`)).toBe(true);
+    }
+  });
+});
+
 describe('names pasted as addresses', () => {
   const s = { ...defaultSettings(), ignoreBots: true };
   const by = (username: string, over: Partial<typeof s>) => shouldDropByUserOrChannel({ username, channel: 'foo_bar', isBot: false }, { ...s, ...over });

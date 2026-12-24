@@ -101,10 +101,30 @@ describe('hiding the messages of blocked users', () => {
     expect(emote.style.display).toBe('none');
     const recycled = line('', 'ana').rowElement as HTMLElement;
     recycled.style.display = 'none';
-    p.onWordlessRow(recycled, true);
-    expect(recycled.style.display).toBe('none');
     p.onWordlessRow(recycled, false);
     expect(recycled.style.display).toBe('');
+  });
+
+  it('shows the deleted line of someone else on a row hidden before, not of the one it was hidden for', async () => {
+    const p = new TranslationPipeline({ ...on, blockedKeywords: ['spam'] });
+    const m = line('hola a todos', 'eve');
+    const row = m.rowElement as HTMLElement;
+    const carry = (user: string) => {
+      row.setAttribute('data-a-user', user);
+      row.querySelector('button')!.title = row.querySelector('button')!.textContent = user;
+      row.querySelector('span')!.textContent = '';
+      p.onWordlessRow(row, true);
+    };
+    await p.onDomMessage(m);
+    expect(shown(m)).toBe(false);
+    carry('ana');
+    expect(shown(m)).toBe(true);
+    // Hidden for a word, then deleted: the word can no longer be read, the line stays hidden.
+    const spam = line('spam aqui', 'bea');
+    await p.onDomMessage(spam);
+    spam.rowElement.querySelector('span')!.textContent = '';
+    p.onWordlessRow(spam.rowElement, true);
+    expect(shown(spam)).toBe(false);
   });
 });
 
@@ -162,6 +182,31 @@ describe('languages already read', () => {
     expect(inject).toHaveBeenCalledTimes(1);
   });
 
+  it.each([
+    ['zh-tw', '這個遊戲真的很好玩，謝謝大家'],
+    ['yue', '今天去邊度食飯呀唔該晒你哋'],
+  ])('knows a line in %s from the Chinese that is ticked, when the service only says zh', async (sure, text) => {
+    expect(confidentLanguage(text)).toBe(sure);
+    answer('zh', 'deepl');
+    await new TranslationPipeline(settings({ readLangs: ['zh'] })).onDomMessage(line(text));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['local-first', 'cloud-first'] as const)('does not hand the model a language only the stream suggests (%s)', async (engineMode) => {
+    localPresent = true;
+    const p = new TranslationPipeline(settings({ readLangs: ['ja'], engineMode, localEnabled: true }));
+    for (let i = 0; i < 30; i++) await p.onDomMessage(line(`これはテストメッセージです${'ね'.repeat(i % 7)}${i}`));
+    const han = '全員集合';
+    expect(confidentLanguage(han)).toBeUndefined();
+    if (engineMode === 'local-first') answer('ja');
+    else sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    await p.onDomMessage(line(han));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
   it('translates everything else, and everything when nothing is ticked', async () => {
     await new TranslationPipeline(settings({ readLangs: ['ja'] })).onDomMessage(line('hola que tal estan todos'));
     await new TranslationPipeline(settings({})).onDomMessage(line('これはテストメッセージです'));
@@ -205,6 +250,32 @@ describe('the allowlist and a line no detector names', () => {
     await new TranslationPipeline(settings({ sourceLangAllowlist: ['es'] })).onDomMessage(line('wacho re copado'));
     await flush();
     expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('still judges the second answer of a line the chat moved to another row', async () => {
+    const text = 'wachooooo re piolaaaaa';
+    expect(detectLanguage(text)).toBeUndefined();
+    const panel = document.createElement('div');
+    panel.id = 'channel-chatroom';
+    panel.className = 'chat-room__content';
+    document.body.appendChild(panel);
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['ja'] }));
+    const pending: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => pending.push(r)));
+    const says = (translatedText: string, detectedLang: string) =>
+      pending.shift()!({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang, provider: 'google' } } });
+    const first = line(text);
+    await p.onDomMessage(first);
+    first.rowElement.remove();
+    panel.appendChild(line(text).rowElement);
+    // Handed back as it was, so asked again flattened, from the row it moved to.
+    says(text, 'auto');
+    await flush();
+    says('une traduction', 'es');
+    await flush();
+    expect(asked()).toBe(2);
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toBe('its language is not on your allowed list');
   });
 
   it('counts nothing for an answer that lands on another channel', async () => {
