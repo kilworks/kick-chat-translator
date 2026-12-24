@@ -184,37 +184,61 @@ class LocalEngine {
    * model does not answer in LOCAL_DEADLINE_MS: a stalled model left one pending promise per
    * line, each holding its row, for the life of the page. The cloud path has had this bound
    * from the start.
+   *
+   * A translator that failed or stalled is let go, and the next line makes a new one. Chrome
+   * runs the model in its own process: once that process is gone the translator never answers
+   * again, and kept, it failed every line of the pair until the page was reloaded.
    */
   async translate(src: string, tgt: string, text: string): Promise<string> {
+    const key = pairKey(norm(src), norm(tgt));
+    const used: { creating?: Promise<TranslatorInstance>; inst?: TranslatorInstance } = {};
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error('local_timeout')), LOCAL_DEADLINE_MS);
     });
-    return Promise.race([this.run(src, tgt, text), late]).finally(() => clearTimeout(timer));
+    let out: string;
+    try {
+      out = await Promise.race([this.run(norm(src), norm(tgt), text, used), late]);
+    } catch (err: unknown) {
+      // Only the one this line used: another line may already have made its successor.
+      if (used.inst && this.instances.get(key) === used.inst) this.instances.delete(key);
+      if (used.creating && this.creating.get(key) === used.creating) this.creating.delete(key);
+      throw err;
+    } finally {
+      clearTimeout(timer);
+    }
+    // Blank is an answer about this line, not a broken translator.
+    if (!out.trim()) throw new Error('empty');
+    return out;
   }
 
-  private async run(src: string, tgt: string, text: string): Promise<string> {
+  private async run(
+    s: string,
+    t: string,
+    text: string,
+    used: { creating?: Promise<TranslatorInstance>; inst?: TranslatorInstance },
+  ): Promise<string> {
     const c = ctor();
     if (!c) throw new Error('local_absent');
-    const s = norm(src);
-    const t = norm(tgt);
     const key = pairKey(s, t);
-    let inst = this.instances.get(key);
-    if (!inst) {
+    used.inst = this.instances.get(key);
+    if (!used.inst) {
       if (this.state.get(key) !== 'available') throw new Error('not_ready');
       // 'available' means create() works without a gesture. One create per pair: the lines of
       // a burst that arrive while it is pending wait for it instead of each loading the model.
       let creating = this.creating.get(key);
       if (!creating) {
-        creating = c.create({ sourceLanguage: s, targetLanguage: t }).finally(() => this.creating.delete(key));
+        creating = c.create({ sourceLanguage: s, targetLanguage: t });
         this.creating.set(key, creating);
       }
-      inst = await creating;
-      this.instances.set(key, inst);
+      used.creating = creating;
+      const inst = await creating;
+      if (this.creating.get(key) === creating) this.creating.delete(key);
+      // A slow load that lands after its lines gave up still serves the next ones, unless it was replaced.
+      if (!this.instances.has(key)) this.instances.set(key, inst);
+      used.inst = inst;
     }
-    const out = await inst.translate(text);
-    if (!out.trim()) throw new Error('empty');
-    return out;
+    return used.inst.translate(text);
   }
 }
 
