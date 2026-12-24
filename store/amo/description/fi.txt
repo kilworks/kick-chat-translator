@@ -28,4 +28,4 @@ Chatin teksti menee vain valitsemallesi käännösmoottorille. Googlen, MyMemory
 
 ILMAINEN JA LÄHDEKOODI SAATAVILLA
 
-Koodi on julkinen MITNC-1.0-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä.
+Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä.

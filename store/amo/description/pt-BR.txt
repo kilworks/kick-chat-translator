@@ -28,4 +28,4 @@ O texto do chat vai só para o motor de tradução que você escolheu. Com Googl
 
 GRATUITO E COM CÓDIGO-FONTE DISPONÍVEL
 
-O código é público, sob a licença MITNC-1.0, em github.com/kilworks/kick-chat-translator. Lá você pode relatar bugs ou pedir um idioma.
+O código é público, sob a licença MIT, em github.com/kilworks/kick-chat-translator. Lá você pode relatar bugs ou pedir um idioma.

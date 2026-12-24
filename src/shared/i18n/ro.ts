@@ -268,4 +268,11 @@ export const ro: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Crește limita gratuită a MyMemory de la 5.000 la 50.000 de cuvinte/zi. Rămâne pe acest dispozitiv.",
   "Enter a valid email address, like name@example.com.": "Introdu o adresă de e-mail validă, cum ar fi nume@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nu este încorporat niciun server public. Introduceți propriul dvs. server https:// Lingva pentru a-l folosi.",
+  "Not started on this channel": "Încă nepornit pe acest canal",
+  "Start": "Pornește",
+  "Help out": "Dă o mână de ajutor",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Fiecare buton copiază un formular și deschide Discord. Nu se trimite nimic până nu îl lipești acolo într-o postare.",
+  "Report a bug": "Raportează o eroare",
+  "Correct the interface text": "Corectează textele interfeței",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browserul a refuzat copierea. Selectează textul și copiază-l tu.",
 };

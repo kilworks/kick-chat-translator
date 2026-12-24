@@ -28,4 +28,4 @@ Tekst czatu trafia tylko do wybranego przez ciebie silnika. W przypadku Google, 
 
 ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 
-Kod jest publiczny na licencji MITNC-1.0 pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam.
+Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam.

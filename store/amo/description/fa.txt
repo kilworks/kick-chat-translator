@@ -28,4 +28,4 @@ Kick Chat Translator یک مترجم چت زنده و رایگان برای Kick
 
 رایگان، با کد منبع در دسترس
 
-کد زیر مجوز MITNC-1.0 در github.com/kilworks/kick-chat-translator عمومی است. باگ‌ها را گزارش دهید یا زبان جدید بخواهید همان‌جا.
+کد زیر مجوز MIT در github.com/kilworks/kick-chat-translator عمومی است. باگ‌ها را گزارش دهید یا زبان جدید بخواهید همان‌جا.

@@ -28,4 +28,4 @@ Kick Chat Translator هو مترجم الدردشة المباشرة على Kick
 
 مجانية ومتاحة المصدر
 
-الشيفرة منشورة للعموم برخصة MITNC-1.0 على github.com/kilworks/kick-chat-translator. أبلغ عن الأخطاء أو اطلب لغة هناك.
+الشيفرة منشورة للعموم برخصة MIT على github.com/kilworks/kick-chat-translator. أبلغ عن الأخطاء أو اطلب لغة هناك.

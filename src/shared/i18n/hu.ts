@@ -268,4 +268,11 @@ export const hu: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "A MyMemory ingyenes korlátját napi 5000 szóról 50.000 szóra emeli. Ezen az eszközön marad.",
   "Enter a valid email address, like name@example.com.": "Adjon meg egy érvényes e-mail címet, például név@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nincs beépített nyilvános szerver. A használatához adja meg a saját https:// Lingva szerverét.",
+  "Not started on this channel": "Még nincs elindítva ezen a csatornán",
+  "Start": "Indítás",
+  "Help out": "Segíts te is",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Mindkét gomb kimásol egy űrlapot, és megnyitja a Discordot. Semmi sem megy el, amíg ott be nem illeszted egy bejegyzésbe.",
+  "Report a bug": "Hiba jelentése",
+  "Correct the interface text": "A felület szövegeinek javítása",
+  "The browser refused the copy. Select the text and copy it yourself.": "A böngésző megtagadta a másolást. Jelöld ki a szöveget, és másold ki te magad.",
 };

@@ -268,4 +268,11 @@ export const it: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Aumenta il limite gratuito di MyMemory da 5.000 a 50.000 parole/giorno. Rimane su questo dispositivo.",
   "Enter a valid email address, like name@example.com.": "Inserisci un indirizzo email valido, ad esempio nome@esempio.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Nessun server pubblico è integrato. Inserisci il tuo https:// server Lingva per usarlo.",
+  "Not started on this channel": "Non ancora avviato su questo canale",
+  "Start": "Avvia",
+  "Help out": "Dai una mano",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Ogni pulsante copia un modulo e apre Discord. Non parte nulla finché non lo incolli lì in un post.",
+  "Report a bug": "Segnala un bug",
+  "Correct the interface text": "Correggi i testi dell'interfaccia",
+  "The browser refused the copy. Select the text and copy it yourself.": "Il browser ha rifiutato la copia. Seleziona il testo e copialo tu.",
 };

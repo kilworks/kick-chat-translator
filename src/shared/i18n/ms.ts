@@ -268,4 +268,11 @@ export const ms: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Menaikkan had percuma MyMemory daripada 5,000 kepada 50,000 perkataan/hari. Kekal pada peranti ini.",
   "Enter a valid email address, like name@example.com.": "Masukkan alamat e-mel yang sah, seperti name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Tiada pelayan awam terbina dalam. Masukkan pelayan https:// Lingva anda sendiri untuk menggunakannya.",
+  "Not started on this channel": "Belum dimulakan pada saluran ini",
+  "Start": "Mulakan",
+  "Help out": "Bantu kami",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Setiap butang menyalin borang dan membuka Discord. Tiada apa-apa dihantar sehingga anda menampalnya dalam siaran di sana.",
+  "Report a bug": "Laporkan pepijat",
+  "Correct the interface text": "Betulkan teks antara muka",
+  "The browser refused the copy. Select the text and copy it yourself.": "Pelayar enggan menyalin. Pilih teks dan salin sendiri.",
 };

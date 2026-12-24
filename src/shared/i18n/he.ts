@@ -268,4 +268,11 @@ export const he: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "מעלה את מגבלת החינמיות של MyMemory מ-5,000 ל-50,000 מילים ביום. נשאר במכשיר הזה.",
   "Enter a valid email address, like name@example.com.": "הזן כתובת אימייל חוקית, כמו name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "אין שרת ציבורי מובנה. הזן https:// שרת Lingva משלך כדי להשתמש בו.",
+  "Not started on this channel": "עדיין לא הופעל בערוץ הזה",
+  "Start": "הפעלה",
+  "Help out": "לעזור לנו",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "כל כפתור מעתיק טופס ופותח את Discord. שום דבר לא נשלח עד שמדביקים אותו שם בפוסט.",
+  "Report a bug": "דיווח על באג",
+  "Correct the interface text": "תיקון הטקסטים של הממשק",
+  "The browser refused the copy. Select the text and copy it yourself.": "הדפדפן סירב להעתיק. סמנו את הטקסט והעתיקו אותו בעצמכם.",
 };

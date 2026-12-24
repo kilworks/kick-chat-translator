@@ -28,4 +28,4 @@ Besedilo chata gre samo v prevajalski pogon, ki ste ga izbrali. Pri Googlu, MyMe
 
 BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 
-Koda je javna pod licenco MITNC-1.0 na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam.
+Koda je javna pod licenco MIT na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam.

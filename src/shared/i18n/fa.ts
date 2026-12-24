@@ -268,4 +268,11 @@ export const fa: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "محدودیت رایگان MyMemory را از 5000 به 50000 کلمه در روز افزایش می دهد. روی این دستگاه می ماند.",
   "Enter a valid email address, like name@example.com.": "یک آدرس ایمیل معتبر مانند name@example.com وارد کنید.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "هیچ سرور عمومی ساخته نشده است. برای استفاده از آن، سرور https:// Lingva خود را وارد کنید.",
+  "Not started on this channel": "در این کانال هنوز شروع نشده",
+  "Start": "شروع",
+  "Help out": "کمک کن",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "هر دکمه یک فرم را کپی و Discord را باز می‌کند. تا وقتی آن را آنجا در پستی نچسبانی، چیزی ارسال نمی‌شود.",
+  "Report a bug": "گزارش اشکال",
+  "Correct the interface text": "اصلاح متن‌های رابط کاربری",
+  "The browser refused the copy. Select the text and copy it yourself.": "مرورگر اجازهٔ کپی نداد. متن را انتخاب کن و خودت کپی کن.",
 };

@@ -268,4 +268,11 @@ export const hi: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory की मुफ़्त सीमा को 5,000 से बढ़ाकर 50,000 शब्द/दिन कर दिया गया है। इस डिवाइस पर रहता है.",
   "Enter a valid email address, like name@example.com.": "एक मान्य ईमेल पता दर्ज करें, जैसे name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "कोई सार्वजनिक सर्वर अंतर्निहित नहीं है। इसका उपयोग करने के लिए अपना स्वयं का https://Lingva सर्वर दर्ज करें।",
+  "Not started on this channel": "इस चैनल पर अभी शुरू नहीं हुआ है",
+  "Start": "शुरू करें",
+  "Help out": "मदद करें",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "हर बटन एक फ़ॉर्म कॉपी करके Discord खोलता है। जब तक आप उसे वहाँ पोस्ट में पेस्ट नहीं करते, कुछ नहीं भेजा जाता।",
+  "Report a bug": "बग की रिपोर्ट करें",
+  "Correct the interface text": "इंटरफ़ेस का टेक्स्ट सुधारें",
+  "The browser refused the copy. Select the text and copy it yourself.": "ब्राउज़र ने कॉपी करने से मना कर दिया। टेक्स्ट चुनकर खुद कॉपी करें।",
 };

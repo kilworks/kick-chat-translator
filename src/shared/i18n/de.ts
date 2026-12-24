@@ -268,4 +268,11 @@ export const de: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Erhöht das kostenlose Limit von MyMemory von 5.000 auf 50.000 Wörter/Tag. Bleibt auf diesem Gerät.",
   "Enter a valid email address, like name@example.com.": "Geben Sie eine gültige E-Mail-Adresse ein, z. B. name@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Es ist kein öffentlicher Server integriert. Geben Sie Ihren eigenen https:// Lingva-Server ein, um ihn zu verwenden.",
+  "Not started on this channel": "In diesem Kanal noch nicht gestartet",
+  "Start": "Starten",
+  "Help out": "Mithelfen",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Jeder Knopf kopiert ein Formular und öffnet Discord. Gesendet wird erst, wenn du es dort in einen Beitrag einfügst.",
+  "Report a bug": "Fehler melden",
+  "Correct the interface text": "Texte der Oberfläche korrigieren",
+  "The browser refused the copy. Select the text and copy it yourself.": "Der Browser hat das Kopieren verweigert. Markiere den Text und kopiere ihn selbst.",
 };

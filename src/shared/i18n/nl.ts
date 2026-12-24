@@ -268,4 +268,11 @@ export const nl: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Verhoogt de gratis limiet van MyMemory van 5.000 naar 50.000 woorden/dag. Blijft op dit apparaat.",
   "Enter a valid email address, like name@example.com.": "Voer een geldig e-mailadres in, zoals naam@voorbeeld.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Er is geen openbare server ingebouwd. Voer uw eigen https:// Lingva-server in om deze te gebruiken.",
+  "Not started on this channel": "Nog niet gestart op dit kanaal",
+  "Start": "Starten",
+  "Help out": "Meehelpen",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Elke knop kopieert een formulier en opent Discord. Er wordt niets verstuurd tot je het daar in een bericht plakt.",
+  "Report a bug": "Een bug melden",
+  "Correct the interface text": "Teksten van de interface verbeteren",
+  "The browser refused the copy. Select the text and copy it yourself.": "De browser weigerde te kopiëren. Selecteer de tekst en kopieer hem zelf.",
 };

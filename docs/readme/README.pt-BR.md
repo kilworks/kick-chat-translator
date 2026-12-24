@@ -16,7 +16,7 @@ Gratuito, sem conta e sem servidor próprio. 43 idiomas no chat e na interface, 
 [![Extensão para Firefox](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](../../LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
 <img src="../../screenshots/demo.gif" alt="Mensagens de chat em espanhol chegam uma a uma, cada qual com sua tradução em inglês logo abaixo; em seguida uma resposta em inglês é digitada, uma prévia em espanhol aparece acima da caixa de chat e a tecla Tab a insere no campo" width="380">
 
@@ -653,7 +653,7 @@ O Kick altera periodicamente o DOM do chat (como na reformulação TanStack Virt
 Entre no [Discord do Chat Translator](https://discord.gg/udDzxQRyQ9) para suporte, notas de versão e `#stats` diário, ou confira [`#open-problems`](https://discord.gg/jXSfz4sp9c) para ver os bloqueios exatos nas ferramentas e no CI do projeto.
 
 **Isto tem afiliação com o Kick?**
-Não. É um projeto independente com código-fonte disponível (`MITNC-1.0`), sem afiliação com o Kick.
+Não. É um projeto independente de código aberto (`MIT`), sem afiliação com o Kick.
 
 ---
 
@@ -754,4 +754,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 ### Licença
 
-**Licença MIT + NO CLAUDE (`MITNC-1.0`)**: termos MIT para todos, exceto Anthropic, PBC, que não recebe nenhum direito (incluindo exclusão expressa de TDM). Código-fonte disponível, não open source OSI. Consulte [LICENSE](../../LICENSE). Sem afiliação com o Kick.
+[MIT](../../LICENSE). Sem afiliação com o Kick.

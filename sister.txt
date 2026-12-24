@@ -17,7 +17,6 @@
 .nojekyll
 .nvmrc
 .prettierrc
-LICENSE
 docs/HANDOFF-lang-matrix.md
 docs/STREAM-LEXICON.md
 eslint.config.js
@@ -326,3 +325,8 @@ test/e2e/unanimite.mjs
 test/e2e/variante.mjs
 tsconfig.json
 vite.config.ts
+src/shared/report.ts
+src/shared/report.test.ts
+src/content/report.ts
+src/content/report.test.ts
+src/options/sections/HelpSection.tsx

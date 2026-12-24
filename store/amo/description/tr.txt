@@ -28,4 +28,4 @@ Sohbet metni yalnızca seçtiğin çeviri motoruna gider. Google, MyMemory ya da
 
 ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 
-Kod MITNC-1.0 lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin.
+Kod MIT lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin.

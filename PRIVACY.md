@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-22_
 
 ## What we collect
 
@@ -59,6 +59,15 @@ carries nothing about you. Store copies update themselves and never send it.
 Apart from the optional statistics above (and an optional MyMemory contact email if you enter one), we never send:
 usernames, channel names, badges, timestamps, your IP (beyond what the browser
 sends to any HTTP endpoint), or any other metadata.
+
+### Reports you post on Discord
+
+The flag on a translated line and the "Help out" buttons in the options copy a
+text to your clipboard and open Discord. The extension sends nothing: you see
+the text, and you decide whether to paste it. A line report holds the message,
+its translation, both languages, the engine and the extension version, with
+mentions and links removed. A bug form holds your version, browser, engine,
+reading language and display style. What you post there is public.
 
 ## What we store locally
 

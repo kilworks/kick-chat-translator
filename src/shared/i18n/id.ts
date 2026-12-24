@@ -268,4 +268,11 @@ export const id: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Menaikkan batas gratis MyMemory dari 5.000 menjadi 50.000 kata/hari. Tetap di perangkat ini.",
   "Enter a valid email address, like name@example.com.": "Masukkan alamat email yang valid, seperti nama@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Tidak ada server publik yang terpasang. Masukkan server https:// Lingva Anda sendiri untuk menggunakannya.",
+  "Not started on this channel": "Belum dimulai di channel ini",
+  "Start": "Mulai",
+  "Help out": "Ikut membantu",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Setiap tombol menyalin formulir dan membuka Discord. Tidak ada yang dikirim sampai kamu menempelkannya di postingan di sana.",
+  "Report a bug": "Laporkan bug",
+  "Correct the interface text": "Perbaiki teks antarmuka",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browser menolak menyalin. Pilih teksnya lalu salin sendiri.",
 };

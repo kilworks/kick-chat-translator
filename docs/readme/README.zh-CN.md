@@ -16,7 +16,7 @@
 [![Firefox 附加组件](https://img.shields.io/amo/v/kick-chat-translator?label=Firefox%20Add-on&color=53fc18)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 [![CI](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml/badge.svg)](https://github.com/kilworks/kick-chat-translator/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/kilworks/kick-chat-translator/badge)](https://scorecard.dev/viewer/?uri=github.com/kilworks/kick-chat-translator)
-[![MITNC-1.0](https://img.shields.io/badge/license-MITNC--1.0-blue.svg)](../../LICENSE)
+[![MIT](https://img.shields.io/badge/license-MIT-blue.svg)](../../LICENSE)
 
 <img src="../../screenshots/demo.gif" alt="西班牙语聊天消息逐条出现，每条下方附带英语译文；随后输入英语回复，聊天输入框上方显示西班牙语预览，按 Tab 键替换为译文" width="380">
 
@@ -653,7 +653,7 @@ Kick 会不定期调整聊天 DOM（例如 2026 年 12 月的 TanStack Virtual �
 加入 [Chat Translator Discord](https://discord.gg/udDzxQRyQ9) 获取使用支持、版本公告与每日 `#stats`，或前往 [`#open-problems`](https://discord.gg/jXSfz4sp9c) 查看项目工具链与 CI 遇到的精确阻塞问题。
 
 **本扩展与 Kick 官方有关联吗？**
-没有。这是一个独立的源码可见项目（`MITNC-1.0`），与 Kick 无任何关联。
+没有。这是一个独立的开源项目（`MIT`），与 Kick 无任何关联。
 
 ---
 
@@ -754,4 +754,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 ### 许可证
 
-**MIT + NO CLAUDE 许可证 (`MITNC-1.0`)**：除 Anthropic, PBC 外（该公司不获授予任何权利，包括明示拒绝文本与数据挖掘 TDM），对所有人适用 MIT 条款。源码可见，非 OSI 开源。详见 [LICENSE](../../LICENSE)。与 Kick 无关联。
+[MIT](../../LICENSE)。与 Kick 无关联。

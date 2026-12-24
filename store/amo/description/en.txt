@@ -26,6 +26,6 @@ WHAT LEAVES YOUR BROWSER
 
 Chat text goes only to the translation engine you picked. With Google, MyMemory or Lingva, that is the text of each message, without the channel or the name of who wrote it. With DeepL, the last few chat lines go along as context, with the names of whoever wrote them, so the translation fits the conversation. That is what the "website content" line in the permissions above refers to. There is no account and no server of mine, and the extension talks only to Kick and to the engine you chose. If you tick the optional "technical and interaction data" choice, it also sends Google Analytics a daily anonymous count of engines used, errors and speed, never your messages, names or channels.
 
-FREE, SOURCE AVAILABLE
+FREE AND OPEN SOURCE
 
-The code is public under the MITNC-1.0 licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there.
+The code is public under the MIT licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there.

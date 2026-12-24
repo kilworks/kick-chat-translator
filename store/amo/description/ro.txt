@@ -28,4 +28,4 @@ Textul din chat ajunge doar la motorul de traducere ales de tine. Cu Google, MyM
 
 GRATUIT ȘI CU COD SURSĂ DISPONIBIL
 
-Codul este public, sub licență MITNC-1.0, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă.
+Codul este public, sub licență MIT, la github.com/kilworks/kick-chat-translator. Acolo poți raporta erori sau cere o limbă.

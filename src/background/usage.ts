@@ -56,24 +56,18 @@ let saveTimer: ReturnType<typeof setTimeout> | undefined;
 
 function save(): void {
   if (saveTimer) return;
-  saveTimer = setTimeout(() => {
-    saveTimer = undefined;
-    const snapshot = state;
-    writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
-  }, SAVE_DELAY_MS);
+  saveTimer = setTimeout(() => void flushUsage(), SAVE_DELAY_MS);
 }
 
 /** Flush any debounced usage write now (e.g. when the last chat tab closes). */
-export async function flushUsage(): Promise<void> {
-  if (saveTimer) {
-    clearTimeout(saveTimer);
-    saveTimer = undefined;
-    if (state) {
-      const snapshot = state;
-      writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
-    }
-  }
-  await writing;
+export function flushUsage(): Promise<void> {
+  // Nothing waiting, nothing to write: a day just dropped must not come back.
+  if (!saveTimer || !state) return writing;
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  const snapshot = state;
+  writing = writing.then(() => chrome.storage.local.set({ [STORAGE_KEY_USAGE]: snapshot })).catch(() => undefined);
+  return writing;
 }
 
 const isFirefox = (): boolean => chrome.runtime.getURL('').startsWith('moz-extension:');

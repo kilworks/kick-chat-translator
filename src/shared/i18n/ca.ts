@@ -268,4 +268,11 @@ export const ca: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Augmenta el límit gratuït de MyMemory de 5.000 a 50.000 paraules/dia. Es queda en aquest dispositiu.",
   "Enter a valid email address, like name@example.com.": "Introduïu una adreça electrònica vàlida, com ara nom@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "No hi ha cap servidor públic integrat. Introduïu el vostre propi servidor https:// Lingva per utilitzar-lo.",
+  "Not started on this channel": "Encara no iniciat en aquest canal",
+  "Start": "Inicia",
+  "Help out": "Dona un cop de mà",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Cada botó copia un formulari i obre Discord. No s'envia res fins que l'enganxes allà en una publicació.",
+  "Report a bug": "Informa d'un error",
+  "Correct the interface text": "Corregeix els textos de la interfície",
+  "The browser refused the copy. Select the text and copy it yourself.": "El navegador ha rebutjat la còpia. Selecciona el text i copia'l tu.",
 };

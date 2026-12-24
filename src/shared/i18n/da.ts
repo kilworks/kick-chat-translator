@@ -268,4 +268,11 @@ export const da: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Hæver MyMemorys gratis grænse fra 5.000 til 50.000 ord/dag. Forbliver på denne enhed.",
   "Enter a valid email address, like name@example.com.": "Indtast en gyldig e-mailadresse, f.eks. navn@eksempel.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Der er ikke indbygget en offentlig server. Indtast din egen https:// Lingva-server for at bruge den.",
+  "Not started on this channel": "Ikke startet i denne kanal",
+  "Start": "Start",
+  "Help out": "Hjælp til",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Hver knap kopierer en formular og åbner Discord. Intet sendes, før du indsætter den i et opslag dér.",
+  "Report a bug": "Rapportér en fejl",
+  "Correct the interface text": "Ret teksterne i brugerfladen",
+  "The browser refused the copy. Select the text and copy it yourself.": "Browseren afviste kopieringen. Markér teksten, og kopiér den selv.",
 };

@@ -268,4 +268,11 @@ export const lt: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "Padidina „MyMemory“ nemokamą limitą nuo 5 000 iki 50 000 žodžių per dieną. Lieka šiame įrenginyje.",
   "Enter a valid email address, like name@example.com.": "Įveskite galiojantį el. pašto adresą, pvz., vardas@example.com.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "Viešasis serveris nėra įmontuotas. Norėdami juo naudotis, įveskite savo https:// Lingva serverį.",
+  "Not started on this channel": "Šiame kanale dar nepaleista",
+  "Start": "Paleisti",
+  "Help out": "Prisidėk",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "Kiekvienas mygtukas nukopijuoja formą ir atidaro Discord. Niekas nesiunčiama, kol neįklijuoji jos ten į įrašą.",
+  "Report a bug": "Pranešti apie klaidą",
+  "Correct the interface text": "Taisyti sąsajos tekstus",
+  "The browser refused the copy. Select the text and copy it yourself.": "Naršyklė neleido kopijuoti. Pažymėk tekstą ir nukopijuok pats.",
 };

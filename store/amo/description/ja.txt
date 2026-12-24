@@ -28,4 +28,4 @@ Kick Chat Translator は、Kick 用の無料ライブチャット翻訳拡張機
 
 無料・ソースコード公開
 
-コードは MITNC-1.0 ライセンスで公開しています：github.com/kilworks/kick-chat-translator。バグの報告や言語の追加依頼はそちらで受け付けています。
+コードは MIT ライセンスで公開しています：github.com/kilworks/kick-chat-translator。バグの報告や言語の追加依頼はそちらで受け付けています。

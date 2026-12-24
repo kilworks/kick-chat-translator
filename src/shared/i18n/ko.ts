@@ -268,4 +268,11 @@ export const ko: Record<string, string> = {
   "Raises MyMemory's free limit from 5,000 to 50,000 words/day. Stays on this device.": "MyMemory의 무료 한도를 하루 5,000 단어에서 50,000 단어로 늘립니다. 이 기기에 유지됩니다.",
   "Enter a valid email address, like name@example.com.": "name@example.com과 같은 유효한 이메일 주소를 입력하세요.",
   "No public server is built in. Enter your own https:// Lingva server to use it.": "공용 서버가 내장되어 있지 않습니다. 사용하려면 자신의 https:// Lingva 서버를 입력하세요.",
+  "Not started on this channel": "이 채널에서는 아직 시작되지 않음",
+  "Start": "시작",
+  "Help out": "도와주기",
+  "Each button copies a form and opens Discord. Nothing is sent until you paste it in a post there.": "버튼을 누르면 양식이 복사되고 Discord가 열립니다. 게시물에 붙여 넣기 전에는 아무것도 전송되지 않습니다.",
+  "Report a bug": "버그 신고",
+  "Correct the interface text": "화면 문구 고치기",
+  "The browser refused the copy. Select the text and copy it yourself.": "브라우저가 복사를 거부했습니다. 글을 선택해 직접 복사하세요.",
 };
