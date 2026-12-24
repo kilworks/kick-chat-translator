@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chat opened in its own window knows its channel.
 - The README, its Spanish, Japanese, Portuguese and Chinese translations, and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back. The AMO form answers no longer say "no analytics" next to the optional usage statistics the manifest declares.
 - Coming back to a tab that was hidden no longer leaves the newest message under the edge of the chat when a translation landed in the meantime.
+- Writing in Japanese, Korean, Chinese, Hindi and the other languages with their own script: a short line such as "petit stream" is no longer spelled out by sound when you read in French, Spanish, Portuguese or Italian. Common stream phrases ("bon stream", "bonne année", "dommage", "que crack") are translated by what they mean.
 
 ### License
 

@@ -244,3 +244,20 @@ export const NON_LATIN_TARGETS = new Set([
   'ja', 'zh', 'zh-tw', 'yue', 'ko', 'ar', 'ru', 'th', 'hi',
   'he', 'fa', 'el', 'uk', 'bg', 'bn', 'ta',
 ]);
+
+/**
+ * Reading languages worth a second try on a short line the engine took for English or for a language
+ * of another script, and so spelled out by sound ("bon stream", "bel stream", "ni modo"). Measured on
+ * Google, 26 short English lines and 31 game names against each: these four repair more than they
+ * spoil. German and Turkish spoil more (loser, nice hat, pro player), and Google names theirs itself.
+ */
+const OWN_LANG_HELPS = new Set(['fr', 'es', 'pt', 'it']);
+
+/** The reader's language, when it is the better guess for a line they wrote themselves, else undefined. */
+export function ownLangToAsk(text: string, answered: string, own: string, target: string): string | undefined {
+  const base = own.split('-')[0]!;
+  if (!OWN_LANG_HELPS.has(base) || !NON_LATIN_TARGETS.has(target.toLowerCase())) return undefined;
+  if (answered !== 'auto' && answered !== 'en' && !NON_LATIN_TARGETS.has(answered)) return undefined;
+  const words = text.trim();
+  return /^(?:\P{L}|\p{Script=Latin})+$/u.test(words) && words.split(/\s+/).length <= 4 ? own : undefined;
+}

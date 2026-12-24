@@ -9,7 +9,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false }));
+const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, detects: undefined as string | undefined, hints: [] as (string | undefined)[] }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -43,14 +43,15 @@ vi.mock('./selectors', async (orig) => ({
   findComposer: () => document.querySelector<HTMLElement>('#composer'),
 }));
 vi.mock('~/shared/messages', () => ({
-  send: async (m: { payload: { text: string; targetLang: string } }) => {
+  send: async (m: { payload: { text: string; targetLang: string; sourceLangHint?: string } }) => {
     net.asked.push(m.payload.text);
     net.last = m.payload;
+    net.hints.push(m.payload.sourceLangHint);
     const lang = m.payload.targetLang.toUpperCase();
     await net.hold;
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, provider: 'google', cached: false } },
+      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, detectedLang: m.payload.sourceLangHint ?? net.detects, provider: 'google', cached: false } },
     };
   },
 }));
@@ -387,5 +388,34 @@ describe('the ends of what was typed', () => {
     pressTab(el);
     expect(ui.inserted).toEqual(['EN[hola amigo como estas]']);
     expect(net.asked).toHaveLength(2);
+  });
+});
+
+// "bon stream" came back as 본 스트림: with no source named, the engine took it for English and spelled it.
+describe('a short line whose language nobody names', () => {
+  const start = async (text: string, detects: string, over: Partial<ReturnType<typeof defaultSettings>> = {}) => {
+    controller?.stop();
+    net.hints = [];
+    net.detects = detects;
+    const el = composer();
+    controller = new ComposeController({ ...defaultSettings(), targetLang: 'fr', composeTargetLang: 'ko', ...over });
+    controller.start();
+    await previewFor(el, text);
+    await vi.advanceTimersByTimeAsync(0);
+    return net.hints;
+  };
+  afterEach(() => void (net.detects = undefined));
+
+  it('is asked again in the language the user reads', async () => {
+    expect(await start('petit stream', 'en')).toEqual([undefined, 'fr']);
+    expect(await start('ni modo', 'ja', { targetLang: 'es' })).toEqual([undefined, 'es']);
+  });
+  it('is not when the engine named a real language, or the line is sure', async () => {
+    expect(await start('que pena', 'es')).toEqual([undefined]);
+    expect(await start('good game', 'en')).toEqual(['en']);
+  });
+  it('is not where it was measured to help nobody', async () => {
+    expect(await start('nice hat', 'en', { targetLang: 'de' })).toEqual([undefined]);
+    expect(await start('petit stream', 'en', { composeTargetLang: 'es' })).toEqual([undefined]);
   });
 });

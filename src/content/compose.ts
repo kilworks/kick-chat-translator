@@ -10,7 +10,7 @@
  * input listener is passive and the heavy work is fully off the keystroke path.
  */
 import type { Settings } from '~/shared/settings';
-import { withFavorite } from '~/shared/languages';
+import { ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
 import { rootLogger } from '~/shared/logger';
 import { refresh7TV } from './platform';
 import { countUsage } from './usage';
@@ -404,8 +404,8 @@ export class ComposeController {
     this.lastSource = undefined;
     this.asking = trimmed;
     try {
-      const res = await send({
-        type: 'translate',
+      const request = {
+        type: 'translate' as const,
         payload: {
           messageId: `compose:${id}`,
           text: masked,
@@ -423,7 +423,17 @@ export class ComposeController {
           noCache: true,
           skipCacheWrite: true,
         },
-      });
+      };
+      let res = await send(request);
+      // Nobody named the language of a short line, and the engine's guess spells it out by sound: what
+      // the user reads is most often what they write. An answer that names a real language stands.
+      if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider !== 'local') {
+        const own = ownLangToAsk(words, res.payload.result.detectedLang, resolveTargetLang(this.settings.targetLang), target);
+        if (own && this.seq.isCurrent(id)) {
+          const again = await send({ ...request, payload: { ...request.payload, sourceLangHint: own } });
+          if (again.type === 'translate.result' && again.payload.ok && !rienAEchanger(masked, again.payload.result.translatedText)) res = again;
+        }
+      }
       // Drop stale responses (user kept typing) or ones for text that's since changed.
       if (!this.seq.isCurrent(id)) return;
       if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
