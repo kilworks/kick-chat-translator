@@ -98,6 +98,8 @@ export class ChatObserver {
   private listObserver: MutationObserver | undefined;
   private containerWatcher: MutationObserver | undefined;
   private releaseBottom: (() => void) | undefined;
+  /** The list `releaseBottom` lets go of. */
+  private followed: Element | undefined;
   private container: Element | undefined;
   private pollHandle: ReturnType<typeof setTimeout> | undefined;
   private cb: Callback;
@@ -123,9 +125,17 @@ export class ChatObserver {
     this.tryAttach();
   }
 
-  stop(): void {
+  /** The tab is hidden: the list is still followed, a translation asked before can land under its last line. */
+  pause(): void {
     this.running = false;
     this.detach();
+  }
+
+  stop(): void {
+    this.pause();
+    this.releaseBottom?.();
+    this.releaseBottom = undefined;
+    this.followed = undefined;
   }
 
   reset(): void {
@@ -146,8 +156,6 @@ export class ChatObserver {
     this.listObserver = undefined;
     this.containerWatcher?.disconnect();
     this.containerWatcher = undefined;
-    this.releaseBottom?.();
-    this.releaseBottom = undefined;
     this.container = undefined;
   }
 
@@ -232,7 +240,11 @@ export class ChatObserver {
       if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget, added);
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
-    this.releaseBottom = keepAtBottom(container);
+    if (this.followed !== container) {
+      this.releaseBottom?.();
+      this.releaseBottom = keepAtBottom(container);
+      this.followed = container;
+    }
 
     // Detect re-mount of the container (channel switch) at the document level.
     //

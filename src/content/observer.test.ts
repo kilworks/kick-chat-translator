@@ -470,6 +470,7 @@ describe('a list at its bottom', () => {
     observe(): void {}
     disconnect(): void {
       live--;
+      resize = () => undefined;
     }
   }
 
@@ -514,6 +515,16 @@ describe('a list at its bottom', () => {
     grow(5046);
     expect(list.scrollTop).toBe(5046);
     vi.useRealTimers();
+  });
+
+  it('stays there when a translation lands while the tab is hidden', () => {
+    const { list, grow, observer } = attach(5000, 4400);
+    observer.pause();
+    grow(5023);
+    observer.start();
+    resize(5023);
+    expect(live).toBe(1);
+    expect(list.scrollTop).toBe(5023);
   });
 
   it('leaves the scroll alone when the list shrinks, and lets go of it on stop', () => {

@@ -630,7 +630,7 @@ async function main(): Promise<void> {
     if (estOrphelin()) return;
     if (document.hidden) {
       if (vueLocale().enabled && settings.pauseWhenHidden) {
-        observer.stop();
+        observer.pause();
         stoppedWhileHidden = true;
         // Another channel may be opened before the tab is shown: these lines are not its own.
         if (currentSlug && extractChannelSlug(location.pathname) === currentSlug) watchOffRows(currentSlug);
