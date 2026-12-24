@@ -7,7 +7,7 @@ import { isSupportedLang, resolveTargetLang } from '~/shared/languages';
 import { TokenBucket } from './queue';
 import { StatsTracker } from './stats';
 import { TranslationCoalescer } from './coalescer';
-import { anyProviderReady, getProviderStatus } from './translator';
+import { anyProviderReady, getProviderStatus, resetProviderHealth } from './translator';
 import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
@@ -70,9 +70,18 @@ function bucketFor(channel: string): TokenBucket {
   return b;
 }
 
+let deeplKeySettled: ReturnType<typeof setTimeout> | undefined;
+
 function applySettings(next: Settings): void {
   // Consent withdrawn: the day counted so far goes with it.
   if (settings.usageStats && !next.usageStats) void dropUsage();
+  // A corrected key or address starts clean: a refused key rests DeepL for five minutes.
+  // Once the typing stops: the field saves at every character, and each half-typed key would be tried.
+  if (settings.deeplApiKey !== next.deeplApiKey || settings.deeplPlan !== next.deeplPlan) {
+    clearTimeout(deeplKeySettled);
+    deeplKeySettled = setTimeout(() => resetProviderHealth('deepl'), 1_000);
+  }
+  if (settings.lingvaInstance !== next.lingvaInstance) resetProviderHealth('lingva');
   settings = next;
   syncUsageAlarm(next);
   cache.setConfig(next.cacheMaxEntries, next.cacheTtlHours * 3_600_000);
@@ -180,12 +189,14 @@ interface DeeplUsage {
   count: number;
   limit: number;
 }
-let deeplUsageCache: { at: number; value: DeeplUsage } | undefined;
+/** `account`: the key and plan that were asked about, so another key never shows this one's numbers. */
+let deeplUsageCache: { at: number; account: string; value: DeeplUsage } | undefined;
 
 async function fetchDeeplUsage(): Promise<DeeplUsage> {
   if (!settings.deeplApiKey) return { configured: false, count: 0, limit: 0 };
   // Throttle: DeepL counts usage calls lightly, but no need to hammer.
-  if (deeplUsageCache && Date.now() - deeplUsageCache.at < 30_000) {
+  const account = `${settings.deeplPlan}:${settings.deeplApiKey}`;
+  if (deeplUsageCache?.account === account && Date.now() - deeplUsageCache.at < 30_000) {
     return deeplUsageCache.value;
   }
   const url = settings.deeplPlan === 'pro' ? DEEPL_USAGE_PRO : DEEPL_USAGE_FREE;
@@ -200,7 +211,7 @@ async function fetchDeeplUsage(): Promise<DeeplUsage> {
       count: j.character_count ?? 0,
       limit: j.character_limit ?? 0,
     };
-    deeplUsageCache = { at: Date.now(), value };
+    deeplUsageCache = { at: Date.now(), account, value };
     return value;
   } catch {
     return { configured: true, count: 0, limit: 0 };
