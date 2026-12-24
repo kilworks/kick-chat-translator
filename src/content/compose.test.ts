@@ -820,3 +820,14 @@ describe('a short line whose language nobody names', () => {
     expect(await start('petit stream', 'en', { composeTargetLang: 'es' })).toEqual([undefined]);
   });
 });
+
+// The options page says so under "on-device only".
+describe('on-device only', () => {
+  it('still sends what is typed to the cloud engines', async () => {
+    controller!.stop();
+    controller = new ComposeController({ ...defaultSettings(), engineMode: 'local-only', composeTargetLang: 'en', showComposerChip: false });
+    controller.start();
+    await previewFor(composer(), 'bonjour tout le monde');
+    expect(net.asked).toEqual(['bonjour tout le monde']);
+  });
+});

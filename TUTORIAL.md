@@ -146,7 +146,8 @@ Run down this list:
 ## 🔒 Privacy
 
 - No account, no tracking, no analytics, **no server on our side**.
-- On-device mode: nothing leaves your computer.
+- "On-device only" strategy: the chat you read is translated on your computer. What you type,
+  and a line you translate again with its button, still go to the cloud translator.
 - Cloud mode: a message's text goes **only** to the translator you chose (e.g. DeepL),
   only to translate it. Full details in [PRIVACY.md](PRIVACY.md).
 

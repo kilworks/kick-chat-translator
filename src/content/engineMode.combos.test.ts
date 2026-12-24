@@ -139,3 +139,14 @@ describe('engineMode x localEnabled, no on-device model (Firefox)', () => {
     expect(o.skipped).toBe(expSkipped);
   });
 });
+
+// The options page says so under "on-device only": what the reader asks for by hand is the exception.
+describe('on-device only, a line translated again by hand', () => {
+  it('asks the cloud engines', async () => {
+    await run('local-only', true, 'allOk');
+    const again = vi.mocked(inject).mock.calls[0]?.[3];
+    again?.();
+    await flush();
+    expect(trace).toEqual(['local', 'cloud']);
+  });
+});

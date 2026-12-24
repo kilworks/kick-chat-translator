@@ -550,7 +550,7 @@ Sem conta, sem servidor próprio e zero telemetria por padrão. Especificação 
 | `www.google-analytics.com` | **Somente por adesão (opt-in)** (desativado por padrão; Firefox `< 140` nunca envia) | 1x/dia 2 eventos agregados de contagem (versão, navegador, idioma da interface/destino, contagens de motor/cache/erro/pulo, latência mediana/p95, ID aleatório de instalação) | Texto de mensagens, rascunhos, nomes de usuário, canais, chaves |
 | `api.github.com` | **Somente instalações manuais via zip** (versões das lojas nunca chamam; no máximo 1x a cada `6 h`) | Consulta somente leitura da tag de release mais recente (sem permissão de host necessária) | Qualquer identificador de usuário |
 
-*No modo **Somente no dispositivo (nada é enviado online)** (Chrome/Edge `138+`), nenhum texto do chat sai do navegador para qualquer um dos hosts acima.*
+*No modo **Somente no dispositivo (chat recebido)** (Chrome/Edge `138+`), nenhum texto do chat recebido sai do navegador para qualquer um dos hosts acima. O que você digita na prévia, e uma linha que você traduz de novo pelo botão, continuam indo para os mecanismos na nuvem.*
 
 ### 10.2 Isolamento de Segredos, Segurança de DOM e Cadeia de Suprimentos
 

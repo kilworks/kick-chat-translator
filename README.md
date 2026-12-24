@@ -554,7 +554,7 @@ No account, no proprietary backend server, and zero analytics by default. Full l
 | `www.google-analytics.com` | **Opt-in only** (off by default; Firefox `< 140` never sends) | Once/day 2 aggregate count events (version, browser, UI/target lang, engine/cache/error/skip counts, median/p95 latency, random install ID) | Message text, drafts, usernames, channels, keys |
 | `api.github.com` | **Manual zip installs only** (store builds never call it; max once per `6 h`) | Read-only latest release tag check (no host permission needed) | Any user identifier |
 
-*In `on-device only` mode (Chrome/Edge `138+`), chat text leaves the browser to none of the hosts above.*
+*In `on-device only` mode (Chrome/Edge `138+`), incoming chat text leaves the browser to none of the hosts above. What you type in the compose preview, and a line you translate again with its button, still go to the cloud engines.*
 
 ### 10.2 Secret Isolation, DOM Safety, and Supply Chain
 

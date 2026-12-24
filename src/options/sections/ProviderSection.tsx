@@ -161,7 +161,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
   const local = settings.localEnabled && 'Translator' in self;
   const cloudRole =
     settings.engineMode === 'local-only'
-      ? t('Not used: the strategy above is on-device only.')
+      ? t('What you type, and the lines you translate again, still go to the cloud engines.')
       : !local
         ? t('Tried in this order. One that fails is skipped for a while.')
         : settings.engineMode === 'cloud-first'
@@ -325,7 +325,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             // The switch's own hint, as on the on-device switch: a sibling
             // paragraph sat as close to the Plan select above as to this.
             hint={t(
-              'DeepL is used only for European languages, where it is best. Other languages (Japanese, Arabic, Hindi...) use the free engines first, so your DeepL allowance lasts longer.',
+              'What counts is the language you translate into. Into a European language, DeepL keeps its place in the order above. Into any other (Japanese, Arabic, Hindi...), the free engines go first, so your DeepL allowance lasts longer.',
             )}
             reverse
           />
