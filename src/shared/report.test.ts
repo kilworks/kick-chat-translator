@@ -11,6 +11,20 @@ const line = {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe('names in a public post', () => {
+  const said = (original: string) => translationReport({ ...line, original }, 'Slang', '', 'x').split('\n')[0]!.replace('Original line: ', '');
+
+  it.each([
+    ['@하늘★별 안녕', '@user 안녕'],
+    ['สวัสดี @น้ำใส ครับ', 'สวัสดี @user ครับ'],
+    ['@हिन्दी नमस्ते', '@user नमस्ते'],
+    ['＠田中・太郎 すごい', '@user すごい'],
+    ['@one, @two_2! hi', '@user, @user! hi'],
+  ])('takes the whole name out of %s', (original, shown) => {
+    expect(said(original)).toBe(shown);
+  });
+});
+
 describe('the report a reader pastes on Discord', () => {
   it('names nobody, carries no link and keeps one field per line', () => {
     const text = translationReport(line, 'Slang', 'look at this', 'Kick Chat Translator 1.0.0');
@@ -36,5 +50,25 @@ describe('the report a reader pastes on Discord', () => {
     expect(await copyAndOpen('a', 'https://discord.gg/x')).toBe(false);
     expect(open).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
+  });
+});
+
+describe('links in a public post', () => {
+  const said = (original: string) => translationReport({ ...line, original }, 'Slang', '', 'x').split('\n')[0]!.replace('Original line: ', '');
+
+  it.each([
+    ['go to example.com now', 'go to [link] now'],
+    ['abc.gg?x=1', '[link]'],
+    ['shop.example.co.uk:8080, hurry', '[link] hurry'],
+    ['EXAMPLE.COM!', '[link]!'],
+    ['write to some.one+chat@example.org', 'write to [link]'],
+    ['見てexample.comください', '見て[link]ください'],
+  ])('takes out %s, written without https nor a path', (original, shown) => {
+    expect(said(original)).toBe(shown);
+  });
+
+  it('leaves dots that are not a link', () => {
+    for (const text of ['wait...what', 'e.g. this', 'v1.2 at 3.50', 'ok. bye', 'clip.mp4'])
+      expect(said(text)).toBe(text);
   });
 });

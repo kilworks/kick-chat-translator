@@ -1092,6 +1092,7 @@ export function unmountFloatingBar(): void {
   // match is what "unmount" means, and it cannot pick the wrong one.
   for (const stale of document.querySelectorAll(`#${FLOAT_ID}`)) stale.remove();
   document.getElementById(USAGE_ASK_ID)?.remove();
+  document.getElementById(HELP_ASK_ID)?.remove();
   liveBar = null;
   // Le panneau n'est plus un enfant de la barre : le retirer avec elle, sinon
   // un remontage par la SPA de Kick en laisse un par passage.

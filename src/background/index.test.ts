@@ -160,6 +160,33 @@ describe('worker start with a DeepL key on the device', () => {
   });
 });
 
+// The worker kept DeepL on its five-minute rest after the key that earned it was replaced.
+describe('correcting a refused DeepL key', () => {
+  it('puts DeepL back in the chain once the new key is typed', async () => {
+    const { ask } = await loadWorker(
+      { [STORAGE_KEY_SETTINGS]: { providerOrder: ['deepl', 'google'], engineModeMoved: true, targetLang: 'fr' } },
+      { [STORAGE_KEY_DEEPL_KEY]: 'wrong:fx' },
+    );
+    await settle();
+    vi.stubGlobal('fetch', async (url: string) =>
+      new URL(url).hostname.endsWith('.deepl.com')
+        ? new Response('', { status: 403 })
+        : new Response(JSON.stringify([[['bonjour', 'hello', null, null, 10]], null, 'en']), { status: 200 }),
+    );
+    const cooldown = async (): Promise<number | undefined> => {
+      const res = await ask({ type: 'providers.status' }, OPTIONS_PAGE);
+      return res.type === 'providers' ? res.payload.find((p) => p.id === 'deepl')?.cooldownLeftSec : undefined;
+    };
+    await ask({ type: 'translate', payload: { messageId: '1', text: 'hello there friend', targetLang: 'fr', noCache: true } }, OPTIONS_PAGE);
+    expect(await cooldown()).toBeGreaterThan(0);
+    await ask({ type: 'settings.set', payload: { debug: false } }, OPTIONS_PAGE);
+    expect(await cooldown(), 'another setting changes nothing').toBeGreaterThan(0);
+    await ask({ type: 'settings.set', payload: { deeplApiKey: 'right:fx' } }, OPTIONS_PAGE);
+    expect(await cooldown(), 'still typing').toBeGreaterThan(0);
+    await vi.waitFor(async () => expect(await cooldown()).toBe(0), { timeout: 3_000 });
+  });
+});
+
 describe('cache housekeeping', () => {
   it('schedules the daily prune at start', async () => {
     const { alarms } = await loadWorker({}, {});
@@ -431,5 +458,19 @@ describe('a cold worker', () => {
       open();
       gate.warm = Promise.resolve();
     }
+  });
+});
+
+describe('the DeepL allowance', () => {
+  // Kept 30 s to spare DeepL, whatever the key: the second account showed the first one's numbers.
+  it('is asked again when the key changes', async () => {
+    const { ask } = await loadWorker({}, { [STORAGE_KEY_DEEPL_KEY]: 'first:fx' });
+    vi.stubGlobal('fetch', async (_url: string, init: { headers: { Authorization: string } }) => ({
+      ok: true,
+      json: async () => ({ character_count: init.headers.Authorization.includes('first') ? 1 : 2, character_limit: 500_000 }),
+    }));
+    expect(await ask({ type: 'deepl.usage' }, OPTIONS_PAGE)).toMatchObject({ payload: { count: 1 } });
+    await ask({ type: 'settings.set', payload: { deeplApiKey: 'second:fx' } }, OPTIONS_PAGE);
+    expect(await ask({ type: 'deepl.usage' }, OPTIONS_PAGE)).toMatchObject({ payload: { count: 2 } });
   });
 });

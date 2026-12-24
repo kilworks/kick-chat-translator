@@ -39,10 +39,11 @@ const RESERVED = new Set([
 
 export function extractChannelSlug(pathname: string): string | undefined {
   const parts = pathname.split('/').filter(Boolean);
-  const first = parts[0];
+  // The popped-out chat is /popout/<slug>/chat: read as is, every channel was "popout" there.
+  const first = parts[0]?.toLowerCase() === 'popout' ? parts[1] : parts[0];
   if (!first) return undefined;
   if (RESERVED.has(first.toLowerCase())) return undefined;
-  // /<slug> or /<slug>/<sub>
+  // /<slug>, /<slug>/<sub> or /popout/<slug>/chat
   return first.toLowerCase();
 }
 
