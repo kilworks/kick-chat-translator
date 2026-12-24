@@ -373,9 +373,8 @@ the commits.
 6. `stripInlineEmoteNames` in `emoteParser.ts` strips any mixed-case word, so
    `iPhone`, `McDonald` and `PlayStation` are removed before translation. Silent,
    unrelated to the above, still unfixed.
-7. Incoming `@mentions` are deleted from the translated line rather than preserved;
-   the outgoing path masks and restores them instead. Two opposite strategies for
-   the same thing. See `scratchpad/handles-mentions.md`.
+7. Fixed: an incoming `@mention` inside a sentence now travels as a placeholder, like a
+   link and like the outgoing path. One that opens the line stays in front of it.
 
 ## 9. Ideas already tried and rejected, with the measurement
 
