@@ -29,6 +29,7 @@ import { localChipState } from './localChip';
 import {
   SELECTORS,
   findChatPanel,
+  findAllRows,
   findComposer,
   pickFirst,
   pickInjectionTarget,
@@ -146,6 +147,8 @@ async function main(): Promise<void> {
   }
 
   let currentSlug: string | undefined;
+  /** Rows seen on screen while their channel was off. Never read, only recognised when it is left. */
+  const offRows = new WeakSet<Element>();
 
   /**
    * Les reglages tels que CETTE chaine les voit.
@@ -377,6 +380,10 @@ async function main(): Promise<void> {
     // Reset on the route itself: waiting for the next line kept the old count
     // on a page with no chat, or on a quiet channel, for as long as it lasted.
     if (slug !== currentSlug) pipeline.resetLangBlocked(slug ?? '');
+    // The address changes before the page does: the chat still on screen can be the one that was off.
+    if (slug !== currentSlug && currentSlug && !vueLocale().enabled) {
+      for (const row of findAllRows(document)) if (offRows.has(row)) observer.markSeen(row);
+    }
     currentSlug = slug;
     log.debug('route change, channel slug:', slug);
 
@@ -455,7 +462,10 @@ async function main(): Promise<void> {
   let dernierChemin = location.pathname;
   sondage.route = setInterval(() => {
     if (estOrphelin()) return;
-    if (location.pathname === dernierChemin) return;
+    if (location.pathname === dernierChemin) {
+      if (currentSlug && !document.hidden && !vueLocale().enabled) for (const row of findAllRows(document)) offRows.add(row);
+      return;
+    }
     dernierChemin = location.pathname;
     attachForRoute();
   }, ROUTE_POLL_MS);

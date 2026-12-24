@@ -136,6 +136,23 @@ describe('going from a channel that is on to a paused one', () => {
   });
 });
 
+describe('leaving a paused channel for one that is on', () => {
+  it('does not take the paused chat, still on screen, for the new one', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('r');
+    await attendre(600); // one turn of the address poll
+    history.replaceState(null, '', '/kt-actif');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(60);
+    const lues = (): string[] => recues.filter((x) => x.startsWith('r:'));
+    expect(lues()).toEqual([]);
+    liste().innerHTML = rangee('bonsoir tout le monde', 7);
+    await attendre(60);
+    expect(lues()).toEqual(['r:bonsoir tout le monde']);
+  });
+});
+
 describe('a copy that was replaced', () => {
   it('takes its document listeners with it', async () => {
     page('/kt-vie');
