@@ -4,7 +4,8 @@ export type TextToken =
   | { kind: 'text'; value: string }
   | { kind: 'emote'; id: string; name: string }
   | { kind: 'mention'; user: string }
-  | { kind: 'url'; href: string };
+  | { kind: 'url'; href: string }
+  | { kind: 'name'; value: string };
 
 export interface TranslationRequest {
   messageId: string;

@@ -201,23 +201,39 @@ function joinTexts(els: HTMLElement[]): string {
     .trim();
 }
 
-/** Best-effort username extraction (lowercased). */
-export function extractUsername(row: Element): string | undefined {
+/** Best-effort username extraction, as shown. */
+export function extractDisplayName(row: Element): string | undefined {
   // Kick wraps the username in a button with title=<user> on hover-tooltipped variants
   const btn = row.querySelector('button[title]');
   const fromTitle = btn?.getAttribute('title');
-  if (fromTitle) return fromTitle.trim().toLowerCase();
+  if (fromTitle) return fromTitle.trim();
   // Otherwise: the styled (colored) bold span is the username
   const styled = row.querySelector('span.inline-flex.font-bold[style*="color"]');
-  if (styled?.textContent) return styled.textContent.trim().toLowerCase();
+  if (styled?.textContent) return styled.textContent.trim();
   const anyBold = row.querySelector('button span.font-bold, button span[style*="color"]');
-  if (anyBold?.textContent) return anyBold.textContent.trim().toLowerCase();
+  if (anyBold?.textContent) return anyBold.textContent.trim();
   // Current Kick (checked against live chat, 2026-08): the name is the button's
   // own text with no inner span —
   // <button class="inline font-bold" style="color:…">name</button>.
   const nameButton = row.querySelector('button.font-bold');
-  return nameButton?.textContent?.trim().toLowerCase() ?? undefined;
+  return nameButton?.textContent?.trim() ?? undefined;
 }
+
+/** The author, lowercased: how names are compared. */
+export function extractUsername(row: Element): string | undefined {
+  return extractDisplayName(row)?.toLowerCase();
+}
+
+/**
+ * The game or category of the live as the page shows it, or undefined where it shows none (a popped-out
+ * chat). Only under the player: the cards of other lives link to theirs. The copy Kick hides after a
+ * channel switch still names the one just left.
+ */
+export function readCategory(root: ParentNode = document): string | undefined {
+  const links = Array.from(root.querySelectorAll(CATEGORY_SELECTOR));
+  return links.find(isShown)?.textContent?.trim() || undefined;
+}
+const CATEGORY_SELECTOR = '#channel-content [data-testid="title-card"] a[href^="/category/"]';
 
 /**
  * Pick the deepest container we should append our translation to,

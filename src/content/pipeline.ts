@@ -13,7 +13,7 @@ import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
-import { CHAT_PANEL_SELECTOR, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
+import { CHAT_PANEL_SELECTOR, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget, readCategory } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
@@ -22,6 +22,7 @@ import { familyOf, StreamPrior } from './streamPrior';
 import { HANDLED_SELECTOR, inject, incrementFloatingCount, armHoverTranslate, markSkipped, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, updateActiveProvider } from './injector';
 import { dropKeptTranslations, filterKept, moveKept, translateKept } from './kept';
 import { localEngine } from './localEngine';
+import { ChatNames } from './names';
 import { memCache, type MemEntry } from './memcache';
 import { msg as localised } from './msg';
 
@@ -35,6 +36,8 @@ const THROTTLE_HOLD_MS = 5000;
  * At 250 ms it flashed on a third of a fast chat's lines, since engines answer in about half a second (2026-12).
  */
 const LOADING_DELAY_MS = 1000;
+/** The page is asked for the live's category again after this long: a streamer changes game without leaving. */
+const CATEGORY_TTL_MS = 5000;
 
 /** The worker's answer, or undefined once `ms` has passed; an answer after that is dropped. */
 function withinDeadline<T>(answer: Promise<T>, ms: number): Promise<T | undefined> {
@@ -63,6 +66,8 @@ interface Prepared {
   sure: string | undefined;
   /** The engine's `sl`: the sure answer, or what the stream suggests. */
   hint: string | undefined;
+  /** What `real` holds a placeholder for, as typed: links and names. */
+  asTyped: readonly string[];
 }
 
 /** A line left alone: the reason it shows, and its statistics group (none for a paused or hidden tab). */
@@ -122,6 +127,12 @@ export class TranslationPipeline {
   private readonly prior = new StreamPrior();
   /** The reading language each message was asked in: an answer for another one is stale. */
   private readonly askedIn = new WeakMap<IncomingDomMessage, string>();
+  /** The links and names left out of each message, as it was read: the names known may change before its answer. */
+  private readonly asTyped = new WeakMap<IncomingDomMessage, readonly string[]>();
+  /** Who wrote in the open chat, and what is being played. */
+  private readonly names = new ChatNames();
+  private namesChannel: string | undefined;
+  private categoryAt = 0;
   /** The last message asked for each place a translation goes: the "…" there is its own. */
   private readonly lastAsk = new WeakMap<Element, IncomingDomMessage>();
   private priorChannel: string | undefined;
@@ -341,7 +352,8 @@ export class TranslationPipeline {
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
     }
 
-    const content = parseChatContent(rawText);
+    // A line with brackets of its own takes no placeholder: its names go as typed.
+    const content = parseChatContent(rawText, hasBrackets(rawText) ? [] : this.names.find(rawText));
     const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     const realText = trimForEngine(parsed);
@@ -426,10 +438,29 @@ export class TranslationPipeline {
     };
     const linked = content.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(content.linked, trimForEngine))) : undefined;
     const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
-    return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
+    return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()), asTyped: content.links };
+  }
+
+  /** Notes who wrote this line, and what the live is about. */
+  private learnNames(msg: IncomingDomMessage): void {
+    const now = Date.now();
+    if (msg.channel !== this.namesChannel) {
+      this.names.clear();
+      this.namesChannel = msg.channel;
+      this.categoryAt = 0;
+      // The streamer is the one most talked about, and may never write.
+      this.names.see(msg.channel);
+    }
+    if (now - this.categoryAt >= CATEGORY_TTL_MS) {
+      this.categoryAt = now;
+      this.names.setCategory(readCategory() ?? '');
+    }
+    this.names.see(msg.username);
+    this.names.see(extractDisplayName(msg.rowElement) ?? '');
   }
 
   async onDomMessage(msg: IncomingDomMessage): Promise<void> {
+    this.learnNames(msg);
     // Set both ways: the virtual scroller recycles rows, so a row hidden for a
     // blocked line must come back when it carries the next one.
     const blocked = this.isHidden(msg.text, msg.username);
@@ -453,6 +484,7 @@ export class TranslationPipeline {
     // message that used this row before the virtual scroller recycled it.
     if (sameRow) this.skip(msg, '');
     const { real, detected, sure, hint: suggested } = prepared;
+    this.asTyped.set(msg, prepared.asTyped);
     // A language only the stream suggests must not decide what happens to the line: the service would send it
     // back as its own answer. It is asked without it then, and past the caches, which may hold such an echo.
     const hint = suggested !== sure && (isReadLang(suggested, this.settings) || this.outside(suggested)) ? sure : suggested;
@@ -841,6 +873,7 @@ export class TranslationPipeline {
         return;
       }
       msg = { ...msg, rowElement: rescued.row, injectionTarget: rescued.target };
+      this.asTyped.set(msg, this.asTyped.get(awaited) ?? []);
       // A retry carries the moved message on: the allowlist still has to judge its answer.
       if (this.langAwaited.delete(awaited)) this.langAwaited.add(msg);
       this.noteAsk(msg);
@@ -991,7 +1024,7 @@ export class TranslationPipeline {
 
   /** The answer as the reader sees it, and its words alone. The one place where names and links come back. */
   private shown(msg: IncomingDomMessage, real: string, result: RawResult): { text: string; words: string } {
-    return placeLinks(restoreNames(result.translatedText, real), msg.text, parseChatContent(msg.text).links, (t) => applyUserGlossary(t, this.settings.glossary));
+    return placeLinks(restoreNames(result.translatedText, real), msg.text, this.asTyped.get(msg) ?? [], (t) => applyUserGlossary(t, this.settings.glossary));
   }
 
   /** The line was deleted while its answer was on the way: what is kept of it still takes the translation. */

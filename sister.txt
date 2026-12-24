@@ -166,6 +166,8 @@ src/content/memcache.ts
 src/content/metricsBridge.ts
 src/content/msg.coverage.test.ts
 src/content/msg.ts
+src/content/names.test.ts
+src/content/names.ts
 src/content/normalizeElongation.test.ts
 src/content/nozod.test.ts
 src/content/pipeline.channel.test.ts
@@ -174,6 +176,7 @@ src/content/pipeline.filters.test.ts
 src/content/pipeline.glossary.test.ts
 src/content/pipeline.links.test.ts
 src/content/pipeline.local.test.ts
+src/content/pipeline.names.test.ts
 src/content/pipeline.test.ts
 src/content/pipeline.ts
 src/content/pipeline.usage.test.ts

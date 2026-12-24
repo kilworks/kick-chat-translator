@@ -4,7 +4,7 @@
  * Kick rebuilds its page without notice and the first to know used to be a
  * reader (2026-12-17). This opens a few busy live channels signed out, runs the
  * real `src/content/selectors.ts` in the page, and fails when none of them gives
- * readable messages (author and text on a fifth of the rows) or none a message box.
+ * readable messages (author and text on a fifth of the rows), a message box or the game of the live.
  *
  *   node test/e2e/kick-drift.mjs
  *
@@ -63,7 +63,7 @@ const slugs = await page
   .catch(() => []);
 if (!slugs.length) await stop(2, 'not measured: no live channel listed');
 
-/** One channel: { rows, readable, composer }, or why it could not be measured. */
+/** One channel: { rows, readable, composer, category }, or why it could not be measured. */
 async function measure(slug) {
   const answer = await page.goto(`https://kick.com/${slug}`, {
     waitUntil: 'domcontentloaded',
@@ -71,7 +71,7 @@ async function measure(slug) {
   });
   // A refused page (429, challenge) says nothing about our selectors.
   if (!answer?.ok()) throw new Error(`answered ${answer?.status() ?? 'nothing'}`);
-  let seen = { rows: 0, readable: 0, composer: false };
+  let seen = { rows: 0, readable: 0, composer: false, category: false };
   for (let s = 0; s < 20; s++) {
     await page.waitForTimeout(1000);
     // Injected at each reading: a reload of the page would drop it.
@@ -82,9 +82,10 @@ async function measure(slug) {
         rows: rows.length,
         readable: rows.filter((r) => KT.extractMessageText(r) && KT.extractUsername(r)).length,
         composer: !!KT.findComposer(),
+        category: !!KT.readCategory(),
       };
     })()`);
-    if (seen.rows >= MIN_ROWS && seen.readable / seen.rows >= MIN_SHARE && seen.composer) break;
+    if (seen.rows >= MIN_ROWS && seen.readable / seen.rows >= MIN_SHARE && seen.composer && seen.category) break;
   }
   return seen;
 }
@@ -94,7 +95,7 @@ for (const [i, slug] of slugs.entries()) {
   try {
     const m = await measure(slug);
     measured.push(m);
-    console.log(`channel ${i + 1}: ${m.readable} of ${m.rows} rows readable, composer ${m.composer ? 'found' : 'absent'}`);
+    console.log(`channel ${i + 1}: ${m.readable} of ${m.rows} rows readable, composer ${m.composer ? 'found' : 'absent'}, category ${m.category ? 'found' : 'absent'}`);
   } catch (e) {
     // The error's first line can hold the address: only its type or status is printed.
     console.log(`channel ${i + 1}: not measured, ${/^answered/.test(e.message) ? e.message : e.name}`);
@@ -106,7 +107,8 @@ for (const [i, slug] of slugs.entries()) {
 if (measured.length < 2) await stop(2, `not measured: ${measured.length} channel(s) served`);
 const chat = measured.some((m) => m.rows > 0 && m.readable / m.rows >= MIN_SHARE);
 const composer = measured.some((m) => m.composer);
+const category = measured.some((m) => m.category);
 await stop(
-  chat && composer ? 0 : 1,
-  `${measured.length} measured: chat ${chat ? 'read' : 'UNREADABLE'}, message box ${composer ? 'found' : 'MISSING'}`,
+  chat && composer && category ? 0 : 1,
+  `${measured.length} measured: chat ${chat ? 'read' : 'UNREADABLE'}, message box ${composer ? 'found' : 'MISSING'}, category ${category ? 'found' : 'MISSING'}`,
 );

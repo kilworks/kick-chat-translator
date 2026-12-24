@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   findChatPanel,
   extractMessageText,
+  extractDisplayName,
   extractUsername,
   findAllRows,
   findChatContainer,
@@ -10,6 +11,7 @@ import {
   pickFirst,
   pickInjectionTarget,
   SELECTORS,
+  readCategory,
 } from './selectors';
 
 /**
@@ -237,5 +239,25 @@ describe('isShown', () => {
     const rects = vi.spyOn(el, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     expect(isShown(el)).toBe(true);
     expect(rects).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('names on the page', () => {
+  it('reads the author with their capitals', () => {
+    const row = document.createElement('div');
+    row.innerHTML = '<button class="inline font-bold" style="color:red">BlueMoon</button><span class="font-normal">hola</span>';
+    expect(extractDisplayName(row)).toBe('BlueMoon');
+    expect(extractUsername(row)).toBe('bluemoon');
+  });
+
+  it('reads the game under the player, not the one of another card', () => {
+    document.body.innerHTML =
+      '<a href="/category/slots">Slots</a><div id="channel-content"><div data-testid="title-card"><div><a href="/category/path-of-exile">Path of Exile</a></div></div></div>';
+    const link = document.querySelector('#channel-content a')!;
+    Object.assign(link, { checkVisibility: () => true });
+    expect(readCategory()).toBe('Path of Exile');
+    Object.assign(link, { checkVisibility: () => false });
+    expect(readCategory()).toBeUndefined();
+    document.body.innerHTML = '';
   });
 });
