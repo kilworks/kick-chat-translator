@@ -317,4 +317,23 @@ describe('the ends of what was typed', () => {
     await previewFor(el, 'nos vemos luego');
     expect(net.asked).toEqual(['nos vemos luego', 'nos vemos luego ya']);
   });
+
+  // An emoji added, then taken off while its own translation was on the way: the text read as unchanged,
+  // that answer was dropped, and the panel stayed on "…" with Tab and Ctrl+Enter back to the site.
+  it('gives back the preview of a text come back to before the answer for the next one', async () => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    let answer = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (answer = ok));
+    typeInto(el, 'hola amigo como estas 😂');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('loading');
+    await previewFor(el, 'hola amigo como estas');
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(ui.state).toBe('ready');
+    pressTab(el);
+    expect(ui.inserted).toEqual(['EN[hola amigo como estas]']);
+    expect(net.asked).toHaveLength(2);
+  });
 });

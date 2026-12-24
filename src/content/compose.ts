@@ -391,6 +391,8 @@ export class ComposeController {
     // and send the words without the emotes (see motsPourMoteur).
     const { masked, tokens } = maskProtected(motsPourMoteur(body));
     updateComposePreview({ kind: 'loading' });
+    // The panel no longer shows the last text: coming back to it must bring its preview back, not read as unchanged.
+    this.lastSource = undefined;
     try {
       const res = await send({
         type: 'translate',
