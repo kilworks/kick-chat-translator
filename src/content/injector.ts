@@ -535,8 +535,12 @@ const USAGE_ASK_ID = 'kt-usage-ask';
 /** Set while the question is open (Firefox asks in its install prompt, so never there). */
 let usageAnswer: ((share: boolean) => void) | undefined;
 
+/** The stats question was on this page: the bar can be remounted with the count already past the next one. */
+let usageAskShown = false;
+
 function showUsageAsk(bar: HTMLElement): void {
   if (document.getElementById(USAGE_ASK_ID)) return;
+  usageAskShown = true;
   const ask = document.createElement('section');
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
@@ -761,8 +765,10 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
 
   const count = document.createElement('span');
   count.className = 'kt-float-count';
-  count.dataset.n = '0';
-  count.style.display = 'none';
+  // The site threw the last bar away on the same channel: the lines counted there still count.
+  count.dataset.n = String(tally && tally.channel === extractChannelSlug(location.pathname) ? tally.n : 0);
+  if (count.dataset.n === '0') count.style.display = 'none';
+  else paintCount(count);
   bar.appendChild(count);
 
   const localChip = document.createElement('button');
@@ -809,7 +815,7 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
   setBarEnabled(bar, label, settings.enabled, settings.targetLang, blockedHere(settings));
   usageAnswer = settings.usageStatsAsked ? undefined : h.onUsageAnswer;
   // Never on the page that asked about the stats: one question at a time.
-  helpAsked = settings.usageStatsAsked && !settings.helpAsked ? h.onHelpAsked : undefined;
+  helpAsked = settings.usageStatsAsked && !usageAskShown && !settings.helpAsked ? h.onHelpAsked : undefined;
 
   // Only the power button toggles. The whole bar used to, and a click that
   // missed the language button by a pixel paused the translation.
@@ -1013,12 +1019,19 @@ export function updateActiveProvider(provider: string): void {
   label.title = msg('barVia', '$BASE$ · via $PROVIDER$', [base, provider]);
 }
 
+/** What the counter reached and on which channel, for the bar mounted after this one. */
+let tally: { channel: string; n: number } | undefined;
+
 /** Bump the session translation counter shown in the floating bar. */
 export function incrementFloatingCount(): void {
   const bar = findBar();
   const count = bar?.querySelector<HTMLElement>('.kt-float-count') ?? null;
   if (!bar || !count) return;
-  const n = Number(count.dataset.n ?? '0') + 1;
+  // From the tally: just after a channel change the bar still up is the last channel's.
+  const channel = extractChannelSlug(location.pathname);
+  const before = !channel ? Number(count.dataset.n ?? '0') : tally?.channel === channel ? tally.n : 0;
+  const n = before + 1;
+  tally = channel ? { channel, n } : undefined;
   count.dataset.n = String(n);
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (helpAsked && n >= HELP_ASK_AFTER) showHelpAsk(bar);
