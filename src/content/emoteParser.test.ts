@@ -14,8 +14,11 @@ describe('realText (what we actually translate)', () => {
     expect(parseChatContent('mira clips.twitch.tv/abc que risa').realText).toBe('mira que risa');
     expect(parseChatContent('ver shop.acme.gg/abc ya').realText).toBe('ver ya');
     // Dots between words are not a link.
-    expect(parseChatContent('hola.amigo.me gusta').realText).toBe('hola. gusta');
-    expect(parseChatContent('bien.hecho.gg').realText).toBe('bien.');
+    for (const said of ['hola.amigo.me gusta', 'bien.hecho.gg', 'trop fort.gg les gars', 'hola.me gusta mucho', 'demain.be careful'])
+      expect(parseChatContent(said).realText).toBe(said);
+    expect(parseChatContent('Eldorado.gg marketplace').realText).toBe('marketplace');
+    for (const alone of ['@bob eldorado.gg', '[emote:1:LUL] eldorado.gg', 'youtu.be', 'paypal.me', '@bob about.me'])
+      expect(parseChatContent(alone).realText, alone).toBe('');
     expect(parseChatContent('ok.so what... e.g. this').realText).toBe('ok.so what... e.g. this');
   });
   it('drops mention-only messages to empty realText', () => {
@@ -137,6 +140,21 @@ describe('names and brands survive, 7TV emote names do not', () => {
 
   it('removes emote names typed as text', () => {
     for (const w of ['pepeLaugh', 'catJam', 'monkaS', 'peepoHappy', 'widepeepoHappy', 'modCheck', 'xqcL', 'PogChamp', 'PepeHands', 'FeelsBadMan', 'BibleThump']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
+  });
+});
+
+// "noOOOO way he missed" reached a French reader as "la façon dont il a raté".
+describe('a word shouted at its end is no emote', () => {
+  it('stays in the line, in lower case, which the engine reads', () => {
+    expect(parseChatContent('letsGOOOO').realText).toBe('letsgoooo');
+    expect(parseChatContent('noOOOO way he missed').realText).toBe('nooooo way he missed');
+    expect(parseChatContent('vamosSSS equipo').realText).toBe('vamossss equipo');
+  });
+
+  it('leaves the emotes out as before', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });

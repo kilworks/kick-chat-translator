@@ -13,13 +13,41 @@ const URL_RE =
   /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
+ * Two words with no space after the full stop, not a link: `hola.me gusta`, `trop fort.gg les gars`.
+ * "gg" ends a sentence, so it needs a word before; "me" and "be" sit inside one, so a word on either side.
+ * Emotes and names are no words: `@bob eldorado.gg` stays a link. A real link taken for a sentence is
+ * sent with it, and the engine mostly leaves it as it is.
+ */
+function isSentenceDot(match: string, before: string, after: string): boolean {
+  if (!/^(?!(?:youtu|paypal|fb|wa)\.)[a-z0-9-]+\.(?:me|be|gg)$/i.test(match)) return false;
+  const around = /gg$/i.test(match) ? before : `${before} ${after}`;
+  return /\p{L}/u.test(around.replace(EMOTE_RE, ' ').replace(/@[\p{L}\p{M}\p{N}_]+/gu, ' '));
+}
+
+/**
+ * A word whose end is held in capitals (letsGOOOO, noOOOO): the shape of an emote name, but a letter typed
+ * three times is a shout. Taken for an emote, "noOOOO way he missed" reached the reader as "how he missed".
+ * The emote families stay emotes (monkaSSS), and a laugh stays out (xdDDD, lolLLL).
+ */
+const SHOUTED_END = `(?!(?:pepe|peepo|pepo|widepeepo|monka|omega|cat|dog|blob|kek|lul|sadge|pog|feels|xqc|gg|xd|lo+l|lmao|mdr|(?:ha|ah|ja|he|je)+)[A-Z])[a-z]{2,}(?=[A-Z]*(?:${Array.from({ length: 26 }, (_, i) => String.fromCharCode(65 + i).repeat(3)).join('|')}))[A-Za-z]+\\b`;
+// Not inside a link or a name, where the case matters.
+const SHOUTED_END_RE = new RegExp(`(?<![/@.]\\S*)\\b${SHOUTED_END}`, 'g');
+
+/** In lower case for the engine, which leaves "letsGOOOO" as it is and reads "letsgoooo". */
+export function lowerShoutedEnds(text: string): string {
+  return text.replace(SHOUTED_END_RE, (word) => word.toLowerCase());
+}
+
+/**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
  * stem of two letters or more then a capital, or a PascalCase emote family.
  * Shared with the composer, which keeps these out of what the engine reads.
  * The measurement behind the shape is in stripInlineEmoteNames.
  */
-export const EMOTE_NAME_RE =
-  /\b(?:[a-z]{2,}[A-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b/g;
+export const EMOTE_NAME_RE = new RegExp(
+  String.raw`\b(?:(?!${SHOUTED_END})[a-z]{2,}[A-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  'g',
+);
 
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
@@ -54,6 +82,7 @@ export function parseChatContent(content: string): ParsedContent {
   for (const match of content.matchAll(URL_RE)) {
     if (match.index === undefined) continue;
     if (overlaps(markers, match.index, match.index + match[0].length)) continue;
+    if (isSentenceDot(match[0], content.slice(0, match.index), content.slice(match.index + match[0].length))) continue;
     markers.push({
       start: match.index,
       end: match.index + match[0].length,
@@ -110,7 +139,7 @@ export function parseChatContent(content: string): ParsedContent {
   // "xqcL", "pepeLaugh" that are concatenated with real text. These are typically
   // camelCase/PascalCase with digits, or ALL-CAPS 3+ letter words that aren't real
   // words. We strip them to recover the translatable text underneath.
-  const realText = stripInlineEmoteNames(rawReal);
+  const realText = lowerShoutedEnds(stripInlineEmoteNames(rawReal));
   return { plain, realText, tokens };
 }
 

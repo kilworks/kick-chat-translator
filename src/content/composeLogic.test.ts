@@ -41,6 +41,12 @@ describe('emotes in your own message', () => {
     expect(remettreEmotes('hello', 'bonjour')).toBe('hello');
   });
 
+  it('keeps a word shouted at its end, in lower case, outside links and names', () => {
+    expect(motsPourMoteur('letsGOOO on gagne')).toBe('letsgooo on gagne');
+    expect(remettreEmotes("let's go we win", 'letsGOOO on gagne')).toBe("let's go we win");
+    expect(motsPourMoteur('regarde https://x.io/abcGGGG @joeOOOO')).toBe('regarde https://x.io/abcGGGG @joeOOOO');
+  });
+
   it('treats an emote name typed as a word like an emote', () => {
     expect(motsPourMoteur('regarde ce chat PepePls')).toBe('regarde ce chat'); // what 7TV's Tab writes
     expect(motsPourMoteur('pepeLaugh trop drole')).toBe('trop drole');
