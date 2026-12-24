@@ -1,3 +1,5 @@
+import { MAX_TEXT_LENGTH } from '~/shared/constants';
+
 /**
  * English chat abbreviations, spelled out before an English line goes to the
  * engine for a reader in another language.
@@ -95,10 +97,17 @@ const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the)[^\p{L}]+
 
 /** Who the slang is about: "he is cooked" is chat, "the chicken is cooked" is dinner. */
 const WHO = String.raw`(?:i|he|she|we|you|they|u|bro|bruh|chat|dude|streamer|this guy|my guy|this man)`;
+/** The same without "they", which is as often the food or the plates. */
+const ONE = WHO.replace('they|', '');
 const IS = String.raw`(?:\s+(?:am|is|are|was|were|r|look|looks)|['’](?:m|s|re)|(?<=(?<!\p{L})i)m|(?<=he)s|(?<=they|you)re|(?<=(?<!\p{L})u)r)`;
 const VERY = String.raw`(?:\s+(?:so|absolutely|totally|completely|actually|really|just|too|literally|straight|pure|kinda|pretty|fully|all|always))*`;
 /** The sentence stops here, or goes on with a chat tail: "he is cooked fr", never "he got cooked food". */
 const END = String.raw`(?=\s*(?:$|[^\p{L}\p{N}\s]|(?:fr|frfr|bro|bruh|man|dude|chat|guys|lol|lmao|ngl|tbh|rn|now|today|tonight|again|already|and|but|because|cuz|if|when|after|though|tho)(?![\p{L}\p{N}])))`;
+
+/** The line stops here, at most after a "bro". */
+const STOP = String.raw`(?=(?:\s*(?<![\p{L}\p{N}])(?:fr|frfr|bro|bruh|man|dude|chat|guys|lol|lmao|ngl|pls|please)(?![\p{L}\p{N}]))*[^\p{L}\p{N}]*$)`;
+/** What comes before an opinion: nothing, or "a", "that's a", "what a". Never a verb ("took the L, take a break"). */
+const NOUN_NEXT = String.raw`(?<=^|(?<!\p{L})(?:a|an|this|that|what|such|another|worst|best|biggest|huge|massive|my|your|his|her) )`;
 
 /**
  * Chat slang that Google translates word for word, and its plain English.
@@ -115,10 +124,12 @@ const END = String.raw`(?=\s*(?:$|[^\p{L}\p{N}\s]|(?:fr|frfr|bro|bruh|man|dude|c
  * "I'm dead", "he is a bot". Same gate as the abbreviations: an English line, another reader.
  */
 const SAID_PLAINLY: [RegExp, string][] = ([
-  [`(got|get|gets|getting) (?:cooked|clapped)${END}`, '$1 destroyed'],
-  [`(${WHO}${IS}${VERY}) cooked${END}`, '$1 doomed'],
-  [`let (him|her|them|me|bro|us) cook${END}`, 'let $1 do it'],
-  [String.raw`(?<!there(?:['’]?s| is) )no cap(?! (?:on|for|to|space|limit))`, 'seriously'],
+  [`(got|get|gets|getting) clapped${END}`, '$1 destroyed'],
+  [`(^|${ONE}(?:${IS})?${VERY} )(got|get|gets|getting) cooked${END}`, '$1$2 destroyed'],
+  [`(${ONE}${IS}${VERY}) cooked${END}`, '$1 doomed'],
+  [`let (him|her|them|me|bro|us) cook${STOP}`, 'let $1 do it'],
+  [`(that(?:['’]?s| is)) no cap${END}`, '$1 the truth'],
+  [String.raw`(?<!(?:['’]s|(?<!\p{L})(?:theres|is|was|are|were|isnt|has|have|had|got|with|of|be|a|the|puts?)) )no cap(?! (?:on|for|to|space|limit|hit))`, 'seriously'],
   [String.raw`((?:that|this|it)(?:['’]?s| is)|all) cap${END}`, '$1 a lie'],
   [`stop (?:the cap|capping|cappin)${END}`, 'stop lying'],
   [`(${WHO}${IS}${VERY}) cappin(?:g|['’])?${END}`, '$1 lying'],
@@ -126,22 +137,25 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   ['(?:go )?touch(?: some)? grass', 'go outside'],
   [String.raw`((?:this|that|the|new|his|her) (?:song|track|beat|music|album|intro|remix|playlist)) slaps(?: hard)?${END}`, '$1 is amazing'],
   [`(this|it) slaps(?: hard)?${END}`, '$1 is amazing'],
-  [String.raw`throwing (?:the|this) (?:game|match|round)`, 'losing the game on purpose'],
-  [`stop throwing${END}`, 'stop losing on purpose'],
-  [`((?:this|that|it|song|beat|track|clip|outfit|fit|intro|game|stream)(?:['’]?s| is| was)${VERY}) fire${END}`, '$1 amazing'],
+  [`throwing (?:the|this) (?:game|match|round)${END}`, 'losing the game on purpose'],
+  [`stop throwing${STOP}`, 'stop losing on purpose'],
+  [`((?:song|beat|track|clip|outfit|fit|intro|game|stream)(?:['’]?s| is| was)${VERY}) fire${END}`, '$1 amazing'],
+  [`((?:this|that)(?:['’]?s| is)${VERY}|(?:this|that|it)(?:['’]?s| is| was) (?:so|straight|pure|actually|absolutely|really)) fire${END}`, '$1 amazing'],
   [`((?:that|this) was(?: so)?) sick${END}`, '$1 awesome'],
-  ['(what|such) a banger', '$1 a great one'],
-  [`((?:this|that|it|game|song|stream|show|movie|food|map|skin|update|content|one)(?:['’]?s| is| was)${VERY}|so|kinda|pretty|super) mid${END}`, '$1 mediocre'],
-  [`(${WHO}${IS})${VERY} washed(?: up)?${END}`, '$1 not as good as before'],
-  ['w take', 'good opinion'],
-  ['an l take', 'a bad opinion'],
-  ['l take', 'bad opinion'],
-  ['hot take', 'controversial opinion'],
+  ['(what|such) a banger (song|track|beat|tune|clip|video|game|remix)', '$1 a great $2'],
+  [`(what|such) a banger${END}`, '$1 a great one'],
+  [`((?:this|that|it|game|song|stream|show|movie|food|map|skin|update|content|one)(?:['’]?s| is| was)${VERY}|^(?:so|kinda|pretty|super)) mid${END}`, '$1 mediocre'],
+  [`(${ONE}${IS})${VERY} washed(?: up)?${END}`, '$1 not as good as before'],
+  [`${NOUN_NEXT}w take${END}`, 'good opinion'],
+  [`(?<=^|(?<!\\p{L})(?:is|was|such|that|this|what|['’]s) )an l take${END}`, 'a bad opinion'],
+  [`${NOUN_NEXT}l take${END}`, 'bad opinion'],
+  [`${NOUN_NEXT}hot take${END}`, 'controversial opinion'],
   ['ate and left no crumbs', 'did it perfectly'],
   [`((?:he|bro)(?:['’]?s| is| thinks he(?:['’]?s| is))) him${END}`, '$1 the best'],
   [`built different${END}`, 'on another level'],
-  [String.raw`(?<!(?:\ba|it|be|stay|very|keep|more|so|pretty|['’]s|is) )(?:lowkey|low-key)(?= \p{L})`, 'kind of'],
-  [String.raw`(?<!(?:\ba|it|be|very|more|so|pretty) )(?:highkey|high-key)(?= \p{L})`, 'really'],
+  ['^(?:lowkey|low-key|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
+  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key)(?= \p{L})`, 'kind of'],
+  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:highkey|high-key)(?= \p{L})`, 'really'],
   [`(${WHO}${IS}${VERY}) tilted${END}`, '$1 angry'],
   [`(${WHO}${IS}${VERY}) trippin(?:g|['’])?${END}`, '$1 talking nonsense'],
   [`(${WHO}${IS}${VERY}) salty${END}`, '$1 upset'],
@@ -151,10 +165,12 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   [`(${WHO}${IS})${VERY} locked in${END}`, '$1 fully focused'],
   [`((?:^|time to|need to|gotta|have to|let['’]?s) ?)lock in${END}`, '$1focus'],
   ['caught lacking', 'caught off guard'],
-  [`crazy work${END}`, 'insane'],
+  [`(^|(?:that|this|it)(?:['’]?s| is| was) )crazy work${END}`, '$1insane'],
   ['a goated', 'an amazing'],
   ['so goated', 'so good'],
-  ['(?:the )?goated', 'the best'],
+  [`(^|${WHO}${IS} )(?:the )?goated${END}`, '$1the best'],
+  ['the goated', 'the best'],
+  ['goated', 'amazing'],
   ['(got|get|gets|was|were|been) one[ -]?tapped', '$1 killed in one shot'],
   ['one[ -]?tapped (him|her|them|me|you|us)', 'killed $1 in one shot'],
   ['clutch or kick', 'win it or get kicked'],
@@ -174,7 +190,7 @@ function sayPlainly(text: string): string {
 }
 
 export function spellOutAbbreviations(text: string): string {
-  return sayPlainly(text).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+  const plain = sayPlainly(text).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const lower = word.toLowerCase();
     if (lower === 'ig' && INSTAGRAM_BEFORE.test(text.slice(0, offset))) return word;
     // A lone letter against a dot or a slash is an initial or a shorthand:
@@ -182,4 +198,6 @@ export function spellOutAbbreviations(text: string): string {
     if (word.length === 1 && /[./&-]/.test((text[offset - 1] ?? '') + (text[offset + 1] ?? ''))) return word;
     return SPELLED_OUT.get(lower) ?? word;
   });
+  // The worker refuses a longer text: a wall of "no cap" goes as typed rather than not at all.
+  return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

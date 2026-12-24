@@ -67,6 +67,16 @@ describe('slang the engine takes word for word', () => {
       ['that is an L take', 'that is a bad opinion'],
       ['he is so goated', 'he is so good'],
       ['a goated player', 'an amazing player'],
+      ['another goated game', 'another amazing game'],
+      ['he is goated', 'he is the best'],
+      ["that's no cap", "that's the truth"],
+      ['what a banger song', 'what a great song'],
+      ['what a banger', 'what a great one'],
+      ["that's a W take", "that's a good opinion"],
+      ['hot take', 'controversial opinion'],
+      ['lowkey this map is cursed', 'honestly this map is cursed'],
+      ['this is fire', 'this is amazing'],
+      ['stop throwing bro', 'stop losing on purpose bro'],
       ['he one tapped him', 'he killed him in one shot'],
     ] as const) {
       expect(spellOutAbbreviations(slang)).toBe(plain);
@@ -78,9 +88,24 @@ describe('slang the engine takes word for word', () => {
       'the chicken is cooked', 'the potatoes were cooked', 'let him cook dinner', 'he cooked for us', 'there is no cap on viewers',
       'put the cap back', 'he is mid', 'go mid lane', 'my screen is cracked', 'the camera is tilted', 'the fries are salty',
       'he washed the car', 'he is not washed', 'stop throwing stuff at him', 'that is not him', 'she slaps him', 'he got clapped on the back',
+      'the lowkey guy in the back', 'he plays some lowkey music', 'the server has no cap', 'there was no cap',
+      'he took the longest take', 'the chicken got cooked', 'dinner is getting cooked', 'he is throwing the game controller',
+      'they took top so mid and bot are open', 'he put in crazy work', 'let me cook tonight', 'stop throwing, you will break it',
+      "it's so hot take a break", 'the oven is hot take the food out', 'the steaks look good, they are cooked now', 'what was that light? it was fire',
       'the house is on fire', 'he was sick yesterday', 'keep it lowkey', 'the car is locked in the garage', 'he fell off the roof',
     ]) {
       expect(spellOutAbbreviations(line)).toBe(line);
     }
+  });
+});
+
+describe('a line that spelling out would make too long', () => {
+  it('goes as typed', () => {
+    const wall = 'no cap '.repeat(110).trim();
+    expect(spellOutAbbreviations(wall)).toBe(wall);
+  });
+
+  it('keeps "take" a verb after a win or a loss', () => {
+    expect(spellOutAbbreviations('he took the L take a break')).toBe('he took the loss take a break');
   });
 });
