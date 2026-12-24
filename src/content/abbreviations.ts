@@ -109,7 +109,7 @@ const STOP = String.raw`(?=(?:\s*(?<![\p{L}\p{N}])(?:fr|frfr|bro|bruh|man|dude|c
 /** Words that make "mid" an opinion: "it's mid" alone is as often the lane. */
 const INTENSE = '(?:so|really|absolutely|totally|completely|pretty|kinda|straight|pure|super)';
 /** Before "no cap", what makes it a missing cap or limit: "there is literally no cap", "it came with no cap". */
-const A_REAL_CAP = String.raw`(?:\p{L}+ly|['’]s|there|theres|is|was|are|were|be|isnt|ain['’]?t|has|have|had|got|get|with|of|on|at|a|the|puts?|sees?|saw|needs?|needed|wants?|wears?|wearing|finds?|found|lost|means?|still|just|also|even|basically|currently|now|yet|with|and|or|but|so|set|by)`;
+const A_REAL_CAP = String.raw`(?:\p{L}+ly|there|theres|is|was|are|were|be|isnt|ain['’]?t|has|have|had|got|get|with|of|on|at|a|the|puts?|sees?|saw|needs?|needed|wants?|wears?|wearing|finds?|found|lost|means?|still|just|also|even|basically|currently|now|yet|with|and|or|but|so|set|by)`;
 /** What comes before an opinion: nothing, or "a", "that's a", "what a". Never a verb ("took the L, take a break"). */
 const NOUN_NEXT = String.raw`(?<=^|(?<!\p{L})(?:a|an|this|that|what|such|another|worst|best|biggest|huge|massive|my|your|his|her) )`;
 
@@ -137,7 +137,7 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   [`let (him|her|them|me|bro|us) cook${STOP}`, 'let $1 do it'],
   [`(that(?:['’]?s| is)) no cap${STOP}`, '$1 the truth'],
   [String.raw`(?<=^[^\p{L}\p{N}]*)no cap(?=${STOP}|[^\p{L}\p{N}\s]+ (?!no )|,? (?:this|that|thats|the|i|im|he|hes|she|shes|we|they|you|u|it|its|bro|my|best|worst)(?!\p{L}))`, 'seriously'],
-  [String.raw`(?<!(?:^|[^\p{L}])${A_REAL_CAP}[\s,]+)(?<=[\p{L}\p{N}][^\p{L}\p{N}]*)no cap${STOP}`, 'seriously'],
+  [String.raw`(?<!(?:['’]s|(?:^|[^\p{L}])${A_REAL_CAP})[\s,]+)(?<=[\p{L}\p{N}][^\p{L}\p{N}]*)no cap${STOP}`, 'seriously'],
   [String.raw`((?:that|this|it)(?:['’]?s| is))(?: all)? cap${END}`, '$1 a lie'],
   [`stop (?:the cap|capping|cappin)${END}`, 'stop lying'],
   [`(${WHO}${IS}${VERY}) cappin(?:g|['’])?${END}`, '$1 lying'],
@@ -149,7 +149,7 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   [`(this|it) slaps(?: hard)?${END}`, '$1 is amazing'],
   [`throwing (?:the|this) (?:game|match|round)${END}`, 'losing the game on purpose'],
   [`stop throwing(?= (?:bro|bruh|man|dude|guys)${STOP})`, 'stop losing on purpose'],
-  [`stop throwing (?:my |our |the )?(?:games|matches|rounds|ranked)${END}`, 'stop losing games on purpose'],
+  [`stop throwing (?:games|ranked|(?:my|our) (?:games|ranked))${STOP}`, 'stop losing games on purpose'],
   [`((?:song|beat|track|clip|outfit|fit|intro|game|stream)(?:['’]?s| is| was)${VERY}) fire${STOP}`, '$1 amazing'],
   [`((?:this|that|it)(?:['’]?s| is| was) (?:so|straight|pure|absolutely)) fire${STOP}`, '$1 amazing'],
   ['(what|such) a banger (song|track|beat|tune|clip|video|game|remix)', '$1 a great $2'],
@@ -173,7 +173,7 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   [`stop glazing${END}`, 'stop flattering people'],
   [String.raw`(stop|keep|keeps|${WHO}${IS}${VERY}) glazing (him|her|them|me|this guy|bro)`, '$1 flattering $2'],
   [`(${WHO}${IS}${VERY}) glazing${END}`, '$1 flattering people'],
-  [`lock in(?= (?:bro|bruh|dude|man|guys)${STOP})`, 'focus'],
+  [`(?<=^[^\\p{L}\\p{N}]*(?:(?:just|please|pls|bro|chat) )?|(?:need to|needs to|gotta|have to|time to|let['’]?s) )lock in(?= (?:bro|bruh|dude|man|guys)${STOP})`, 'focus'],
   [`caught lacking${END}`, 'caught off guard'],
   [`(^|(?:that|this|it)(?:['’]?s| is| was) )crazy work${END}`, '$1insane'],
   ['a goated', 'an amazing'],

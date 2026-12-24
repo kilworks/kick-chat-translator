@@ -108,6 +108,8 @@ describe('slang the engine takes word for word', () => {
       'he is locked in his room', 'we need to lock in', 'you cant touch grass', 'dont touch grass', "don't go touch grass", 'the ball did not touch grass',
       'this house is built different', 'these two are built different', 'careful that is fire', 'that is fire', 'the clip was fire and smoke',
       'he is washed and fed', 'he is washed now', 'he is so washed and clean', 'that was sick', 'this was so sick', 'stop throwing', 'stop throwing, bro is hurt', 'stop throwing the ball bro',
+      "there's no cap", "it's no cap", 'put the lock in bro', 'turn the lock in dude', 'stop throwing the matches and pick up the lighter',
+      'stop throwing my games, you will break the disc', 'stop throwing rounds',
       'i found no cap', 'no cap, no jacket', 'we are cooked and served', 'i was cracked at the edge', 'i was salty after the sea',
       'caught lacking the tools', 'she one tapped me on the shoulder', 'is it the clutch or kick start', 'he fumbled the bag of chips', 'the car is locked in the garage', 'he fell off the roof',
     ]) {
