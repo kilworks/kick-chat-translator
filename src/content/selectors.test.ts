@@ -87,6 +87,19 @@ describe('extractMessageText on the live Kick layout', () => {
     expect(extractMessageText(row)).toBe('');
   });
 
+  // Seen on live chat, 2026-12-24: emotes typed against the words around them.
+  it('keeps the words on both sides of an emote apart', () => {
+    const emote = '<span class="relative" data-emote-name="KEKW"><img alt="KEKW" src="e.png"></span>';
+    expect(extractMessageText(liveRow(`hola amigo${emote}pregunta otra vez`))).toBe('hola amigo pregunta otra vez');
+    expect(extractMessageText(liveRow(`hola ${emote}${emote} amigo`))).toBe('hola amigo');
+  });
+
+  it('reads one run of text the page split in two as one', () => {
+    const row = liveRow('');
+    row.querySelector('span.font-normal')!.append('ho', document.createComment(''), 'la');
+    expect(extractMessageText(row)).toBe('hola');
+  });
+
   it('prefers 7TV tokens when that extension is present', () => {
     const host = document.createElement('div');
     host.innerHTML = `<div data-index="1">
