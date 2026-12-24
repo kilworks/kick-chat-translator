@@ -5,6 +5,8 @@ export interface MemEntry {
   translatedText: string;
   detectedLang: string;
   provider: ProviderId;
+  /** No language was supposed: asked with none or with the line's own, and not read from the worker's cache, which may hold an echo. */
+  ownVerdict?: true;
 }
 
 /**

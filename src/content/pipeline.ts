@@ -17,7 +17,7 @@ import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langD
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
 import { chatLength, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trimForEngine, trustedVerdict } from './filters';
-import { StreamPrior } from './streamPrior';
+import { familyOf, StreamPrior } from './streamPrior';
 import { HANDLED_SELECTOR, inject, incrementFloatingCount, armHoverTranslate, markSkipped, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, updateActiveProvider } from './injector';
 import { dropKeptTranslations, filterKept, moveKept, translateKept } from './kept';
 import { localEngine } from './localEngine';
@@ -140,6 +140,8 @@ export class TranslationPipeline {
   private readonly langAwaited = new WeakSet<IncomingDomMessage>();
   /** Lines whose language the service alone can say, asked past the caches. */
   private readonly askAnew = new WeakSet<IncomingDomMessage>();
+  /** Lines asked in a language the stream supposed, not one the line gave: their answer is not the service's own verdict. */
+  private readonly supposed = new WeakSet<IncomingDomMessage>();
   private langOn = false;
   private langShown = 0;
 
@@ -442,8 +444,10 @@ export class TranslationPipeline {
     // A language only the stream suggests must not decide what happens to the line: the service would send it
     // back as its own answer. It is asked without it then, and past the caches, which may hold such an echo.
     const hint = suggested !== sure && (isReadLang(suggested, this.settings) || this.outside(suggested)) ? sure : suggested;
-    const asksAnew = !sure && HAN_ONLY.test(real) && this.settings.readLangs.length + this.settings.sourceLangAllowlist.length > 0;
+    // Only where the lists act on Chinese or Japanese: elsewhere either answer leads to the same place.
+    const asksAnew = !sure && HAN_ONLY.test(real) && this.listsActOnHan();
     if (asksAnew) this.askAnew.add(msg);
+    if (hint !== undefined && hint !== sure) this.supposed.add(msg);
     const localOnly = this.settings.engineMode === 'local-only';
     // Nobody named its language: the allowlist decides on the service's answer.
     if (!detected && this.settings.sourceLangAllowlist.length > 0) {
@@ -454,7 +458,9 @@ export class TranslationPipeline {
     this.noteAsk(msg);
 
     // ── 0. In-tab memory cache: instant, zero round-trip ──
-    const mem = asksAnew ? undefined : memCache.get(real, target);
+    const held = memCache.get(real, target);
+    // Asked again, the line still takes an answer in which the service named the language itself.
+    const mem = asksAnew && !held?.ownVerdict ? undefined : held;
     // A model's answer made before the lists changed: it may no longer take this line.
     const barred = mem?.provider === 'local' && (this.outside(mem.detectedLang) || (!localOnly && isReadLang(mem.detectedLang, this.settings)));
     if (mem && !barred) {
@@ -609,12 +615,17 @@ export class TranslationPipeline {
       this.showFailure(msg, real);
       return;
     }
-    this.applyTranslation(msg, real, outcome.result, { store: true });
+    this.applyTranslation(msg, real, outcome.result, { store: true, ownVerdict: !this.supposed.has(msg) && !outcome.result.cached });
     // Only the success path is timed. A line that ended on showError never
     // reached the reader, and folding those into the same series would drag the
     // median toward a latency nobody actually waited for a translation through.
     if (__KT_METRICS__) metrics.timing('e2e.cloud', performance.now() - t0);
     if (__KT_METRICS__) metrics.count(outcome.result.cached ? 'cache.sw.hit' : 'cache.sw.miss');
+  }
+
+  /** Whether the read languages or the allowlist name a Chinese or Japanese: then an echo kept in the caches could decide a Han-only line. */
+  private listsActOnHan(): boolean {
+    return [...this.settings.readLangs, ...this.settings.sourceLangAllowlist].some((code) => familyOf(code.toLowerCase().split('-')[0]) !== undefined);
   }
 
   private outside(lang: string | undefined): boolean {
@@ -756,7 +767,7 @@ export class TranslationPipeline {
     msg: IncomingDomMessage,
     real: string,
     result: RawResult,
-    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string },
+    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; ownVerdict?: boolean },
   ): void {
     // Everything from having the text to it being on screen: the recycled-row
     // rescue below walks the panel, and injection touches the DOM of a page we do
@@ -774,7 +785,7 @@ export class TranslationPipeline {
     msg: IncomingDomMessage,
     real: string,
     result: RawResult,
-    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string },
+    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; ownVerdict?: boolean },
   ): void {
     // Asked before the reader changed language: showing or caching it would put the old language
     // on a row the change is re-running, and under the new language's cache key.
@@ -871,6 +882,7 @@ export class TranslationPipeline {
         translatedText: restoreNames(result.translatedText, real),
         detectedLang: result.detectedLang,
         provider: result.provider,
+        ...(opts.ownVerdict ? { ownVerdict: true as const } : {}),
       });
     }
     const mentions = mentionsOf(msg.text);
