@@ -8,6 +8,7 @@
 import { COMMAND, isBareCommand } from './botCommand';
 import { isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
+import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 
 /** Wait this long after the last keystroke before translating the settled text. */
@@ -57,8 +58,7 @@ const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!https?:\\/\\/\\S*|
  * the words translate exactly as they did before emotes were kept at all.
  */
 export function motsPourMoteur(text: string): string {
-  return text
-    .replace(ANY_EMOTE_RE, ' ')
+  return lowerShoutedEnds(text.replace(ANY_EMOTE_RE, ' '))
     .split('\n')
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)

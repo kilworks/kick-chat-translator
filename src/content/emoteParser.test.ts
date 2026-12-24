@@ -136,7 +136,7 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 
   it('keeps a real name typed with a lowercase start', () => {
-    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen'];
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen', 'gamingPCs', 'youTubers', 'liverpoolFC', 'characterAI'];
     const lost = names.filter((w) => parseChatContent(`I saw ${w} today`).realText !== `I saw ${w} today`);
     expect(lost).toEqual([]);
     expect(parseChatContent("macOS's update, youTube!").realText).toBe("macOS's update, youTube!");
@@ -165,6 +165,13 @@ describe('names and brands survive, 7TV emote names do not', () => {
       ['WHO PUT IT IN THE MICROWAVE pepeLaugh', 'WHO PUT IT IN THE MICROWAVE'],
       ['ERKEK ARKADASI GELDI catJam', 'ERKEK ARKADASI GELDI'],
       ['ERKEK ARKADASI GELDI catjam', 'ERKEK ARKADASI GELDI'],
+      ['BRO THE MICROWAVE', 'BRO THE MICROWAVE'],
+      // The same word over again is no sentence.
+      ['YEP YEP BOBLUL', 'YEP YEP'],
+      ['CLAP CLAP KKONALUL', 'CLAP CLAP'],
+      ['YEP CLAP KKONALUL', 'YEP CLAP'],
+      ['BASED NOPE KKONALUL', 'BASED NOPE'],
+      ['GIVE ME A BEARHUG PLEASE', 'GIVE ME A BEARHUG PLEASE'],
     ] as const) {
       expect(parseChatContent(line).realText).toBe(words);
     }
@@ -184,7 +191,7 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 
   it('still removes an emote name that ends like a product or holds one', () => {
-    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'donkPC', 'kekTV', 'omegaPC', 'pogOS']) {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'wavePC', 'kekTV', 'omegaPC', 'pogOS']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });
@@ -196,10 +203,25 @@ describe('names and brands survive, 7TV emote names do not', () => {
   });
 });
 
+// "noOOOO way he missed" reached a French reader as "la façon dont il a raté".
+describe('a word shouted at its end is no emote', () => {
+  it('stays in the line', () => {
+    for (const t of ['letsGOOOO', 'noOOOO way he missed', 'vamosSSS equipo']) expect(parseChatContent(t).realText).toBe(t);
+  });
+
+  it('leaves emotes and laughter out as before', () => {
+    for (const w of ['monkaS', 'monkaSSS', 'catJAM', 'peepoHAPPYYY', 'letsGO', 'kekWWW', 'lulWWW', 'sadgeEEE', 'xdDDDD', 'hahaHAAAA', 'hehEEE', 'hihiHIII', 'rsrsRSSS', 'widePEEPOOOO', 'ratJAMMM', 'abCCCdE']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
+  });
+});
+
 describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });
