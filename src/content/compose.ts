@@ -447,12 +447,12 @@ export class ComposeController {
         const still = this.seq.isCurrent(id) && this.composer && readComposerText(this.composer).trim() === trimmed;
         settled = !(own && still);
         if (own && still && this.limiter.tryAcquire()) {
-          // An extra: late, failed, handed back or spelled out itself, it leaves the first answer in place.
+          // An extra: late, failed, from another engine, handed back or spelled out itself, it leaves the first answer in place.
           const again = await Promise.race([
             send({ ...request, payload: { ...request.payload, sourceLangHint: own } }).catch(() => undefined),
             new Promise<undefined>((ok) => setTimeout(ok, SECOND_TRY_MS)),
           ]);
-          if (again?.type === 'translate.result' && again.payload.ok) {
+          if (again?.type === 'translate.result' && again.payload.ok && again.payload.result.provider === 'google') {
             settled = true;
             const said = again.payload.result.translatedText;
             const bySound = target === 'ja' && /^[\p{Script=Katakana}\P{L}ー]+$/u.test(said);

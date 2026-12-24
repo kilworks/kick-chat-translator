@@ -523,6 +523,12 @@ describe('a short line whose language nobody names', () => {
     net.provider = provider;
     expect(await start('insane aim', 'en')).toEqual([undefined]);
   });
+  it('keeps the first answer when another engine stood in for Google on the second try', async () => {
+    net.second = async () => ({ type: 'translate.result', payload: { ok: true, result: { translatedText: '미친 목표', detectedLang: 'fr', provider: 'deepl' } } });
+    await start('insane aim', 'en');
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['KO[insane aim]']);
+  });
   it('is asked in the language read when the line left, and kept under it', async () => {
     const settings = { ...defaultSettings(), targetLang: 'fr', composeTargetLang: 'ko' };
     await start('otra cosa', 'es', settings);
