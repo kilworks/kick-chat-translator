@@ -238,12 +238,6 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
   }
 
-  /** Leave this line as it stands: it belongs to a chat the reader had turned off. */
-  markSeen(row: Element): void {
-    const text = extractMessageText(row);
-    if (text) row.setAttribute(PROCESSED_MARK, `${INSTANCE}:${buildSyntheticId(row, extractUsername(row) ?? '', text)}`);
-  }
-
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
     const text = extractMessageText(row);

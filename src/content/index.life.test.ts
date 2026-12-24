@@ -147,9 +147,48 @@ describe('leaving a paused channel for one that is on', () => {
     await attendre(60);
     const lues = (): string[] => recues.filter((x) => x.startsWith('r:'));
     expect(lues()).toEqual([]);
+    // Nor when the tab is hidden and shown again.
+    const masque = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    masque.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre(60);
+    expect(lues()).toEqual([]);
     liste().innerHTML = rangee('bonsoir tout le monde', 7);
     await attendre(60);
     expect(lues()).toEqual(['r:bonsoir tout le monde']);
+  });
+
+  it('reads the new chat when the site reuses the same rows for it', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('s');
+    await attendre(600);
+    const neuves = document.createElement('div');
+    neuves.innerHTML = rangee('bonsoir tout le monde', 0);
+    liste().firstElementChild!.innerHTML = neuves.firstElementChild!.innerHTML;
+    history.replaceState(null, '', '/kt-actif');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('s:'))).toEqual(['s:bonsoir tout le monde']);
+  });
+
+  it('gives the paused chat when the reader comes back and resumes it', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('t');
+    await attendre(600);
+    for (const chemin of ['/kt-actif', '/kt-pause']) {
+      history.replaceState(null, '', chemin);
+      dispatchEvent(new PopStateEvent('popstate'));
+      await attendre(60);
+    }
+    const lues = (): string[] => recues.filter((x) => x.startsWith('t:'));
+    expect(lues()).toEqual([]);
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['t:hola amigo que tal']);
   });
 });
 
