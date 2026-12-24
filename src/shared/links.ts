@@ -73,6 +73,9 @@ function markLetters(i: number): string {
 
 const MARK = /\uE000KTURL([A-Z]+)\uE001/gi;
 
+/** The words around the marks, for what counts words in capitals: a mark is letters too. */
+export const withoutMarks = (text: string): string => text.replace(MARK, ' ');
+
 /** The links back in the places linkMark kept for them. A mark the rework dropped drops its link. */
 export function putLinksBack(text: string, links: readonly string[]): string {
   if (links.length === 0) return text;

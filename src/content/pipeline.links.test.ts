@@ -102,6 +102,9 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
     ['gol gol gol gol x.com/a', 'gol x.com/a'],
     ['x.com/a !drop hola amigo mio que tal', 'x.com/a hola amigo mio que tal'],
     ['FAKER x.com/a', 'FAKER x.com/a'],
+    // One capital word and an emote's name: a link beside them does not make a shouted sentence.
+    ['MICROWAVE \u041f\u0420\u0418\u0412\u0415\u0422 x.com/a', '\u041f\u0420\u0418\u0412\u0415\u0422 x.com/a'],
+    ['I use macOS every day x.com/a', 'I use macOS every day x.com/a'],
   ])('shortens and lowers a line as if its link were not there: %s', async (line, sent) => {
     await reader({ localEnabled: false }).onDomMessage(domMsg(line));
     await flush();
