@@ -96,6 +96,12 @@ describe('a name typed without its capitals', () => {
     ['HeadShot', 'nice headshot', []],
     ['SunDay', 'see you sunday', []],
     ['bluemoon', 'a bluemoon tonight', []],
+    ['NoThing', 'there is nothing to do', []],
+    ['HowEver', 'however you want', []],
+    ['BeAuTiFuL', 'so beautiful', []],
+    ['BonJour', 'bonjour tout le monde', []],
+    ['EveryThing', 'everything is fine', []],
+    ['MoonLight', 'in the moonlight', []],
   ])('of %s in "%s"', (name, line, links) => {
     expect(kept((k) => k.noteAuthor('chat', name), line).links).toEqual(links);
   });
@@ -114,6 +120,16 @@ describe('a name typed without its capitals', () => {
     ['The Forest', 'he ran into the forest', []],
     ['Dress to Impress', 'dress to impress tonight', []],
     ['Content Warning', 'you need a content warning', []],
+    ['Risk of Rain 2', "there's a risk of rain tomorrow", []],
+    ['The Long Drive', 'tired after the long drive home', []],
+    ['Dead or Alive 6', 'wanted dead or alive', []],
+    ['Human: Fall Flat', 'his jokes fall flat', []],
+    ['Life is Strange: True Colors', 'he showed his true colors', []],
+    ['Board Games', 'i love board games', []],
+    ['Watch Parties', 'i like Watch Parties here', []],
+    ["Let's Sing 2024", "let's sing together", []],
+    ['Hunt: Showdown 1896', 'i play Hunt every day', ['Hunt']],
+    ['Halo: Reach', 'i like Halo and Reach', ['Halo', 'Reach']],
     ['Skyrim: Special Edition', 'a special edition of the show', []],
   ])('of the game %s in "%s"', (title, line, links) => {
     expect(kept((k) => k.setGame('chat', title), line).links).toEqual(links);
