@@ -280,4 +280,5 @@ export const es: Record<string, string> = {
   "Languages I already read": "Idiomas que ya leo",
   "Messages in these languages stay as they are. Everything else is translated.": "Los mensajes en estos idiomas se quedan como están. Todo lo demás se traduce.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "También detecta f1sh y fiiish. Un asterisco al final detecta todas las palabras que empiezan igual: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "El archivo exportado contiene nombres de canales: verifíquelo antes de compartirlo.",
 };

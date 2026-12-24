@@ -280,4 +280,5 @@ export const bg: Record<string, string> = {
   "Languages I already read": "Езици, които вече разбирам",
   "Messages in these languages stay as they are. Everything else is translated.": "Съобщенията на тези езици остават, както са. Всичко останало се превежда.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Хваща и f1sh и fiiish. Звездичка в края хваща всяка дума със същото начало: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Експортираният файл съдържа имена на канали: проверете го, преди да го споделите.",
 };

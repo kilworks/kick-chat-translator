@@ -310,4 +310,5 @@ export const yue: Record<string, string> = {
   "Languages I already read": "我本身識睇嘅語言",
   "Messages in these languages stay as they are. Everything else is translated.": "呢啲語言嘅訊息會保持原樣，其餘全部翻譯。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "匯出的檔案包含頻道名稱：分享之前請睇清楚。",
 };

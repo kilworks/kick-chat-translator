@@ -280,4 +280,5 @@ export const nl: Record<string, string> = {
   "Languages I already read": "Talen die ik al lees",
   "Messages in these languages stay as they are. Everything else is translated.": "Berichten in deze talen blijven zoals ze zijn. Al het andere wordt vertaald.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Vindt ook f1sh en fiiish. Een sterretje aan het einde vindt elk woord dat hetzelfde begint: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Het geëxporteerde bestand bevat kanaalnamen: controleer het voordat u het deelt.",
 };

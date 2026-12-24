@@ -280,4 +280,5 @@ export const vi: Record<string, string> = {
   "Languages I already read": "Ngôn ngữ tôi đã đọc được",
   "Messages in these languages stay as they are. Everything else is translated.": "Tin nhắn bằng các ngôn ngữ này được giữ nguyên. Mọi thứ khác đều được dịch.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nhận ra cả f1sh và fiiish. Dấu sao ở cuối nhận ra mọi từ có phần đầu giống vậy: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Tệp đã xuất chứa tên kênh: hãy kiểm tra tệp trước khi chia sẻ.",
 };

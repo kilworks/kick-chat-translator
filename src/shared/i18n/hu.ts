@@ -280,4 +280,5 @@ export const hu: Record<string, string> = {
   "Languages I already read": "Nyelvek, amelyeket már értek",
   "Messages in these languages stay as they are. Everything else is translated.": "Az ezeken a nyelveken írt üzenetek változatlanok maradnak. Minden mást lefordít.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Az exportált fájl csatornaneveket tartalmaz: ellenőrizze, mielőtt megosztja.",
 };

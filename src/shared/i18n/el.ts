@@ -280,4 +280,5 @@ export const el: Record<string, string> = {
   "Languages I already read": "Γλώσσες που ήδη διαβάζω",
   "Messages in these languages stay as they are. Everything else is translated.": "Τα μηνύματα σε αυτές τις γλώσσες μένουν ως έχουν. Όλα τα άλλα μεταφράζονται.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Πιάνει και τα f1sh και fiiish. Ένας αστερίσκος στο τέλος πιάνει κάθε λέξη που αρχίζει το ίδιο: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Το εξαγόμενο αρχείο περιέχει ονόματα καναλιών: ελέγξτε το πριν το μοιραστείτε.",
 };

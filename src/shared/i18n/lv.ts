@@ -280,4 +280,5 @@ export const lv: Record<string, string> = {
   "Languages I already read": "Valodas, kuras jau saprotu",
   "Messages in these languages stay as they are. Everything else is translated.": "Ziņas šajās valodās paliek, kā ir. Viss pārējais tiek tulkots.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Eksportētajā failā ir kanālu nosaukumi: pārbaudiet to pirms kopīgošanas.",
 };
