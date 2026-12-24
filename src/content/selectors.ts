@@ -149,7 +149,10 @@ export function findChatPanel(root: ParentNode = document): Element | null {
 
 export const CHAT_PANEL_SELECTOR = '#channel-chatroom';
 
-/** What the shared pipeline asks of a row. Kick marks neither: the Twitch extension answers for real. */
+/**
+ * What the shared pipeline asks of a row. Kick needs neither: a deleted line loses the span its text
+ * is read from, so it reads as empty (observer.ts), and it has no replay chat.
+ */
 export const isDeletedRow = (_row: Element): boolean => false;
 export const isReplayRow = (_row: Element): boolean => false;
 
@@ -170,7 +173,10 @@ export function extractMessageText(row: Element): string {
   const native = Array.from(row.querySelectorAll<HTMLElement>('span.font-normal')).filter(
     (s) => !s.classList.contains('font-bold'),
   );
-  return joinTexts(native);
+  if (native.length > 0) return joinTexts(native);
+  // A message sent with a gift or a reward is drawn on a card, without font-normal
+  // (live, 2026-12-24): these paid lines were never translated.
+  return joinTexts(Array.from(row.querySelectorAll<HTMLElement>('span.whitespace-pre-line')));
 }
 
 function joinTexts(els: HTMLElement[]): string {
@@ -179,12 +185,12 @@ function joinTexts(els: HTMLElement[]): string {
       // Skip elements that are just emote image alt-text containers.
       // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
       if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
-      // Filter out <img> alt text from mixed content spans.
+      // Only the text nodes of a mixed span: an emote or a link stands for a space, or
+      // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
       const text = Array.from(e.childNodes)
-        .filter((n) => n.nodeType === Node.TEXT_NODE)
-        .map((n) => n.textContent ?? '')
+        .map((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
         .join('');
-      return text || (e.textContent ?? '');
+      return text.trim() ? text : (e.textContent ?? '');
     })
     .join(' ')
     .replace(/\s+/g, ' ')

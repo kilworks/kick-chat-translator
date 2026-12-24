@@ -8,6 +8,16 @@ describe('realText (what we actually translate)', () => {
   it('drops url-only messages to empty realText', () => {
     expect(parseChatContent('https://discord.gg/foo').realText).toBe('');
   });
+  it('drops a bare link whole, subdomains included', () => {
+    for (const url of ['clips.twitch.tv/abc', 'open.spotify.com/track/1', 'm.youtube.com/watch?v=1', 'a.b.example.com'])
+      expect(parseChatContent(url).realText).toBe('');
+    expect(parseChatContent('mira clips.twitch.tv/abc que risa').realText).toBe('mira que risa');
+    expect(parseChatContent('ver shop.acme.gg/abc ya').realText).toBe('ver ya');
+    // Dots between words are not a link.
+    expect(parseChatContent('hola.amigo.me gusta').realText).toBe('hola. gusta');
+    expect(parseChatContent('bien.hecho.gg').realText).toBe('bien.');
+    expect(parseChatContent('ok.so what... e.g. this').realText).toBe('ok.so what... e.g. this');
+  });
   it('drops mention-only messages to empty realText', () => {
     expect(parseChatContent('@joao').realText).toBe('');
   });

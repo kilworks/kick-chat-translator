@@ -9,6 +9,7 @@ import {
   matchesMessageRow,
   pickInjectionTarget,
 } from './selectors';
+import { removeAllArtifacts } from './injector';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
 
@@ -246,6 +247,14 @@ export class ChatObserver {
       // toward dom.row.seen means the message selectors stopped matching, which
       // is exactly what a Kick markup change looks like from in here.
       if (__KT_METRICS__) metrics.count('dom.row.textEmpty');
+      // A line that had words and lost them was deleted, or its author banned or timed
+      // out: Kick redraws it in place ("Deleted by a moderator") and our translation, a
+      // sibling of the text, stayed readable under it. The mark goes with it, so the
+      // same words coming back are a new line.
+      if (row.hasAttribute(PROCESSED_MARK)) {
+        removeAllArtifacts(pickInjectionTarget(row));
+        row.removeAttribute(PROCESSED_MARK);
+      }
       return;
     }
     const username = extractUsername(row) ?? '';
