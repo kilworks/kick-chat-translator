@@ -122,7 +122,7 @@ Rather than bolting a monolithic library onto a naive `MutationObserver`, Kick C
 
 - **Deterministic pre-model rules in `content.js` (`161.0 KB` uncompressed, down `-55.8%` from `364.6 KB`):** exclusive script checks, data-driven OpenCC Han tables (`506` Traditional, `592` Simplified, `151` Japan-only), exponential-decay stream priors (`0.014 us/line`), Cantonese stream counter, `45`-form written laughter lexicon, combined keyboard-smash filter, and emote/URL/mention protection.
 - **Lazy-loaded on-device linear classifier in the service worker (`public/lid/st3all-lin.bin`, `3.01 MB` int8, FNV-1a checksum verified):** trained on `4,098,036` rows (`2.30M` augmented Tatoeba + `~360k` pseudo-labelled Kick & Twitch lines x5), running in **0.013 ms p50** (`0.044 ms p95`) with scalar temperature scaling (`T = 0.533974`) and strict `0.90` confidence gates before falling back to `chrome.i18n.detectLanguage`.
-- **Cloud-first 4-provider cascade with on-device fallback:** Google Translate -> DeepL (optional free 1M chars/mo key, device-only) -> MyMemory (optional local contact email raising cap `5,000 -> 50,000` words/day) -> custom HTTPS Lingva, plus Chromium's built-in `Translator` API (`22 ms` p50 live vs `1,618 ms` cloud, defaulted to fallback because blind MQM judges scored Google `0.90` vs Chrome Translator `1.38`).
+- **Cloud-first 4-provider cascade with on-device fallback:** Google Translate -> DeepL (optional key of your own, device-only) -> MyMemory (optional local contact email raising cap `5,000 -> 50,000` words/day) -> custom HTTPS Lingva, plus Chromium's built-in `Translator` API (`22 ms` p50 live vs `1,618 ms` cloud, defaulted to fallback because blind MQM judges scored Google `0.90` vs Chrome Translator `1.38`).
 - **Virtualized-list-safe DOM pipeline (`0.2 ms` p50 per row, `55x` below the 16.7 ms frame budget):** `40 ms` batch coalescer (`2.5x` burst call savings), `keepAtBottom` `ResizeObserver` with a 2-second scroll-up guard (`0/317` pullbacks across Firefox and Chromium), `1,000 ms` waiting-placeholder delay (`-91%` ellipsis churn), and a 2-tier cache (in-tab + 72 h IndexedDB absorbing **38%** of real-world KCT volume).
 
 ### At-a-Glance Engineering Frontier Across All Axes
@@ -400,7 +400,7 @@ Four cloud engines plus Chromium's built-in on-device translator are chained in 
 | Provider | Key / Config | Quota & Cost | Measured Behavior & Role |
 |---|---|---|---|
 | **Google Translate** | None (default) | Free, no account | Default primary engine (`cloud-first` since `v3.5.0`). Lowest MQM penalty (`0.90` matched / `1.30` baseline); batch endpoint identical to single on `354/354` paired requests. |
-| **DeepL** | Free API key (`storage.local` only) | 1,000,000 chars/month free | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
+| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
 | **MyMemory** | Optional local contact email | `5,000` words/day anonymous -> **`50,000` words/day** with email | Free fallback (`2.34` MQM penalty, `29.3%` serious; Polish hardest at `3.75`). Same-language refusal bug (`137/399` French lines) fixed in `v3.8.0`. |
 | **Lingva** | Self-hosted `https://` URL (off by default) | Depends on host | Public instances `lingva.ml` and `lingva.lunar.icu` were removed (`v3.6.3`, `v3.9.0`) after returning HTTP 500s and leaking chat traffic without disclosure. |
 | **Chrome Built-in Translator** | Chrome / Edge `138+` (1-click model download per pair) | Zero network, zero quota | Fastest (`22 ms` p50 live, `n=8`, vs `1,618 ms` cloud), fully offline, but scored worse than Google on all 6 tested languages (`1.38 vs 0.90`). Ships as automatic fallback under `cloud-first`, or primary if user chooses `on-device first` / `on-device only`. Absent on Firefox. |
@@ -644,7 +644,7 @@ Your channel allowlist or blocklist excludes the current channel. Use the popup'
 Refresh the page. If it recurs, open an [issue](https://github.com/kilworks/kick-chat-translator/issues) noting the browser version and what happened right before.
 
 **How do I get better translations on European languages?**
-Add a free [DeepL API key](https://www.deepl.com/pro-api) (`1,000,000` characters/month) in **Options -> Providers**. Your key stays on your device in `storage.local`, and `deeplSmartRouting` reserves it for language pairs where DeepL beats free engines.
+Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and `deeplSmartRouting` reserves it for language pairs where DeepL beats free engines.
 
 **Which display style should I use?**
 **Below the message** is the primary tested layout. Inline, replace, and hover work and remain under active tuning.

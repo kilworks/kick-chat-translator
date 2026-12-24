@@ -17,7 +17,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
+- A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
+- The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
+- Resuming a channel, or starting it by hand, also translates the lines already on the screen.
+- The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
+- A question is no longer given the translation remembered for the same words without the question mark.
+- A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
+- Your glossary writes "$" signs exactly as you typed them.
+- One blank answer from Google among others, or a slow group of messages, no longer makes the extension give up on that service. DeepL is tried again as soon as you correct its key.
+- When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
+- On a channel opened before its stream starts, the writing preview learns the channel's language once it is live, instead of writing in English for the whole stream.
+- Two settings changed at the same moment are both kept. A display slider is saved when you let it go.
+- The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
+- A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
+- The invitation to report goes away with the bar.
+- The counter of the bar no longer falls back to zero when the site redraws the chat.
+- The translation of a message deleted by a moderator is removed with it.
+- The message sent with a gift is translated.
+- Words on each side of an emote are no longer stuck together before being translated.
+- A chat opened in its own window knows its channel.
+- The README, its Spanish, Japanese, Portuguese and Chinese translations, and the user guide no longer promise a free DeepL key with 1,000,000 characters a month: that plan does not exist. The AMO form answers no longer say "no analytics" next to the optional usage statistics the manifest declares.
 
 ### License
 

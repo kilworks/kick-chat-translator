@@ -160,6 +160,7 @@ export class ComposeController {
     if (next.composeEnabled && next.composeTargetLang !== prevTarget) {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
@@ -176,6 +177,7 @@ export class ComposeController {
     if (this.running && this.settings.composeTargetLang === 'auto') {
       setComposeTargetLang(this.resolveTarget());
       this.lastSource = undefined;
+      this.seq.next(); // an answer on its way is in the language left behind
       void this.evaluate();
     }
     this.syncChip();
@@ -308,6 +310,8 @@ export class ComposeController {
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
+    // The language changed during the detection: its own run is on the way.
+    if (target !== this.resolveTarget()) return;
     // Looked up or established by the high-confidence on-device LID model (p >= 0.9).
     const confident = words ? confidentLanguage(words) : undefined;
 
