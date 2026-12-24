@@ -745,6 +745,9 @@ async function main(): Promise<void> {
     applySettings(settings, before);
   }
 
+  /** The settings the lines on screen were read under when their channel was turned off, for when it is back on. */
+  let readAs: { slug: string | undefined; vue: Settings } | undefined;
+
   const applySettings = (next: Settings, before?: Settings): void => {
     // Une copie remplacee recoit encore les reglages, et sans ceci un
     // changement relancerait son observateur et son bandeau.
@@ -786,11 +789,14 @@ async function main(): Promise<void> {
     // pipeline, which must already hold the new settings when they arrive.
     // Compared on this tab's view: a language picked for a channel in another
     // tab changes the stored settings, not what this tab reads.
-    if (vue.enabled && settingsDiffer(prev, vue, [...RERENDER_KEYS, ...FILTER_KEYS])) retranslateHandledRows();
+    // Back on, what changed while it was off counts too.
+    if (wasEnabled && !vue.enabled) readAs = { slug: currentSlug, vue: prev };
+    const read = !wasEnabled && readAs && readAs.slug === currentSlug ? readAs.vue : prev;
+    if (vue.enabled && settingsDiffer(read, vue, [...RERENDER_KEYS, ...FILTER_KEYS])) retranslateHandledRows();
 
     // Lines a word or a name no longer hides were never read: they came back without a translation.
     // A hidden and paused tab does this when it is shown again.
-    else if (wasEnabled && vue.enabled && !(document.hidden && vue.pauseWhenHidden) && HIDING_KEYS.some((k) => String(prev[k]) !== String(vue[k]))) {
+    else if (vue.enabled && !(document.hidden && vue.pauseWhenHidden) && settingsDiffer(read, vue, HIDING_KEYS)) {
       retryUntranslated(document, 'filters changed');
     }
 
