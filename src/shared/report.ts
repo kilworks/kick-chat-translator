@@ -15,10 +15,20 @@ export interface ReportLine {
   provider: string;
 }
 
+/**
+ * A link as people type it, with neither https nor a path (`example.com`, `abc.gg?x=1`), or an
+ * e-mail address. Any ending counts, unlike the short list the engine's text goes through: a word
+ * lost to a missing space ("ok.so") is still in front of the reader, a public link is not undone.
+ * Scripts that glue words together stay out of it, or a whole Japanese sentence went with the link.
+ */
+const BARE_LINK =
+  /[\w.+-]*@?(?:[\p{Script=Latin}\p{Script=Cyrillic}\p{Script=Greek}\p{N}_-]+\.)+[a-z]{2,}(?![a-z0-9])(?:[/?#:]\S*)?/giu;
+
 /** What a public post must not carry: who was mentioned, and links, which the server's filter may block. */
 function publicText(text: string): string {
   return text
     .replace(/\S*(?:https?:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, '[link]')
+    .replace(BARE_LINK, '[link]')
     .replace(/@[\p{L}\p{N}_.-]+/gu, '@user')
     .replace(/\s+/g, ' ')
     .trim();
