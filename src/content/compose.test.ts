@@ -164,6 +164,19 @@ describe('a key pressed while the preview is being refreshed', () => {
     pressTab(composer());
     expect(ui.inserted).toEqual(['EN[hoy empezamos un poco tarde amigos]']);
   });
+
+  it('switched off and on again in another language, it asks again and drops the old answer', async () => {
+    const answer = await refresh('esta noche jugamos todos juntos', 'esta noche jugamos todos juntos amigos');
+    const base = { ...defaultSettings(), showComposerChip: false };
+    controller!.updateSettings({ ...base, composeEnabled: false, composeTargetLang: 'en' });
+    controller!.updateSettings({ ...base, composeEnabled: false, composeTargetLang: 'fr' });
+    controller!.updateSettings({ ...base, composeEnabled: true, composeTargetLang: 'fr' });
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    await answer();
+    expect(net.asked).toHaveLength(3);
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['FR[esta noche jugamos todos juntos amigos]']);
+  });
 });
 
 // Going back to a language already in memory asks nothing, so no newer question

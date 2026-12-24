@@ -138,6 +138,8 @@ export class ComposeController {
     this.guard?.disconnect();
     this.guard = undefined;
     this.polling = false;
+    this.seq.next(); // an answer on its way may be in a language left behind before the next start
+    this.asking = undefined;
     this.detachComposer();
     unmountComposePreview();
     unmountLangChip();
