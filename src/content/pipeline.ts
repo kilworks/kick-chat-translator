@@ -21,7 +21,7 @@ import { familyOf, StreamPrior } from './streamPrior';
 import { HANDLED_SELECTOR, inject, incrementFloatingCount, armHoverTranslate, markSkipped, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, updateActiveProvider } from './injector';
 import { dropKeptTranslations, filterKept, moveKept, translateKept } from './kept';
 import { localEngine } from './localEngine';
-import { memCache } from './memcache';
+import { memCache, type MemEntry } from './memcache';
 import { msg as localised } from './msg';
 
 const log = rootLogger.child('pipeline');
@@ -70,6 +70,9 @@ interface Skip {
   group?: SkipCounter;
 }
 const leave = (reason: string, group?: SkipCounter): Skip => ({ reason, group });
+
+/** How the service came to name the language of an answer. */
+type Origin = Pick<MemEntry, 'ownVerdict' | 'hint'>;
 
 interface RawResult {
   translatedText: string;
@@ -140,8 +143,6 @@ export class TranslationPipeline {
   private readonly langAwaited = new WeakSet<IncomingDomMessage>();
   /** Lines whose language the service alone can say, asked past the caches. */
   private readonly askAnew = new WeakSet<IncomingDomMessage>();
-  /** Lines asked with a source language: the service may only have handed it back, so the answer is not its own verdict. */
-  private readonly hinted = new WeakSet<IncomingDomMessage>();
   private langOn = false;
   private langShown = 0;
 
@@ -447,7 +448,6 @@ export class TranslationPipeline {
     // Only where the lists act on Chinese or Japanese: elsewhere either answer leads to the same place.
     const asksAnew = !sure && HAN_ONLY.test(real) && this.listsActOnHan();
     if (asksAnew) this.askAnew.add(msg);
-    if (hint !== undefined) this.hinted.add(msg);
     const localOnly = this.settings.engineMode === 'local-only';
     // Nobody named its language: the allowlist decides on the service's answer.
     if (!detected && this.settings.sourceLangAllowlist.length > 0) {
@@ -459,8 +459,8 @@ export class TranslationPipeline {
 
     // ── 0. In-tab memory cache: instant, zero round-trip ──
     const held = memCache.get(real, target);
-    // Asked again, the line still takes an answer in which the service named the language itself.
-    const mem = asksAnew && !held?.ownVerdict ? undefined : held;
+    // Asked again, the line still takes an answer in which the service named the language itself, or the one its own question would bring.
+    const mem = asksAnew && !held?.ownVerdict && (hint === undefined || held?.hint !== hint) ? undefined : held;
     // A model's answer made before the lists changed: it may no longer take this line.
     const barred = mem?.provider === 'local' && (this.outside(mem.detectedLang) || (!localOnly && isReadLang(mem.detectedLang, this.settings)));
     if (mem && !barred) {
@@ -615,7 +615,11 @@ export class TranslationPipeline {
       this.showFailure(msg, real);
       return;
     }
-    this.applyTranslation(msg, real, outcome.result, { store: true, ownVerdict: !this.hinted.has(msg) && !outcome.result.cached });
+    // Asked with a source language, the service may only have handed it back: the answer is not its own verdict.
+    const origin: Origin = outcome.result.cached ? {} : hint === undefined ? { ownVerdict: true } : { hint };
+    // Asked past the worker's cache, this answer is kept here even when it leaves the line: each repeat would cost a request.
+    if (this.askAnew.has(msg)) this.remember(real, outcome.result, origin);
+    this.applyTranslation(msg, real, outcome.result, { store: true, origin });
     // Only the success path is timed. A line that ended on showError never
     // reached the reader, and folding those into the same series would drag the
     // median toward a latency nobody actually waited for a translation through.
@@ -626,6 +630,19 @@ export class TranslationPipeline {
   /** Whether the read languages or the allowlist name a Chinese or Japanese: then an echo kept in the caches could decide a Han-only line. */
   private listsActOnHan(): boolean {
     return [...this.settings.readLangs, ...this.settings.sourceLangAllowlist].some((code) => familyOf(code.toLowerCase().split('-')[0]) !== undefined);
+  }
+
+  /**
+   * Before the glossary: a replay passes through applyTranslation again, and a glossary changed since
+   * applies to it. Names are restored so the compose path never shows a placeholder.
+   */
+  private remember(real: string, result: RawResult, origin: Origin = {}): void {
+    memCache.set(real, this.effTarget, {
+      translatedText: restoreNames(result.translatedText, real),
+      detectedLang: result.detectedLang,
+      provider: result.provider,
+      ...origin,
+    });
   }
 
   private outside(lang: string | undefined): boolean {
@@ -767,7 +784,7 @@ export class TranslationPipeline {
     msg: IncomingDomMessage,
     real: string,
     result: RawResult,
-    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; ownVerdict?: boolean },
+    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; origin?: Origin },
   ): void {
     // Everything from having the text to it being on screen: the recycled-row
     // rescue below walks the panel, and injection touches the DOM of a page we do
@@ -785,7 +802,7 @@ export class TranslationPipeline {
     msg: IncomingDomMessage,
     real: string,
     result: RawResult,
-    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; ownVerdict?: boolean },
+    opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: string; origin?: Origin },
   ): void {
     // Asked before the reader changed language: showing or caching it would put the old language
     // on a row the change is re-running, and under the new language's cache key.
@@ -876,15 +893,7 @@ export class TranslationPipeline {
         metrics.count('cache.mem.store');
         metrics.timing('cache.mem.size', memCache.size());
       }
-      // Before the glossary: a replay passes through the line above again, and a
-      // glossary changed since applies to it. Names are restored so the compose
-      // path, which reads this same cache, never shows a placeholder.
-      memCache.set(real, this.effTarget, {
-        translatedText: restoreNames(result.translatedText, real),
-        detectedLang: result.detectedLang,
-        provider: result.provider,
-        ...(opts.ownVerdict ? { ownVerdict: true as const } : {}),
-      });
+      this.remember(real, result, opts.origin);
     }
     const mentions = mentionsOf(msg.text);
     const full: TranslationResult = {

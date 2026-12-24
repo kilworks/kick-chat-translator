@@ -494,6 +494,10 @@ describe('a line the phrase table answers', () => {
     expect(await tr('good game', { sourceLangHint: 'ja' })).toMatchObject({ detectedLang: 'en' });
   });
 
+  it('names none for a row written in the language the reader reads', async () => {
+    expect(await tr('arigatou')).toMatchObject({ provider: 'local', translatedText: 'ありがとう', detectedLang: 'auto' });
+  });
+
   it('names none for a row written in several languages, and keeps a language the page already named', async () => {
     expect(await tr('bravo')).toMatchObject({ provider: 'local', detectedLang: 'auto' });
     expect(await tr('bravo', { sourceLangHint: 'it' })).toMatchObject({ detectedLang: 'it' });

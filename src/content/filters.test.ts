@@ -456,6 +456,21 @@ describe('hasBlockedKeyword, what a disguise is not', () => {
     expect(hides('alex', '@alex hello')).toBe(true);
     expect(hides('casino', 'c@sino')).toBe(true);
   });
+  // A name is somebody else's word: only the very word blocked, and the whole name.
+  it('takes in a name after an at sign only the exact word', () => {
+    for (const text of ['@king99 gg', '@k1ng gg', '@kiiing gg', '@king_gg hi', '@the_king hi', 'gg @KING99']) expect(hides('king', text), text).toBe(false);
+    for (const text of ['@king gg', 'gg @King!', '@king99 the king', 'k1ng', 'king99']) expect(hides('king', text), text).toBe(true);
+    expect(hides('@king', '@king99')).toBe(false);
+    expect(hides('@king', '@king')).toBe(true);
+    expect(hides('shi*', '@shirley hi')).toBe(false);
+    expect(hides('casino', 'c@sino99')).toBe(true);
+  });
+  it('takes one star at the end for a joker, and several for the word as it was typed', () => {
+    expect(hides('bit**', '100 bits thanks')).toBe(false);
+    expect(hides('shi**', 'nice shirt')).toBe(false);
+    expect(hides('bit**', 'you bit** go')).toBe(true);
+    expect(hides('shi*', 'nice shirt')).toBe(true);
+  });
   it('takes a bang or a bar at the start of a word for a command or a sign, not an i', () => {
     expect(hides('ideal', '!deal')).toBe(false);
     expect(hides('ideal', 'type !deal now')).toBe(false);

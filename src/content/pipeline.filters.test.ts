@@ -430,6 +430,45 @@ describe('a Chinese line and the tab memory', () => {
     expect(asked()).toBe(1);
   });
 
+  // Each repeat of 最高 went back to the service, and the channel's budget with it.
+  describe('said again and again', () => {
+    beforeEach(() => memSet.mockImplementation((_text: string, _target: string, entry: typeof remembered) => void (remembered = entry)));
+    afterEach(() => void memSet.mockReset());
+    const say = async (p: TranslationPipeline, times: number) => {
+      for (let i = 0; i < times; i++) {
+        await p.onDomMessage(line(HAN, `u${i}`));
+        await flush();
+      }
+    };
+
+    it('is asked once with the language the stream supposes', async () => {
+      const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['ja'] }));
+      await japanese(p);
+      remembered = undefined;
+      answer('ja');
+      await say(p, 4);
+      expect(asked()).toBe(1);
+      expect(sendMock.mock.calls[0]?.[0].payload.sourceLangHint).toBe('ja');
+      expect(inject).toHaveBeenCalledTimes(4);
+    });
+
+    it.each([{ readLangs: ['ja'] }, { sourceLangAllowlist: ['zh'] }])('is asked once when the verdict leaves it: %j', async (over) => {
+      const p = new TranslationPipeline(settings(over));
+      await japanese(p);
+      remembered = undefined;
+      answer('ja');
+      await say(p, 4);
+      expect(asked()).toBe(1);
+      expect(inject).not.toHaveBeenCalled();
+    });
+
+    it('is asked again once another language is supposed', async () => {
+      remembered = { ...google('ja'), hint: 'ja' } as typeof remembered;
+      await say(new TranslationPipeline(settings({ sourceLangAllowlist: ['ja'] })), 1);
+      expect(asked()).toBe(1);
+    });
+  });
+
   it('marks only an answer the service gave with no source language and not from its cache', async () => {
     answer('zh');
     await new TranslationPipeline(settings({ readLangs: ['ko'] })).onDomMessage(line(HAN));
@@ -502,6 +541,13 @@ describe('a line the phrase table answers', () => {
     expect(detectLanguage('yatta')).toBe('tr');
     table('やった', 'ja');
     await new TranslationPipeline(settings({ targetLang: 'ko', sourceLangAllowlist: ['tr'] })).onDomMessage(line('yatta'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the kana of a Japanese word typed in Latin letters to a reader of Japanese', async () => {
+    table('ありがとう', 'auto');
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['ja'] })).onDomMessage(line('arigatou'));
     await flush();
     expect(inject).toHaveBeenCalledTimes(1);
   });

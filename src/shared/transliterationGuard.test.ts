@@ -205,6 +205,14 @@ describe('phraseLanguage', () => {
     expect(phraseLanguage('por favor', 'ja')).toBeUndefined();
     expect(phraseLanguage('genial', 'ja')).toBeUndefined();
   });
+  // Named, the line passed for one already in the reader's language, and its kana never showed.
+  it('names none when the row is in the language asked for', () => {
+    for (const word of ['arigatou', 'kawaii', 'sugoi']) {
+      expect(getSemanticOverride(word, 'ja')).toBeTruthy();
+      expect(phraseLanguage(word, 'ja')).toBeUndefined();
+      expect(phraseLanguage(word, 'ko')).toBe('ja');
+    }
+  });
   it.each([
     ['Buen stream!', 'es'], ['bom stream', 'pt'], ['bel stream', 'it'], ['guter Stream', 'de'], ['iyi stream', 'tr'],
     ['good stream', 'en'], ['nice stream', 'en'], ['Bonne année', 'fr'], ['dommage', 'fr'], ['szkoda', 'pl'],
@@ -216,7 +224,8 @@ describe('phraseLanguage', () => {
       expect(phraseLanguage(text, 'ko')).toBeUndefined();
     });
   it('has a language, or is said to be shared, for every row of the table', () => {
-    const lost = OVERRIDE_KEYS.filter((k) => !SHARED_ROWS.includes(k) && phraseLanguage(k, 'ja') === undefined);
+    // Into Korean: no row is written in it, and a row names nothing into its own language.
+    const lost = OVERRIDE_KEYS.filter((k) => !SHARED_ROWS.includes(k) && phraseLanguage(k, 'ko') === undefined);
     expect(lost).toEqual([]);
   });
 });

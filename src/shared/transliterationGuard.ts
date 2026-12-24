@@ -516,10 +516,14 @@ function answeringRow(text: string, targetLang: string): { key: string; answer: 
   return undefined;
 }
 
-/** The language of a line the table answers into this target, where its row is written in one language only. */
+/**
+ * The language of a line the table answers into this target, where its row is written in one language only.
+ * None when that is the target itself: "arigatou" is Japanese a reader of Japanese still wants in kana.
+ */
 export function phraseLanguage(text: string, targetLang: string): string | undefined {
   const row = answeringRow(text, targetLang);
-  return row ? LANG_OF_ROW.get(row.key) : undefined;
+  const lang = row && LANG_OF_ROW.get(row.key);
+  return lang === targetLang.toLowerCase().split('-')[0] ? undefined : lang;
 }
 
 /**

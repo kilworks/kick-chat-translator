@@ -22,16 +22,28 @@ export function foldCase(text: string): string {
 }
 
 /** The address of a channel or of its chat window, on either site, with the path that follows. */
-const CHANNEL_ADDRESS = /^(?:https?:\/\/)?(?:(?:www|m|dashboard)\.)?(?:kick\.com|twitch\.tv)\/+([^?#]*)/i;
-/** What comes before the name in the address of a chat window, a player or a moderator page. */
-const BEFORE_THE_NAME = new Set(['popout', 'moderator', 'embed', 'u']);
-/** Pages of the two sites that hold no name. */
-const NOT_A_NAME = new Set([
-  'about', 'analytics', 'browse', 'categories', 'category', 'clips', 'community', 'community-guidelines', 'creator-program',
-  'dashboard', 'directory', 'downloads', 'drops', 'following', 'friends', 'help', 'inventory', 'jobs', 'login', 'messages',
-  'p', 'payments', 'prime', 'privacy', 'search', 'settings', 'signup', 'store', 'subscriptions', 'terms-of-service', 'tos',
-  'turbo', 'video', 'videos', 'vods', 'wallet',
-]);
+const CHANNEL_ADDRESS = /^(?:https?:\/\/)?(?:(?:www|m|dashboard)\.)?(kick\.com|twitch\.tv)\/+([^?#]*)/i;
+/**
+ * For each site, what comes before the name in the address of a chat window, a player or a moderator
+ * page, and the pages that hold no name. Apart: `turbo` is a page of Twitch and may be somebody on Kick.
+ */
+const PATHS: Record<string, { before: Set<string>; pages: Set<string> }> = {
+  'kick.com': {
+    before: new Set(['popout', 'moderator']),
+    pages: new Set([
+      'about', 'analytics', 'browse', 'categories', 'category', 'clips', 'community', 'community-guidelines', 'creator-program',
+      'dashboard', 'following', 'help', 'jobs', 'privacy', 'search', 'settings', 'subscriptions', 'terms-of-service', 'tos',
+      'video', 'videos', 'vods', 'wallet',
+    ]),
+  },
+  'twitch.tv': {
+    before: new Set(['popout', 'moderator', 'embed', 'u']),
+    pages: new Set([
+      'directory', 'downloads', 'drops', 'following', 'friends', 'inventory', 'jobs', 'login', 'messages', 'p', 'payments',
+      'prime', 'search', 'settings', 'signup', 'store', 'subscriptions', 'turbo', 'videos', 'wallet',
+    ]),
+  },
+};
 
 /**
  * The name in a list entry, which a reader often pastes as an address: `kick.com/name` and
@@ -39,10 +51,11 @@ const NOT_A_NAME = new Set([
  * the address of a page that belongs to nobody comes back empty.
  */
 export function nameFromAddress(entry: string): string {
-  const path = CHANNEL_ADDRESS.exec(entry)?.[1];
-  if (path === undefined) return entry;
-  const name = path.split('/').find((part) => part !== '' && !BEFORE_THE_NAME.has(part.toLowerCase())) ?? '';
-  return NOT_A_NAME.has(name.toLowerCase()) ? '' : name.replace(/^@/, '');
+  const [, site = '', path = ''] = CHANNEL_ADDRESS.exec(entry) ?? [];
+  const paths = PATHS[site.toLowerCase()];
+  if (!paths) return entry;
+  const name = path.split('/').find((part) => part !== '' && !paths.before.has(part.toLowerCase())) ?? '';
+  return paths.pages.has(name.toLowerCase()) ? '' : name.replace(/^@/, '');
 }
 
 /**

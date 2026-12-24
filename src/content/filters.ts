@@ -66,6 +66,8 @@ const IN_WORD = /[\p{L}\p{N}\p{M}]/u;
 const LETTER = /\p{L}/u;
 interface KeywordPattern {
   re: RegExp;
+  /** The word as it was typed, without its joker: the only form taken in a name. */
+  exact: string;
   /** Which of its words may be found disguised: each must keep a letter, "loss" is not in "1055". */
   disguised: boolean[];
 }
@@ -131,7 +133,8 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
   res = [];
   for (const k of list) {
     const typed = foldCase(k).normalize('NFC');
-    const stem = typed.replace(/\*+$/, '');
+    // One star is a joker. Several are a word its reader masked: "bit**" is not in "100 bits".
+    const stem = typed.replace(/(?<!\*)\*$/, '');
     const starWord = stem.split(' ').at(-1)!;
     const starred = stem !== typed && lettersIn(starWord) >= starMin(starWord);
     const w = starred ? stem : typed;
@@ -145,22 +148,34 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
     // "casino777": digits stuck to the end of a word long enough to be disguised. Not "level10" for "level1".
     const digits = isLong(words[words.length - 1]!) && !/\p{N}/u.test(last) ? '\\d*' : '';
     const trail = edge(last) && !starred ? `${digits}(?![\\p{L}\\p{N}\\p{M}])` : '';
-    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), disguised: words.map(isLong) });
+    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), exact: w, disguised: words.map(isLong) });
   }
   compiled.set(list, res);
   return res;
 }
 
+/** A name someone is called by: "@king99". The at sign of "c@sino" is a letter. */
+const NAME = /(?<![\p{L}\p{N}\p{M}_])@[a-z0-9_]+/gu;
+
 /**
  * Case-insensitive, whole word: `rat` catches `rat!` but not `congrats`, and `!fish` catches
  * `!fish 3`. `fish` also catches `fiiish` and `f1sh`, `viewbot*` all that starts with it.
+ * In a name after an at sign, only the exact word, alone: "king" leaves `@king99`.
  * Compiled once per list, not per line.
  */
 export function hasBlockedKeyword(text: string, settings: Settings): boolean {
   // An accent may come as a character of its own.
   const t = foldCase(text).normalize('NFC');
-  return keywordPatterns(settings.blockedKeywords).some(({ re, disguised }) =>
-    [...t.matchAll(re)].some(([found]) => {
+  const patterns = keywordPatterns(settings.blockedKeywords);
+  if (patterns.length === 0) return false;
+  const names = [...t.matchAll(NAME)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+  return patterns.some(({ re, exact, disguised }) =>
+    [...t.matchAll(re)].some((match) => {
+      const [found] = match;
+      const start = match.index;
+      const end = start + found.length;
+      const touched = names.filter((name) => start < name.end && end > name.start);
+      if (touched.length > 0 && (found !== exact || touched.some((name) => start > name.start + 1 || end < name.end))) return false;
       const words = found.split(' ');
       return disguised.every((may, i) => !may || LETTER.test(words[i] ?? ''));
     }),

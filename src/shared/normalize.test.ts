@@ -98,7 +98,13 @@ describe('nameFromAddress', () => {
     (entry) => expect(nameFromAddress(entry)).toBe(entry),
   );
 
-  it.each(['https://www.twitch.tv/directory', 'kick.com/category/games', 'twitch.tv/videos/123', 'kick.com/'])(
+  // A page of one site may be somebody's name on the other: the entry left the list without a word.
+  it.each([
+    ['kick.com/turbo', 'turbo'], ['kick.com/prime', 'prime'], ['https://kick.com/embed', 'embed'], ['kick.com/u', 'u'],
+    ['twitch.tv/community', 'community'], ['https://www.twitch.tv/clips', 'clips'],
+  ])('%s is somebody there, and gives %s', (entry, name) => expect(nameFromAddress(entry)).toBe(name));
+
+  it.each(['twitch.tv/turbo', 'twitch.tv/prime', 'kick.com/community', 'https://www.twitch.tv/directory', 'kick.com/category/games', 'twitch.tv/videos/123', 'kick.com/'])(
     '%s is nobody',
     (entry) => expect(nameFromAddress(entry)).toBe(''),
   );
