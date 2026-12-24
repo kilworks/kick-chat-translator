@@ -275,4 +275,5 @@ export const hi: Record<string, string> = {
   "Report a bug": "बग की रिपोर्ट करें",
   "Correct the interface text": "इंटरफ़ेस का टेक्स्ट सुधारें",
   "The browser refused the copy. Select the text and copy it yourself.": "ब्राउज़र ने कॉपी करने से मना कर दिया। टेक्स्ट चुनकर खुद कॉपी करें।",
+  "Keep messages deleted by a moderator": "मॉडरेटर द्वारा हटाए गए संदेश रखें",
 };

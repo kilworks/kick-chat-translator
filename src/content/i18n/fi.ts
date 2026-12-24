@@ -77,4 +77,5 @@ export const fi: Record<string, string> = {
   helpAskTitle: 'Näitkö väärän käännöksen?',
   helpAskBody: 'Osoita riviä ja paina ⚑, niin voit ilmoittaa siitä Discordissamme. Näin slangi paranee.',
   helpAskGo: 'Avaa Discord',
+  keptDeleted: 'Poistettu',
 };

@@ -77,4 +77,5 @@ export const hi: Record<string, string> = {
   helpAskTitle: 'कोई गलत अनुवाद दिखा?',
   helpAskBody: 'लाइन पर जाएँ और ⚑ दबाकर हमारे Discord पर बताएँ। स्लैंग ऐसे ही सुधरता है।',
   helpAskGo: 'Discord खोलें',
+  keptDeleted: 'हटाया गया',
 };

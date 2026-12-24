@@ -275,4 +275,5 @@ export const bg: Record<string, string> = {
   "Report a bug": "Докладвай грешка",
   "Correct the interface text": "Поправи текстовете на интерфейса",
   "The browser refused the copy. Select the text and copy it yourself.": "Браузърът отказа копирането. Маркирай текста и го копирай ръчно.",
+  "Keep messages deleted by a moderator": "Запазване на съобщенията, изтрити от модератор",
 };

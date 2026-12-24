@@ -77,4 +77,5 @@ export const no: Record<string, string> = {
   helpAskTitle: 'Sett en feil oversettelse?',
   helpAskBody: 'Pek på linjen og trykk på ⚑ for å rapportere den på Discorden vår. Slik blir slangen bedre.',
   helpAskGo: 'Åpne Discord',
+  keptDeleted: 'Slettet',
 };

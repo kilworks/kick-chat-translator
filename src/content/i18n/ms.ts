@@ -77,4 +77,5 @@ export const ms: Record<string, string> = {
   helpAskTitle: 'Nampak terjemahan yang salah?',
   helpAskBody: 'Tuding pada baris itu dan tekan ⚑ untuk melaporkannya di Discord kami. Begitulah slanga dibetulkan.',
   helpAskGo: 'Buka Discord',
+  keptDeleted: 'Dipadamkan',
 };

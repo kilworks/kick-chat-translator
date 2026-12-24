@@ -77,4 +77,5 @@ export const ko: Record<string, string> = {
   helpAskTitle: '잘못된 번역을 봤나요?',
   helpAskBody: '그 줄에 마우스를 올리고 ⚑ 를 눌러 Discord에 알려 주세요. 은어 번역은 이렇게 좋아집니다.',
   helpAskGo: 'Discord 열기',
+  keptDeleted: '삭제됨',
 };

@@ -77,4 +77,5 @@ export const zh: Record<string, string> = {
   helpAskTitle: '看到翻译错误了吗？',
   helpAskBody: '把鼠标移到那一行，点 ⚑ 就能在我们的 Discord 上报告。俚语就是这样改进的。',
   helpAskGo: '打开 Discord',
+  keptDeleted: '已删除',
 };

@@ -77,4 +77,5 @@ export const lv: Record<string, string> = {
   helpAskTitle: 'Redzēji nepareizu tulkojumu?',
   helpAskBody: 'Norādi uz rindu un nospied ⚑, lai ziņotu mūsu Discord. Tā tiek uzlabots slengs.',
   helpAskGo: 'Atvērt Discord',
+  keptDeleted: 'Izdzēsts',
 };

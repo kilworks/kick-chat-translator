@@ -77,4 +77,5 @@ export const lt: Record<string, string> = {
   helpAskTitle: 'Matei blogą vertimą?',
   helpAskBody: 'Užvesk ant eilutės ir spausk ⚑, kad praneštum mūsų Discord. Taip taisomas žargonas.',
   helpAskGo: 'Atidaryti Discord',
+  keptDeleted: 'Ištrinta',
 };

@@ -275,4 +275,5 @@ export const ru: Record<string, string> = {
   "Report a bug": "Сообщить об ошибке",
   "Correct the interface text": "Исправить тексты интерфейса",
   "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дал скопировать. Выдели текст и скопируй его вручную.",
+  "Keep messages deleted by a moderator": "Сохранять сообщения, удаленные модератором",
 };

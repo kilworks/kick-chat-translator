@@ -77,4 +77,5 @@ export const ca: Record<string, string> = {
   helpAskTitle: 'Has vist una mala traducció?',
   helpAskBody: 'Assenyala la línia i prem ⚑ per informar-ne al nostre Discord. Així es corregeix l\'argot.',
   helpAskGo: 'Obre Discord',
+  keptDeleted: 'Suprimit',
 };

@@ -275,4 +275,5 @@ export const ta: Record<string, string> = {
   "Report a bug": "பிழையைப் புகாரளி",
   "Correct the interface text": "இடைமுக உரைகளைத் திருத்து",
   "The browser refused the copy. Select the text and copy it yourself.": "உலாவி நகலெடுக்க மறுத்தது. உரையைத் தேர்ந்தெடுத்து நீங்களே நகலெடுக்கவும்.",
+  "Keep messages deleted by a moderator": "மதிப்பீட்டாளர் நீக்கிய செய்திகளை வைத்திரு",
 };

@@ -77,4 +77,5 @@ export const da: Record<string, string> = {
   helpAskTitle: 'Set en forkert oversættelse?',
   helpAskBody: 'Peg på linjen, og tryk på ⚑ for at rapportere den på vores Discord. Sådan bliver slang bedre.',
   helpAskGo: 'Åbn Discord',
+  keptDeleted: 'Slettet',
 };

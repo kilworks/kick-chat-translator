@@ -22,6 +22,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE } from './observer';
+import { KeptLines } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -204,6 +205,9 @@ async function main(): Promise<void> {
     return true;
   }
 
+  // Lines a moderator deleted, kept on screen only when the reader turned it on.
+  const kept = new KeptLines();
+  kept.setEnabled(settings.keepDeleted);
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
@@ -235,7 +239,7 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden);
+  }, () => !settings.pauseWhenHidden, kept);
 
   // ── On-device chip state ───────────────────────────────────────────
   function computeLocalChip(): LocalChipState {
@@ -673,6 +677,8 @@ async function main(): Promise<void> {
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
+    // Off takes every kept line away at once.
+    kept.setEnabled(next.keepDeleted);
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;

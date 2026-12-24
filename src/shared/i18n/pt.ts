@@ -275,4 +275,5 @@ export const pt: Record<string, string> = {
   "Report a bug": "Relatar um bug",
   "Correct the interface text": "Corrigir os textos da interface",
   "The browser refused the copy. Select the text and copy it yourself.": "O navegador recusou a cópia. Selecione o texto e copie você mesmo.",
+  "Keep messages deleted by a moderator": "Manter as mensagens excluídas por um moderador",
 };

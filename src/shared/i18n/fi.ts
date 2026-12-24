@@ -275,4 +275,5 @@ export const fi: Record<string, string> = {
   "Report a bug": "Ilmoita virheestä",
   "Correct the interface text": "Korjaa käyttöliittymän tekstejä",
   "The browser refused the copy. Select the text and copy it yourself.": "Selain esti kopioinnin. Valitse teksti ja kopioi se itse.",
+  "Keep messages deleted by a moderator": "Säilytä moderaattorin poistamat viestit",
 };

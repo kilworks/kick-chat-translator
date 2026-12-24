@@ -464,4 +464,5 @@ export const sv: Record<string, string> = {
   "Report a bug": "Rapportera en bugg",
   "Correct the interface text": "Rätta texterna i gränssnittet",
   "The browser refused the copy. Select the text and copy it yourself.": "Webbläsaren nekade kopieringen. Markera texten och kopiera den själv.",
+  "Keep messages deleted by a moderator": "Behåll meddelanden som en moderator har raderat",
 };

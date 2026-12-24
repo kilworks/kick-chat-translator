@@ -275,4 +275,5 @@ export const ro: Record<string, string> = {
   "Report a bug": "Raportează o eroare",
   "Correct the interface text": "Corectează textele interfeței",
   "The browser refused the copy. Select the text and copy it yourself.": "Browserul a refuzat copierea. Selectează textul și copiază-l tu.",
+  "Keep messages deleted by a moderator": "Păstrează mesajele șterse de un moderator",
 };

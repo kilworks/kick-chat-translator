@@ -77,4 +77,5 @@ export const tr: Record<string, string> = {
   helpAskTitle: 'Yanlış bir çeviri mi gördün?',
   helpAskBody: 'Satırın üzerine gel ve ⚑ simgesine basarak Discord sunucumuzda bildir. Argo böyle düzeliyor.',
   helpAskGo: 'Discord\'u aç',
+  keptDeleted: 'Silindi',
 };

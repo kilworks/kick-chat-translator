@@ -77,4 +77,5 @@ export const bn: Record<string, string> = {
   helpAskTitle: 'ভুল অনুবাদ চোখে পড়েছে?',
   helpAskBody: 'লাইনটির ওপর যান এবং ⚑ চেপে আমাদের Discord-এ জানান। এভাবেই স্ল্যাং ঠিক হয়।',
   helpAskGo: 'Discord খুলুন',
+  keptDeleted: 'মুছে ফেলা হয়েছে',
 };

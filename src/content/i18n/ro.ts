@@ -77,4 +77,5 @@ export const ro: Record<string, string> = {
   helpAskTitle: 'Ai văzut o traducere greșită?',
   helpAskBody: 'Indică rândul și apasă pe ⚑ ca să o raportezi pe Discordul nostru. Așa se corectează argoul.',
   helpAskGo: 'Deschide Discord',
+  keptDeleted: 'Șters',
 };

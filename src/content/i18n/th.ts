@@ -77,4 +77,5 @@ export const th: Record<string, string> = {
   helpAskTitle: 'เจอคำแปลผิดไหม',
   helpAskBody: 'ชี้ที่บรรทัดนั้นแล้วกด ⚑ เพื่อแจ้งใน Discord ของเรา สแลงถูกแก้ด้วยวิธีนี้',
   helpAskGo: 'เปิด Discord',
+  keptDeleted: 'ลบแล้ว',
 };

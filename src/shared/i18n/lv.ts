@@ -275,4 +275,5 @@ export const lv: Record<string, string> = {
   "Report a bug": "Ziņot par kļūdu",
   "Correct the interface text": "Labot saskarnes tekstus",
   "The browser refused the copy. Select the text and copy it yourself.": "Pārlūks neļāva kopēt. Atlasi tekstu un nokopē to pats.",
+  "Keep messages deleted by a moderator": "Saglabāt moderatora dzēstās ziņas",
 };

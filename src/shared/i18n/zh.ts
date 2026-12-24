@@ -305,4 +305,5 @@ export const zh: Record<string, string> = {
   "Report a bug": "报告问题",
   "Correct the interface text": "修正界面文字",
   "The browser refused the copy. Select the text and copy it yourself.": "浏览器拒绝了复制。请选中文字自行复制。",
+  "Keep messages deleted by a moderator": "保留由版主删除的消息",
 };

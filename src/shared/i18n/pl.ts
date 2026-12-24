@@ -311,4 +311,5 @@ export const pl: Record<string, string> = {
   "Report a bug": "Zgłoś błąd",
   "Correct the interface text": "Popraw teksty interfejsu",
   "The browser refused the copy. Select the text and copy it yourself.": "Przeglądarka odmówiła kopiowania. Zaznacz tekst i skopiuj go samodzielnie.",
+  "Keep messages deleted by a moderator": "Zachowaj wiadomości usunięte przez moderatora",
 };

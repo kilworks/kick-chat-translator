@@ -77,4 +77,5 @@ export const sv: Record<string, string> = {
   helpAskTitle: 'Sett en felaktig översättning?',
   helpAskBody: 'Peka på raden och tryck på ⚑ för att rapportera den på vår Discord. Så blir slangen bättre.',
   helpAskGo: 'Öppna Discord',
+  keptDeleted: 'Raderad',
 };

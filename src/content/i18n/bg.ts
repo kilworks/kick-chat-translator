@@ -77,4 +77,5 @@ export const bg: Record<string, string> = {
   helpAskTitle: 'Видя ли грешен превод?',
   helpAskBody: 'Посочи реда и натисни ⚑, за да го докладваш в нашия Discord. Така жаргонът се подобрява.',
   helpAskGo: 'Отвори Discord',
+  keptDeleted: 'Изтрито',
 };

@@ -77,4 +77,5 @@ export const ja: Record<string, string> = {
   helpAskTitle: 'おかしな翻訳を見つけましたか？',
   helpAskBody: 'その行にカーソルを合わせて ⚑ を押すと、Discord で報告できます。スラングの訳はこうして良くなります。',
   helpAskGo: 'Discord を開く',
+  keptDeleted: '削除されました',
 };

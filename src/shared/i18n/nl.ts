@@ -275,4 +275,5 @@ export const nl: Record<string, string> = {
   "Report a bug": "Een bug melden",
   "Correct the interface text": "Teksten van de interface verbeteren",
   "The browser refused the copy. Select the text and copy it yourself.": "De browser weigerde te kopiëren. Selecteer de tekst en kopieer hem zelf.",
+  "Keep messages deleted by a moderator": "Berichten bewaren die een moderator heeft verwijderd",
 };

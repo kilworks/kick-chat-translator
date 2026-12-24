@@ -77,4 +77,5 @@ export const pt: Record<string, string> = {
   helpAskTitle: 'Viu uma tradução errada?',
   helpAskBody: 'Aponte para a linha e clique em ⚑ para avisar no nosso Discord. É assim que a gíria é corrigida.',
   helpAskGo: 'Abrir o Discord',
+  keptDeleted: 'Excluído',
 };

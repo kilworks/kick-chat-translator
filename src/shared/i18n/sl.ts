@@ -275,4 +275,5 @@ export const sl: Record<string, string> = {
   "Report a bug": "Prijavi napako",
   "Correct the interface text": "Popravi besedila vmesnika",
   "The browser refused the copy. Select the text and copy it yourself.": "Brskalnik je zavrnil kopiranje. Izberi besedilo in ga kopiraj ročno.",
+  "Keep messages deleted by a moderator": "Ohrani sporočila, ki jih je izbrisal moderator",
 };

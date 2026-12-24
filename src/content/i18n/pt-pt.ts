@@ -77,4 +77,5 @@ export const pt_pt: Record<string, string> = {
   helpAskTitle: 'Viste uma tradução errada?',
   helpAskBody: 'Aponta para a linha e carrega em ⚑ para a comunicares no nosso Discord. É assim que o calão se corrige.',
   helpAskGo: 'Abrir o Discord',
+  keptDeleted: 'Eliminado',
 };

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ChatObserver } from './observer';
+import { KeptLines } from './kept';
 
 interface Recorded {
   disconnected: boolean;
@@ -163,6 +164,103 @@ describe('a deleted message', () => {
       obs.stop();
     });
   }
+});
+
+describe('keeping a deleted message', () => {
+  // Off by default. On, a line Kick redraws in place keeps its words and translation in the line, and a
+  // line taken off from between two others (a ban) is kept with its author under the line before it.
+  const list = () => document.querySelector('[data-which="messages"]')!;
+  const send = (rec: Partial<MutationRecord>) =>
+    created.find((r) => r.target === list())!.cb!(
+      [{ type: 'childList', addedNodes: [], removedNodes: [], ...rec } as unknown as MutationRecord],
+      {} as MutationObserver,
+    );
+  const row = (user: string, text: string) =>
+    `<div data-index="0"><div class="w-full min-w-0 shrink-0"><button class="font-bold" style="color: rgb(1,2,3)">${user}</button>` +
+    `<span class="font-normal">${text}</span></div></div>`;
+  const translate = (m: { injectionTarget: Element; text: string }) => {
+    const tr = document.createElement('div');
+    tr.className = 'kt-translation';
+    const words = tr.appendChild(document.createElement('span'));
+    words.dir = 'auto';
+    words.textContent = `EN ${m.text}`;
+    m.injectionTarget.appendChild(tr);
+  };
+  const start = (on: boolean) => {
+    list().innerHTML = row('ana', 'uno') + row('bob', 'hola amigos') + row('eve', 'tres');
+    const kept = new KeptLines();
+    kept.setEnabled(on);
+    const obs = new ChatObserver(translate, () => false, kept);
+    obs.start();
+    return { obs, kept, rows: [...list().querySelectorAll('div[data-index]')] };
+  };
+  const deleteInPlace = (r: Element) => {
+    const text = r.querySelector('span.font-normal')!;
+    text.className = 'text-neutral';
+    text.innerHTML = '<span class="font-semibold">Deleted by a moderator</span>';
+    send({ target: text, addedNodes: [...text.childNodes] as unknown as NodeList });
+  };
+  const blocks = () => [...list().querySelectorAll<HTMLElement>('.kt-kept')];
+
+  it('keeps a line deleted in place, in the line, with its translation', () => {
+    const { obs, rows } = start(true);
+    deleteInPlace(rows[1]!);
+    expect(rows[1]!.querySelector('.kt-translation')).toBeNull();
+    const [block] = blocks();
+    expect(block?.closest('div[data-index]')).toBe(rows[1]);
+    expect(block?.querySelector('.kt-kept-mark')?.textContent).toBe('Deleted');
+    expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
+    expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+    obs.stop();
+  });
+
+  it('keeps a line taken off from between two others under the one before, with its author', () => {
+    const { obs, rows } = start(true);
+    const [first, gone, last] = rows as [Element, Element, Element];
+    gone.remove();
+    send({ target: list(), removedNodes: [gone] as unknown as NodeList, previousSibling: first, nextSibling: last });
+    const [block] = blocks();
+    expect(block?.closest('div[data-index]')).toBe(first);
+    expect(block?.querySelector('.kt-kept-user')?.textContent).toBe('bob');
+    expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
+    expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+    obs.stop();
+  });
+
+  it('keeps nothing when the oldest line leaves the top, or the chat is cleared', () => {
+    const { obs, rows } = start(true);
+    const [first, second, last] = rows as [Element, Element, Element];
+    first.remove();
+    send({ target: list(), removedNodes: [first] as unknown as NodeList, previousSibling: null, nextSibling: second });
+    expect(blocks()).toHaveLength(0);
+    second.remove();
+    last.remove();
+    send({ target: list(), removedNodes: [second] as unknown as NodeList, previousSibling: null, nextSibling: last });
+    send({ target: list(), removedNodes: [last] as unknown as NodeList, previousSibling: second, nextSibling: null });
+    expect(blocks()).toHaveLength(0);
+    obs.stop();
+  });
+
+  it('off, changes nothing: the deleted line loses its translation and nothing is kept', () => {
+    const { obs, rows } = start(false);
+    deleteInPlace(rows[1]!);
+    const [first, , last] = rows as [Element, Element, Element];
+    last.remove();
+    send({ target: list(), removedNodes: [last] as unknown as NodeList, previousSibling: first, nextSibling: null });
+    first.remove();
+    expect(rows[1]!.querySelector('.kt-translation')).toBeNull();
+    expect(blocks()).toHaveLength(0);
+    obs.stop();
+  });
+
+  it('turned off, takes the kept lines away', () => {
+    const { obs, kept, rows } = start(true);
+    deleteInPlace(rows[1]!);
+    expect(blocks()).toHaveLength(1);
+    kept.setEnabled(false);
+    expect(blocks()).toHaveLength(0);
+    obs.stop();
+  });
 });
 
 describe('ChatObserver lifecycle', () => {

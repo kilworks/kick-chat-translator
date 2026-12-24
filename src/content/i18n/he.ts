@@ -77,4 +77,5 @@ export const he: Record<string, string> = {
   helpAskTitle: 'ראיתם תרגום שגוי?',
   helpAskBody: 'הצביעו על השורה ולחצו על ⚑ כדי לדווח ב-Discord שלנו. ככה הסלנג משתפר.',
   helpAskGo: 'פתיחת Discord',
+  keptDeleted: 'נמחק',
 };

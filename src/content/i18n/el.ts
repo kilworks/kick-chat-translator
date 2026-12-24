@@ -77,4 +77,5 @@ export const el: Record<string, string> = {
   helpAskTitle: 'Είδες λάθος μετάφραση;',
   helpAskBody: 'Δείξε τη γραμμή και πάτησε ⚑ για να την αναφέρεις στο Discord μας. Έτσι διορθώνεται η αργκό.',
   helpAskGo: 'Άνοιγμα του Discord',
+  keptDeleted: 'Διαγράφηκε',
 };
