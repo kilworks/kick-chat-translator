@@ -508,6 +508,14 @@ export class ComposeController {
       // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
       // Nor may the insert key reach it: Ctrl+Enter there sends the line untranslated.
       if (e.key === 'Escape' || toucheEchange(e, this.settings.composeInsertKey)) e.stopPropagation();
+      // Chrome on macOS sends a held key again only when the system binds it to an editing command, and
+      // Cmd+Enter has none: this press is the only one. The open word closes right after it, so wait for that.
+      if (e.metaKey && e.key === 'Enter') {
+        e.preventDefault();
+        window.setTimeout(() => {
+          if (isComposePreviewVisible()) this.handleInsert();
+        }, 60);
+      }
       return;
     }
     // Tab finishes Kick's own `:emote` / `@user` completion, not ours.

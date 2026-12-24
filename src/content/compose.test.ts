@@ -348,6 +348,16 @@ describe('a key an input method has', () => {
     expect(heard).toBe(0);
   });
 
+  // macOS binds nothing to Cmd+Enter, so Chrome never sends it a second time.
+  it.each(['오늘 방송 정말 재미있어요', 'hôm nay anh chơi hay'])('inserts once on Cmd+Enter, after the open word closed: %s', async (text) => {
+    const el = composer();
+    await previewFor(el, text);
+    expect(press(el, { key: 'Enter', metaKey: true, keyCode: 229, isComposing: true }).defaultPrevented).toBe(true);
+    expect(ui.inserted).toEqual([]);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual([`EN[${text}]`]);
+  });
+
   // No suggestions to walk: the last word stays open until the next key, which the method gives back.
   // On macOS the same press comes twice, held then given back. Inserting on the first one closed the
   // preview, and the second one, a plain Tab, left the box.
