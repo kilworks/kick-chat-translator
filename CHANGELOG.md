@@ -31,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
 - The language button in the message box comes and goes with its setting, without reloading the page.
 - Plurals and more names stay in the sentence ("gamingPCs", "liverpoolFC"), and so do the words of a short line in capitals ("BRO THE MICROWAVE").
+- A word shouted at its end is no longer taken for an emote, in the chat and in the writing preview: "noOOOO way he missed" lost its "noOOOO", and "letsGOOOO" was not translated at all.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile. Blocking a word of a line no longer hides the message kept under it, turning the option on also covers the lines already on screen, and a line the site draws again beside the old one is no longer shown as deleted.
@@ -495,7 +496,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine reads: sent as placeholders they had Chinese come back blank on 7
   lines out of 36.
 - **Brand and person names are no longer deleted before translation**
-  (iPhone, YouTube, PlayStation, LeBron, McDonald's, xQc): the emote-name
+  (iPhone, YouTube, PlayStation, LeBron, McDonald's): the emote-name
   filter took every mixed-case word. 7TV emote names typed as text are
   still removed.
 - **"Hide messages containing" hides what is already on screen.** A keyword
