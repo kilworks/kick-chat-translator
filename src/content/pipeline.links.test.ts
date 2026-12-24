@@ -361,4 +361,16 @@ describe('TranslationPipeline, kept words beside emote names and the glossary', 
     await flush();
     expect(shownText()).toBe('qui joue à AU ce soir');
   });
+
+  it('leaves a kept word alone for a glossary entry that is only part of it', async () => {
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: `qui joue à ${m.payload.text.match(/\u27e6\d+\u27e7/)?.[0] ?? ''} ce soir`, detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    const p = reader({ localEnabled: false, glossary: ['strike -> grève'] });
+    p.setChannelGame('chan', 'Counter-Strike 2');
+    await p.onDomMessage(from('ana', 'who plays counter-strike 2 tonight with me'));
+    await flush();
+    expect(shownText()).toBe('qui joue à counter-strike 2 ce soir');
+  });
 });

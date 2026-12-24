@@ -5,7 +5,7 @@ import type { SkipCounter } from '~/shared/usage';
 import { CLOUD_ANSWER_DEADLINE_MS, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
-import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
+import { applyUserGlossary, applyWholeGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { asRead, lowerShouted } from '~/shared/normalize';
 import { hasBrackets, linkFree, placeholders, placeLinks, trimAroundMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
@@ -1124,8 +1124,8 @@ export class TranslationPipeline {
     const { links: typed, mentions } = parseChatContent(msg.text);
     const glossary = (t: string): string => applyUserGlossary(t, this.settings.glossary);
     const kept = this.keptLinks.get(msg);
-    // The reader's glossary wins over a kept word ("Among Us -> AU"): a link stays as typed, a word does not.
-    const links = kept ? kept.links.map((l, i) => (i < kept.typed ? l : glossary(l))) : typed;
+    // The reader's glossary wins over a kept word ("Among Us -> AU"), but only an entry for the whole word: a link stays as typed.
+    const links = kept ? kept.links.map((l, i) => (i < kept.typed ? l : applyWholeGlossary(l, this.settings.glossary))) : typed;
     return placeLinks(restoreNames(result.translatedText, real), msg.text, links, glossary, mentions);
   }
 
