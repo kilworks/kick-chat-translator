@@ -8,8 +8,9 @@ const MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32})/gi;
 // on live chat they reached the engine, which has nothing to translate in them.
 // A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
 // With its subdomains: left out, `clips.twitch.tv/x` sent "clips." to be translated.
+// Where the ending is also a word (me, be, gg), only before a path: "hola.amigo.me gusta" is a sentence.
 const URL_RE =
-  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){0,4}[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
+  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
 
 /**
  * An emote name typed as a word (pepeLaugh, catJam, PogChamp): a lowercase
