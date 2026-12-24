@@ -115,7 +115,9 @@ export class TranslationCoalescer {
   /** `knownKey` when the caller already derived the cache key (handleTranslate does, for its cache lookup). */
   submit(req: TranslationRequest, knownKey?: string): Promise<TranslationOutcome> {
     const cacheKey = knownKey ?? this.deps.cache.key(req.text, req.targetLang);
-    const key = dedupKey(cacheKey, req.sourceLangHint);
+    // A draft (formal) wants its own words back: the cache key folds case and the ends of a line.
+    // Chat lines keep the folded key, the one joins() answers for.
+    const key = dedupKey(req.formal ? `=${req.targetLang}::${req.text}` : cacheKey, req.sourceLangHint);
     const existing = this.byKey.get(key);
     if (existing) {
       return new Promise((resolve) => existing.resolvers.push(resolve));

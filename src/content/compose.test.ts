@@ -9,7 +9,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], hold: undefined as Promise<void> | undefined, echo: false }));
+const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -44,6 +44,7 @@ vi.mock('./selectors', async (orig) => ({
 vi.mock('~/shared/messages', () => ({
   send: async (m: { payload: { text: string; targetLang: string } }) => {
     net.asked.push(m.payload.text);
+    net.last = m.payload;
     const lang = m.payload.targetLang.toUpperCase();
     await net.hold;
     return {
@@ -290,5 +291,30 @@ describe('the mouse menu', () => {
     el.textContent = '';
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     expect(ui.state).toBe('hidden');
+  });
+});
+
+describe('the ends of what was typed', () => {
+  // The caches of the chat read "hola", "hola!" and "hola 😂" as one line. Reading the chat that costs
+  // nothing, but here the answer replaces the words in the box: the emoji added last was lost on Tab.
+  it.each(['hola amigo como estas 😂', 'hola amigo como estas...', 'HOLA AMIGO COMO ESTAS'])('inserts the translation of "%s", not of the text before it', async (text) => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    await previewFor(el, text);
+    pressTab(el);
+    expect(ui.inserted).toEqual([`EN[${text}]`]);
+  });
+
+  it('asks the worker for these very words, and keeps the draft out of its cache', async () => {
+    await previewFor(composer(), 'que tal la gente');
+    expect(net.last).toMatchObject({ noCache: true, skipCacheWrite: true });
+  });
+
+  it('does not ask twice for a text typed again', async () => {
+    const el = composer();
+    await previewFor(el, 'nos vemos luego');
+    await previewFor(el, 'nos vemos luego ya');
+    await previewFor(el, 'nos vemos luego');
+    expect(net.asked).toEqual(['nos vemos luego', 'nos vemos luego ya']);
   });
 });
