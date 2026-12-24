@@ -66,8 +66,8 @@ const IN_WORD = /[\p{L}\p{N}\p{M}]/u;
 const LETTER = /\p{L}/u;
 interface KeywordPattern {
   re: RegExp;
-  /** The entry may be found disguised, so what is found must keep a letter: "loss" is not in "1055". */
-  disguised: boolean;
+  /** Which of its words may be found disguised: each must keep a letter, "loss" is not in "1055". */
+  disguised: boolean[];
 }
 const compiled = new WeakMap<string[], KeywordPattern[]>();
 
@@ -77,6 +77,8 @@ const LOOK_ALIKES: Record<string, string> = { a: '4@', b: '8', e: '3', g: '9', i
 const DISGUISE_MIN = 4;
 /** Letters the starred word needs: "a*" would hide half the chat, and "what the f***" is a sentence with a masked word. */
 const STAR_MIN = 3;
+/** A sign says more: two in Korean, one where a word without a star is found inside a sentence anyway. */
+const starMin = (word: string): number => (NO_SPACE_SCRIPT.test(word) ? 1 : /\p{Script=Hangul}/u.test(word) ? 2 : STAR_MIN);
 
 /** Each plain letter with its accented forms: "o" gives "oòóôõö…". */
 const ACCENTED = new Map<string, string>();
@@ -130,7 +132,8 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
   for (const k of list) {
     const typed = foldCase(k).normalize('NFC');
     const stem = typed.replace(/\*+$/, '');
-    const starred = stem !== typed && lettersIn(stem.split(' ').at(-1)!) >= STAR_MIN;
+    const starWord = stem.split(' ').at(-1)!;
+    const starred = stem !== typed && lettersIn(starWord) >= starMin(starWord);
     const w = starred ? stem : typed;
     const chars = Array.from(w);
     const first = chars[0];
@@ -139,10 +142,10 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
     const edge = (c: string): boolean => IN_WORD.test(c) && !NO_SPACE_SCRIPT.test(c);
     const words = w.split(' ');
     const lead = edge(first) ? '(?<![\\p{L}\\p{N}\\p{M}])' : '';
-    // "casino777": digits stuck to the end of a word long enough to be disguised.
-    const digits = isLong(words[words.length - 1]!) ? '\\d*' : '';
+    // "casino777": digits stuck to the end of a word long enough to be disguised. Not "level10" for "level1".
+    const digits = isLong(words[words.length - 1]!) && !/\p{N}/u.test(last) ? '\\d*' : '';
     const trail = edge(last) && !starred ? `${digits}(?![\\p{L}\\p{N}\\p{M}])` : '';
-    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), disguised: words.some(isLong) });
+    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), disguised: words.map(isLong) });
   }
   compiled.set(list, res);
   return res;
@@ -157,7 +160,10 @@ export function hasBlockedKeyword(text: string, settings: Settings): boolean {
   // An accent may come as a character of its own.
   const t = foldCase(text).normalize('NFC');
   return keywordPatterns(settings.blockedKeywords).some(({ re, disguised }) =>
-    disguised ? [...t.matchAll(re)].some(([found]) => LETTER.test(found)) : t.search(re) !== -1,
+    [...t.matchAll(re)].some(([found]) => {
+      const words = found.split(' ');
+      return disguised.every((may, i) => !may || LETTER.test(words[i] ?? ''));
+    }),
   );
 }
 
@@ -577,7 +583,8 @@ export function trimForEngine(text: string): string {
   return trimEdgeNoise(t);
 }
 
-const HAN_ONLY = /^[\p{Script=Han}\s0-9\p{P}]+$/u;
+/** Chinese characters and nothing a detector can go by: the stream alone suggests a language (sourceHintForStream). */
+export const HAN_ONLY = /^[\p{Script=Han}\s0-9\p{P}]+$/u;
 
 /**
  * `skipOnVerdict`, with the stream deciding what the line alone cannot. A Han-only line that no character

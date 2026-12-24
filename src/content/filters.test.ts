@@ -461,6 +461,27 @@ describe('hasBlockedKeyword, what a disguise is not', () => {
     expect(hides('kkkkk', 'kkkkkkk')).toBe(true);
     expect(hides('kkk', 'kkkkk')).toBe(true);
   });
+  it('sticks digits to a letter, not to a digit', () => {
+    expect(hides('level1', 'level10')).toBe(false);
+    expect(hides('level1', 'level1 lol')).toBe(true);
+    expect(hides('level1*', 'level10')).toBe(true);
+    expect(hides('casino', 'casino777')).toBe(true);
+    expect(hides('मुस्कुराती', 'मुस्कुराती99')).toBe(true);
+  });
+  it('wants a real letter in each disguised word', () => {
+    expect(hides('loss gg', '1055 gg')).toBe(false);
+    expect(hides('good loss', 'good 1055')).toBe(false);
+    expect(hides('bill loss', '8111 l0ss')).toBe(false);
+    expect(hides('bill loss', 'b1ll l0ss')).toBe(true);
+  });
+  it('stars shorter words where one sign says more', () => {
+    expect(hides('광고*', '광고')).toBe(true);
+    expect(hides('광고*', '광고입니다 여러분')).toBe(true);
+    expect(hides('광*', '광고')).toBe(false);
+    expect(hides('草*', '草生える')).toBe(true);
+    expect(hides('广告*', '看广告吧')).toBe(true);
+    expect(hides('ad*', 'adam')).toBe(false);
+  });
   it('reads an accent written as a character of its own', () => {
     for (const word of ['casino', 'casinò', 'casinò'.normalize('NFD')]) {
       for (const text of ['casinò', 'casinò'.normalize('NFD')]) expect(hides(word, `il ${text} online`)).toBe(true);

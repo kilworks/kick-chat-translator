@@ -7,7 +7,7 @@ vi.mock('./injector', async (original) => ({ ...(await original<object>()), inje
 vi.mock('./localEngine', () => ({
   localEngine: { present: () => localPresent, noteSeen: vi.fn(), isReady: () => true, translate: vi.fn(async () => 'une traduction du modèle') },
 }));
-vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
+vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: vi.fn() } }));
 
 import { inject, markSkipped, showLangBlocked } from './injector';
 import { confidentLanguage, detectLanguage } from './langDetect';
@@ -16,6 +16,7 @@ import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 
 let localPresent = false;
+let remembered: { translatedText: string; detectedLang: string; provider: string } | undefined;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 const settings = (over: Partial<Settings>): Settings => ({
   ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, minTextLength: 1, engineMode: 'cloud-first', ...over,
@@ -49,6 +50,7 @@ afterEach(() => vi.unstubAllGlobals());
 beforeEach(() => {
   document.body.innerHTML = '';
   localPresent = false;
+  remembered = undefined;
   sendMock.mockReset();
   vi.mocked(inject).mockClear();
   vi.mocked(markSkipped).mockClear();
@@ -312,5 +314,76 @@ describe('the allowlist and a line no detector names', () => {
     retry!();
     await flush();
     expect(inject).toHaveBeenCalledTimes(2);
+  });
+});
+
+// The service hands an imposed source back as its own answer, and the caches keep that echo.
+describe('a language that was only suggested', () => {
+  const HAN = '全員集合';
+  type Asked = { type: string; payload: { sourceLangHint?: string; noCache?: boolean } };
+  const service = (itself: string, cached = itself) =>
+    sendMock.mockImplementation(async ({ payload }: Asked) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: 'une traduction', detectedLang: payload.sourceLangHint ?? (payload.noCache ? itself : cached), provider: 'google' } },
+    }));
+  const japanese = async (p: TranslationPipeline) => {
+    for (let i = 0; i < 30; i++) await p.onDomMessage(line(`これはテストメッセージです${i}`, `j${i}`));
+    await flush();
+    sendMock.mockClear();
+    vi.mocked(inject).mockClear();
+  };
+
+  it('does not leave a Chinese line of a Japanese stream as Japanese already read', async () => {
+    expect(confidentLanguage(HAN)).toBeUndefined();
+    service('zh', 'ja');
+    const p = new TranslationPipeline(settings({ readLangs: ['ja'] }));
+    await japanese(p);
+    await p.onDomMessage(line(HAN));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('nor drops a Chinese line for an echo the caches kept from another channel', async () => {
+    service('zh', 'ja');
+    remembered = { translatedText: 'une traduction', detectedLang: 'ja', provider: 'google' };
+    await new TranslationPipeline(settings({ sourceLangAllowlist: ['zh'] })).onDomMessage(line('集合'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [{ readLangs: ['es'] }, 1],
+    [{ sourceLangAllowlist: ['gl'] }, 1],
+    [{ sourceLangAllowlist: ['es'] }, 1],
+    [{ sourceLangAllowlist: ['ja'] }, 0],
+  ])('judges a line asked again in the language of the channel on the first answer: %j', async (over, shownTimes) => {
+    service('gl');
+    const p = new TranslationPipeline(settings(over));
+    p.setChannelLang('chan', 'es');
+    await p.onDomMessage(line('wacho re piola'));
+    await flush();
+    expect(asked()).toBe(2);
+    expect(inject).toHaveBeenCalledTimes(shownTimes);
+  });
+
+  it.each(['local-first', 'cloud-first', 'local-only'] as const)('is not given to the model when it is outside the allowlist (%s)', async (engineMode) => {
+    localPresent = true;
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['zh'], engineMode, localEnabled: true }));
+    await japanese(p);
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'x', message: 'x' } } });
+    expect(detectLanguage('集合')).toBeUndefined();
+    await p.onDomMessage(line('集合'));
+    await flush();
+    expect(asked()).toBe(engineMode === 'local-only' ? 0 : 1);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it.each([{ readLangs: ['en'] }, { sourceLangAllowlist: ['es'] }])('does not bring back the answer a model gave before the lists changed: %j', async (over) => {
+    remembered = { translatedText: 'vieille traduction', detectedLang: 'en', provider: 'local' };
+    service('en');
+    await new TranslationPipeline(settings(over)).onDomMessage(line('insane aim'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
   });
 });
