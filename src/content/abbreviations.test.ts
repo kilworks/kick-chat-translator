@@ -64,6 +64,14 @@ describe('slang the engine takes word for word', () => {
       ['he is tilted', 'he is angry'],
       ['stop glazing him', 'stop flattering him'],
       ['lock in bro', 'focus bro'],
+      ['he is good no cap', 'he is good seriously'],
+      ['no cap', 'seriously'],
+      ["that's all cap", "that's a lie"],
+      ['you should touch grass', 'you should go outside'],
+      ['bro is built different', 'bro is on another level'],
+      ["it's so mid", "it's so mediocre"],
+      ['stop throwing games', 'stop losing games on purpose'],
+      ['he is washed', 'he is not as good as before'],
       ['that is an L take', 'that is a bad opinion'],
       ['he is so goated', 'he is so good'],
       ['a goated player', 'an amazing player'],
@@ -75,7 +83,8 @@ describe('slang the engine takes word for word', () => {
       ["that's a W take", "that's a good opinion"],
       ['hot take', 'controversial opinion'],
       ['lowkey this map is cursed', 'honestly this map is cursed'],
-      ['this is fire', 'this is amazing'],
+      ['this is so fire', 'this is so amazing'],
+      ['this song is fire', 'this song is amazing'],
       ['stop throwing bro', 'stop losing on purpose bro'],
       ['he one tapped him', 'he killed him in one shot'],
     ] as const) {
@@ -92,7 +101,15 @@ describe('slang the engine takes word for word', () => {
       'he took the longest take', 'the chicken got cooked', 'dinner is getting cooked', 'he is throwing the game controller',
       'they took top so mid and bot are open', 'he put in crazy work', 'let me cook tonight', 'stop throwing, you will break it',
       "it's so hot take a break", 'the oven is hot take the food out', 'the steaks look good, they are cooked now', 'what was that light? it was fire',
-      'the house is on fire', 'he was sick yesterday', 'keep it lowkey', 'the car is locked in the garage', 'he fell off the roof',
+      'the house is on fire', 'he was sick yesterday', 'keep it lowkey',
+      // Each of these was changed by an earlier, wider rule.
+      'there is literally no cap', 'there aint no cap', 'no cap needed', 'no cap required for this bottle', 'no cap was found', 'the bottle came with no cap',
+      'we have no cap on this and no limit', 'they put it all cap', 'write it in all cap', "it's mid", 'this is mid', 'that one is mid', "it's just mid now", 'he is locked in', 'the door is locked in',
+      'he is locked in his room', 'we need to lock in', 'you cant touch grass', 'dont touch grass', "don't go touch grass", 'the ball did not touch grass',
+      'this house is built different', 'these two are built different', 'careful that is fire', 'that is fire', 'the clip was fire and smoke',
+      'he is washed and fed', 'he is washed now', 'he is so washed and clean', 'that was sick', 'this was so sick', 'stop throwing', 'stop throwing, bro is hurt', 'stop throwing the ball bro',
+      'i found no cap', 'no cap, no jacket', 'we are cooked and served', 'i was cracked at the edge', 'i was salty after the sea',
+      'caught lacking the tools', 'she one tapped me on the shoulder', 'is it the clutch or kick start', 'he fumbled the bag of chips', 'the car is locked in the garage', 'he fell off the roof',
     ]) {
       expect(spellOutAbbreviations(line)).toBe(line);
     }
@@ -101,7 +118,7 @@ describe('slang the engine takes word for word', () => {
 
 describe('a line that spelling out would make too long', () => {
   it('goes as typed', () => {
-    const wall = 'no cap '.repeat(110).trim();
+    const wall = 'ngl '.repeat(190).trim();
     expect(spellOutAbbreviations(wall)).toBe(wall);
   });
 
