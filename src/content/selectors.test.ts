@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   findChatPanel,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -10,6 +11,7 @@ import {
   pickFirst,
   pickInjectionTarget,
   SELECTORS,
+  findComposer,
 } from './selectors';
 
 /**
@@ -217,6 +219,26 @@ describe('findChatPanel', () => {
 // The two container watchers ask this twice a second while the chat runs.
 // Asked through boxes, each question forced a layout of a page the chat keeps
 // dirty; computed style answers it without one.
+describe('findComposer', () => {
+  // After a channel switch the previous chat stays in the page, hidden and first.
+  const page = (first: string, second: string) => {
+    document.body.innerHTML = `
+      <div id="channel-chatroom" style="${first}"><div contenteditable="true" data-which="old"></div></div>
+      <div id="channel-chatroom" style="${second}"><div contenteditable="true" data-which="new"></div></div>`;
+    return findComposer()?.dataset.which;
+  };
+
+  it('takes the box on screen, not the one of the chat left behind', () => {
+    expect(page('display:none', '')).toBe('new');
+  });
+
+  it('still answers while no box is on screen, and never with a field outside the chat', () => {
+    expect(page('display:none', 'display:none')).toBe('old');
+    document.body.insertAdjacentHTML('beforeend', '<div contenteditable="true" role="textbox" data-which="other"></div>');
+    expect(findComposer()?.dataset.which).toBe('old');
+  });
+});
+
 describe('isShown', () => {
   it('asks computed style, not geometry, where the browser can', () => {
     const el = document.createElement('div');
@@ -261,5 +283,21 @@ describe('characters nobody sees', () => {
 
   it('stay where they make an emoji or a Persian word', () => {
     for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  const emote = (name: string) => `<span class="relative" data-emote-name="${name}"><img alt="${name}" src="e.png"></span>`;
+
+  it('names the emotes of the message, not the badge beside the author', () => {
+    expect(extractEmoteNames(liveRow(`hola ${emote('KEKW')} amigo ${emote('catJAM')}`))).toEqual(['KEKW', 'catJAM']);
+    expect(extractEmoteNames(liveRow('hola'))).toEqual([]);
+  });
+
+  it('names those 7TV draws, and those of a message sent with a gift, not the gift', () => {
+    const row = liveRow('<span class="seventv-text-token">hola</span><div class="seventv-emote-box"><img class="seventv-chat-emote" alt="KEKW"></div>');
+    expect(extractEmoteNames(row)).toEqual(['KEKW']);
+    document.body.innerHTML = `<div data-index="7"><span class="whitespace-pre-line">hola ${emote('KEKW')}</span><img alt="sticker" src="gift.webp"></div>`;
+    expect(extractEmoteNames(document.querySelector('div[data-index]')!)).toEqual(['KEKW']);
   });
 });

@@ -27,6 +27,15 @@ const withLocal = () => {
   (self as unknown as { Translator?: unknown }).Translator = { availability: async () => 'available' };
 };
 
+describe('saving DeepL', () => {
+  // routeForBudget looks at the language translated INTO: a Japanese chat read in French uses DeepL.
+  it('says which language decides', () => {
+    const el = mount({ deeplApiKey: 'k' });
+    expect(el.textContent).toContain('What counts is the language you translate into.');
+    expect(el.textContent).not.toContain('used only for European languages');
+  });
+});
+
 describe('the cloud list says what it is for', () => {
   it('cloud first (the default): tried first, not "used when on-device is off"', () => {
     withLocal();
@@ -42,10 +51,11 @@ describe('the cloud list says what it is for', () => {
     );
   });
 
-  it('on-device only: not used, and the list is greyed out', () => {
+  it('on-device only: what is still sent there, and the list is greyed out', () => {
     withLocal();
     const el = mount({ engineMode: 'local-only', localEnabled: true });
-    expect(el.textContent).toContain('Not used');
+    expect(el.textContent).toContain('What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.');
+    expect(el.textContent).not.toContain('Not used');
     expect(el.querySelector('fieldset')?.disabled).toBe(true);
   });
 
