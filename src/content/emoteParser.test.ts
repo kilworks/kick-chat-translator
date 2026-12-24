@@ -148,11 +148,20 @@ describe('names and brands survive, 7TV emote names do not', () => {
     }
     expect(parseChatContent('that was RATJAM for real').realText).toBe('that was for real');
     expect(parseChatContent('THAT WAS OMEGALUL AND CATJAM').realText).toBe('THAT WAS AND');
-    expect(parseChatContent('RATJAM').realText).toBe('');
+    for (const [line, words] of [
+      ['RATJAM', ''],
+      ['RATJAM RATJAM RATJAM', ''],
+      ['GG RATJAM', 'GG'],
+      ['진짜 웃기다 RATJAM', '진짜 웃기다'],
+      ['今日は楽しい RATJAM', '今日は楽しい'],
+      ['هذا مضحك جدا RATJAM', 'هذا مضحك جدا'],
+    ] as const) {
+      expect(parseChatContent(line).realText).toBe(words);
+    }
   });
 
   it('still removes an emote name that ends like a product or holds one', () => {
-    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'forsenPC']) {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'forsenPC', 'kekTV', 'omegaPC', 'pogOS']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
     }
   });

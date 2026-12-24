@@ -39,7 +39,7 @@ const REAL_NAMES = [
  */
 function notAnEmote(): string {
   const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
-  const emoteStem = '(?:wide)?(?:pepe|peepo|pepo|monka|cat|dog|blob|mod|rat|dank|forsen|gachi|sad)';
+  const emoteStem = '(?:wide)?(?:pepe|peepo|pepo|monka|cat|dog|blob|mod|rat|dank|forsen|gachi|sad|pog|kek|lul|omega|feels|weird|okay|borpa|pause|vibe|pop|duck|frog)';
   return String.raw`(?:${REAL_NAMES.map(anyCase).join('|')}|(?!${emoteStem})[a-z]+(?:OS|AI|TV|FM|GPT|API|VR|RP|FC|ID|PC)|[a-z]{4,}Innen)\b`;
 }
 
@@ -147,9 +147,15 @@ export function parseChatContent(content: string): ParsedContent {
   return { plain, realText, tokens };
 }
 
-/** Several words and not one lowercase letter. */
+const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
+
+/**
+ * A sentence in capitals: no lowercase letter, and two capital words besides the ones that may be
+ * emotes. Capital, not only "no lowercase": Korean or Arabic has neither.
+ */
 function isShouted(text: string): boolean {
-  return !/\p{Ll}/u.test(text) && (text.match(/\p{L}{2,}/gu)?.length ?? 0) > 1;
+  if (/\p{Ll}/u.test(text)) return false;
+  return (text.replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu)?.length ?? 0) > 1;
 }
 
 /**
@@ -211,7 +217,7 @@ function stripInlineEmoteNames(text: string): string {
       // name is shouted in capitals, the way OMEGALUL and CATJAM are typed, or
       // when the stem is one of the emote families that wear these suffixes.
       // In a sentence shouted whole, capitals say nothing: "ERKEK ARKADASI GELDI" is words.
-      .replace(/\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g, isShouted(text) ? '$&' : ' ')
+      .replace(CAPS_EMOTE_RE, isShouted(text) ? '$&' : ' ')
       .replace(/\b(pepe|peepo|widepeepo|monka|omega|cat|dog|blob)(lul|kek|jam|hug|love|wave|dab)\w*\b/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim()
