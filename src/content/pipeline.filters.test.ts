@@ -552,6 +552,14 @@ describe('a line the phrase table answers', () => {
     expect(inject).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves that word where the allowlist does not let Japanese through', async () => {
+    table('ありがとう', 'auto');
+    await new TranslationPipeline(settings({ targetLang: 'ja', sourceLangAllowlist: ['en'] })).onDomMessage(line('sugoi'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
   it('shows a row shared by several languages as before', async () => {
     table('やあ', 'auto');
     await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'] })).onDomMessage(line('salut'));

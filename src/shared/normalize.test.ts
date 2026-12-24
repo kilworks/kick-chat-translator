@@ -104,7 +104,7 @@ describe('nameFromAddress', () => {
     ['twitch.tv/community', 'community'], ['https://www.twitch.tv/clips', 'clips'],
   ])('%s is somebody there, and gives %s', (entry, name) => expect(nameFromAddress(entry)).toBe(name));
 
-  it.each(['twitch.tv/turbo', 'twitch.tv/prime', 'kick.com/community', 'https://www.twitch.tv/directory', 'kick.com/category/games', 'twitch.tv/videos/123', 'kick.com/'])(
+  it.each(['twitch.tv/turbo', 'twitch.tv/prime', 'kick.com/community', 'kick.com/drops/inventory', 'https://www.twitch.tv/directory', 'kick.com/category/games', 'twitch.tv/videos/123', 'kick.com/'])(
     '%s is nobody',
     (entry) => expect(nameFromAddress(entry)).toBe(''),
   );

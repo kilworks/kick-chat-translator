@@ -7,7 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { lowerShouted } from '~/shared/normalize';
-import { phraseLanguage } from '~/shared/transliterationGuard';
+import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
@@ -926,9 +926,9 @@ export class TranslationPipeline {
    */
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean, first?: string): Skip | undefined {
     if (result.provider === 'local') {
-      const row = phraseLanguage(text, this.effTarget);
+      const row = rowLanguage(text, this.effTarget);
       if (!row) return undefined;
-      if (isReadLang(row, this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+      if (isReadLang(phraseLanguage(text, this.effTarget), this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
       const byRow = unnamed ? shouldDropBySourceLang(row, this.settings) : undefined;
       return byRow ? leave(dropReasons()[byRow] ?? byRow, 'skip_rule') : undefined;
     }

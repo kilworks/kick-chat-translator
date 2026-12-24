@@ -32,7 +32,7 @@ const PATHS: Record<string, { before: Set<string>; pages: Set<string> }> = {
     before: new Set(['popout', 'moderator']),
     pages: new Set([
       'about', 'analytics', 'browse', 'categories', 'category', 'clips', 'community', 'community-guidelines', 'creator-program',
-      'dashboard', 'following', 'help', 'jobs', 'privacy', 'search', 'settings', 'subscriptions', 'terms-of-service', 'tos',
+      'dashboard', 'drops', 'following', 'help', 'jobs', 'privacy', 'search', 'settings', 'subscriptions', 'terms-of-service', 'tos',
       'video', 'videos', 'vods', 'wallet',
     ]),
   },

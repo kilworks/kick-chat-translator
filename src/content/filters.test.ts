@@ -464,6 +464,15 @@ describe('hasBlockedKeyword, what a disguise is not', () => {
     expect(hides('@king', '@king')).toBe(true);
     expect(hides('shi*', '@shirley hi')).toBe(false);
     expect(hides('casino', 'c@sino99')).toBe(true);
+    // An at sign after another sign is one more letter of the disguise.
+    expect(hides('assault', 'a$$@ult')).toBe(true);
+    expect(hides('salope', '$@lope')).toBe(true);
+    // The rest of a phrase may still be disguised, and a star typed after a name is for names.
+    expect(hides('free @king', 'fr33 @king')).toBe(true);
+    expect(hides('free @king', 'fr33 @king99')).toBe(false);
+    expect(hides('@viewbot*', 'follow @viewbot_12')).toBe(true);
+    expect(hides('@viewbot*', 'follow @v1ewbot_12')).toBe(false);
+    expect(hides('viewbot*', 'follow @viewbot_12')).toBe(false);
   });
   it('takes one star at the end for a joker, and several for the word as it was typed', () => {
     expect(hides('bit**', '100 bits thanks')).toBe(false);

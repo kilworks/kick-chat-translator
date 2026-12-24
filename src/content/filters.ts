@@ -66,8 +66,10 @@ const IN_WORD = /[\p{L}\p{N}\p{M}]/u;
 const LETTER = /\p{L}/u;
 interface KeywordPattern {
   re: RegExp;
-  /** The word as it was typed, without its joker: the only form taken in a name. */
-  exact: string;
+  /** Its words as they were typed, without the joker: the only form taken in a name. */
+  exact: string[];
+  /** A joker typed after a name, "@viewbot*": it is for names. */
+  starredName: boolean;
   /** Which of its words may be found disguised: each must keep a letter, "loss" is not in "1055". */
   disguised: boolean[];
 }
@@ -148,14 +150,14 @@ function keywordPatterns(list: string[]): KeywordPattern[] {
     // "casino777": digits stuck to the end of a word long enough to be disguised. Not "level10" for "level1".
     const digits = isLong(words[words.length - 1]!) && !/\p{N}/u.test(last) ? '\\d*' : '';
     const trail = edge(last) && !starred ? `${digits}(?![\\p{L}\\p{N}\\p{M}])` : '';
-    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), exact: w, disguised: words.map(isLong) });
+    res.push({ re: new RegExp(lead + words.map(wordPattern).join(' ') + trail, 'gu'), exact: words, starredName: starred && starWord.startsWith('@'), disguised: words.map(isLong) });
   }
   compiled.set(list, res);
   return res;
 }
 
-/** A name someone is called by: "@king99". The at sign of "c@sino" is a letter. */
-const NAME = /(?<![\p{L}\p{N}\p{M}_])@[a-z0-9_]+/gu;
+/** A name someone is called by: "@king99". The at sign of "c@sino" or "$@lope" is a letter. */
+const NAME = /(?<![\p{L}\p{N}\p{M}_$!|@])@[a-z0-9_]+/gu;
 
 /**
  * Case-insensitive, whole word: `rat` catches `rat!` but not `congrats`, and `!fish` catches
@@ -169,15 +171,18 @@ export function hasBlockedKeyword(text: string, settings: Settings): boolean {
   const patterns = keywordPatterns(settings.blockedKeywords);
   if (patterns.length === 0) return false;
   const names = [...t.matchAll(NAME)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
-  return patterns.some(({ re, exact, disguised }) =>
+  return patterns.some(({ re, exact, starredName, disguised }) =>
     [...t.matchAll(re)].some((match) => {
-      const [found] = match;
-      const start = match.index;
-      const end = start + found.length;
-      const touched = names.filter((name) => start < name.end && end > name.start);
-      if (touched.length > 0 && (found !== exact || touched.some((name) => start > name.start + 1 || end < name.end))) return false;
-      const words = found.split(' ');
-      return disguised.every((may, i) => !may || LETTER.test(words[i] ?? ''));
+      const words = match[0].split(' ');
+      let end = match.index - 1;
+      return words.every((word, i) => {
+        const start = end + 1;
+        end = start + word.length;
+        const name = names.find((n) => start < n.end && end > n.start);
+        if (name && (word !== exact[i] || start > name.start + 1)) return false;
+        if (name && end < name.end && !(starredName && i === words.length - 1)) return false;
+        return !disguised[i] || LETTER.test(word);
+      });
     }),
   );
 }
