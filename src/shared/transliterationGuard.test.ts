@@ -5,6 +5,7 @@ import {
   OVERRIDE_KEYS,
   phraseLanguage,
   SHARED_ROWS,
+  NON_LATIN_TARGETS,
 } from './transliterationGuard';
 
 // ─── isTransliteration ──────────────────────────────────────────────────────
@@ -204,8 +205,33 @@ describe('phraseLanguage', () => {
     expect(phraseLanguage('por favor', 'ja')).toBeUndefined();
     expect(phraseLanguage('genial', 'ja')).toBeUndefined();
   });
+  it.each([
+    ['Buen stream!', 'es'], ['bom stream', 'pt'], ['bel stream', 'it'], ['guter Stream', 'de'], ['iyi stream', 'tr'],
+    ['good stream', 'en'], ['nice stream', 'en'], ['Bonne année', 'fr'], ['dommage', 'fr'], ['szkoda', 'pl'],
+    ['qué crack', 'es'], ['que craque', 'pt'],
+  ])('names the language of the stream phrase %s', (text, lang) => expect(phraseLanguage(text, 'ko')).toBe(lang));
+  it.each(['bon stream', 'super stream', 'gran stream', 'dobry stream', 'ánimo'])(
+    'names none for %s, which several languages write', (text) => {
+      expect(getSemanticOverride(text, 'ko')).toBeTruthy();
+      expect(phraseLanguage(text, 'ko')).toBeUndefined();
+    });
   it('has a language, or is said to be shared, for every row of the table', () => {
     const lost = OVERRIDE_KEYS.filter((k) => !SHARED_ROWS.includes(k) && phraseLanguage(k, 'ja') === undefined);
     expect(lost).toEqual([]);
+  });
+});
+
+describe('stream phrases', () => {
+  it.each([
+    ['bon stream', 'ja', 'いい配信'], ['Buen stream!', 'ko', '좋은 방송!'], ['nice stream', 'zh-tw', '精彩的直播'],
+    ['bonne année', 'ko', '새해 복 많이 받으세요'], ['dommage', 'ja', '残念'], ['dommage', 'yue', '可惜'],
+    ['que crack', 'zh', '太强了'], ['ánimo', 'ja', 'がんばれ'],
+  ])('%s into %s', (text, target, says) => expect(getSemanticOverride(text, target)).toBe(says));
+
+  it('says each one in every language of another script, and leaves the others to the engine', () => {
+    for (const key of ['bon stream', 'bonne annee', 'dommage', 'que crack', 'animo']) {
+      for (const lang of NON_LATIN_TARGETS) expect(getSemanticOverride(key, lang), `${key} ${lang}`).toBeTruthy();
+      expect(getSemanticOverride(key, 'en')).toBeUndefined();
+    }
   });
 });

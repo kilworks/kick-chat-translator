@@ -10,7 +10,7 @@
  * input listener is passive and the heavy work is fully off the keystroke path.
  */
 import type { Settings } from '~/shared/settings';
-import { withFavorite } from '~/shared/languages';
+import { ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
 import { rootLogger } from '~/shared/logger';
 import { refresh7TV } from './platform';
 import { countUsage } from './usage';
@@ -57,6 +57,9 @@ const metrics = createMetrics('content');
 
 /** Drafts whose translation is kept, so going back to one asks nothing. */
 const DRAFTS_MAX = 100;
+
+/** How long the preview waits for its second try. */
+const SECOND_TRY_MS = 1_500;
 
 export class ComposeController {
   private settings: Settings;
@@ -180,6 +183,11 @@ export class ComposeController {
       void this.evaluate();
     }
     this.syncChip();
+  }
+
+  /** A draft's key: its words, the language asked for, and the one read, which the second try is asked in (see ownLangToAsk). */
+  private draftKey(target: string, body: string): string {
+    return `${target}\n${resolveTargetLang(this.settings.targetLang)}\n${body}`;
   }
 
   /**
@@ -365,7 +373,9 @@ export class ComposeController {
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = this.drafts.get(`${target}\n${body}`);
+    // Taken now: the settings may change while the answer is on its way.
+    const draftKey = this.draftKey(target, body);
+    const cached = this.drafts.get(draftKey);
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
@@ -405,8 +415,8 @@ export class ComposeController {
     this.lastSource = undefined;
     this.asking = trimmed;
     try {
-      const res = await send({
-        type: 'translate',
+      const request = {
+        type: 'translate' as const,
         payload: {
           messageId: `compose:${id}`,
           text: masked,
@@ -424,7 +434,26 @@ export class ComposeController {
           noCache: true,
           skipCacheWrite: true,
         },
-      });
+      };
+      let res = await send(request);
+      // Nobody named the language of a short line, and the engine's guess spells it out by sound: what
+      // the user reads is most often what they write. An answer that names a real language stands.
+      if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider !== 'local') {
+        const own = ownLangToAsk(words, res.payload.result.detectedLang, resolveTargetLang(this.settings.targetLang), target);
+        const still = this.seq.isCurrent(id) && this.composer && readComposerText(this.composer).trim() === trimmed;
+        if (own && still && this.limiter.tryAcquire()) {
+          // An extra: late, failed, handed back or spelled out itself, it leaves the first answer in place.
+          const again = await Promise.race([
+            send({ ...request, payload: { ...request.payload, sourceLangHint: own } }).catch(() => undefined),
+            new Promise<undefined>((ok) => setTimeout(ok, SECOND_TRY_MS)),
+          ]);
+          if (again?.type === 'translate.result' && again.payload.ok) {
+            const said = again.payload.result.translatedText;
+            const bySound = target === 'ja' && /^[\p{Script=Katakana}\P{L}ー]+$/u.test(said);
+            if (!bySound && !rienAEchanger(masked, said)) res = again;
+          }
+        }
+      }
       // Drop stale responses (user kept typing) or ones for text that's since changed.
       if (!this.seq.isCurrent(id)) return;
       if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
@@ -434,7 +463,7 @@ export class ComposeController {
         const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
         setComposeThrottle(false);
         if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
-        this.drafts.set(`${target}\n${body}`, {
+        this.drafts.set(draftKey, {
           translatedText: finalText,
           detectedLang: r.detectedLang,
           provider: r.provider,
