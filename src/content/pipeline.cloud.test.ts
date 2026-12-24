@@ -309,6 +309,28 @@ describe('TranslationPipeline, waiting on the worker', () => {
     expect(showLoading).not.toHaveBeenCalled();
   });
 
+  // The success path looked for the message elsewhere; the failure paths wrote on
+  // whatever the row held by then, up to 20 s later: a red error with the other
+  // line's retry on it, or its translation wiped.
+  for (const [code, name] of [['no_provider', 'a failure'], ['channel_budget', 'a budget refusal'], ['saturated', 'a cooldown']] as const) {
+    it(`leaves a row recycled for another message alone when ${name} comes back`, async () => {
+      vi.mocked(removeAllArtifacts).mockClear();
+      let answer: (v: unknown) => void = () => undefined;
+      sendMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      const m = line(205);
+      await reader().onDomMessage(m);
+      m.injectionTarget.textContent = 'otra persona escribe otra cosa';
+      m.injectionTarget.insertAdjacentHTML('beforeend', '<span class="kt-loading"></span><div class="kt-translation"></div>');
+      answer({ type: 'translate.result', payload: { ok: false, error: { code, message: 'x' } } });
+      await vi.advanceTimersByTimeAsync(10);
+      expect(sendMock).toHaveBeenCalled();
+      expect(showError).not.toHaveBeenCalled();
+      expect(removeAllArtifacts).not.toHaveBeenCalled();
+      expect(m.injectionTarget.querySelector('.kt-loading'), 'the "…" of the failed line').toBeNull();
+      expect(m.injectionTarget.querySelector('.kt-translation')).not.toBeNull();
+    });
+  }
+
   it('shows the placeholder once an answer is slow to come', async () => {
     let answer: (v: unknown) => void = () => undefined;
     sendMock.mockReturnValue(new Promise((resolve) => (answer = resolve)));

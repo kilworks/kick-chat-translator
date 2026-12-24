@@ -502,7 +502,7 @@ export class TranslationPipeline {
     if (target !== this.effTarget) return this.leaveStale(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     if (!outcome) {
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     if (!outcome.ok) {
@@ -519,7 +519,7 @@ export class TranslationPipeline {
         // taking the hourglass off while the next refusal put it back.
         clearTimeout(this.throttleTimer);
         this.throttleTimer = setTimeout(() => showThrottleIndicator(false), THROTTLE_HOLD_MS);
-        removeAllArtifacts(msg.injectionTarget);
+        this.clearRow(msg);
         return;
       }
       if (code === 'saturated') {
@@ -528,7 +528,7 @@ export class TranslationPipeline {
         // request, so the scroll-stop and tab-return sweeps hand it back once the
         // cooldown is over, instead of a red marker that nothing ever re-runs.
         this.maybeToast(localised('toastAllDown', 'Every translation provider is down. Retrying shortly.'));
-        removeAllArtifacts(msg.injectionTarget);
+        this.clearRow(msg);
         return;
       }
       if (code === 'no_provider') {
@@ -540,7 +540,7 @@ export class TranslationPipeline {
           ]),
         );
       }
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     this.applyTranslation(msg, real, outcome.result, { store: true });
@@ -577,6 +577,7 @@ export class TranslationPipeline {
     await ensureLid(flat);
     const outcome = await this.requestCloud(flat, this.effTarget, msg.channel, true, confidentLanguage(flat));
     if (!outcome?.ok) {
+      if (this.leaveRecycled(msg)) return;
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
       removeAllArtifacts(msg.injectionTarget);
       return;
@@ -615,7 +616,7 @@ export class TranslationPipeline {
     const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
-      showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+      this.showFailure(msg, real);
       return;
     }
     this.applyTranslation(msg, real, outcome.result, { store: true, force: true });
@@ -813,6 +814,24 @@ export class TranslationPipeline {
   private rowRecycled(msg: IncomingDomMessage): boolean {
     // A deleted row can keep its words on screen (7TV), so the text check alone would let the translation land.
     return !msg.rowElement.isConnected || extractMessageText(msg.rowElement) !== msg.text || isDeletedRow(msg.rowElement);
+  }
+
+  /** The error and its retry, unless the row went to another message while the answer was on its way. */
+  private showFailure(msg: IncomingDomMessage, real: string): void {
+    if (this.leaveRecycled(msg)) return;
+    showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
+  }
+
+  /** Leave the line bare, under the same rule: what a recycled row shows belongs to its new message. */
+  private clearRow(msg: IncomingDomMessage): void {
+    if (!this.leaveRecycled(msg)) removeAllArtifacts(msg.injectionTarget);
+  }
+
+  /** True when the row holds another message by now. Only our own "…" is taken back: nothing else would remove it. */
+  private leaveRecycled(msg: IncomingDomMessage): boolean {
+    if (!this.rowRecycled(msg)) return false;
+    for (const child of [...msg.injectionTarget.children]) if (child.classList.contains('kt-loading')) child.remove();
+    return true;
   }
 
   /** Scan visible rows for one that still holds the given text (recycled-row rescue). */
