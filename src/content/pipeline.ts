@@ -110,6 +110,8 @@ export class TranslationPipeline {
   private channelLang: { slug: string; lang: string } | undefined;
   /** Language family of the open channel, from the sure answers seen so far; settles Han-only lines. */
   private readonly prior = new StreamPrior();
+  /** The reading language each message was asked in: an answer for another one is stale. */
+  private readonly askedIn = new WeakMap<IncomingDomMessage, string>();
   private priorChannel: string | undefined;
   /**
    * The last few calls this made, so the Debug tab can show them. Memory only,
@@ -388,6 +390,7 @@ export class TranslationPipeline {
     if (sameRow) this.skip(msg, '');
     const { real, detected, hint } = prepared;
     const target = this.effTarget;
+    this.askedIn.set(msg, target);
 
     // ── 0. In-tab memory cache: instant, zero round-trip ──
     const mem = memCache.get(real, target);
@@ -601,6 +604,7 @@ export class TranslationPipeline {
   /** ⟳ button: re-translate ignoring caches (and skip the same-lang guard). */
   private async forceRetranslate(msg: IncomingDomMessage, real: string): Promise<void> {
     showLoading(msg.injectionTarget);
+    this.askedIn.set(msg, this.effTarget);
     const outcome = await this.requestCloud(real, this.effTarget, msg.channel, true);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
@@ -671,6 +675,10 @@ export class TranslationPipeline {
     result: RawResult,
     opts: { store: boolean; force?: boolean; normalized?: boolean; channelAsked?: boolean },
   ): void {
+    // Asked before the reader changed language: showing or caching it would put the old language
+    // on a row the change is re-running, and under the new language's cache key.
+    const asked = this.askedIn.get(msg);
+    if (asked !== undefined && asked !== this.effTarget) return;
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.

@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After 200 translated lines on a page, the chat invites you once to report wrong translations. It never asks again.
 - These texts are translated in all 43 languages.
 
+### Fixed
+
+- A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
+
 ### License
 
 - The project is under the MIT license again, instead of MITNC-1.0.

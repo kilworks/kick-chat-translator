@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 // Headless the pipeline: stub the DOM/runtime side-effecting modules so we can drive
 // the message path and assert on what gets dispatched to the service worker.
-const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+const { sendMock, memSet } = vi.hoisted(() => ({ sendMock: vi.fn(), memSet: vi.fn() }));
 vi.mock('~/shared/messages', () => ({ send: sendMock }));
 vi.mock('./injector', () => ({
   inject: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('./injector', () => ({
 vi.mock('./localEngine', () => ({
   localEngine: { present: () => false, noteSeen: vi.fn(), isReady: () => false, translate: vi.fn() },
 }));
-vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
+vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: memSet } }));
 
 import { TranslationPipeline } from './pipeline';
 import { armHoverTranslate, inject, markSkipped, removeAllArtifacts, showError, showLoading, showThrottleIndicator } from './injector';
@@ -67,6 +67,22 @@ describe('TranslationPipeline, cloud first', () => {
     await flush();
     expect(onDevice).not.toHaveBeenCalled();
     expect(shown()).toEqual(['google']);
+  });
+
+  // Seen on a real live: a line asked in Japanese came back after the switch to Arabic, showed
+  // in Japanese, and was cached as the Arabic answer, so the re-run drew it in Japanese again.
+  it('drops an answer that comes back after the reading language changed', async () => {
+    memSet.mockClear();
+    let answer!: (v: unknown) => void;
+    sendMock.mockReturnValue(new Promise((r) => (answer = r)));
+    const p = reader({ localEnabled: false });
+    await p.onDomMessage(domMsg());
+    await flush();
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    answer(success);
+    await flush();
+    expect(inject).not.toHaveBeenCalled();
+    expect(memSet).not.toHaveBeenCalled();
   });
 
   it('falls back to a ready model when the cloud fails', async () => {
