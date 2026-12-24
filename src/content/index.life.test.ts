@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, type Settings } from '~/shared/settings';
 
 /**
  * What the content script does with a tab nobody is looking at, a copy that was
@@ -8,11 +8,17 @@ import { defaultSettings } from '~/shared/settings';
 
 const recues: string[] = [];
 let nom = '';
+let enPause: string[] = [];
+let annoncer: (s: Settings) => void = () => undefined;
+const reglages = (): Settings => ({ ...defaultSettings(), enabled: true, pausedChannels: enPause });
 
 vi.mock('~/shared/settingsClient', () => ({
-  fetchSettings: () => Promise.resolve({ ...defaultSettings(), enabled: true }),
+  fetchSettings: () => Promise.resolve(reglages()),
   patchSettings: () => Promise.resolve(defaultSettings()),
-  watchSettings: () => () => undefined,
+  watchSettings: (cb: (s: Settings) => void) => {
+    annoncer = cb;
+    return () => undefined;
+  },
 }));
 vi.mock('./kickApi', async (orig) => ({
   ...(await orig<object>()),
@@ -60,6 +66,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   recues.length = 0;
+  enPause = [];
   history.replaceState(null, '', '/');
 });
 
@@ -78,6 +85,124 @@ describe('a tab that is hidden and paused', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     await attendre(60);
     expect(recues.some((r) => r.includes('une ligne pendant que l onglet dort'))).toBe(true);
+  });
+});
+
+describe('a channel opened while it is paused', () => {
+  it('is not read, and gives the lines on screen when it is resumed', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('p');
+    // The copies of the tests above are still around: only this one is asked about.
+    const lues = (): string[] => recues.filter((r) => r.startsWith('p:'));
+    expect(lues(), 'nothing reads a paused chat').toEqual([]);
+
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['p:hola amigo que tal']);
+  });
+});
+
+describe('going from a channel that is on to a paused one', () => {
+  // The page's own address poll, or the new chat's first line, whichever comes first.
+  it.each(['address', 'line'])('leaves the paused chat unread until it is resumed (%s first)', async (premier) => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('q');
+    history.replaceState(null, '', '/kt-pause');
+    const lignes = (): void => {
+      liste().innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+    };
+    recues.length = 0;
+    if (premier === 'address') {
+      liste().innerHTML = '';
+      await attendre(20);
+      const parent = liste().parentElement!;
+      const neuve = liste().cloneNode() as Element;
+      neuve.innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+      liste().remove();
+      parent.prepend(neuve);
+      dispatchEvent(new PopStateEvent('popstate'));
+    } else lignes();
+    await attendre(60);
+    const lues = (): string[] => recues.filter((x) => x.startsWith('q:'));
+    expect(lues()).toEqual([]);
+
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['q:buenas noches a todos', 'q:que buena partida']);
+  });
+});
+
+describe('leaving a paused channel for one that is on', () => {
+  it('does not take the paused chat, still on screen, for the new one', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('r');
+    await attendre(600); // one turn of the address poll
+    history.replaceState(null, '', '/kt-actif');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(60);
+    const lues = (): string[] => recues.filter((x) => x.startsWith('r:'));
+    expect(lues()).toEqual([]);
+    // Nor when the tab is hidden and shown again.
+    const masque = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    masque.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre(60);
+    expect(lues()).toEqual([]);
+    liste().innerHTML = rangee('bonsoir tout le monde', 7);
+    await attendre(60);
+    expect(lues()).toEqual(['r:bonsoir tout le monde']);
+  });
+
+  it('reads the new chat when the site reuses the same rows for it', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('s');
+    await attendre(600);
+    const neuves = document.createElement('div');
+    neuves.innerHTML = rangee('bonsoir tout le monde', 0);
+    liste().firstElementChild!.innerHTML = neuves.firstElementChild!.innerHTML;
+    history.replaceState(null, '', '/kt-actif');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('s:'))).toEqual(['s:bonsoir tout le monde']);
+  });
+
+  it('keeps the lines of a paused channel out of the next one, also paused, when that one resumes', async () => {
+    enPause = ['kt-pause', 'kt-pause-2'];
+    page('/kt-pause');
+    await injecter('u');
+    await attendre(600);
+    history.replaceState(null, '', '/kt-pause-2');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(600);
+    enPause = ['kt-pause'];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('u:'))).toEqual([]);
+  });
+
+  it('gives the paused chat when the reader comes back and resumes it', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('t');
+    await attendre(600);
+    for (const chemin of ['/kt-actif', '/kt-pause']) {
+      history.replaceState(null, '', chemin);
+      dispatchEvent(new PopStateEvent('popstate'));
+      await attendre(60);
+    }
+    const lues = (): string[] => recues.filter((x) => x.startsWith('t:'));
+    expect(lues()).toEqual([]);
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(lues()).toEqual(['t:hola amigo que tal']);
   });
 });
 
