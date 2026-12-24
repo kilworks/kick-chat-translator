@@ -1,16 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // What the Filters tab decides about a line, from the row on screen to the service's answer.
-const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+const { sendMock, memSet } = vi.hoisted(() => ({ sendMock: vi.fn(), memSet: vi.fn() }));
 vi.mock('~/shared/messages', () => ({ send: sendMock }));
 vi.mock('./injector', async (original) => ({ ...(await original<object>()), inject: vi.fn(), markSkipped: vi.fn(), showLangBlocked: vi.fn() }));
 vi.mock('./localEngine', () => ({
   localEngine: { present: () => localPresent, noteSeen: vi.fn(), isReady: () => true, translate: vi.fn(async () => 'une traduction du modèle') },
 }));
-vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: vi.fn() } }));
+vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: memSet } }));
 
 import { inject, markSkipped, showLangBlocked } from './injector';
-import { memCache } from './memcache';
 import { confidentLanguage, detectLanguage } from './langDetect';
 import { TranslationPipeline } from './pipeline';
 import { defaultSettings } from '~/shared/settings';
@@ -56,7 +55,7 @@ beforeEach(() => {
   vi.mocked(inject).mockClear();
   vi.mocked(markSkipped).mockClear();
   vi.mocked(showLangBlocked).mockClear();
-  vi.mocked(memCache.set).mockClear();
+  memSet.mockClear();
   answer('es');
 });
 
@@ -399,7 +398,7 @@ describe('a Chinese line and the tab memory', () => {
     await flush();
     sendMock.mockClear();
     vi.mocked(inject).mockClear();
-    vi.mocked(memCache.set).mockClear();
+    memSet.mockClear();
   };
 
   it.each([{ readLangs: ['en'] }, { sourceLangAllowlist: ['en', 'es'] }, { readLangs: ['ko'], sourceLangAllowlist: ['ko'] }])(
@@ -438,14 +437,14 @@ describe('a Chinese line and the tab memory', () => {
     await p.onDomMessage(line(HAN));
     await flush();
     expect(sendMock.mock.calls.at(-1)?.[0].payload.sourceLangHint).toBe('ja');
-    expect(vi.mocked(memCache.set).mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
+    expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
     await p.onDomMessage(line('hola a todos amigos'));
     await flush();
-    expect(vi.mocked(memCache.set).mock.calls.at(-1)?.[2]).toMatchObject({ ownVerdict: true });
+    expect(memSet.mock.calls.at(-1)?.[2]).toMatchObject({ ownVerdict: true });
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { ...google('es'), cached: true } } });
     await p.onDomMessage(line('buenas tardes a todos'));
     await flush();
-    expect(vi.mocked(memCache.set).mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
+    expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
   });
 });
 
