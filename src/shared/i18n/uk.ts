@@ -280,4 +280,5 @@ export const uk: Record<string, string> = {
   "Languages I already read": "Мови, які я вже знаю",
   "Messages in these languages stay as they are. Everything else is translated.": "Повідомлення цими мовами залишаються як є. Усе інше перекладається.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Знаходить і f1sh, і fiiish. Зірочка в кінці знаходить усі слова з таким самим початком: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Експортований файл містить назви каналів: перевірте його, перш ніж надавати доступ до нього.",
 };

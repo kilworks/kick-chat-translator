@@ -332,3 +332,36 @@ describe('two saves at once', () => {
     expect((await loadSettings()).targetLang).toBe('auto');
   });
 });
+
+// The same file on Kick and on Twitch: the channels paused, and the language kept for each.
+describe('the channels in a settings file', () => {
+  const mine = { pausedChannels: ['mine'], channelLangs: { mine: 'fr' } };
+
+  it('leave with the export and come back with the import', async () => {
+    await saveSettings(mine);
+    const file = await exportSettings();
+    expect(JSON.parse(file)).toMatchObject(mine);
+    await resetSettings();
+    expect(await importSettings(file)).toMatchObject(mine);
+  });
+
+  it('bring no language we do not know, nor more channels than are kept here', async () => {
+    const many = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`chan_${i}`, 'de']));
+    const s = await importSettings(JSON.stringify({ ...defaultSettings(), channelLangs: { ...many, odd: 'zz', own: 'auto' } }));
+    expect(Object.keys(s.channelLangs)).toHaveLength(50);
+    expect(s.channelLangs).toMatchObject({ chan_79: 'de', own: 'auto' });
+    expect(s.channelLangs).not.toHaveProperty('odd');
+  });
+
+  it('are kept when an older file does not have them, with the switch that uses the languages', async () => {
+    await saveSettings({ ...mine, rememberChannelLang: true });
+    const { pausedChannels: _p, channelLangs: _c, rememberChannelLang: _r, ...without } = defaultSettings();
+    expect(await importSettings(JSON.stringify({ ...without, targetLang: 'ja' }))).toMatchObject({ ...mine, rememberChannelLang: true, targetLang: 'ja' });
+  });
+
+  it('are emptied by a backup made when there were none', async () => {
+    const backup = await exportSettings();
+    await saveSettings(mine);
+    expect(await importSettings(backup)).toMatchObject({ pausedChannels: [], channelLangs: {} });
+  });
+});
