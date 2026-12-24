@@ -168,7 +168,7 @@ describe('the sticky provider and an engine that works', () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');
     globalThis.fetch = vi.fn(async (url: string) =>
-      url.includes('deepl.com')
+      new URL(url).hostname.endsWith('.deepl.com')
         ? new Response(JSON.stringify({ translations: [{ detected_source_language: 'EN', text: 'bien joué' }] }), { status: 200 })
         : new Response(googleBody(SEMANTIC), { status: 200 }),
     ) as unknown as typeof fetch;
