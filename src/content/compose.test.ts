@@ -9,7 +9,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[] }));
+const net = vi.hoisted(() => ({ asked: [] as string[], hold: undefined as Promise<void> | undefined }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -42,11 +42,13 @@ vi.mock('./selectors', async (orig) => ({
   findComposer: () => document.querySelector<HTMLElement>('#composer'),
 }));
 vi.mock('~/shared/messages', () => ({
-  send: async (m: { payload: { text: string } }) => {
+  send: async (m: { payload: { text: string; targetLang: string } }) => {
     net.asked.push(m.payload.text);
+    const lang = m.payload.targetLang.toUpperCase();
+    await net.hold;
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: `EN[${m.payload.text}]`, provider: 'google', cached: false } },
+      payload: { ok: true, result: { translatedText: `${lang}[${m.payload.text}]`, provider: 'google', cached: false } },
     };
   },
 }));
@@ -75,6 +77,7 @@ beforeEach(() => {
   ui.state = 'hidden';
   ui.inserted = [];
   net.asked = [];
+  net.hold = undefined;
   document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
   controller = new ComposeController({
     ...defaultSettings(),
@@ -120,6 +123,28 @@ describe('accepting the compose preview', () => {
     pressTab(el);
     expect(ui.inserted).toHaveLength(1);
     expect(ui.inserted[0]).toContain('que tal la partida de hoy');
+  });
+});
+
+// Going back to a language already in memory asks nothing, so no newer question
+// outdates the answer still on its way: it used to land over the right one.
+describe('changing the output language while a preview is on its way', () => {
+  it('drops the answer in the language left behind', async () => {
+    const el = composer();
+    const into = (lang: string) =>
+      controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: lang, showComposerChip: false });
+    await previewFor(el, 'nos vemos esta noche en el directo');
+    let answer = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (answer = ok));
+    into('de');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(net.asked).toHaveLength(2);
+    into('en');
+    await vi.advanceTimersByTimeAsync(0);
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    pressTab(el);
+    expect(ui.inserted).toEqual(['EN[nos vemos esta noche en el directo]']);
   });
 });
 

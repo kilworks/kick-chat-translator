@@ -85,6 +85,7 @@ async function run(mode) {
     await add(page, 'buenas noches a todos los presentes', 11);
     await page.waitForTimeout(6000);
     out.after = await shown(page, 'buenas noches a todos los presentes');
+    out.caughtUp = await shown(page, 'hola amigos como estan todos hoy');
   } finally {
     await ctx.close().catch(() => undefined);
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
@@ -100,6 +101,7 @@ try {
   check('manual: a line before the start is not translated', man.before === false);
   check('manual: start.set answers that it no longer waits', man.set === false && man.askAfter === false);
   check('manual: the next line is translated after start.set', man.after === true);
+  check('manual: the line that was already there is translated after start.set', man.caughtUp === true);
   check('auto control: not waiting, first line translated at once', aut.askBefore === false && aut.before === true);
 } catch (e) {
   check(`no exception: ${String(e.stack ?? e).slice(0, 300)}`, false);

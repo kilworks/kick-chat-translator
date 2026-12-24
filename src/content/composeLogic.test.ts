@@ -48,6 +48,13 @@ describe('emotes in your own message', () => {
     expect(decideComposeAction('catJam monkaS', undefined, undefined, 'fr')).toBe('skip-empty');
   });
 
+  it('leaves a mention or a link whole when a part of it reads like an emote name', () => {
+    expect(motsPourMoteur('salut @pepeLaugh ca va')).toBe('salut @pepeLaugh ca va');
+    const link = 'regarde https://www.youtube.com/watch?v=pepeLaugh';
+    expect(motsPourMoteur(link)).toBe(link);
+    expect(remettreEmotes('hi @pepeLaugh', 'salut @pepeLaugh')).toBe('hi @pepeLaugh');
+  });
+
   it('keeps two emotes in a row apart', () => {
     expect(remettreEmotes('hello', 'bonjour pepeLaugh pepeHands')).toBe('hello pepeLaugh pepeHands');
     expect(remettreEmotes('hello', 'pepeLaugh pepeHands bonjour')).toBe('pepeLaugh pepeHands hello');

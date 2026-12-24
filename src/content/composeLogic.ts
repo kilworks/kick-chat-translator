@@ -41,7 +41,8 @@ export function isLinkOrMentionOnly(text: string): boolean {
 const EMOTE_TOKEN_RE = /\[emote:\d+:[^\]\s]+\]/g;
 // The same, plus emote names typed as words (7TV turns "pepe" + Tab into
 // "PepePls" as plain text). Google mangles those 44% of the time (peepoJoyeux).
-const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|${EMOTE_NAME_RE.source}`, 'g');
+// Not inside a link or a mention: taking the part out sent "@" alone and broke the link.
+const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!(?:https?:\\/\\/|@)\\S*)(?:${EMOTE_NAME_RE.source})`, 'g');
 
 /**
  * What the engine is asked to translate: the words, without the emotes, line
