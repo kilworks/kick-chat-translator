@@ -114,8 +114,8 @@ function wordPattern(word: string): string {
     }
     const letter = disguised ? (ACCENTED.get(c) ?? c) : c;
     let alike = disguised ? (LOOK_ALIKES[c] ?? '') : '';
-    // "@lex" is someone's name, not "alex".
-    if (i === n) alike = alike.replace('@', '');
+    // "@lex" is someone's name, not "alex", and "!deal" a command, not "ideal".
+    if (i === n) alike = alike.replace(/[@!|]/g, '');
     // At the end of a word these two are punctuation: "taxi" is not in "tax!".
     if (i === chars.length) alike = alike.replace(/[!|]/g, '');
     // Look-alikes stay out of the held form: the runs of two neighbours never overlap, so no line is slow to read.

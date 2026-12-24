@@ -456,6 +456,14 @@ describe('hasBlockedKeyword, what a disguise is not', () => {
     expect(hides('alex', '@alex hello')).toBe(true);
     expect(hides('casino', 'c@sino')).toBe(true);
   });
+  it('takes a bang or a bar at the start of a word for a command or a sign, not an i', () => {
+    expect(hides('ideal', '!deal')).toBe(false);
+    expect(hides('ideal', 'type !deal now')).toBe(false);
+    expect(hides('ideal', '|deal')).toBe(false);
+    expect(hides('ideal', '1deal')).toBe(true);
+    expect(hides('ideal', 'ideal')).toBe(true);
+    expect(hides('fish', 'f!sh')).toBe(true);
+  });
   it('asks for as many held letters as were typed', () => {
     expect(hides('kkkkk', 'kkk')).toBe(false);
     expect(hides('kkkkk', 'kkkkkkk')).toBe(true);
