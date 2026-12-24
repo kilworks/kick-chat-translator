@@ -115,6 +115,56 @@ describe('a recycled row', () => {
   });
 });
 
+describe('a deleted message', () => {
+  // The markup Kick's chat code draws in place of the text (read 2026-12-24): the span loses
+  // `font-normal`, a viewer sees only the notice, a moderator the words struck through.
+  const NOTICES = {
+    viewer: '<span class="font-semibold">Deleted by a moderator</span>',
+    moderator: '<span class="line-through">hola amigos</span><span class="font-semibold"> (Deleted)</span>',
+    banned: '<span class="line-through">hola amigos</span><span class="font-semibold"> (Banned)</span>',
+  };
+  const list = () => document.querySelector('[data-which="messages"]')!;
+  const change = (target: Element) =>
+    created.find((r) => r.target === list())!.cb!(
+      [{ type: 'childList', target, addedNodes: [...target.childNodes] } as unknown as MutationRecord],
+      {} as MutationObserver,
+    );
+
+  for (const [who, notice] of Object.entries(NOTICES)) {
+    it(`takes its translation with it (${who})`, () => {
+      const seen: string[] = [];
+      const obs = new ChatObserver((m) => {
+        seen.push(m.text);
+        const tr = document.createElement('div');
+        tr.className = 'kt-translation';
+        tr.textContent = 'hello friends';
+        m.injectionTarget.appendChild(tr);
+        m.injectionTarget.setAttribute('data-kt-tr', 'block');
+      });
+      const row = list().querySelector('div[data-index]')!;
+      row.innerHTML = `<div class="w-full min-w-0 shrink-0">${row.innerHTML}</div>`;
+      obs.start();
+      expect(row.querySelector('.kt-translation')).not.toBeNull();
+
+      const text = row.querySelector('span.font-normal')!;
+      text.className = 'text-neutral leading-[1.55]';
+      text.innerHTML = notice;
+      change(text);
+
+      expect(row.querySelector('.kt-translation')).toBeNull();
+      expect(row.querySelector('[data-kt-tr]')).toBeNull();
+      expect(seen).toEqual(['hola amigos']);
+
+      // The same words drawn again are translated again.
+      text.className = 'leading-[1.55] font-normal';
+      text.textContent = 'hola amigos';
+      change(text);
+      expect(seen).toEqual(['hola amigos', 'hola amigos']);
+      obs.stop();
+    });
+  }
+});
+
 describe('ChatObserver lifecycle', () => {
   it('observes once attached', () => {
     const obs = new ChatObserver(() => undefined);

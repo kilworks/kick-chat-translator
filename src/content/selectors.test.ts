@@ -87,6 +87,19 @@ describe('extractMessageText on the live Kick layout', () => {
     expect(extractMessageText(row)).toBe('');
   });
 
+  // Seen on live chat, 2026-12-24: emotes typed against the words around them.
+  it('keeps the words on both sides of an emote apart', () => {
+    const emote = '<span class="relative" data-emote-name="KEKW"><img alt="KEKW" src="e.png"></span>';
+    expect(extractMessageText(liveRow(`hola amigo${emote}pregunta otra vez`))).toBe('hola amigo pregunta otra vez');
+    expect(extractMessageText(liveRow(`hola ${emote}${emote} amigo`))).toBe('hola amigo');
+  });
+
+  it('reads one run of text the page split in two as one', () => {
+    const row = liveRow('');
+    row.querySelector('span.font-normal')!.append('ho', document.createComment(''), 'la');
+    expect(extractMessageText(row)).toBe('hola');
+  });
+
   it('prefers 7TV tokens when that extension is present', () => {
     const host = document.createElement('div');
     host.innerHTML = `<div data-index="1">
@@ -100,6 +113,23 @@ describe('extractMessageText on the live Kick layout', () => {
 });
 
 describe('row and container selectors', () => {
+  // Copied from live chat, 2026-12-24, names and words replaced.
+  it('reads the message sent with a gift, not the notice around it', () => {
+    document.body.innerHTML = `
+      <div data-index="7"><div class="relative mx-2 my-0.5 flex flex-col overflow-visible rounded border px-4 py-2">
+        <div class="flex flex-1 gap-4"><div class="flex min-w-0 flex-1 flex-col justify-center gap-2 overflow-hidden">
+          <div class="shrink-0 break-normal"><span class="relative z-1 inline-block align-baseline whitespace-nowrap">
+            <div class="inline-flex"><button class="inline font-bold" data-prevent-expand="true" style="color: rgb(188, 102, 255);">Viewer_One</button></div></span>
+            sent <div class="inline-flex items-center gap-1 align-middle font-semibold"><span><span dir="auto" title="500">500</span></span></div></div>
+          <span class="block py-[0.2em]"><span class="max-w-full overflow-visible text-left leading-[1.55] whitespace-pre-line">hola amigos</span></span>
+        </div><img alt="sticker" src="gift.webp"></div>
+      </div></div>`;
+    const row = document.querySelector('div[data-index]')!;
+    expect(extractMessageText(row)).toBe('hola amigos');
+    expect(extractUsername(row)).toBe('viewer_one');
+    expect(pickInjectionTarget(row).className).toContain('rounded border');
+  });
+
   it('finds the row and its injection target', () => {
     const row = liveRow('hola');
     expect(matchesMessageRow(row)).toBe(true);
