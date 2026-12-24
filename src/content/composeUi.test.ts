@@ -5,6 +5,7 @@ vi.mock('./injector', () => ({ showToast: toastSpy }));
 
 import {
   insertIntoComposer,
+  isComposePreviewVisible,
   mountComposePreview,
   readComposerText,
   unmountComposePreview,
@@ -162,5 +163,22 @@ describe('insertIntoComposer', () => {
 
     expect(el.textContent).toBe('hello');
     expect(writeText).not.toHaveBeenCalled();
+  });
+});
+
+// Read as gone while it was refreshed, Tab left the message box and Escape was the site's.
+describe('isComposePreviewVisible', () => {
+  it('counts a translation being refreshed, not a first one still on its way', () => {
+    const composer = document.createElement('textarea');
+    document.body.append(composer);
+    mountComposePreview(composer, 'en', { onInsert: () => undefined });
+    updateComposePreview({ kind: 'loading' });
+    expect(isComposePreviewVisible()).toBe(false);
+    updateComposePreview({ kind: 'ready', text: 'hello', provider: 'google' });
+    updateComposePreview({ kind: 'loading' });
+    expect(isComposePreviewVisible()).toBe(true);
+    updateComposePreview({ kind: 'hidden' });
+    expect(isComposePreviewVisible()).toBe(false);
+    unmountComposePreview();
   });
 });
