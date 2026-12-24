@@ -27,6 +27,7 @@ vi.mock('./pipeline', () => ({
     updateSettings(): void {}
     resetLangBlocked(): void {}
     reapplyBlocked(): void {}
+    onWordlessRow(): void {}
     onDomMessage(): Promise<void> {
       return Promise.resolve();
     }

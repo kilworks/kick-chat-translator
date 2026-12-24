@@ -276,4 +276,8 @@ export const bg: Record<string, string> = {
   "Correct the interface text": "Поправи текстовете на интерфейса",
   "The browser refused the copy. Select the text and copy it yourself.": "Браузърът отказа копирането. Маркирай текста и го копирай ръчно.",
   "Keep messages deleted by a moderator": "Запазване на съобщенията, изтрити от модератор",
+  "Hide messages from blocked users": "Скриване на съобщенията от блокирани потребители",
+  "Languages I already read": "Езици, които вече разбирам",
+  "Messages in these languages stay as they are. Everything else is translated.": "Съобщенията на тези езици остават, както са. Всичко останало се превежда.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Хваща и f1sh и fiiish. Звездичка в края хваща всяка дума със същото начало: viewbot*",
 };

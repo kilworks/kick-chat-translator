@@ -276,4 +276,8 @@ export const ar: Record<string, string> = {
   "Correct the interface text": "تصحيح نصوص الواجهة",
   "The browser refused the copy. Select the text and copy it yourself.": "رفض المتصفح النسخ. حدد النص وانسخه بنفسك.",
   "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
+  "Hide messages from blocked users": "إخفاء رسائل المستخدمين المحظورين",
+  "Languages I already read": "لغات أقرؤها بالفعل",
+  "Messages in these languages stay as they are. Everything else is translated.": "تبقى الرسائل بهذه اللغات كما هي، ويُترجم كل ما عداها.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "يشمل أيضًا f1sh وfiiish. والنجمة في النهاية تشمل كل كلمة تبدأ بالطريقة نفسها: viewbot*",
 };

@@ -274,5 +274,9 @@
   "Report a bug",
   "Correct the interface text",
   "The browser refused the copy. Select the text and copy it yourself.",
-  "Keep messages deleted by a moderator"
+  "Keep messages deleted by a moderator",
+  "Hide messages from blocked users",
+  "Languages I already read",
+  "Messages in these languages stay as they are. Everything else is translated.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*"
 ]
