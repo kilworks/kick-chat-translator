@@ -208,3 +208,23 @@ describe('StatsTracker.recordRequest, keys that name a prototype member', () => 
     await t.flush();
   });
 });
+
+describe('a worker kept alive past midnight', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('does not show yesterday as today before the first line of the day', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-06-01T23:50:00Z'));
+    stubStorage({});
+    const tracker = new StatsTracker();
+    await tracker.load();
+    tracker.recordRequest('google', 'es', 4, false);
+    vi.setSystemTime(new Date('2026-06-02T08:00:00Z'));
+    expect(tracker.current().totalRequests).toBe(0);
+    expect(tracker.current().todayKey).toBe('2026-06-02');
+    expect(tracker.current().history).toEqual([{ day: '2026-06-01', requests: 1, cacheHits: 0 }]);
+  });
+});

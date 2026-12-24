@@ -72,7 +72,9 @@ export class StatsTracker {
     return this.state;
   }
 
+  /** Today's counts. A worker kept alive past midnight by an open tab moves on here too, not only at the next line. */
   current(): UsageStats {
+    this.rollover();
     return this.state;
   }
 
