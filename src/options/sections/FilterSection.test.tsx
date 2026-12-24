@@ -242,6 +242,12 @@ describe('languages I already read', () => {
     expect(patch).toEqual({ readLangs: [] });
   });
 
+  it('shares no name with the other picker', () => {
+    const names = [...mount().querySelectorAll('button[aria-pressed], input[type=text].kt-input')].map((c) => c.getAttribute('aria-label') ?? c.textContent);
+    expect(names).toHaveLength(2 * (LANGUAGES.length + 1));
+    expect(new Set(names).size).toBe(names.length);
+  });
+
   it('is empty on a new install', () => {
     expect(picker(mount()).querySelector('[aria-pressed=true]')).toBeNull();
   });

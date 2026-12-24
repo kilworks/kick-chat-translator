@@ -110,7 +110,13 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
           {t('Messages in these languages stay as they are. Everything else is translated.')}
         </p>
         <div role="group" aria-labelledby={readLangsTitle} class="space-y-3">
-          <LangPicker langs={langs} seen={vues} picked={settings.readLangs} onChange={(v) => onPatch({ readLangs: v })} />
+          <LangPicker
+            langs={langs}
+            seen={vues}
+            picked={settings.readLangs}
+            onChange={(v) => onPatch({ readLangs: v })}
+            list={t('Languages I already read')}
+          />
         </div>
       </section>
 
@@ -233,13 +239,17 @@ function LangPicker({
   seen,
   picked,
   onChange,
+  list,
 }: {
   langs: ReturnType<typeof sortedLanguages>;
   seen: Record<string, number>;
   picked: string[];
   onChange: (v: string[]) => void;
+  /** Added to every name in the second picker of the page, or two buttons would both be called "Spanish". */
+  list?: string;
 }) {
   const t = useT();
+  const named = (name: string): string | undefined => list && `${name}, ${list}`;
   const [langQuery, setLangQuery] = useState('');
   const shown = useMemo(() => {
     const fold = (v: string) => v.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -256,7 +266,7 @@ function LangPicker({
       <input
         type="text"
         class="kt-input"
-        aria-label={t('Filter languages')}
+        aria-label={named(t('Filter languages')) ?? t('Filter languages')}
         placeholder={t('Filter languages')}
         value={langQuery}
         onInput={(e) => setLangQuery((e.target as HTMLInputElement).value)}
@@ -278,6 +288,7 @@ function LangPicker({
               // A name cut short by the three-column grid is read in full on hover.
               title={l.name}
               aria-pressed={checked}
+              aria-label={named(l.name)}
               class={`flex min-h-8 min-w-0 items-center gap-2 rounded border px-2 py-1 text-start text-xs transition-colors duration-150 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kick-primary ${
                 checked
                   ? 'border-kick-primary bg-kick-primary/15 text-kick-text'
