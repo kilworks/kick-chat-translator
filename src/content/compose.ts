@@ -235,6 +235,9 @@ export class ComposeController {
     // Backspace included, and after Enter sends — so re-evaluate there too: an
     // empty box then resolves to 'skip-empty' and the panel hides.
     composer.addEventListener('keyup', this.onInput);
+    // A whole sentence inserted without a key (dictation, a script) fires `beforeinput` and nothing
+    // else: the preview stayed hidden until the next key (6 of 6 on Kick, 10 s each, 2026-12-24).
+    composer.addEventListener('beforeinput', this.onInput);
     // Text pasted or cut with the mouse menu: no key, and the editor cancels the event, so
     // neither `input` nor `beforeinput` follows (measured on Lexical and Slate, 2026-12-24).
     composer.addEventListener('paste', this.onInput);
@@ -263,6 +266,7 @@ export class ComposeController {
     unmountLangChip();
     this.composer?.removeEventListener('input', this.onInput);
     this.composer?.removeEventListener('keyup', this.onInput);
+    this.composer?.removeEventListener('beforeinput', this.onInput);
     this.composer?.removeEventListener('paste', this.onInput);
     this.composer?.removeEventListener('cut', this.onInput);
     window.removeEventListener('keydown', this.onKeydown, true);

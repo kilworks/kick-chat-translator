@@ -260,6 +260,18 @@ describe('a stop while the composer is being looked for', () => {
   });
 });
 
+// Dictation, or a tool that types for you: a whole sentence in one go fires no key and no `input`.
+describe('text that arrives without a key', () => {
+  it('is previewed', async () => {
+    const el = composer();
+    el.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText' }));
+    el.textContent = 'hoy jugamos todos juntos otra vez';
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('ready');
+    expect(net.asked).toEqual(['hoy jugamos todos juntos otra vez']);
+  });
+});
+
 // Right click, then Paste or Cut: the editor writes the box itself and only this event reaches us.
 describe('the mouse menu', () => {
   it('previews a text pasted without a key', async () => {
