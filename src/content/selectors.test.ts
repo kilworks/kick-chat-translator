@@ -87,6 +87,19 @@ describe('extractMessageText on the live Kick layout', () => {
     expect(extractMessageText(row)).toBe('');
   });
 
+  it('prefers 7TV tokens when that extension is present', () => {
+    const host = document.createElement('div');
+    host.innerHTML = `<div data-index="1">
+      <span class="font-normal">duplicated native text</span>
+      <span class="seventv-text-token">hello</span>
+      <span class="seventv-text-token">there</span>
+    </div>`;
+    document.body.appendChild(host);
+    expect(extractMessageText(host.querySelector('div[data-index]')!)).toBe('hello there');
+  });
+});
+
+describe('row and container selectors', () => {
   // Copied from live chat, 2026-12-24, names and words replaced.
   it('reads the message sent with a gift, not the notice around it', () => {
     document.body.innerHTML = `
@@ -104,19 +117,6 @@ describe('extractMessageText on the live Kick layout', () => {
     expect(pickInjectionTarget(row).className).toContain('rounded border');
   });
 
-  it('prefers 7TV tokens when that extension is present', () => {
-    const host = document.createElement('div');
-    host.innerHTML = `<div data-index="1">
-      <span class="font-normal">duplicated native text</span>
-      <span class="seventv-text-token">hello</span>
-      <span class="seventv-text-token">there</span>
-    </div>`;
-    document.body.appendChild(host);
-    expect(extractMessageText(host.querySelector('div[data-index]')!)).toBe('hello there');
-  });
-});
-
-describe('row and container selectors', () => {
   it('finds the row and its injection target', () => {
     const row = liveRow('hola');
     expect(matchesMessageRow(row)).toBe(true);
