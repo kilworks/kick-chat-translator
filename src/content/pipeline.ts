@@ -496,8 +496,8 @@ export class TranslationPipeline {
     // shown while saying something else.
     const outcome = await this.requestCloud(real, target, msg.channel, false, hint);
     clearTimeout(loading);
-    // The reader changed language meanwhile: the row was re-run, neither this answer nor its error is for it.
-    if (target !== this.effTarget) return;
+    // The reader changed language meanwhile: neither this answer nor its error is for this row any more.
+    if (target !== this.effTarget) return this.leaveStale(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     if (!outcome) {
       showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
@@ -656,6 +656,14 @@ export class TranslationPipeline {
     }
   }
 
+  /**
+   * An answer for a language no longer read. A change made while translation is paused re-runs no
+   * row: the "…" goes here, or the sweeps would take the line for one still waiting.
+   */
+  private leaveStale(msg: IncomingDomMessage): void {
+    if (!this.rowRecycled(msg)) msg.injectionTarget.querySelector('.kt-loading')?.remove();
+  }
+
   private applyTranslation(
     msg: IncomingDomMessage,
     real: string,
@@ -683,7 +691,7 @@ export class TranslationPipeline {
     // Asked before the reader changed language: showing or caching it would put the old language
     // on a row the change is re-running, and under the new language's cache key.
     const asked = this.askedIn.get(msg);
-    if (asked !== undefined && asked !== this.effTarget) return;
+    if (asked !== undefined && asked !== this.effTarget) return this.leaveStale(msg);
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -697,6 +705,7 @@ export class TranslationPipeline {
         return;
       }
       msg = { ...msg, rowElement: rescued.row, injectionTarget: rescued.target };
+      this.askedIn.set(msg, this.effTarget);
     }
     // Every caller reaches here, the tab cache and the service worker cache included, so a
     // bad `en` verdict that was stored earlier is dropped on the way back in.

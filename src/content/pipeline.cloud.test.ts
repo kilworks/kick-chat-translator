@@ -106,6 +106,45 @@ describe('TranslationPipeline, cloud first', () => {
     }
   });
 
+  it('takes its own waiting mark off a row nothing re-ran', async () => {
+    let answer!: (v: unknown) => void;
+    sendMock.mockReturnValue(new Promise((r) => (answer = r)));
+    const p = reader({ localEnabled: false });
+    const { rowElement, ...rest } = domMsg();
+    const msg = { ...rest, rowElement, injectionTarget: rowElement };
+    await p.onDomMessage(msg);
+    await flush();
+    msg.injectionTarget.insertAdjacentHTML('beforeend', '<span class="kt-loading"> …</span>');
+    p.updateSettings({ ...defaultSettings(), enabled: false, targetLang: 'ar', pauseWhenHidden: false });
+    answer(success);
+    await flush();
+    expect(msg.injectionTarget.querySelector('.kt-loading')).toBeNull();
+  });
+
+  it('drops the second answer of a line moved to another row, too', async () => {
+    memSet.mockClear();
+    const stretched = 'muuuuy biennnn';
+    const answers: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => answers.push(r)));
+    const p = reader({ localEnabled: false });
+    const gone = domMsg();
+    gone.injectionTarget.textContent = stretched;
+    const now = domMsg();
+    now.injectionTarget.textContent = stretched;
+    vi.spyOn(p as unknown as { findRowWithText: () => unknown }, 'findRowWithText').mockReturnValue({ row: now.rowElement, target: now.injectionTarget });
+    await p.onDomMessage({ ...gone, text: stretched });
+    await flush();
+    gone.rowElement.remove();
+    const back = (translatedText: string) => ({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang: 'es', provider: 'google', cached: false } } });
+    answers[0]!(back(stretched));
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    answers[1]!(back('très bien'));
+    await flush();
+    expect(inject).not.toHaveBeenCalled();
+    expect(memSet).not.toHaveBeenCalled();
+  });
+
   // The language changed while translation was paused: the armed rows are not re-run.
   it('translates a line armed for hover into the language read when it is hovered', async () => {
     sendMock.mockResolvedValue(success);
