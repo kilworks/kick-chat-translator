@@ -19,11 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Options, Filters: a comma in the blocked words separates two of them. "fish, spam" on one line hid nothing, it now hides both. A list saved before is read that way too, and the comma of a number ("10,000") is left alone.
+- Options, Filters: the name of an emote in the blocked words hides the messages that use it. "KEKW" only hid messages where the name was typed as text, not those showing the picture.
 - Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
 - With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
 
 ### Fixed
 
+- Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, channels, users, bots, minimum length and glossary. Taken off, it gives the translations back.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile. Blocking a word of a line no longer hides the message kept under it, turning the option on also covers the lines already on screen, and a line the site draws again beside the old one is no longer shown as deleted.

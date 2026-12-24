@@ -1,10 +1,33 @@
 import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
 import { isSupportedLang } from '~/shared/languages';
-import { foldCase, nameFromAddress } from '~/shared/normalize';
+import { foldCase, nameFromAddress, splitWords } from '~/shared/normalize';
 import { NON_LATIN_TARGETS } from '~/shared/languages';
 import type { Settings } from '~/shared/settings';
 import { familyOf, type Family } from './streamPrior';
+
+/**
+ * The settings of the Filters tab that decide whether a line is translated, and what its translation
+ * says. Changed, they are asked again about what is on screen. Those that hide a line are apart
+ * (`TranslationPipeline.updateSettings`): they need no line read again.
+ */
+export const FILTER_KEYS = [
+  'ignoreEnglish',
+  'ignoreBots',
+  'extraBots',
+  'minTextLength',
+  'readLangs',
+  'sourceLangAllowlist',
+  'whitelistChannels',
+  'blacklistChannels',
+  'blacklistUsers',
+  'glossary',
+] as const satisfies readonly (keyof Settings)[];
+
+/** Whether one of `keys` differs. By content: read again from the storage, a list is never the same object. */
+export function settingsDiffer(a: Settings, b: Settings, keys: readonly (keyof Settings)[]): boolean {
+  return keys.some((k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+}
 
 export interface MessageMeta {
   username: string;
@@ -128,12 +151,12 @@ function wordPattern(word: string): string {
   return out;
 }
 
-/** One pattern per blocked entry: whole word where the entry has a letter at its edge. */
+/** One pattern per blocked word or phrase, several where a comma separates them on one line: whole word where the entry has a letter at its edge. */
 function keywordPatterns(list: string[]): KeywordPattern[] {
   let res = compiled.get(list);
   if (res) return res;
   res = [];
-  for (const k of list) {
+  for (const k of list.flatMap(splitWords)) {
     const typed = foldCase(k).normalize('NFC');
     // One star is a joker. Several are a word its reader masked: "bit**" is not in "100 bits".
     const stem = typed.replace(/(?<!\*)\*$/, '');

@@ -568,3 +568,26 @@ describe('language lists and variants', () => {
     expect(isReadLang('es', defaultSettings())).toBe(false);
   });
 });
+
+describe('hasBlockedKeyword, several words on one line', () => {
+  const hides = (entry: string, text: string) => hasBlockedKeyword(text, { ...defaultSettings(), blockedKeywords: [entry] });
+
+  it('takes each side of a comma as a word of its own', () => {
+    for (const entry of ['fish, spam', 'fish,spam', ' fish , , spam,', 'fish، spam', 'fish，spam', 'fish、spam']) {
+      expect(hides(entry, 'go fish now'), entry).toBe(true);
+      expect(hides(entry, 'this is spam'), entry).toBe(true);
+      expect(hides(entry, 'hello, you'), entry).toBe(false);
+    }
+    expect(hides('good game, viewbot*', 'viewbots here')).toBe(true);
+    expect(hides('good game, viewbot*', 'good luck')).toBe(false);
+  });
+
+  it('keeps the comma of a number', () => {
+    expect(hides('10,000 viewers', 'get 10,000 viewers')).toBe(true);
+    expect(hides('10,000 viewers', 'top 10')).toBe(false);
+  });
+
+  it('hides nothing for a line of commas alone', () => {
+    expect(hides(' , ,', 'hello, you')).toBe(false);
+  });
+});

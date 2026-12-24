@@ -41,7 +41,7 @@ import {
   pickInjectionTarget,
 } from './selectors';
 import { extractChannelSlug, fetchChannelLangIso } from './kickApi';
-import { LANG_BLOCKED_ASK, START_ASK, START_SET } from './filters';
+import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
 import { logPlatform, refresh7TV } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
@@ -644,7 +644,10 @@ async function main(): Promise<void> {
       stoppedWhileHidden = false;
       // Whatever the settings say now: it was this handler that stopped it.
       if (vueLocale().enabled) {
-        observer.start();
+        // Started already when a setting changed meanwhile, and polling: it reads the lines now.
+        observer.reset();
+        // The reset may have met the first line of a paused channel, which stops the observer.
+        if (vueLocale().enabled) observer.start();
         // A line deleted meanwhile was just drawn: the words blocked meanwhile hide it too.
         pipeline.reapplyBlocked();
       }
@@ -692,6 +695,8 @@ async function main(): Promise<void> {
    * left alone says why in a sentence. Both are written once, at injection.
    * Re-running is cheap, since the translations themselves come back from the
    * cache.
+   *
+   * The filters that decide whether a line is translated are re-run the same way: FILTER_KEYS.
    */
   const RERENDER_KEYS = [
     'targetLang',
@@ -712,7 +717,7 @@ async function main(): Promise<void> {
    * again; `reset()` rescans the container, the same two steps the scroll-stop
    * prefetch above already relies on.
    *
-   * Only a target change costs a request. The pipeline hits the in-tab cache
+   * Only a target change, or a filter that lets more lines through, costs a request. The pipeline hits the in-tab cache
    * first, keyed by text and target, so a style or badge change re-draws every
    * line from memory and reaches no engine.
    */
@@ -777,7 +782,7 @@ async function main(): Promise<void> {
     // pipeline, which must already hold the new settings when they arrive.
     // Compared on this tab's view: a language picked for a channel in another
     // tab changes the stored settings, not what this tab reads.
-    if (vue.enabled && RERENDER_KEYS.some((k) => prev[k] !== vue[k])) retranslateHandledRows();
+    if (vue.enabled && settingsDiffer(prev, vue, [...RERENDER_KEYS, ...FILTER_KEYS])) retranslateHandledRows();
 
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {

@@ -21,6 +21,17 @@ export function foldCase(text: string): string {
   return text.toLowerCase().split(COMBINING_DOT_ABOVE).join('');
 }
 
+/**
+ * The words and phrases of one line of blocked words: "fish, spam" is two. The comma of every script
+ * counts, but not the one inside a number: "10,000 viewers" would block every "10".
+ */
+export function splitWords(line: string): string[] {
+  return line
+    .split(/(?<!\d)[,،，、]|[,،，、](?!\d)/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 /** The address of a channel or of its chat window, on either site, with the path that follows. */
 const CHANNEL_ADDRESS = /^(?:https?:\/\/)?(?:(?:www|m|dashboard)\.)?(kick\.com|twitch\.tv)\/+([^?#]*)/i;
 /**
