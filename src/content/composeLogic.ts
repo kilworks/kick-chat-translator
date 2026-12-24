@@ -127,13 +127,14 @@ export function rienAEchanger(source: string, traduit: string): boolean {
  */
 export function splitCommand(text: string): { command: string; body: string } | undefined {
   const full = text.trim();
-  if (!COMMAND.test(full)) return { command: '', body: full };
+  const name = COMMAND.exec(full)?.[0];
+  if (!name) return { command: '', body: full };
   // An emote picked right behind the command is not part of its name.
   const command = /^(?:(?!\[emote:)\S)+\s*/.exec(full)?.[0] ?? '';
   const body = full.slice(command.length);
   // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
   const words = sansEmotes(body).replace(PROTECT_RE, ' ');
-  const leave = full.startsWith('/') ? !body || !/^\/me\s*$/i.test(command) : isBareCommand(`!c ${words}`);
+  const leave = full.startsWith('/') ? !body || !/^\/me\s*$/i.test(command) : isBareCommand(`${name} ${words}`);
   return leave ? undefined : { command, body };
 }
 

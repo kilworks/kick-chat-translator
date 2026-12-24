@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isBareCommand } from './botCommand';
 
 describe('bare bot commands', () => {
-  it.each(['!points', '!slots 332', '!gamble all', '!watchtime', '!zar', '/me', '!sr 夜に駆ける', '!แต้ม'])('%s is skipped', (t) => {
+  it.each(['!points', '!slots 332', '!gamble all', '!watchtime', '!zar', '/me', '!sr 夜に駆ける', '!แต้ม', '!เช็คแต้ม', '!ဂိမ်းကစား', '!sr 残酷な天使のテーゼ', '!sr never gonna give you up', '!hug บอดี้สแลม', '!hug พี่หมู'])('%s is skipped', (t) => {
     expect(isBareCommand(t)).toBe(true);
   });
 

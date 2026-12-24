@@ -97,7 +97,7 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
-  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!sr 残酷な天使のテーゼ', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
     'leaves the command "%s" alone',
     (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
   );
