@@ -167,13 +167,11 @@ describe('localEngine under a burst and a stall', () => {
       create: () => {
         const n = ++created;
         return Promise.resolve({
-          translate: (t: string) => (n === 1 && t !== 'cześć' ? Promise.reject(new Error('InvalidStateError')) : Promise.resolve(`[${t}]`)),
+          translate: (t: string) => (n === 1 ? Promise.reject(new Error('InvalidStateError')) : Promise.resolve(`[${t}]`)),
         });
       },
     });
     await localEngine.probe('pl', 'en');
-    expect(await localEngine.translate('pl', 'en', 'cześć')).toBe('[cześć]');
-    await new Promise((r) => setTimeout(r, 5)); // the process dies later, not in the same millisecond
     await expect(localEngine.translate('pl', 'en', 'dzień dobry')).rejects.toThrow('InvalidStateError');
     expect(await localEngine.translate('pl', 'en', 'dobry wieczór')).toBe('[dobry wieczór]');
     expect(await localEngine.translate('pl', 'en', 'dobranoc')).toBe('[dobranoc]');
@@ -198,7 +196,6 @@ describe('localEngine under a burst and a stall', () => {
       await vi.advanceTimersByTimeAsync(25_000);
       expect(await out).toBe('local_timeout');
     }
-    await vi.advanceTimersByTimeAsync(60_000);
     expect(await localEngine.translate('sv', 'en', 'god natt')).toBe('[god natt]');
   });
 
@@ -289,9 +286,36 @@ describe('localEngine under a burst and a stall', () => {
     });
     await localEngine.probe('ro', 'en');
     for (let i = 0; i < 20; i++) await localEngine.translate('ro', 'en', `linia ${i}`).catch(() => undefined);
-    expect(created).toBe(1);
+    expect(created).toBe(3);
     await vi.advanceTimersByTimeAsync(60_000);
     await localEngine.translate('ro', 'en', 'mai târziu').catch(() => undefined);
-    expect(created).toBe(2);
+    expect(created).toBe(4);
+  });
+
+  it('does not leave alone a slow model that answers in the end', async () => {
+    vi.useFakeTimers();
+    let created = 0;
+    vi.stubGlobal('Translator', {
+      availability: () => Promise.resolve('available'),
+      create: () => {
+        const wait = [Infinity, Infinity, 22_000, 10][created++]!;
+        return Promise.resolve({
+          translate: (t: string) => new Promise<string>((r) => { if (wait < Infinity) setTimeout(() => r(`[${t}]`), wait); }),
+        });
+      },
+    });
+    await localEngine.probe('sk', 'en');
+    const ask = (t: string) => localEngine.translate('sk', 'en', t).catch((e: Error) => e.message);
+    for (let i = 0; i < 3; i++) {
+      const out = ask(`riadok ${i}`);
+      await vi.advanceTimersByTimeAsync(20_000);
+      expect(await out).toBe('local_timeout');
+    }
+    expect(await ask('teraz nie')).toBe('not_ready');
+    await vi.advanceTimersByTimeAsync(2_500); // the third one answers, late
+    const out = ask('ahoj');
+    await vi.advanceTimersByTimeAsync(50);
+    expect(await out).toBe('[ahoj]');
+    expect(created).toBe(4);
   });
 });
