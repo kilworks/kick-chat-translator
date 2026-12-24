@@ -9,7 +9,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], hold: undefined as Promise<void> | undefined }));
+const net = vi.hoisted(() => ({ asked: [] as string[], hold: undefined as Promise<void> | undefined, echo: false }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -48,7 +48,7 @@ vi.mock('~/shared/messages', () => ({
     await net.hold;
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: `${lang}[${m.payload.text}]`, provider: 'google', cached: false } },
+      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, provider: 'google', cached: false } },
     };
   },
 }));
@@ -78,6 +78,7 @@ beforeEach(() => {
   ui.inserted = [];
   net.asked = [];
   net.hold = undefined;
+  net.echo = false;
   document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
   controller = new ComposeController({
     ...defaultSettings(),
@@ -129,7 +130,7 @@ describe('accepting the compose preview', () => {
 // Going back to a language already in memory asks nothing, so no newer question
 // outdates the answer still on its way: it used to land over the right one.
 describe('a chat command in the box', () => {
-  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '!sr la cancion mas bonita del mundo'])(
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '!sr la cancion'])(
     'is never sent to an engine nor replaced: %s',
     async (command) => {
       const el = composer();
@@ -142,6 +143,38 @@ describe('a chat command in the box', () => {
       expect(ui.inserted).toEqual([]);
     },
   );
+
+  it.each([
+    ['/me ', 'saluda a todos los amigos'],
+    ['!tts ', 'hola amigo como estas hoy'],
+  ])('keeps %s as typed and translates the sentence behind it', async (command, sentence) => {
+    const el = composer();
+    await previewFor(el, command + sentence);
+    expect(net.asked).toEqual([sentence]);
+    pressTab(el);
+    expect(ui.inserted).toEqual([`${command}EN[${sentence}]`]);
+    // The sentence alone is what was remembered: no second question, with or without a command.
+    await previewFor(el, sentence);
+    pressTab(el);
+    await previewFor(el, `!say ${sentence}`);
+    pressTab(el);
+    expect(net.asked).toEqual([sentence]);
+    expect(ui.inserted.slice(1)).toEqual([`EN[${sentence}]`, `!say EN[${sentence}]`]);
+  });
+
+  it('shows nothing when the engine hands the sentence back as it was', async () => {
+    net.echo = true;
+    const el = composer();
+    for (let i = 0; i < 2; i++) {
+      // The second time around, the answer comes from the memory.
+      typeInto(el, '/me saluda a los nuevos amigos');
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+      expect(ui.state).toBe('hidden');
+      typeInto(el, '');
+      await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    }
+    expect(net.asked).toEqual(['saluda a los nuevos amigos']);
+  });
 
   it('gives the preview back once the command is taken off', async () => {
     const el = composer();

@@ -15,6 +15,7 @@ import {
   morceauxAutourDesEmotes,
   morceauxPourEditeur,
   rienAEchanger,
+  splitCommand,
   motsPourMoteur,
   remettreEmotes,
 } from './composeLogic';
@@ -80,6 +81,11 @@ describe('emotes in your own message', () => {
     expect(parts).toEqual(['hi friends ', '']);
   });
 
+  it('keeps an emote typed right after a command where the preview shows it', () => {
+    const insert = `/me ${remettreEmotes('hello friends', `${P} hola amigos`)}`;
+    expect(morceauxPourEditeur(insert, `/me ${P} hola amigos`)).toEqual(['/me ', ' hello friends']);
+  });
+
   it('sees a translation handed back unchanged as nothing to swap', () => {
     expect(rienAEchanger(`hello friends ${K}  how are you`, `Hello friends ${K} how are you`)).toBe(true);
     expect(rienAEchanger('bonjour', 'hello')).toBe(false);
@@ -91,10 +97,22 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
-  it.each(['/w some_user hola amigo como estas', '/me hola a todos los amigos', '/ban some_user por decir tonterias', '!sr la cancion mas bonita del mundo', '!hola', '  /w some_user hola amigo'])(
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
     'leaves the command "%s" alone',
     (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
   );
+
+  it.each([
+    ['/me saluda a todos los amigos', '/me ', 'saluda a todos los amigos'],
+    ['/ME  hola', '/ME  ', 'hola'],
+    ['!tts hola amigo como estas hoy', '!tts ', 'hola amigo como estas hoy'],
+    ['!tts[emote:1:KEKW] hola amigo como estas hoy', '!tts', '[emote:1:KEKW] hola amigo como estas hoy'],
+    ['!tts @some_user hola amigo como estas', '!tts ', '@some_user hola amigo como estas'],
+    ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
+  ])('keeps the command of "%s" apart from its sentence', (text, command, body) => {
+    expect(splitCommand(text)).toEqual({ command, body });
+    expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('translate');
+  });
 
   it.each(['hola / adios amigos', '¡hola amigos!', '/ hola amigos', 'usa /w para hablar conmigo'])(
     'does not take "%s" for a command',

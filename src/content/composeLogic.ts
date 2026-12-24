@@ -5,7 +5,7 @@
  * (`composeUi.ts`) so the fluidity-critical bits — what to translate, request
  * ordering, and rate limiting — are deterministic and unit-testable in isolation.
  */
-import { COMMAND } from './botCommand';
+import { COMMAND, isBareCommand } from './botCommand';
 import { isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
 import { EMOTE_NAME_RE } from './emoteParser';
@@ -88,8 +88,10 @@ export function morceauxAutourDesEmotes(traduit: string, source: string, re: Reg
  * words next to the emote it stands for (measured live, compose-scenarios T2).
  */
 export function morceauxPourEditeur(insere: string, source: string): string[] {
-  const mots = insere.replace(EMOTE_TOKEN_RE, ' ').replace(/ {2,}/g, ' ').trim();
-  return morceauxAutourDesEmotes(mots, source);
+  const { command, body } = splitCommand(source) ?? { command: '', body: source };
+  const mots = insere.slice(command.length).replace(EMOTE_TOKEN_RE, ' ').replace(/ {2,}/g, ' ').trim();
+  const [first = '', ...rest] = morceauxAutourDesEmotes(mots, body);
+  return [command + first, ...rest];
 }
 
 /**
@@ -115,6 +117,24 @@ export function remettreEmotes(traduit: string, source: string): string {
 export function rienAEchanger(source: string, traduit: string): boolean {
   const n = (s: string): string => s.replace(/\s+/g, ' ').trim().toLowerCase();
   return n(source) === n(traduit);
+}
+
+/**
+ * The command at the head of the message, kept as typed, and the sentence behind it, the
+ * only part an engine may see. `undefined`: a command to leave whole, the site or a bot reads
+ * all of it (`/w name text`, `/ban name`, `!sr title`). `/me` and `!tts` carry a sentence to
+ * the chat, and the incoming side translates those too (`isBareCommand`).
+ */
+export function splitCommand(text: string): { command: string; body: string } | undefined {
+  const full = text.trim();
+  if (!COMMAND.test(full)) return { command: '', body: full };
+  // An emote picked right behind the command is not part of its name.
+  const command = /^(?:(?!\[emote:)\S)+\s*/.exec(full)?.[0] ?? '';
+  const body = full.slice(command.length);
+  // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
+  const words = sansEmotes(body).replace(PROTECT_RE, ' ');
+  const leave = full.startsWith('/') ? !body || !/^\/me\s*$/i.test(command) : isBareCommand(`!c ${words}`);
+  return leave ? undefined : { command, body };
 }
 
 /** The words only: what language detection and the length/noise gates look at. */
@@ -167,11 +187,10 @@ export function decideComposeAction(
   minLen: number = COMPOSE_MIN_LEN,
 ): ComposeAction {
   const full = text.trim();
-  // `/w name text`, `/ban name`, `!sr title`: the site or a bot reads these words as typed.
-  // Translated, the name or the command itself came back changed, and Tab put that in the box.
-  if (COMMAND.test(full)) return 'skip-command';
+  const split = splitCommand(full);
+  if (!split) return 'skip-command';
   // Gates judge the words: an emote-only message has nothing to translate.
-  const t = sansEmotes(full);
+  const t = sansEmotes(split.body);
   if (t.length === 0) return 'skip-empty';
   if (t.length < minLen) return 'skip-short';
   if (t.length > COMPOSE_MAX_LEN) return 'skip-long';

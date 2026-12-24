@@ -31,6 +31,7 @@ import {
   unmaskProtected,
   toucheEchange,
   sansEmotes,
+  splitCommand,
   rienAEchanger,
   motsPourMoteur,
   remettreEmotes,
@@ -306,7 +307,9 @@ export class ComposeController {
       return;
     }
     const trimmed = raw.trim();
-    const words = sansEmotes(trimmed);
+    // The engine, the cache and every comparison see the sentence; the command goes back in front as typed.
+    const { command, body } = splitCommand(trimmed) ?? { command: '', body: '' };
+    const words = sansEmotes(body);
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
@@ -336,8 +339,8 @@ export class ComposeController {
     }
 
     // Instant path: in-tab cache hit, zero network, no spinner.
-    const cached = memCache.get(trimmed, target);
-    if (cached && rienAEchanger(trimmed, cached.translatedText)) {
+    const cached = memCache.get(body, target);
+    if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
       return;
@@ -345,8 +348,8 @@ export class ComposeController {
     if (cached) {
       setComposeThrottle(false);
       this.lastSource = trimmed;
-      this.lastTranslation = cached.translatedText;
-      updateComposePreview({ kind: 'ready', text: cached.translatedText, provider: cached.provider });
+      this.lastTranslation = command + cached.translatedText;
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: cached.provider });
       countUsage('compose_preview');
       if (!this.sessionCounted) {
         this.sessionCounted = true;
@@ -367,7 +370,7 @@ export class ComposeController {
     const id = this.seq.next();
     // Protect @handles and URLs from being translated/mangled in your own message,
     // and send the words without the emotes (see motsPourMoteur).
-    const { masked, tokens } = maskProtected(motsPourMoteur(trimmed));
+    const { masked, tokens } = maskProtected(motsPourMoteur(body));
     updateComposePreview({ kind: 'loading' });
     try {
       const res = await send({
@@ -393,21 +396,21 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), trimmed);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
         setComposeThrottle(false);
-        memCache.set(trimmed, target, {
+        memCache.set(body, target, {
           translatedText: finalText,
           detectedLang: r.detectedLang,
           provider: r.provider,
         });
         this.lastSource = trimmed;
-        if (rienAEchanger(trimmed, finalText)) {
+        if (rienAEchanger(body, finalText)) {
           this.lastTranslation = '';
           updateComposePreview({ kind: 'hidden' });
           return;
         }
-        this.lastTranslation = finalText;
-        updateComposePreview({ kind: 'ready', text: finalText, provider: r.provider });
+        this.lastTranslation = command + finalText;
+        updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {
           this.sessionCounted = true;
