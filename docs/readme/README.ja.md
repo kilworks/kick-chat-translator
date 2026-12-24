@@ -5,7 +5,7 @@
 # Kick Chat Translator：実証アーキテクチャ・オンデバイス言語識別・リアルタイムチャット翻訳
 
 **あらゆる Kick チャットを自分の言語で読み、チャンネルの言語で返信できます。**<br>
-無料、アカウント不要、独自サーバーなし。チャットと UI の両方で 43 言語に対応し、20 件以上の実証研究、2,550 件の単体テスト、43 個の自動ブラウザゲートで裏付けられています。
+無料、アカウント不要、独自サーバーなし。チャットと UI の両方で 43 言語に対応し、20 件以上の実証研究、2,550 件の単体テスト、44 個の自動ブラウザゲートで裏付けられています。
 
 [![Chrome、Brave、Edge に追加](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![Firefox に追加](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -95,7 +95,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 8. [実行時性能・ヒープ安定性・2026年12月 Kick 仮想チャット刷新への対応](#8-実行時性能ヒープ安定性2026年12月-kick-仮想チャット刷新への対応)
 9. [バンドル設計・リリース年表（v2.0.0 から v3.9.3）・6 プラットフォーム姉妹拡張機能ファミリー](#9-バンドル設計リリース年表v200-から-v3936-プラットフォーム姉妹拡張機能ファミリー)
 10. [プライバシー・セキュリティ攻撃面・秘密情報分離・サプライチェーン来歴](#10-プライバシーセキュリティ攻撃面秘密情報分離サプライチェーン来歴)
-11. [検証エンジニアリング：2,550 件の単体テスト・43 個のオフラインブラウザゲート・実運用テレメトリ](#11-検証エンジニアリング2550-件の単体テスト43-個のオフラインブラウザゲート実運用テレメトリ)
+11. [検証エンジニアリング：2,550 件の単体テスト・44 個のオフラインブラウザゲート・実運用テレメトリ](#11-検証エンジニアリング2550-件の単体テスト44-個のオフラインブラウザゲート実運用テレメトリ)
 12. [棄却仮説・行き止まり・赤証人により検出されたバグの全目録](#12-棄却仮説行き止まり赤証人により検出されたバグの全目録)
 13. [よくある質問とトラブルシューティング](#13-よくある質問とトラブルシューティング)
 14. [完全再現手順・リポジトリ構成・未解決課題・関連研究・ライセンス](#14-完全再現手順リポジトリ構成未解決課題関連研究ライセンス)
@@ -141,7 +141,7 @@ GitHub Actions、InstaBox、Modal に詳しい方へ：[プロジェクトで行
 
 1. **層化サンプルと自然言語分布の差異。** 主要な多言語チャットベンチマーク（`2,000` 行 + `963` 行 + `5,248` 行）は配信言語宣言ごとに層化抽出しています（可能な言語で各 `>=30` 行）。言語別の挙動と誤りコストを実証するものであり、Kick 全体の世界的な自然トラフィック比率ではありません。
 2. **モデル審査員・モデルアノテーターのみによる評価。** MQM 翻訳スコアとチャット言語ラベルは、2 名の独立したブラインド LLM 審査員/アノテーターにより作成されており（言語の審査員間 kappa `0.95 から 0.96`、MQM kappa `0.73 から 0.81`）、有償のネイティブ人間アノテーターではありません。配信者のチャンネル言語宣言自体も、漢字のみの行では日本語の **11.0%**、中国語の **4.5%** でアノテーターと不一致でした。
-3. **DeepL MQM および Gecko E2E の未計測。** DeepL の翻訳品質は MQM グリッドで未計測です（ベンチマーク実行環境に API キーがないため。バッチ処理とバックオフのみ検証済み）。43 個の Playwright 自動ゲートはすべて Chromium 上で動作し、Firefox は `web-ext`、専用のヘッドレススクロール/引き戻し Python ハーネス（`firefox-bas.py`、`firefox-remonte.py`）、および手動確認で検証しています。
+3. **DeepL MQM および Gecko E2E の未計測。** DeepL の翻訳品質は MQM グリッドで未計測です（ベンチマーク実行環境に API キーがないため。バッチ処理とバックオフのみ検証済み）。44 個の Playwright 自動ゲートはすべて Chromium 上で動作し、Firefox は `web-ext`、専用のヘッドレススクロール/引き戻し Python ハーネス（`firefox-bas.py`、`firefox-remonte.py`）、および手動確認で検証しています。
 4. **交絡のあるオンデバイス遅延比。** `22 ms` 対 `1,618 ms` の実測遅延比較（オンデバイス `en->fr` `n=8` 対 クラウド全ペア `n=200`）は言語ペアとサンプル数の両面で交絡しています（`n=8` の `p95 = 210 ms` は実質最大値）。ネットワーク RTT ゼロという構造的優位は成り立ちますが、厳密な同一条件比較の倍率ではありません。
 5. **QWERTY キーボードスマッシュ前提。** キーボードスマッシュの行隣接ヒューリスティックは QWERTY 物理配列を前提としており、AZERTY、QWERTZ、トルコ語 F、Dvorak、モバイルキーボードに対する監査は未実施です。
 6. **チャンネル別 LID 適応の見送り。** `st3all-lin` に因果的チャンネル適応を加えると Brave の `test2` コストは `0.263 -> 0.188` までさらに下がりましたが、`313,989` 行のドリフト監査で長尺チャンネルの矛盾率が `<10` 行の `0.09%` から `>1,000` 行の `7.17%` へ単調悪化することが判明し、意図的に出荷を見送りました。
@@ -563,13 +563,13 @@ Total          3,014,974   bytes (3.01 MB 生バイナリ、base64 なし、WAR 
 
 ---
 
-## 11. 検証エンジニアリング：2,550 件の単体テスト・43 個のオフラインブラウザゲート・実運用テレメトリ
+## 11. 検証エンジニアリング：2,550 件の単体テスト・44 個のオフラインブラウザゲート・実運用テレメトリ
 
-### 11.1 43 個のオフラインブラウザゲート（`test/e2e/run-gates.mjs`）
+### 11.1 44 個のオフラインブラウザゲート（`test/e2e/run-gates.mjs`）
 
 単体テストだけでは実際の統合障害を見逃します（フォールバック連鎖の切り詰めは単体テスト `620` 件を通過し、SPA ナビゲーション再スキャンの無効化や非描画キャッシュヒットはそれぞれ単体テスト `621` 件を通過しました）。現在は全 PR で **3 つの並列 GitHub Actions ジョブ**（`typecheck + lint + test`、`build (chrome + firefox)`、`browser gates (Playwright, headless)`）が走ります。
 
-- **コア機能ゲート（17）：** `extension-load`、`manual-start`、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行の再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
+- **コア機能ゲート（18）：** `extension-load`、`manual-start`、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行の再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
 - **UI・レイアウト・RTL・アクセシビリティゲート（17）：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`measure-popup`（**全 43 UI ロケール x 6 状態**で高さ `<= 600 px`・スクロールバー 0 を検証）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 幅で WCAG 2.5.8 `>= 24x24`）。
 - **静的・アセット・ストア準拠ゲート（9）：** `captures-readme`（README 用 4 枚の画像を再生成・検証）、`audit-strings`、`audit-da`、`audit-rtl`、`audit-surfaces-rtl`、`audit-selecteurs`（死んだハーネスセレクタ検出）、`audit-poids`（`2%` バンドル重量回帰ガード）、`poids-notes`（解説テーブルのツリーシェイク証明）、`audit-fiche`（全 42 ストアロケールの Chrome/AMO 文字数制限検証）。
 - **ランナー並列化：** ワーカープールにより実行時間を直列 `61.7 s` から 6 コア並列 `16.8 s` へ短縮（ちょうどコア数で頭打ち；単一ゲート下限は `measure-popup`）。リポジトリ外の `UX_KIT` に固定した Playwright `1.62.1` 上で `--headless=new` にて安定実行されます。
@@ -678,12 +678,12 @@ GitHub Actions に対するリリースビルド来歴証明の検証：
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### 43 個のオフラインブラウザゲートとストアスクリーンショット生成の実行
+### 44 個のオフラインブラウザゲートとストアスクリーンショット生成の実行
 
 Playwright（`1.62.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # 全 43 オフラインゲートを CPU コア並列実行
+node test/e2e/run-gates.mjs --headless                  # 全 44 オフラインゲートを CPU コア並列実行
 node test/e2e/run-gates.mjs --headless --jobs 8         # メモリ制約環境向けの並列数抑制
 node test/e2e/store-shots-fixture.mjs --lang=ja         # 単一ストア言語のスクリーンショット生成
 node test/e2e/store-shots-fixture.mjs --gif             # 英語ストア画像、README 用 PNG 4 枚、demo.gif を生成
@@ -729,7 +729,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`：[language-identification.md](../language-identification.md)、[han-detection.md](../han-detection.md)、[kick-chat-2026-12-perf.md](../kick-chat-2026-12-perf.md)、[STREAM-LEXICON.md](../STREAM-LEXICON.md)、[ROADMAP.md](../ROADMAP.md)。
 - `figures/`：[data.json](../../figures/data.json)、[make_figures.py](../../figures/make_figures.py)、および描画済み図版全 11 枚（`fig0` から `fig10`）。
 - `screenshots/`：`demo.gif`、`chat.png`、`popup.png`、`compose.png`、`languages.png`。
-- `test/e2e/` & `test/audits/`：`43` 個のオフラインゲート、ライブ性能プローブ、MQM/LID ベンチハーネス、静的・a11y・RTL・重量監査。
+- `test/e2e/` & `test/audits/`：`44` 個のオフラインゲート、ライブ性能プローブ、MQM/LID ベンチハーネス、静的・a11y・RTL・重量監査。
 - `scripts/`：`bundle-content.ts`、`pack.ts`（決定的 zip）、`sister.mjs`、`i18n-add.mjs`、`stores/`（Chrome Web Store・AMO 自動化）。
 - `store/`：`42` ロケールのストア説明文、リリースノート、キーワード表。
 - ルートメタデータ：[sister.txt](../../sister.txt)（`325` 共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。

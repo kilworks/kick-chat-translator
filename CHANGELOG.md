@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - The invitation to report goes away with the bar.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
+- A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
+- Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
 - The translation of a message deleted by a moderator is removed with it.
 - The message sent with a gift is translated.
 - Words on each side of an emote are no longer stuck together before being translated.
