@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
 - The writing preview follows a sentence that arrives without a key, by dictation or from a tool that types for you. Nothing showed until the next key.
 - Options, Filter: a screen reader no longer reads the number of messages seen as part of a language's name.
+- While the writing preview refreshes after you typed more, Tab no longer moves you out of the message box, and Escape closes the preview for good.
 - Your glossary writes "$" signs exactly as you typed them.
 - One blank answer from Google among others, or a slow group of messages, no longer makes the extension give up on that service. DeepL is tried again as soon as you correct its key.
 - When Chrome's on-device translation stops or stalls, the next line starts it again. Every line of that language used to fail until the page was reloaded.
@@ -41,6 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Two settings changed at the same moment are both kept. A display slider is saved when you let it go.
 - The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
+- A translation you double-click to copy no longer stays pale.
 - The invitation to report goes away with the bar.
 - The button of the bar that downloads the on-device model is as tall as the others, so it is easier to hit.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
