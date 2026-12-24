@@ -276,4 +276,8 @@ export const ro: Record<string, string> = {
   "Correct the interface text": "Corectează textele interfeței",
   "The browser refused the copy. Select the text and copy it yourself.": "Browserul a refuzat copierea. Selectează textul și copiază-l tu.",
   "Keep messages deleted by a moderator": "Păstrează mesajele șterse de un moderator",
+  "Hide messages from blocked users": "Ascunde mesajele utilizatorilor blocați",
+  "Languages I already read": "Limbi pe care le citesc deja",
+  "Messages in these languages stay as they are. Everything else is translated.": "Mesajele în aceste limbi rămân așa cum sunt. Tot restul se traduce.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
 };

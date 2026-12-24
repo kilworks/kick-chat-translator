@@ -276,4 +276,8 @@ export const hu: Record<string, string> = {
   "Correct the interface text": "A felület szövegeinek javítása",
   "The browser refused the copy. Select the text and copy it yourself.": "A böngésző megtagadta a másolást. Jelöld ki a szöveget, és másold ki te magad.",
   "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
+  "Hide messages from blocked users": "A letiltott felhasználók üzeneteinek elrejtése",
+  "Languages I already read": "Nyelvek, amelyeket már értek",
+  "Messages in these languages stay as they are. Everything else is translated.": "Az ezeken a nyelveken írt üzenetek változatlanok maradnak. Minden mást lefordít.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
 };
