@@ -201,6 +201,8 @@ describe('phraseLanguage', () => {
     expect(phraseLanguage('what a good game', 'ja')).toBeUndefined();
     expect(phraseLanguage('bravo', 'ja')).toBeUndefined();
     expect(phraseLanguage('hola', 'ja')).toBeUndefined();
+    expect(phraseLanguage('por favor', 'ja')).toBeUndefined();
+    expect(phraseLanguage('genial', 'ja')).toBeUndefined();
   });
   it('has a language, or is said to be shared, for every row of the table', () => {
     const lost = OVERRIDE_KEYS.filter((k) => !SHARED_ROWS.includes(k) && phraseLanguage(k, 'ja') === undefined);

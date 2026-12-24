@@ -140,8 +140,8 @@ export class TranslationPipeline {
   private readonly langAwaited = new WeakSet<IncomingDomMessage>();
   /** Lines whose language the service alone can say, asked past the caches. */
   private readonly askAnew = new WeakSet<IncomingDomMessage>();
-  /** Lines asked in a language the stream supposed, not one the line gave: their answer is not the service's own verdict. */
-  private readonly supposed = new WeakSet<IncomingDomMessage>();
+  /** Lines asked with a source language: the service may only have handed it back, so the answer is not its own verdict. */
+  private readonly hinted = new WeakSet<IncomingDomMessage>();
   private langOn = false;
   private langShown = 0;
 
@@ -447,7 +447,7 @@ export class TranslationPipeline {
     // Only where the lists act on Chinese or Japanese: elsewhere either answer leads to the same place.
     const asksAnew = !sure && HAN_ONLY.test(real) && this.listsActOnHan();
     if (asksAnew) this.askAnew.add(msg);
-    if (hint !== undefined && hint !== sure) this.supposed.add(msg);
+    if (hint !== undefined) this.hinted.add(msg);
     const localOnly = this.settings.engineMode === 'local-only';
     // Nobody named its language: the allowlist decides on the service's answer.
     if (!detected && this.settings.sourceLangAllowlist.length > 0) {
@@ -615,7 +615,7 @@ export class TranslationPipeline {
       this.showFailure(msg, real);
       return;
     }
-    this.applyTranslation(msg, real, outcome.result, { store: true, ownVerdict: !this.supposed.has(msg) && !outcome.result.cached });
+    this.applyTranslation(msg, real, outcome.result, { store: true, ownVerdict: !this.hinted.has(msg) && !outcome.result.cached });
     // Only the success path is timed. A line that ended on showError never
     // reached the reader, and folding those into the same series would drag the
     // median toward a latency nobody actually waited for a translation through.
@@ -828,7 +828,8 @@ export class TranslationPipeline {
       }
       const same = readsTheSame(tt, restoreNames(real, real));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
-      const doubt = !same && !opts.channelAsked && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
+      // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
+      const doubt = !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
       const left = this.leftByVerdict(result, real, this.langAwaited.has(msg), opts.channelAsked);
       // A doubted answer names no language to act on until the channel's own has been asked.
       if (left?.group === 'skip_lang' && !doubt) return this.leaveLine(msg, left);
@@ -912,14 +913,14 @@ export class TranslationPipeline {
    * could name before (`unnamed`), one outside the allowlist. The line stays as it is. A line already
    * found to be in the allowlist is not judged again: the service takes short lines for a neighbour.
    * A model on the device only repeats the language it was told. The phrase table asks nobody either,
-   * but its row is written in one language: that one is judged, named or not before.
+   * but its row is written in one language: that one is judged, by the allowlist only where nothing named the line before.
    */
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean, first?: string): Skip | undefined {
     if (result.provider === 'local') {
       const row = phraseLanguage(text, this.effTarget);
       if (!row) return undefined;
       if (isReadLang(row, this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
-      const byRow = shouldDropBySourceLang(row, this.settings);
+      const byRow = unnamed ? shouldDropBySourceLang(row, this.settings) : undefined;
       return byRow ? leave(dropReasons()[byRow] ?? byRow, 'skip_rule') : undefined;
     }
     const said = result.detectedLang;

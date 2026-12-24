@@ -121,8 +121,9 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
   // file's header does not say so.
   const override = getSemanticOverride(req.text, req.targetLang);
   if (override) {
-    // The row knows its language when the page did not: the reader's lists judge it like any other answer.
-    const detected = req.sourceLangHint ?? phraseLanguage(req.text, req.targetLang) ?? 'auto';
+    // The row knows its language better than a hint, which may be only what the stream supposed:
+    // the reader's lists judge it like any other answer.
+    const detected = phraseLanguage(req.text, req.targetLang) ?? req.sourceLangHint ?? 'auto';
     // 'local' and not 'google': nothing was asked of a provider, and 'local'
     // already means answered on this device everywhere else in the stats.
     stats.recordRequest('local', detected, req.text.length, false, req.channel);

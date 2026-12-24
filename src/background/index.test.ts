@@ -490,6 +490,8 @@ describe('a line the phrase table answers', () => {
   it('names the language its row is written in', async () => {
     expect(await tr('good game!')).toMatchObject({ provider: 'local', detectedLang: 'en' });
     expect(await tr('merci')).toMatchObject({ provider: 'local', detectedLang: 'fr' });
+    // A hint may be only what the stream supposed: the row knows better.
+    expect(await tr('good game', { sourceLangHint: 'ja' })).toMatchObject({ detectedLang: 'en' });
   });
 
   it('names none for a row written in several languages, and keeps a language the page already named', async () => {

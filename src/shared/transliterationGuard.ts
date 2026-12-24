@@ -438,11 +438,11 @@ function collapseLetterRuns(text: string, keep: 1 | 2): string {
 // language of the line: "good game" came back as "auto" and was shown to a
 // reader who reads English, or who lets no English through. The row knows. A
 // row shared by several languages names none and stays as it was: bravo, non,
-// hola (Catalan too), vamos (Portuguese too), salut (Romanian too), hallo
-// (Dutch too).
+// hola (Catalan too), vamos, por favor and de nada (Portuguese too), salut
+// (Romanian too), hallo (Dutch too), genial (Spanish and German too).
 const ROW_LANG: Record<string, readonly string[]> = {
-  fr: ['bonjour', 'bonsoir', 'coucou', 'merci', 'au revoir', 'bonne nuit', 'oui', "d'accord", 'bien joue', 'bien sur', 'pas mal', 'genial', 'bisous', 'allez', 'je rigole'],
-  es: ['gracias', 'adios', 'buenos dias', 'buenas noches', 'buenas tardes', 'por favor', 'de nada', 'lo siento'],
+  fr: ['bonjour', 'bonsoir', 'coucou', 'merci', 'au revoir', 'bonne nuit', 'oui', "d'accord", 'bien joue', 'bien sur', 'pas mal', 'bisous', 'allez', 'je rigole'],
+  es: ['gracias', 'adios', 'buenos dias', 'buenas noches', 'buenas tardes', 'lo siento'],
   en: ['hello', 'goodbye', 'bye', 'thanks', 'thank you', 'please', 'sorry', 'good morning', 'good night', 'good evening', 'welcome', 'congratulations', 'good luck', 'have fun', 'well played', 'good game', 'lets go', "let's go", 'come on', 'gg wp', 'nice shot', 'well done'],
   pt: ['obrigado', 'obrigada', 'tchau', 'bom dia', 'boa noite', 'boa tarde', 'valeu', 'fala'],
   de: ['danke', 'guten morgen', 'guten abend', 'gute nacht', 'bitte', 'auf wiedersehen', 'tschuss', 'gut gemacht'],
@@ -453,7 +453,7 @@ const ROW_LANG: Record<string, readonly string[]> = {
   ja: ['konnichiwa', 'sayonara', 'arigatou', 'ganbatte', 'kawaii', 'sugoi', 'umai', 'yatta'],
 };
 /** Rows written in more than one language: they name none. */
-export const SHARED_ROWS: readonly string[] = ['bravo', 'non', 'hola', 'vamos', 'salut', 'hallo'];
+export const SHARED_ROWS: readonly string[] = ['bravo', 'non', 'hola', 'vamos', 'salut', 'hallo', 'genial', 'por favor', 'de nada'];
 const LANG_OF_ROW = new Map(Object.entries(ROW_LANG).flatMap(([lang, keys]) => keys.map((k) => [k, lang] as const)));
 /** Every row of the table, for the test that each one has a language or is shared. */
 export const OVERRIDE_KEYS: readonly string[] = Object.keys(OVERRIDES);

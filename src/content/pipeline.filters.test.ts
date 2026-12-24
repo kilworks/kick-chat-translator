@@ -430,7 +430,16 @@ describe('a Chinese line and the tab memory', () => {
     expect(asked()).toBe(1);
   });
 
-  it('marks only an answer the service gave with no language supposed and not from its cache', async () => {
+  it('marks only an answer the service gave with no source language and not from its cache', async () => {
+    answer('zh');
+    await new TranslationPipeline(settings({ readLangs: ['ko'] })).onDomMessage(line(HAN));
+    await flush();
+    expect(sendMock.mock.calls.at(-1)?.[0].payload).not.toHaveProperty('sourceLangHint');
+    expect(memSet.mock.calls.at(-1)?.[2]).toMatchObject({ ownVerdict: true });
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { ...google('zh'), cached: true } } });
+    await new TranslationPipeline(settings({ readLangs: ['ko'] })).onDomMessage(line(HAN));
+    await flush();
+    expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
     answer('ja');
     const p = new TranslationPipeline(settings({ readLangs: ['ko'] }));
     await japanese(p);
@@ -439,10 +448,6 @@ describe('a Chinese line and the tab memory', () => {
     expect(sendMock.mock.calls.at(-1)?.[0].payload.sourceLangHint).toBe('ja');
     expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
     await p.onDomMessage(line('hola a todos amigos'));
-    await flush();
-    expect(memSet.mock.calls.at(-1)?.[2]).toMatchObject({ ownVerdict: true });
-    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { ...google('es'), cached: true } } });
-    await p.onDomMessage(line('buenas tardes a todos'));
     await flush();
     expect(memSet.mock.calls.at(-1)?.[2]).not.toHaveProperty('ownVerdict');
   });
@@ -464,12 +469,12 @@ describe('a line the phrase table answers', () => {
     expect(reason()).toMatch(/already read/);
   });
 
-  it('leaves "sorry" and "por favor" outside the languages let through', async () => {
+  it('leaves "sorry" and "tchau" outside the languages let through', async () => {
     const p = new TranslationPipeline(settings({ targetLang: 'ja', sourceLangAllowlist: ['fr'] }));
     table('ごめんなさい', 'en');
     await p.onDomMessage(line('sorry'));
-    table('お願いします', 'es');
-    await p.onDomMessage(line('por favor'));
+    table('さようなら', 'pt');
+    await p.onDomMessage(line('tchau'));
     await flush();
     expect(asked()).toBe(2);
     expect(inject).not.toHaveBeenCalled();
@@ -478,6 +483,25 @@ describe('a line the phrase table answers', () => {
   it('shows them where the lists allow their language', async () => {
     table('こんにちは', 'en');
     await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'], sourceLangAllowlist: ['en'] })).onDomMessage(line('hello'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not doubt the row and ask the channel again in its language', async () => {
+    table('さようなら', 'pt');
+    const p = new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['pt'] }));
+    p.setChannelLang('chan', 'es');
+    await p.onDomMessage(line('tchau'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toMatch(/already read/);
+  });
+
+  it('does not drop by the allowlist a line a detector already named and let through', async () => {
+    expect(detectLanguage('yatta')).toBe('tr');
+    table('やった', 'ja');
+    await new TranslationPipeline(settings({ targetLang: 'ko', sourceLangAllowlist: ['tr'] })).onDomMessage(line('yatta'));
     await flush();
     expect(inject).toHaveBeenCalledTimes(1);
   });
