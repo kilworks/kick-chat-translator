@@ -689,6 +689,8 @@ describe('injector artifacts', () => {
       // instead, after hiding Kick's own.
       expect(rule).toContain('span.font-normal');
       expect(rule).toContain('.seventv-text-token');
+      // The message of a gift card, which has neither.
+      expect(rule).toContain('span.whitespace-pre-line');
     });
 
     /**
