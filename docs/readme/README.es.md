@@ -5,7 +5,7 @@
 # Kick Chat Translator: arquitectura empírica, identificación de idioma en el dispositivo y traducción de chat en tiempo real
 
 **Lee cualquier chat de Kick en tu propio idioma y responde en el del canal.**<br>
-Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, respaldados por más de 20 estudios empíricos, 2,550 pruebas unitarias y 43 compuertas automatizadas de navegador.
+Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz, respaldados por más de 20 estudios empíricos, 2,550 pruebas unitarias y 44 compuertas automatizadas de navegador.
 
 [![Añadir a Chrome, Brave o Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![Añadir a Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -95,7 +95,7 @@ Gráfico diario actualizado automáticamente desde `origin/stats` (los totales d
 8. [Rendimiento en tiempo de ejecución, estabilidad de memoria y el rediseño del chat virtual de Kick de diciembre de 2026](#8-rendimiento-en-tiempo-de-ejecución-estabilidad-de-memoria-y-el-rediseño-del-chat-virtual-de-kick-de-diciembre-de-2026)
 9. [Ingeniería del paquete, cronología de versiones (v2.0.0 a v3.9.2) y familia de 6 plataformas](#9-ingeniería-del-paquete-cronología-de-versiones-v200-a-v392-y-familia-de-6-plataformas)
 10. [Privacidad, superficie de seguridad, aislamiento de secretos y procedencia de la cadena de suministro](#10-privacidad-superficie-de-seguridad-aislamiento-de-secretos-y-procedencia-de-la-cadena-de-suministro)
-11. [Ingeniería de verificación: 2,550 pruebas unitarias, 43 compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-2550-pruebas-unitarias-43-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
+11. [Ingeniería de verificación: 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción](#11-ingeniería-de-verificación-2550-pruebas-unitarias-44-compuertas-de-navegador-sin-conexión-y-telemetría-de-uso-en-producción)
 12. [Catálogo completo de hipótesis rechazadas, vías muertas y errores detectados por testigos](#12-catálogo-completo-de-hipótesis-rechazadas-vías-muertas-y-errores-detectados-por-testigos)
 13. [Preguntas frecuentes y solución de problemas](#13-preguntas-frecuentes-y-solución-de-problemas)
 14. [Guía completa de reproducción, mapa del repositorio, cuestiones abiertas, investigación relacionada y licencia](#14-guía-completa-de-reproducción-mapa-del-repositorio-cuestiones-abiertas-investigación-relacionada-y-licencia)
@@ -141,7 +141,7 @@ En lugar de acoplar una biblioteca monolítica sobre un `MutationObserver` ingen
 
 1. **Mezcla estratificada frente a tráfico natural.** Los principales bancos de pruebas de chat multilingüe (`2,000` + `963` + `5,248` líneas) están estratificados por idioma declarado del canal (`>=30` líneas/idioma cuando está disponible). Prueban el comportamiento por idioma y el coste del error, no la distribución global natural del tráfico de Kick.
 2. **Jueces y anotadores basados en modelos.** Todas las puntuaciones MQM y etiquetas de idioma de chat fueron producidas por parejas de jueces/anotadores LLM ciegos independientes (kappa entre anotadores `0.95 a 0.96` en idioma, `0.73 a 0.81` en MQM), no por hablantes nativos remunerados. Los idiomas de canal declarados por los propios streamers discreparon de los anotadores en el **11.0%** de las líneas japonesas y el **4.5%** de las líneas chinas solo Han.
-3. **MQM de DeepL y E2E en Gecko sin medir.** La calidad de traducción de DeepL nunca se puntuó en la cuadrícula MQM (sin clave API en el corredor de pruebas; solo se verificaron lotes y retroceso). Las 43 compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox se verifica con `web-ext`, bancos dedicados en Python sin cabeza para scroll y retroceso (`firefox-bas.py`, `firefox-remonte.py`) y pruebas manuales en lugar de paridad completa con Playwright.
+3. **MQM de DeepL y E2E en Gecko sin medir.** La calidad de traducción de DeepL nunca se puntuó en la cuadrícula MQM (sin clave API en el corredor de pruebas; solo se verificaron lotes y retroceso). Las 44 compuertas automatizadas de Playwright se ejecutan en Chromium; Firefox se verifica con `web-ext`, bancos dedicados en Python sin cabeza para scroll y retroceso (`firefox-bas.py`, `firefox-remonte.py`) y pruebas manuales en lugar de paridad completa con Playwright.
 4. **Razón de latencia en el dispositivo confundida.** La comparación en vivo de `22 ms` frente a `1,618 ms` (`n=8` `en->fr` en el dispositivo frente a `n=200` todos los pares en la nube) está confundida por par y tamaño muestral (`p95 = 210 ms` con `n=8` es prácticamente el máximo). La ventaja arquitectónica (cero RTT de red) se mantiene, pero el multiplicador exacto no constituye un banco controlado en igualdad de condiciones.
 5. **Supuesto QWERTY en el filtro de tecleo aleatorio.** La heurística de adyacencia por filas asume un teclado físico QWERTY y no ha sido auditada en teclados AZERTY, QWERTZ, turco F, Dvorak ni móviles.
 6. **Adaptación LID por canal aplazada.** Añadir adaptación causal por canal a `st3all-lin` redujo aún más el coste en `test2` de `0.263 -> 0.188` en Brave, pero se retuvo deliberadamente tras una auditoría de deriva de `313,989` líneas que demostró que las contradicciones en canales largos crecían monótonamente del `0.09%` (`<10` líneas) al `7.17%` (`>1,000` líneas).
@@ -562,13 +562,13 @@ Sin cuenta, sin servidor backend propio y cero analítica por defecto. Especific
 
 ---
 
-## 11. Ingeniería de verificación: 2,550 pruebas unitarias, 43 compuertas de navegador sin conexión y telemetría de uso en producción
+## 11. Ingeniería de verificación: 2,550 pruebas unitarias, 44 compuertas de navegador sin conexión y telemetría de uso en producción
 
-### 11.1 Las 43 compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
+### 11.1 Las 44 compuertas de navegador sin conexión (`test/e2e/run-gates.mjs`)
 
 Las pruebas unitarias por sí solas dejaron pasar fallos reales de integración (una cascada de respaldo truncada aprobó `620` pruebas unitarias; un reescaneo desactivado tras navegación SPA y un acierto de caché sin renderizar aprobaron `621` pruebas unitarias cada uno). Ahora cada PR ejecuta **3 trabajos paralelos en GitHub Actions** (`typecheck + lint + test`, `build (chrome + firefox)` y `browser gates (Playwright, headless)`):
 
-- **Compuertas funcionales principales (17):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascada de respaldo), `translate-recyclage` (reutilización de filas virtualizadas), `translate-navigation` (remontaje SPA), `nav-monde` (aislamiento de pausa por canal), `mise-a-jour` y `mise-a-jour-firefox` (actualización en vivo sin recargar la pestaña), `translate-survol` (cero llamadas antes de pasar el ratón), `translate-reglages` (actualizaciones en vivo de la barra), `translate-seventv`, `translate-cache`, `translate-maj`, `translate-compose`, `translate-esquive` (esquiva de ventana emergente del cuadro de escritura), `translate-override` (tabla de 90 entradas).
+- **Compuertas funcionales principales (18):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascada de respaldo), `translate-recyclage` (reutilización de filas virtualizadas), `translate-navigation` (remontaje SPA), `nav-monde` (aislamiento de pausa por canal), `mise-a-jour` y `mise-a-jour-firefox` (actualización en vivo sin recargar la pestaña), `translate-survol` (cero llamadas antes de pasar el ratón), `translate-reglages` (actualizaciones en vivo de la barra), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (esquiva de ventana emergente del cuadro de escritura), `translate-override` (tabla de 90 entradas).
 - **Compuertas de interfaz, diseño, RTL y accesibilidad (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifica altura `<= 600 px` y 0 barras de desplazamiento en **los 43 idiomas de interfaz x 6 estados**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` en 10 anchos).
 - **Compuertas estáticas, de recursos y de conformidad de tiendas (9):** `captures-readme` (regenera y comprueba las 4 capturas del README), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (detecta selectores muertos del banco), `audit-poids` (guarda de regresión de peso del `2%`), `poids-notes` (demuestra que las tablas de prosa se descartan con tree-shaking), `audit-fiche` (valida los límites de campos Chrome/AMO en los 42 idiomas de tienda).
 - **Escalado del ejecutor:** el grupo de trabajadores en paralelo reduce el tiempo total de `61.7 s` en serie a `16.8 s` en 6 núcleos (el punto de inflexión coincide con el número de núcleos; `measure-popup` fija el suelo de una sola compuerta), ejecutándose limpiamente en `--headless=new` con Playwright `1.62.1` fijado fuera del repositorio mediante `UX_KIT`.
@@ -677,12 +677,12 @@ Verificar la procedencia de compilación del lanzamiento contra GitHub Actions:
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### Ejecutar las 43 compuertas de navegador sin conexión y el generador de capturas de tienda
+### Ejecutar las 44 compuertas de navegador sin conexión y el generador de capturas de tienda
 
 Playwright (`1.62.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # las 43 compuertas sin conexión en paralelo por núcleos de CPU
+node test/e2e/run-gates.mjs --headless                  # las 44 compuertas sin conexión en paralelo por núcleos de CPU
 node test/e2e/run-gates.mjs --headless --jobs 8         # menor consumo de memoria en equipos ajustados
 node test/e2e/store-shots-fixture.mjs --lang=ja         # capturas de tienda en un idioma de ficha
 node test/e2e/store-shots-fixture.mjs --gif             # capturas de tienda en inglés, 4 PNG del README y demo.gif
@@ -728,7 +728,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`: [language-identification.md](../language-identification.md), [han-detection.md](../han-detection.md), [kick-chat-2026-12-perf.md](../kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](../STREAM-LEXICON.md), [ROADMAP.md](../ROADMAP.md).
 - `figures/`: [data.json](../../figures/data.json), [make_figures.py](../../figures/make_figures.py) y las 11 figuras renderizadas (`fig0` a `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` y `test/audits/`: `43` compuertas sin conexión, sondas de rendimiento en vivo, bancos MQM/LID, auditorías estáticas/a11y/RTL/peso.
+- `test/e2e/` y `test/audits/`: `44` compuertas sin conexión, sondas de rendimiento en vivo, bancos MQM/LID, auditorías estáticas/a11y/RTL/peso.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (zip determinista), `sister.mjs`, `i18n-add.mjs`, `stores/` (automatización de Chrome Web Store y AMO).
 - `store/`: `42` fichas de tienda localizadas, notas de versión y tablas de palabras clave.
 - Metadatos raíz: [sister.txt](../../sister.txt) (`325` rutas compartidas), [CHANGELOG.md](../../CHANGELOG.md), [PRIVACY.md](../../PRIVACY.md), [SECURITY.md](../../SECURITY.md), [LICENSE](../../LICENSE).

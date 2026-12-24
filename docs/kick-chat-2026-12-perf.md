@@ -9,7 +9,7 @@ In short:
 - **The cost of the extension.** On the new chat it adds about 40 % to the work of Kick's own page, which is 5 % of one processor core on a very fast chat. 3.9.2 does not change that figure. It is not a regression of a recent version; it comes from how Kick's new theme is written (1.3, 3.1, 4.4).
 - **Fewer "…".** The waiting mark now appears after one second instead of a quarter of a second: about ten times fewer on a fast chat (4.2).
 
-This file records what changed on Kick's side, how the extension's cost was measured on the new chat, what was found, what was tried and did not work, what was changed, and what is still open. Every number below was measured on a live public chat; none is an estimate unless it says so.
+This file records what changed on Kick's side, how the extension's cost was measured on the new chat, what was found, what was tried and did not work, what was changed, and what is still open. Every number in sections 1 to 5 was measured on a live public chat; none is an estimate unless it says so. Section 6, on emoji spam, was measured on a local copy of the chat.
 
 ## 1. What Kick changed
 
@@ -250,3 +250,88 @@ The two versions are inside each other's noise. 3.9.2 repairs the reading; it do
 - **Scrolling up by touch, keyboard or scrollbar was not tested.** The 2 s delay answers the wheel and the touchpad only.
 - **The late start on a saturated PC** (section 2) has no explanation yet.
 - **Kick can change again.** The fix depends on `#chatroom-messages` and on the row container inside it. If either is renamed, the extension behaves as 3.9.1 did: translations keep working, the chat drifts off its bottom again.
+
+## 6. A chat flooded with emoji (2026-12-24)
+
+The rest of this file was measured on live chats. This part was not: the page is a local copy of the site's list and rows, the engine is faked (150 ms an answer), and the flood is generated from a seed, so that two builds read the same lines. It covers Kick and Twitch, whose code is shared. The question was whether spam costs the page more than it should, and whether it delays the real sentences lost in it.
+
+### 6.1 How to run it again
+
+- `npm test` runs `src/content/emojiFlood.test.ts`: how many rows are read, lines sent and nodes written for 100 lines of each flood. Exact counters, the same on every machine.
+- `node test/e2e/emoji-flood.mjs` is a browser gate with the built extension. It compares each flood with real sentences only, played by the same build at the same moment, never with milliseconds written in advance.
+- `node test/e2e/emoji-flood.mjs --measure A,B,C,D,E 10,50,200 before=distA after=distB --seconds 6 --repeat 2` gives the tables below, `--memory` the heap after 10,000 messages.
+
+The floods: **A** emotes only, 1 to 50 images a line; **B** Unicode emoji only, 1 to 400 characters; **C** 80 % spam and 20 % real sentences in five languages; **D** emotes whose names are on screen first and drawn as images 40 to 300 ms later, as 7TV and BTTV do, with 20 % real sentences; **E** real sentences only.
+
+### 6.2 What was wrong
+
+An emoji can be several characters: a joiner, a variation selector, invisible tags, a digit under a keycap mark. `isNoise` did not strip those, so a line of such emoji read as words. It went through language detection, then to the engine, on the channel's budget: about 40 % of the lines of flood B, and half of what flood C sent.
+
+### 6.3 What was changed, one commit each
+
+1. **Composed emoji are noise.** Flood B sends nothing any more, flood C sends the real sentences and nothing else.
+2. **The word tables are walked once a line** instead of three times. Paired over nine runs: 9.9 % less extension time on C, 9.8 % less on E, where the same build against itself gave +6.8 and +4.7 %.
+3. **A late answer reads fewer rows.** When a line changed before its answer came, every row on screen was read in full to find the text. A row that does not hold the first word is passed over: 10.9 % less on D, +0.2 % for the same build against itself.
+
+### 6.4 Before and after
+
+Chromium, headless, a 4 core cloud machine, 6 s a cell, a new browser each time, three builds side by side, mean of two runs with different lines. The second figure is the same build as the first, opened beside it: their difference is the noise.
+
+Kick. At 200 messages a second its list only ever mounts about 300 of the 1,200 lines, so the extension sees no more than those.
+
+| flood, msg/s | extension script ms: master / same build again / after | main thread ms | writes | lines sent to the engine | sentences translated | median delay ms | 95 % delay ms |
+|---|---|---|---|---|---|---|---|
+| A 10 | 11 / 10 / 9 | 288 / 306 / 306 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| A 50 | 14 / 13 / 16 | 660 / 644 / 671 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| A 200 | 16 / 15 / 16 | 722 / 692 / 692 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| B 10 | 106 / 103 / 15 | 331 / 334 / 164 | 154 / 154 / 120 | 27 / 27 / 0 | none |  |  |
+| B 50 | 210 / 206 / 29 | 564 / 559 / 266 | 756 / 756 / 588 | 114 / 114 / 0 | none |  |  |
+| B 200 | 215 / 209 / 24 | 625 / 616 / 311 | 766 / 766 / 596 | 113 / 113 / 0 | none |  |  |
+| C 10 | 105 / 101 / 39 | 378 / 361 / 279 | 97 / 97 / 81 | 26 / 26 / 12 | 24 of 24 / 24 of 24 / 24 of 24 | 208 / 206 / 207 | 250 / 245 / 228 |
+| C 50 | 182 / 193 / 93 | 776 / 795 / 653 | 465 / 465 / 403 | 105 / 105 / 60 | 120 of 120 / 120 of 120 / 120 of 120 | 265 / 266 / 212 | 360 / 365 / 353 |
+| C 200 | 206 / 214 / 93 | 828 / 880 / 690 | 518 / 509 / 434 | 116 / 114 / 58 | 119 of 119 / 116 of 116 / 116 of 116 | 305 / 303 / 214 | 364 / 368 / 231 |
+| D 10 | 84 / 83 / 71 | 744 / 726 / 695 | 212 / 212 / 212 | 17 / 17 / 17 | 24 of 24 / 24 of 24 / 24 of 24 | 212 / 209 / 209 | 350 / 349 / 352 |
+| D 50 | 211 / 213 / 187 | 1421 / 1437 / 1415 | 1001 / 999 / 997 | 82 / 82 / 82 | 117 of 120 / 117 of 120 / 117 of 120 | 219 / 216 / 214 | 487 / 455 / 496 |
+| D 200 | 238 / 216 / 216 | 1681 / 1604 / 1597 | 1006 / 1008 / 1006 | 78 / 78 / 78 | 114 of 116 / 114 of 116 / 114 of 116 | 223 / 215 / 217 | 511 / 422 / 426 |
+| E 10 | 130 / 133 / 116 | 357 / 348 / 348 | 180 / 180 / 180 | 60 / 60 / 60 | 120 of 120 / 120 of 120 / 120 of 120 | 207 / 207 / 208 | 344 / 344 / 342 |
+| E 50 | 263 / 254 / 224 | 603 / 611 / 569 | 882 / 882 / 882 | 294 / 294 / 294 | 588 of 588 / 588 of 588 / 588 of 588 | 356 / 358 / 355 | 480 / 480 / 480 |
+| E 200 | 318 / 290 / 270 | 724 / 707 / 689 | 894 / 894 / 894 | 298 / 298 / 298 | 596 of 596 / 596 of 596 / 596 of 596 | 363 / 360 / 364 | 486 / 486 / 490 |
+
+Twitch. The local list keeps 150 rows, an assumption: the real number was not checked.
+
+| flood, msg/s | extension script ms: master / same build again / after | main thread ms | writes | lines sent to the engine | sentences translated | median delay ms | 95 % delay ms |
+|---|---|---|---|---|---|---|---|
+| A 10 | 19 / 26 / 22 | 718 / 782 / 740 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| A 50 | 68 / 64 / 64 | 5103 / 5077 / 5105 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| A 200 | 94 / 86 / 88 | 6309 / 6286 / 6234 | 0 / 0 / 0 | 0 / 0 / 0 | none |  |  |
+| B 10 | 129 / 128 / 34 | 508 / 501 / 350 | 154 / 154 / 120 | 27 / 27 / 0 | none |  |  |
+| B 50 | 370 / 369 / 110 | 2220 / 2230 / 1570 | 772 / 772 / 600 | 116 / 116 / 0 | none |  |  |
+| B 200 | 1132 / 1150 / 310 | 5122 / 5166 / 3988 | 3066 / 3066 / 2400 | 451 / 451 / 0 | none |  |  |
+| C 10 | 111 / 112 / 48 | 667 / 659 / 554 | 97 / 97 / 81 | 26 / 26 / 12 | 24 of 24 / 24 of 24 / 24 of 24 | 208 / 207 / 207 | 224 / 223 / 224 |
+| C 50 | 375 / 382 / 208 | 4692 / 4634 / 4518 | 473 / 473 / 410 | 106 / 106 / 60 | 120 of 120 / 120 of 120 / 120 of 120 | 240 / 224 / 220 | 406 / 400 / 360 |
+| C 200 | 980 / 979 / 457 | 6237 / 6247 / 6163 | 2036 / 2036 / 1741 | 451 / 451 / 240 | 480 of 480 / 480 of 480 / 480 of 480 | 342 / 357 / 311 | 510 / 528 / 453 |
+| D 10 | 87 / 86 / 73 | 878 / 863 / 863 | 154 / 154 / 154 | 17 / 17 / 17 | 24 of 24 / 24 of 24 / 24 of 24 | 209 / 207 / 206 | 351 / 352 / 350 |
+| D 50 | 445 / 435 / 388 | 5229 / 5190 / 5210 | 753 / 754 / 751 | 82 / 82 / 83 | 120 of 120 / 120 of 120 / 120 of 120 | 264 / 249 / 258 | 557 / 519 / 550 |
+| D 200 | 1354 / 1449 / 1119 | 6498 / 6537 / 6465 | 2886 / 2870 / 2890 | 325 / 326 / 325 | 439 of 480 / 426 of 480 / 443 of 480 | 445 / 484 / 450 | 696 / 710 / 723 |
+| E 10 | 172 / 155 / 157 | 604 / 583 / 589 | 180 / 180 / 180 | 60 / 60 / 60 | 120 of 120 / 120 of 120 / 120 of 120 | 203 / 203 / 203 | 339 / 338 / 339 |
+| E 50 | 524 / 531 / 459 | 2813 / 2810 / 2715 | 900 / 900 / 900 | 300 / 300 / 300 | 600 of 600 / 600 of 600 / 600 of 600 | 260 / 263 / 259 | 441 / 442 / 434 |
+| E 200 | 1817 / 1625 / 1471 | 5911 / 5934 / 5910 | 3268 / 3270 / 3271 | 894 / 895 / 896 | 1788 of 2400 / 1790 of 2400 / 1791 of 2400 | 320 / 316 / 314 | 431 / 434 / 425 |
+
+One minute of C at 50 messages a second, master then after: on Kick 1,548 and 807 ms of extension script, 1,034 and 588 lines sent for 588 sentences, median delay 359 and 352 ms, 95 % within 370 and 378 ms. On Twitch 2,346 and 1,369 ms, 1,053 and 600 lines for 600 sentences, 286 and 281 ms, 380 and 382 ms.
+
+Memory after 10,000 lines of C at 200 a second, garbage collected: 15.2 MB (15.1 for the second copy) down to 12.6 on Kick, 6.6 (6.6) down to 4.3 on Twitch.
+
+What this says: emoji spam costs about 70 to 90 % less, a mixed chat about half as much, and late emotes 10 to 20 % less on Twitch, while on Kick that gain is close to the noise. Emote images (A) never cost anything worth saving, and nothing changed there. The real sentences are no slower: a little faster when the chat is very fast, the same over a full minute.
+
+### 6.5 What gave nothing
+
+- **Not reading emote lines again at every change of the page.** Suspected first, and wrong: such a line costs 0.05 to 0.2 ms in all. Nothing was changed.
+- **One look per redrawn row instead of one per emote drawn in it** (`observer.ts`): 6.3 % slower on D, within the noise. Dropped.
+- **One row read less when a line arrives** (`pipeline.ts`): within the noise. Dropped.
+
+### 6.6 What was not measured
+
+- The real sites, and the real 7TV, BTTV and FrankerFaceZ extensions: D imitates what they draw, not what they run.
+- Firefox, and signed-in use.
+- On Twitch at 200 messages a second, about one real sentence in ten of D gets no translation before the line leaves the page, with or without these changes, on this machine.
+- The memory of the page without the extension did not compare cleanly with the page that has it, so only the two builds are compared.
