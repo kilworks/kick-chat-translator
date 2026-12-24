@@ -234,4 +234,43 @@ describe('localEngine under a burst and a stall', () => {
     expect(await localEngine.translate('fi', 'en', 'moi')).toBe('[moi]');
     expect(created).toBe(1);
   });
+
+  it('keeps a slow model that still answers, or that has just loaded', async () => {
+    vi.useFakeTimers();
+    let created = 0;
+    const later = (ms: number, v: string) => new Promise<string>((r) => setTimeout(() => r(v), ms));
+    vi.stubGlobal('Translator', {
+      availability: () => Promise.resolve('available'),
+      create: async () => {
+        created += 1;
+        await later(18_000, '');
+        return { translate: (t: string) => later(t === 'slow' ? 30_000 : 1_000, `[${t}]`) };
+      },
+    });
+    await localEngine.probe('cs', 'en');
+    const ask = (t: string) => localEngine.translate('cs', 'en', t).catch((e: Error) => e.message);
+    const first = ask('slow');
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(await first).toBe('local_timeout');
+    const slow = ask('slow');
+    const quick = ask('quick');
+    await vi.advanceTimersByTimeAsync(21_000);
+    expect(await quick).toBe('[quick]');
+    expect(await slow).toBe('local_timeout');
+    expect(created).toBe(1);
+  });
+
+  it('frees a translator it lets go', async () => {
+    vi.useFakeTimers();
+    const destroy = vi.fn();
+    vi.stubGlobal('Translator', {
+      availability: () => Promise.resolve('available'),
+      create: () => Promise.resolve({ translate: () => Promise.reject(new Error('gone')), destroy }),
+    });
+    await localEngine.probe('hu', 'en');
+    await expect(localEngine.translate('hu', 'en', 'szia')).rejects.toThrow('gone');
+    expect(destroy, 'other lines may still wait on it').not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(25_000);
+    expect(destroy).toHaveBeenCalledTimes(1);
+  });
 });

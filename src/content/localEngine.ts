@@ -16,6 +16,14 @@ export type PairState = 'unknown' | 'unavailable' | 'downloadable' | 'downloadin
 
 interface TranslatorInstance {
   translate(text: string): Promise<string>;
+  destroy?(): void;
+}
+
+/** What one line went through: the load it waited for, the translator it asked, and when. */
+interface Used {
+  creating?: Promise<TranslatorInstance>;
+  inst?: TranslatorInstance;
+  askedAt?: number;
 }
 interface TranslatorCtor {
   availability(opts: { sourceLanguage: string; targetLanguage: string }): Promise<PairState>;
@@ -55,6 +63,8 @@ const LOCAL_DEADLINE_MS = 20_000;
 class LocalEngine {
   private state = new Map<string, PairState>();
   private instances = new Map<string, TranslatorInstance>();
+  /** When each translator last answered: one that still answers other lines is not dead. */
+  private answeredAt = new WeakMap<TranslatorInstance, number>();
   private creating = new Map<string, Promise<TranslatorInstance>>();
   private progress = new Map<string, number>();
   // Keyed by the API's tags, valued with the codes the caller used, so a pair
@@ -191,7 +201,8 @@ class LocalEngine {
    */
   async translate(src: string, tgt: string, text: string): Promise<string> {
     const key = pairKey(norm(src), norm(tgt));
-    const used: { creating?: Promise<TranslatorInstance>; inst?: TranslatorInstance } = {};
+    const used: Used = {};
+    const startedAt = Date.now();
     let timer: ReturnType<typeof setTimeout> | undefined;
     const late = new Promise<never>((_, reject) => {
       timer = setTimeout(() => reject(new Error('local_timeout')), LOCAL_DEADLINE_MS);
@@ -200,8 +211,14 @@ class LocalEngine {
     try {
       out = await Promise.race([this.run(norm(src), norm(tgt), text, used), late]);
     } catch (err: unknown) {
-      // Only the one this line used: another line may already have made its successor.
-      if (used.inst && this.instances.get(key) === used.inst) this.instances.delete(key);
+      // Only the one this line used, and only if it answered nobody meanwhile: a slow model with
+      // a queue of lines is not a dead one, and neither is one that just finished loading.
+      const inst = used.inst;
+      const stalled = !(err instanceof Error && err.message === 'local_timeout') || Date.now() - (used.askedAt ?? 0) >= LOCAL_DEADLINE_MS / 2;
+      if (inst && stalled && (this.answeredAt.get(inst) ?? 0) < startedAt && this.instances.get(key) === inst) {
+        this.instances.delete(key);
+        this.retire(inst);
+      }
       if (used.creating && this.creating.get(key) === used.creating) this.creating.delete(key);
       throw err;
     } finally {
@@ -216,7 +233,7 @@ class LocalEngine {
     s: string,
     t: string,
     text: string,
-    used: { creating?: Promise<TranslatorInstance>; inst?: TranslatorInstance },
+    used: Used,
   ): Promise<string> {
     const c = ctor();
     if (!c) throw new Error('local_absent');
@@ -235,10 +252,26 @@ class LocalEngine {
       const inst = await creating;
       if (this.creating.get(key) === creating) this.creating.delete(key);
       // A slow load that lands after its lines gave up still serves the next ones, unless it was replaced.
-      if (!this.instances.has(key)) this.instances.set(key, inst);
+      const kept = this.instances.get(key);
+      if (!kept) this.instances.set(key, inst);
+      else if (kept !== inst) this.retire(inst);
       used.inst = inst;
     }
-    return used.inst.translate(text);
+    used.askedAt = Date.now();
+    const out = await used.inst.translate(text);
+    this.answeredAt.set(used.inst, Date.now());
+    return out;
+  }
+
+  /** Free a model nobody will ask again, once the last line that may still wait on it has given up. */
+  private retire(inst: TranslatorInstance): void {
+    setTimeout(() => {
+      try {
+        inst.destroy?.();
+      } catch {
+        // Already gone with its process.
+      }
+    }, LOCAL_DEADLINE_MS);
   }
 }
 
