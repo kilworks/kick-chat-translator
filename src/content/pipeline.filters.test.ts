@@ -193,6 +193,20 @@ describe('languages already read', () => {
     expect(inject).toHaveBeenCalledTimes(1);
   });
 
+  it.each(['yue', 'zh'])('does not take a line for Traditional on a Cantonese stream, when the service says %s', async (verdict) => {
+    const p = new TranslationPipeline(settings({ readLangs: ['zh-tw'] }));
+    answer('yue');
+    for (let i = 0; i < 30; i++) await p.onDomMessage(line(`今天去邊度食飯呀唔該晒你哋${i}`, `u${i}`));
+    await flush();
+    vi.mocked(inject).mockClear();
+    const text = '這個遊戲真的很好玩';
+    expect(confidentLanguage(text)).toBe('zh-tw');
+    answer(verdict, 'deepl');
+    await p.onDomMessage(line(text));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
   it.each(['local-first', 'cloud-first'] as const)('does not hand the model a language only the stream suggests (%s)', async (engineMode) => {
     localPresent = true;
     const p = new TranslationPipeline(settings({ readLangs: ['ja'], engineMode, localEnabled: true }));

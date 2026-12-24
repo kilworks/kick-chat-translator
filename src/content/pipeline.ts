@@ -888,8 +888,9 @@ export class TranslationPipeline {
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean): Skip | undefined {
     if (result.provider === 'local') return undefined;
     const sure = confidentLanguage(text);
-    // Services often say "zh" for every Chinese: which one it is, the characters told us.
-    const said = sure && CHINESE.has(sure) && CHINESE.has(result.detectedLang.toLowerCase()) ? sure : result.detectedLang;
+    // Services often say "zh" for every Chinese: which one it is, the characters told us, and the stream when it is Cantonese.
+    const named = sure && sourceHintForStream(sure, text, this.prior.family(), this.prior.cantonese());
+    const said = named && CHINESE.has(named) && CHINESE.has(result.detectedLang.toLowerCase()) ? named : result.detectedLang;
     if (isReadLang(said, this.settings) && skipOnVerdictForStream(said, said, true, text, sure, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
