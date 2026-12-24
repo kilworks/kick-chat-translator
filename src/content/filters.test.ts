@@ -617,6 +617,13 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
     expect(hides('sikici', 'BU ÇOK SIKICI')).toBe(true);
   });
 
+  it('does not cut an emoticon at its comma, whose signs are in half the chat', () => {
+    expect(hides(':,)', 'see you there :)')).toBe(false);
+    expect(hides(':,)', 'what a game :,)')).toBe(true);
+    expect(hides(':,(', 'really?: (yes)')).toBe(false);
+    expect(hides('fish, spam,', 'no spam here')).toBe(true);
+  });
+
   it('keeps Korean letters typed one by one apart', () => {
     expect(hides('ㅋㅋ*', 'ㅋㅋㅠㅠ')).toBe(true);
     expect(hides('아ㅋㅋ*', '아ㅋㅋㅏ')).toBe(true);
