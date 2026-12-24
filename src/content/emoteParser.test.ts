@@ -225,3 +225,13 @@ describe('mentionsOf', () => {
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });
+
+describe('an emote name held at its end', () => {
+  it('is still an emote, and a word is still a word', () => {
+    for (const emote of ['kekwWWW', 'copiumMMM', 'sadKEKWWW', 'hopiumMMM', 'plonkKKK']) expect(parseChatContent(`so funny ${emote} really`).realText, emote).toBe('so funny really');
+    for (const word of ['letsGOOOO', 'nopePPP', 'basedDDD', 'whatTTT']) expect(parseChatContent(`so funny ${word} really`).realText, word).toBe(`so funny ${word} really`);
+  });
+  it('leaves the end of a site name with its @', () => {
+    expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
+  });
+});
