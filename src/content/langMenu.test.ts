@@ -113,3 +113,22 @@ describe('floating bar language menu fixes', () => {
     expect(closes).toBe(1);
   });
 });
+
+describe('a search still being composed by an input method', () => {
+  it('leaves Enter, Escape and the arrows to it', () => {
+    const menu = makeLangMenu('kt-ime-test');
+    document.body.appendChild(menu);
+    const did: string[] = [];
+    fillLangMenu(menu, { code: 'fr', favorites: [] }, { onPick: (c) => did.push(c), onAuto: () => did.push('auto') }, () => did.push('close'));
+    const input = menu.querySelector<HTMLInputElement>('.kt-lang-input')!;
+    const press = (key: string, isComposing: boolean): KeyboardEvent => {
+      const e = new KeyboardEvent('keydown', { key, isComposing, bubbles: true, cancelable: true });
+      input.dispatchEvent(e);
+      return e;
+    };
+    for (const key of ['Enter', 'Escape', 'ArrowDown']) expect(press(key, true).defaultPrevented).toBe(false);
+    expect(did).toEqual([]);
+    press('Enter', false);
+    expect(did).toEqual(['close', 'auto']);
+  });
+});

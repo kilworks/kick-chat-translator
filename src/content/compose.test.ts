@@ -325,6 +325,38 @@ describe('text that arrives without a key', () => {
 });
 
 // Right click, then Paste or Cut: the editor writes the box itself and only this event reaches us.
+// macOS and Linux name the real key while an input method is composing: Tab moves through its
+// suggestions there, Escape drops them, Enter confirms the word.
+describe('a word still being composed by an input method', () => {
+  it.each([{ key: 'Tab' }, { key: 'Enter', ctrlKey: true }, { key: 'Escape' }])('leaves $key to the input method', async (init) => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    const e = new KeyboardEvent('keydown', { ...init, isComposing: true, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    expect(e.defaultPrevented).toBe(false);
+    expect(ui.inserted).toEqual([]);
+    expect(ui.state).toBe('ready');
+  });
+
+  // The site blurs the box on Escape, so it must not hear this one.
+  it('keeps the Escape of the input method from the site', async () => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    let heard = 0;
+    el.addEventListener('keydown', () => heard++);
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }));
+    expect(heard).toBe(0);
+  });
+
+  // Korean keeps its last syllable open until the next key, and has no suggestions to walk.
+  it('still inserts on the first Tab in Korean', async () => {
+    const el = composer();
+    await previewFor(el, '오늘 방송 정말 재미있어요');
+    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', isComposing: true, bubbles: true, cancelable: true }));
+    expect(ui.inserted).toEqual(['EN[오늘 방송 정말 재미있어요]']);
+  });
+});
+
 describe('the mouse menu', () => {
   it('previews a text pasted without a key', async () => {
     const el = composer();

@@ -110,6 +110,16 @@ export function matchesQuery(name: string, code: string, query: string, native =
   return fold(name).includes(q) || fold(code).includes(q) || fold(native).includes(q);
 }
 
+/**
+ * The key belongs to an input method composing a word: Tab and the arrows walk its suggestions,
+ * Enter confirms one, Escape drops it. macOS and Linux still name the key then.
+ * Not in Korean, which has no suggestions and keeps the last syllable open until the next key:
+ * there the key is meant for us.
+ */
+export function imeHasKey(e: Pick<KeyboardEvent, 'isComposing'>, text: string): boolean {
+  return e.isComposing && !/\p{Script=Hangul}\s*$/u.test(text);
+}
+
 /** Text in its own direction, isolated from the line around it. */
 export function isolated(text: string): HTMLElement {
   const bdi = document.createElement('bdi');
@@ -431,6 +441,7 @@ export function fillLangMenu(
 
   search.addEventListener('input', applyFilter);
   search.addEventListener('keydown', (e) => {
+    if (imeHasKey(e, search.value)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       visible()[0]?.focus();
@@ -493,8 +504,9 @@ export function fillLangMenu(
   if (prevEsc) menu.removeEventListener('keydown', prevEsc);
   const onEsc = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') {
-      e.preventDefault();
       e.stopPropagation();
+      if (imeHasKey(e, search.value)) return;
+      e.preventDefault();
       close();
     }
   };
