@@ -173,6 +173,20 @@ describe('leaving a paused channel for one that is on', () => {
     expect(recues.filter((x) => x.startsWith('s:'))).toEqual(['s:bonsoir tout le monde']);
   });
 
+  it('keeps the lines of a paused channel out of the next one, also paused, when that one resumes', async () => {
+    enPause = ['kt-pause', 'kt-pause-2'];
+    page('/kt-pause');
+    await injecter('u');
+    await attendre(600);
+    history.replaceState(null, '', '/kt-pause-2');
+    dispatchEvent(new PopStateEvent('popstate'));
+    await attendre(600);
+    enPause = ['kt-pause'];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('u:'))).toEqual([]);
+  });
+
   it('gives the paused chat when the reader comes back and resumes it', async () => {
     enPause = ['kt-pause'];
     page('/kt-pause');

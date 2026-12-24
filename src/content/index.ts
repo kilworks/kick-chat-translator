@@ -467,7 +467,10 @@ async function main(): Promise<void> {
     if (estOrphelin()) return;
     if (location.pathname === dernierChemin) {
       if (currentSlug && !document.hidden && !vueLocale().enabled) {
-        for (const row of findAllRows(document)) offRows.set(row, { slug: currentSlug, text: row.textContent });
+        for (const row of findAllRows(document)) {
+          // Same lines as before: still those of the channel they were first seen on.
+          if (offRows.get(row)?.text !== row.textContent) offRows.set(row, { slug: currentSlug, text: row.textContent });
+        }
       }
       return;
     }
