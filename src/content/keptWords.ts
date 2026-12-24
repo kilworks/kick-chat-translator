@@ -7,9 +7,9 @@ import { linkMark } from '~/shared/links';
  * reader as somebody else, nor "Among Us" as "Parmi nous".
  *
  * In doubt, the word is translated: a damaged sentence costs more than a name translated. A
- * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`), a game when its name
- * has several words or such a sign, or when it is typed with its capital inside the sentence
- * ("I love Rust", not "rust" nor "Rust is" at the start).
+ * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`), a game when its name has
+ * a digit or a sign (`Counter-Strike 2`), or is typed with its capitals: several words as named
+ * ("Among Us", not "among us"), one word inside the sentence ("I love Rust", not "rust" nor "Rust is").
  */
 
 /** Categories that are no game: their words are meant as words. */
@@ -22,9 +22,12 @@ const NOT_GAMES = new Set([
 /** How many authors are remembered per chat: the busiest chats write a few thousand names an hour. */
 const AUTHORS_MAX = 3000;
 
-/** A word that is no word: a digit or an underscore beside letters, or a capital after the first letter. */
+/**
+ * A word that is no word: a digit or an underscore beside letters, or a capital after a small letter
+ * or after the first one beside small letters (xQc, DrLupo). Not a word in capitals: shouted lines are full of them.
+ */
 const looksLikeName = (word: string): boolean =>
-  [...word].length >= 3 && /\p{L}/u.test(word) && (/[\d_]/.test(word) || /^.+\p{Lu}/u.test(word));
+  [...word].length >= 3 && /\p{L}/u.test(word) && (/[\d_]/.test(word) || (/^.+\p{Lu}/u.test(word) && /\p{Ll}/u.test(word)));
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -35,11 +38,13 @@ export class KeptWords {
   /** A game of one plain word: kept only typed with its capital, inside the sentence. */
   private gameWord: string | undefined;
 
-  /** The chat changed: the names seen in the last one are not this one's. */
+  /** The chat changed: the names seen in the last one, and its game, are not this one's. */
   private on(chat: string): void {
     if (chat === this.chat) return;
     this.chat = chat;
     this.authors.clear();
+    this.game = undefined;
+    this.gameWord = undefined;
   }
 
   /** Someone wrote in `chat`. */
@@ -64,7 +69,9 @@ export class KeptWords {
       if (/^\p{Lu}/u.test(typed) && typed.length >= 3) this.gameWord = typed;
       return;
     }
-    this.game = new RegExp(String.raw`(?<![\p{L}\p{N}_\uE000])${words.map(escape).join(String.raw`\s+`)}(?![\p{L}\p{N}_])`, 'giu');
+    // Words alone are kept only with the capitals of the name: "there is a traitor among us" is a sentence.
+    const signed = /[^\p{L}\s]/u.test(typed);
+    this.game = new RegExp(String.raw`(?<![\p{L}\p{N}_\uE000])${words.map(escape).join(String.raw`\s+`)}(?![\p{L}\p{N}_])`, signed ? 'giu' : 'gu');
   }
 
   /**

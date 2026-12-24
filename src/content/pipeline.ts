@@ -946,6 +946,8 @@ export class TranslationPipeline {
       // A retry carries the moved message on: the allowlist still has to judge its answer.
       if (this.langAwaited.delete(awaited)) this.langAwaited.add(msg);
       if (slang) this.slangIn.set(msg, slang);
+      const keptLinks = this.keptLinks.get(awaited);
+      if (keptLinks) this.keptLinks.set(msg, keptLinks);
       this.noteAsk(msg);
     }
     const { text: tt, words: said } = this.shown(msg, real, result);

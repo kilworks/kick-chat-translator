@@ -20,6 +20,12 @@ describe('the name of someone seen in this chat, without its @', () => {
     expect(kept((k) => k.noteAuthor('chat', 'xQc'), 'xqc is here').links).toEqual([]);
   });
 
+  it('is no word in capitals, which shouted lines are full of', () => {
+    expect(kept((k) => k.noteAuthor('chat', 'LMAO'), 'LMAO he fell off the map').links).toEqual([]);
+    expect(kept((k) => k.noteAuthor('chat', 'WHAT'), 'WHAT ARE YOU DOING').links).toEqual([]);
+    expect(kept((k) => k.noteAuthor('chat', 'KING_99'), 'gg KING_99').links).toEqual(['KING_99']);
+  });
+
   it('is someone of this chat only', () => {
     const k = new KeptWords();
     k.noteAuthor('one', 'Bob_99');
@@ -38,10 +44,19 @@ describe('the name of someone seen in this chat, without its @', () => {
 });
 
 describe('the name of the game being played', () => {
-  it('is kept in any case when it has several words', () => {
-    const out = kept((k) => k.setGame('chat', 'Among Us'), 'who wants to play among us later');
+  it('is kept with its capitals when it has several words, and in any case with a digit or a sign', () => {
+    const out = kept((k) => k.setGame('chat', 'Among Us'), 'who wants to play Among Us later');
     expect(out.text).toBe(`who wants to play ${linkMark(0)} later`);
-    expect(out.links).toEqual(['among us']);
+    expect(out.links).toEqual(['Among Us']);
+    expect(kept((k) => k.setGame('chat', 'Among Us'), 'there is a traitor among us').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', 'It Takes Two'), 'honestly it takes two hours').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', 'Counter-Strike 2'), 'counter-strike 2 tonight').links).toEqual(['counter-strike 2']);
+  });
+
+  it('is the game of this chat only', () => {
+    const k = new KeptWords();
+    k.setGame('one', 'Among Us');
+    expect(k.keep('two', 'play Among Us', []).links).toEqual([]);
   });
 
   it('is kept as one plain word only with its capital, inside the sentence', () => {

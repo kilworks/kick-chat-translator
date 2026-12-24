@@ -302,8 +302,29 @@ describe('TranslationPipeline, names and the game kept as typed', () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     const p = reader({ localEnabled: false });
     p.setChannelGame('chan', 'Among Us');
-    await p.onDomMessage(from('ana', 'who wants to play among us after the stream'));
+    await p.onDomMessage(from('ana', 'who wants to play Among Us after the stream'));
     await flush();
     expect(sent().at(-1)).toBe('who wants to play \u27e62\u27e7 after the stream');
+  });
+});
+
+describe('TranslationPipeline, a kept name on a line the chat moved to another row', () => {
+  it('still comes back as typed', async () => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    let land: (v: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((r) => (land = r)));
+    const p = reader({ localEnabled: false });
+    p.setChannelGame('chan', 'Among Us');
+    const line = 'who wants to play Among Us after the stream';
+    const gone = domMsg(line);
+    const now = domMsg(line);
+    vi.spyOn(p as unknown as { findRowWithText: () => unknown }, 'findRowWithText').mockReturnValue({ row: now.rowElement, target: now.injectionTarget });
+    await p.onDomMessage(gone);
+    await flush();
+    gone.rowElement.remove();
+    land({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'qui veut jouer à \u27e62\u27e7 après le stream', detectedLang: 'en', provider: 'google', cached: false } } });
+    await vi.waitFor(() => expect(inject).toHaveBeenCalled());
+    expect(shownText()).toBe('qui veut jouer à Among Us après le stream');
   });
 });

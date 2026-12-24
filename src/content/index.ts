@@ -447,6 +447,28 @@ async function main(): Promise<void> {
     }, 12_000);
   }
 
+  let gameRefresh: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * The game of the broadcast, whose name its chat keeps as typed. Asked again while the channel is
+   * shown, since a streamer changes game; a hidden tab waits for the next turn without a request.
+   */
+  function askChannelGame(slug: string): void {
+    clearTimeout(gameRefresh);
+    const again = (): void => {
+      gameRefresh = setTimeout(() => {
+        if (estOrphelin() || slug !== currentSlug) return;
+        if (document.hidden) again();
+        else askChannelGame(slug);
+      }, CHANNEL_LANG_RETRY_MS);
+    };
+    void fetchChannelGame(slug).then((game) => {
+      if (estOrphelin() || slug !== currentSlug) return;
+      pipeline.setChannelGame(slug, game);
+      again();
+    });
+  }
+
   let langRetry: ReturnType<typeof setTimeout> | undefined;
 
   /**
@@ -473,10 +495,7 @@ async function main(): Promise<void> {
       pipeline.setChannelLang(slug, lang);
       if (!lang) again();
     });
-    // Its name stays as typed in the chat; the answer is cached, so this asks nothing more.
-    void fetchChannelGame(slug).then((game) => {
-      if (!estOrphelin() && slug === currentSlug) pipeline.setChannelGame(slug, game);
-    });
+    askChannelGame(slug);
   }
 
   /**
