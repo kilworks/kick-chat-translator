@@ -276,4 +276,8 @@ export const ca: Record<string, string> = {
   "Correct the interface text": "Corregeix els textos de la interfície",
   "The browser refused the copy. Select the text and copy it yourself.": "El navegador ha rebutjat la còpia. Selecciona el text i copia'l tu.",
   "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
+  "Hide messages from blocked users": "Amaga els missatges dels usuaris bloquejats",
+  "Languages I already read": "Idiomes que ja llegeixo",
+  "Messages in these languages stay as they are. Everything else is translated.": "Els missatges en aquests idiomes es queden com estan. Tota la resta es tradueix.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
 };
