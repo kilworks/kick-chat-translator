@@ -1023,10 +1023,12 @@ export function incrementFloatingCount(): void {
   const bar = findBar();
   const count = bar?.querySelector<HTMLElement>('.kt-float-count') ?? null;
   if (!bar || !count) return;
-  const n = Number(count.dataset.n ?? '0') + 1;
-  count.dataset.n = String(n);
+  // From the tally: just after a channel change the bar still up is the last channel's.
   const channel = extractChannelSlug(location.pathname);
+  const before = !channel ? Number(count.dataset.n ?? '0') : tally?.channel === channel ? tally.n : 0;
+  const n = before + 1;
   tally = channel ? { channel, n } : undefined;
+  count.dataset.n = String(n);
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (helpAsked && n >= HELP_ASK_AFTER) showHelpAsk(bar);
   // Five writes and a template fill per line invalidate the bar's backdrop-filter

@@ -1217,6 +1217,11 @@ describe('the counter when the site drops the bar', () => {
     incrementFloatingCount();
     expect(count().dataset.n).toBe('6');
 
+    history.replaceState(null, '', '/kt_count_c');
+    incrementFloatingCount(); // a line of the new channel, before its own bar is up
+    mount();
+    expect(count().dataset.n).toBe('1');
+
     history.replaceState(null, '', '/kt_count_b');
     mount();
     expect(count().dataset.n).toBe('0');
