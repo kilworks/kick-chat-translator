@@ -488,7 +488,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine reads: sent as placeholders they had Chinese come back blank on 7
   lines out of 36.
 - **Brand and person names are no longer deleted before translation**
-  (iPhone, YouTube, PlayStation, LeBron, McDonald's, xQc): the emote-name
+  (iPhone, YouTube, PlayStation, LeBron, McDonald's): the emote-name
   filter took every mixed-case word. 7TV emote names typed as text are
   still removed.
 - **"Hide messages containing" hides what is already on screen.** A keyword

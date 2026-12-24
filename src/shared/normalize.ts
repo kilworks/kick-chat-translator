@@ -60,7 +60,7 @@ export function nameFromAddress(entry: string): string {
 
 /** What an emote name or a laugh starts with: "monkaSSS" and "hahaHAAA" are no words. */
 const NO_WORD_STEM =
-  'pepe|peepo|pepo|widepeepo|wide|monka|omega|cat|dog|blob|rat|duck|frog|bear|bunny|kek|lul|sadge|pog|feels|weird|okay|dank|gachi|giga|mega|hyper|xqc|forsen|donk|gg|ez|' +
+  'pepe|peepo|pepo|widepeepo|wide|monka|omega|cat|dog|blob|rat|duck|frog|bear|bunny|kek|lul|sadge|pog|feels|weird|okay|dank|gachi|giga|mega|hyper|gg|ez|' +
   'xd|lo+l|lmf?ao|rofl|mdr|uwu|owo|k+|rs(?:rs)*|(?:h[aeiu]|j[aeiu]|ah|eh|hue)+[hj]?';
 
 /**

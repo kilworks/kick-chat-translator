@@ -29,7 +29,7 @@ const REAL_NAMES = [
   // Games
   'CSGO', 'PokemonGO', 'GTAV', 'GTAVI', 'DayZ', 'WarZone', 'FortNite', 'MineCraft', 'OverWatch', 'BattleField', 'StarCraft', 'WarCraft',
   'HearthStone', 'RimWorld', 'FaceIt', 'SpeedRun', 'SpeedRunner', 'RuneScape', 'EldenRing', 'GeoGuessr', 'BeamNG', 'TrackMania',
-  // Products that end with an acronym. Whole names, not "anything ending in PC": donkPC is an emote.
+  // Products that end with an acronym. Whole names, not "anything ending in PC": wavePC is an emote.
   'macOS', 'iPadOS', 'watchOS', 'tvOS', 'visionOS', 'webOS', 'wearOS', 'steamOS', 'chromeOS', 'hyperOS', 'harmonyOS',
   'openAI', 'metaAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
   'appleTV', 'googleTV', 'androidTV', 'fireTV', 'smartTV', 'youTubeTV', 'plutoTV', 'twitchTV', 'kickTV', 'lastFM',
