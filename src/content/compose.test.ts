@@ -9,7 +9,7 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined }));
+const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -52,7 +52,7 @@ vi.mock('~/shared/messages', () => ({
     if (m.payload.sourceLangHint === 'fr' && net.second) return net.second();
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, detectedLang: m.payload.sourceLangHint ?? net.detects, provider: 'google', cached: false } },
+      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
     };
   },
 }));
@@ -447,7 +447,10 @@ describe('a short line whose language nobody names', () => {
     await vi.advanceTimersByTimeAsync(0);
     return net.hints;
   };
-  afterEach(() => void (net.detects = net.second = undefined));
+  afterEach(() => {
+    net.detects = net.second = undefined;
+    net.provider = 'google';
+  });
   const said = (translatedText: string) => async () => ({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang: 'fr', provider: 'google' } } });
 
   it.each([
@@ -488,6 +491,60 @@ describe('a short line whose language nobody names', () => {
     net.hints = [];
     await previewFor(composer(), 'petit stream');
     expect(net.hints).toEqual([undefined, 'es']);
+  });
+  // The first answer is only a stand-in there: kept, it came back by sound each time in this tab.
+  it.each([
+    ['came too late', () => new Promise(() => undefined), 0],
+    ['failed', () => Promise.reject(new Error('gone')), 0],
+    ['was refused by the service', async () => ({ type: 'translate.result', payload: { ok: false, error: { code: 'saturated', message: '' } } }), 0],
+    ['was refused by the limiter', said('좋은 방송'), 29],
+  ])('is asked again on the same line when the second try %s', async (_, second, spent) => {
+    controller?.stop();
+    const el = composer();
+    controller = new ComposeController({ ...defaultSettings(), targetLang: 'fr', composeTargetLang: 'ko' });
+    controller.start();
+    for (let i = 0; i < spent; i++) (controller as unknown as { limiter: { tryAcquire(): boolean } }).limiter.tryAcquire();
+    net.detects = 'en';
+    net.second = second;
+    typeInto(el, 'petit stream');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 2_000);
+    expect(ui.state).toBe('ready');
+    net.second = said('작은 방송');
+    await vi.advanceTimersByTimeAsync(60_000);
+    await previewFor(el, 'otra cosa');
+    net.hints = [];
+    await previewFor(el, 'petit stream');
+    expect(net.hints).toEqual([undefined, 'fr']);
+    pressTab(el);
+    expect(ui.inserted).toEqual(['작은 방송']);
+  });
+  // Measured on Google only, and DeepL's characters are given once.
+  it.each(['deepl', 'mymemory', 'lingva'])('is not asked twice when %s answered', async (provider) => {
+    net.provider = provider;
+    expect(await start('insane aim', 'en')).toEqual([undefined]);
+  });
+  it('is asked in the language read when the line left, and kept under it', async () => {
+    const settings = { ...defaultSettings(), targetLang: 'fr', composeTargetLang: 'ko' };
+    await start('otra cosa', 'es', settings);
+    net.detects = 'en';
+    net.hints = [];
+    net.second = said('작은 방송');
+    let answer = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (answer = ok));
+    typeInto(composer(), 'petit stream');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    controller!.updateSettings({ ...settings, targetLang: 'es' });
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(net.hints).toEqual([undefined, 'fr']);
+    net.hold = undefined;
+    await previewFor(composer(), 'otra cosa');
+    controller!.updateSettings(settings);
+    net.hints = [];
+    await previewFor(composer(), 'petit stream');
+    expect(net.hints).toEqual([]);
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['작은 방송']);
   });
   it('is not where it was measured to help nobody', async () => {
     expect(await start('nice hat', 'en', { targetLang: 'de' })).toEqual([undefined]);

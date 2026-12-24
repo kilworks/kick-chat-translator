@@ -186,8 +186,8 @@ export class ComposeController {
   }
 
   /** A draft's key: its words, the language asked for, and the one read, which the second try is asked in (see ownLangToAsk). */
-  private draftKey(target: string, body: string): string {
-    return `${target}\n${resolveTargetLang(this.settings.targetLang)}\n${body}`;
+  private draftKey(target: string, reads: string, body: string): string {
+    return `${target}\n${reads}\n${body}`;
   }
 
   /**
@@ -374,7 +374,8 @@ export class ComposeController {
 
     // Instant path: in-tab cache hit, zero network, no spinner.
     // Taken now: the settings may change while the answer is on its way.
-    const draftKey = this.draftKey(target, body);
+    const reads = resolveTargetLang(this.settings.targetLang);
+    const draftKey = this.draftKey(target, reads, body);
     const cached = this.drafts.get(draftKey);
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
@@ -436,11 +437,15 @@ export class ComposeController {
         },
       };
       let res = await send(request);
+      // False when a second try was wanted and gave nothing: the first answer is shown, not kept.
+      let settled = true;
       // Nobody named the language of a short line, and the engine's guess spells it out by sound: what
       // the user reads is most often what they write. An answer that names a real language stands.
-      if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider !== 'local') {
-        const own = ownLangToAsk(words, res.payload.result.detectedLang, resolveTargetLang(this.settings.targetLang), target);
+      // Google only: the rule was measured on it, and DeepL's characters are given once.
+      if (!confident && res.type === 'translate.result' && res.payload.ok && res.payload.result.provider === 'google') {
+        const own = ownLangToAsk(words, res.payload.result.detectedLang, reads, target);
         const still = this.seq.isCurrent(id) && this.composer && readComposerText(this.composer).trim() === trimmed;
+        settled = !(own && still);
         if (own && still && this.limiter.tryAcquire()) {
           // An extra: late, failed, handed back or spelled out itself, it leaves the first answer in place.
           const again = await Promise.race([
@@ -448,6 +453,7 @@ export class ComposeController {
             new Promise<undefined>((ok) => setTimeout(ok, SECOND_TRY_MS)),
           ]);
           if (again?.type === 'translate.result' && again.payload.ok) {
+            settled = true;
             const said = again.payload.result.translatedText;
             const bySound = target === 'ja' && /^[\p{Script=Katakana}\P{L}ー]+$/u.test(said);
             if (!bySound && !rienAEchanger(masked, said)) res = again;
@@ -462,12 +468,14 @@ export class ComposeController {
         const r = res.payload.result;
         const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
         setComposeThrottle(false);
-        if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
-        this.drafts.set(draftKey, {
-          translatedText: finalText,
-          detectedLang: r.detectedLang,
-          provider: r.provider,
-        });
+        if (settled) {
+          if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);
+          this.drafts.set(draftKey, {
+            translatedText: finalText,
+            detectedLang: r.detectedLang,
+            provider: r.provider,
+          });
+        }
         this.lastSource = trimmed;
         if (rienAEchanger(body, finalText)) {
           this.lastTranslation = '';
