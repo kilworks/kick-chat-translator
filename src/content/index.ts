@@ -40,7 +40,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
-import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso } from './kickApi';
+import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso, isReplayPath } from './kickApi';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
 import { logPlatform, refresh7TV } from './platform';
@@ -457,6 +457,11 @@ async function main(): Promise<void> {
     clearTimeout(gameRefresh);
     // Off, paused or not started here: nothing is asked, and turning it on asks again (attachForRoute).
     if (!vueLocale().enabled) return;
+    // A replay: Kick names only the live game, which is not the video's, so none.
+    if (isReplayPath(location.pathname)) {
+      pipeline.setChannelGame(slug, undefined);
+      return;
+    }
     const again = (): void => {
       gameRefresh = setTimeout(() => {
         if (estOrphelin() || slug !== currentSlug || !vueLocale().enabled) return;

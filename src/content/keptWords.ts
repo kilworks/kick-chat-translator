@@ -1,4 +1,4 @@
-import { linkMark } from '~/shared/links';
+import { GLUED, linkMark } from '~/shared/links';
 
 /**
  * Words of the chat that are not to be translated: the name of someone already seen in this
@@ -10,11 +10,17 @@ import { linkMark } from '~/shared/links';
  * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`, not `3rd` nor `100k`), a game
  * in any case when its title holds such a word (`Counter-Strike 2`), otherwise only typed with its
  * capitals: several words as named ("Among Us", not "among us"; "Don't Starve", not "don't starve"),
- * one word inside its sentence ("I love Rust", not "rust", "Rust is" nor "nice. Rust is").
+ * one word inside its sentence ("I love Rust", not "rust", "Rust is" nor "nice. Rust is"), and never in a line
+ * where capitals say nothing (all in capitals, or German, where every noun has one). Glued to Japanese,
+ * Chinese, Korean or Thai, the change of script is the edge of the word.
  */
 
-/** Categories that are no game: their words are meant as words. */
+/**
+ * Categories that are no game: their words are meant as words. Read in Twitch's 2018 category list (Art, Hobbies
+ * & Crafts, Music & Performing Arts, Sports & Fitness, Tabletop RPGs...) and its 2024 DJs category, and on Kick.
+ */
 const NOT_GAMES = new Set([
+  'djs', 'hobbies & crafts', 'music & performing arts', 'sports & fitness', 'tabletop rpgs',
   'just chatting', 'irl', 'music', 'art', 'asmr', 'pools, hot tubs, and beaches', 'pools, hot tubs & bikinis', 'slots', 'slots & casino',
   'talk shows & podcasts', 'special events', 'sports', 'travel & outdoors', 'food & drink', 'science & technology',
   'makers & crafting', 'software and game development', 'politics', 'beauty & body art', 'fitness & health', 'animals, aquariums, and zoos',
@@ -37,7 +43,13 @@ const looksLikeName = (word: string): boolean =>
 /** The marks of links and kept words, which say nothing about where a sentence starts. */
 const MARKS = /\uE000KTURL[CFGHMNPQ]+\uE001/giu;
 /** Whether `before`, the text ahead of a word, holds a word of the same sentence: "nice. Control" starts one. */
-const inSentence = (before: string): boolean => /[\p{L}\p{N}][^.!?]*$/u.test(before.replace(MARKS, ' '));
+const inSentence = (before: string): boolean => /[\p{L}\p{N}][^.!?。！？]*$/u.test(before.replace(MARKS, ' '));
+
+/** A word of the line: a run of one of the scripts written without spaces, or a run of the others. */
+const WORD = new RegExp(String.raw`[${GLUED}]+|(?:(?![${GLUED}])[\p{L}\p{M}\p{N}_])+`, 'gu');
+/** A letter or digit that joins a word: not one of a script written without spaces, which is an edge. */
+const JOINS = String.raw`(?![${GLUED}])[\p{L}\p{N}_]`;
+const GLUED_ONE = new RegExp(String.raw`^[${GLUED}]`, 'u');
 
 const escape = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -57,11 +69,11 @@ export class KeptWords {
     this.gameWord = undefined;
   }
 
-  /** Someone wrote in `chat`. */
+  /** Someone wrote in `chat`. The chat rows give the name in small letters: its shape is judged as typed in a line. */
   noteAuthor(chat: string, name: string): void {
     this.on(chat);
-    if (!looksLikeName(name)) return;
     const key = name.toLowerCase();
+    if (!/\p{L}/u.test(key)) return;
     this.authors.delete(key);
     this.authors.set(key, name);
     if (this.authors.size > AUTHORS_MAX) this.authors.delete(this.authors.keys().next().value!);
@@ -82,7 +94,10 @@ export class KeptWords {
     // A title of ordinary words is kept only with its capitals: "there is a traitor among us", "don't starve
     // yourself" and "he has 7 days to die" are sentences. In any case only with a word that is none (Counter-Strike, CS2).
     const named = words.some((w) => looksLikeName(w.replace(/[^\p{L}\p{N}_]+/gu, '')) || /\p{L}[^\p{L}\p{N}'’\s]+\p{L}/u.test(w));
-    this.game = new RegExp(String.raw`(?<![\p{L}\p{N}_\uE000])${words.map(escape).join(String.raw`\s+`)}(?![\p{L}\p{N}_])`, named ? 'giu' : 'gu');
+    // Its edges: a letter beside it joins it, unless one of them is of a script written without spaces.
+    const lead = GLUED_ONE.test(typed) ? String.raw`[\p{L}\p{N}_]` : JOINS;
+    const trail = GLUED_ONE.test([...typed].pop()!) ? String.raw`[\p{L}\p{N}_]` : JOINS;
+    this.game = new RegExp(String.raw`(?<!${lead}|\uE000)${words.map(escape).join(String.raw`\s+`)}(?!${trail})`, named ? 'giu' : 'gu');
   }
 
   /**
@@ -98,14 +113,28 @@ export class KeptWords {
     };
     let out = this.game ? text.replace(this.game, (m) => mark(m)) : text;
     if (this.authors.size === 0 && !this.gameWord) return { text: out, links: all };
-    out = out.replace(/[\p{L}\p{M}\p{N}_]+/gu, (word, at: number, whole: string) => {
+    // Capitals say nothing in a line of capitals, nor where other words of the sentence have theirs (German).
+    const plainGame = this.gameWord !== undefined && /\p{Ll}/u.test(out) && !this.capitalsElsewhere(out);
+    out = out.replace(WORD, (word, at: number, whole: string) => {
       // The letters of a mark, and a word glued to a mark, are not words of the sentence.
       if (/[\uE000\uE001]/.test(whole[at - 1] ?? '') || whole[at + word.length] === '\uE001') return word;
       // As typed it must not be a word either: "xqc" in small letters may be anything.
       if (this.authors.has(word.toLowerCase()) && looksLikeName(word)) return mark(word);
-      if (word === this.gameWord && inSentence(whole.slice(0, at))) return mark(word);
+      if (plainGame && word === this.gameWord && inSentence(whole.slice(0, at))) return mark(word);
       return word;
     });
     return { text: out, links: all };
+  }
+
+  /** Whether a word of `text` other than the game, inside its sentence, starts with a capital and goes on in small letters. */
+  private capitalsElsewhere(text: string): boolean {
+    for (const m of text.matchAll(WORD)) {
+      const word = m[0];
+      if (word === this.gameWord || !/^\p{Lu}\p{Ll}/u.test(word)) continue;
+      if (this.authors.has(word.toLowerCase()) && looksLikeName(word)) continue;
+      if (/[\uE000\uE001]/.test(text[m.index - 1] ?? '')) continue;
+      if (inSentence(text.slice(0, m.index))) return true;
+    }
+    return false;
   }
 }
