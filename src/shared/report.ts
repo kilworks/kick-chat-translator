@@ -27,8 +27,8 @@ const BARE_LINK =
 /** What a public post must not carry: who was mentioned, and links, which the server's filter may block. */
 function publicText(text: string): string {
   return text
-    .replace(/\S*(?:https?:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, '[link]')
     .replace(BARE_LINK, '[link]')
+    .replace(/\S*(?:https?:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, '[link]')
     .replace(/@[\p{L}\p{N}_.-]+/gu, '@user')
     .replace(/\s+/g, ' ')
     .trim();
