@@ -47,11 +47,10 @@ export const COMPOSE_SELECTORS = [
  * copy that comes first in the page (see findChatContainer), and its box is never typed in.
  */
 export function findComposer(root: ParentNode = document): HTMLElement | null {
-  for (const sel of COMPOSE_SELECTORS) {
-    for (const el of root.querySelectorAll(sel)) if (el instanceof HTMLElement && isShown(el)) return el;
-  }
-  const el = pickFirst(root, COMPOSE_SELECTORS);
-  return el instanceof HTMLElement ? el : null;
+  // Among the matches of one selector only: the last ones match any field of the page.
+  const sel = COMPOSE_SELECTORS.find((s) => root.querySelector(s));
+  const boxes = sel ? [...root.querySelectorAll<HTMLElement>(sel)] : [];
+  return boxes.find(isShown) ?? boxes[0] ?? null;
 }
 
 export function pickFirst(root: ParentNode, list: readonly string[]): Element | null {

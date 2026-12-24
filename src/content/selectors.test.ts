@@ -231,8 +231,10 @@ describe('findComposer', () => {
     expect(page('display:none', '')).toBe('new');
   });
 
-  it('still answers while no box is on screen', () => {
+  it('still answers while no box is on screen, and never with a field outside the chat', () => {
     expect(page('display:none', 'display:none')).toBe('old');
+    document.body.insertAdjacentHTML('beforeend', '<div contenteditable="true" role="textbox" data-which="other"></div>');
+    expect(findComposer()?.dataset.which).toBe('old');
   });
 });
 
