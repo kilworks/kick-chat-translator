@@ -178,7 +178,7 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
                 <span class="truncate">{l.name}</span>
                 {/* What this language actually amounted to in the chat. */}
                 {(vues[l.code] ?? 0) > 0 && (
-                  <span class="ms-auto shrink-0 tabular-nums text-xs text-kick-primary" title={t('languages seen in chat')}>
+                  <span aria-hidden="true" class="ms-auto shrink-0 tabular-nums text-xs text-kick-primary" title={t('languages seen in chat')}>
                     {vues[l.code]}
                   </span>
                 )}

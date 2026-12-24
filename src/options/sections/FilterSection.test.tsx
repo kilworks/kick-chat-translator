@@ -208,4 +208,14 @@ describe('allowlist chips', () => {
     const el = mount();
     for (const b of [...rows(el)].slice(0, 5)) expect(b.getAttribute('title')).toBe(b.querySelector('.truncate')?.textContent);
   });
+
+  // "Japanese 12" was read as the name of the button.
+  it('keep the seen-count out of the accessible name', () => {
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    const stats = { byLang: { ja: 12 } } as never;
+    render(<FilterSection settings={defaultSettings()} onPatch={() => {}} stats={stats} />, host);
+    const count = [...rows(host)].flatMap((b) => [...b.querySelectorAll('span')]).find((s) => s.textContent === '12');
+    expect(count?.getAttribute('aria-hidden')).toBe('true');
+  });
 });
