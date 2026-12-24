@@ -1,5 +1,5 @@
-/** A mention as the chat shows one: Latin, or the viewer's own script on Twitch. Not the "@" of an address. */
-const MENTION = /(?<![\p{L}\p{M}\p{N}_.])@[\p{L}\p{M}\p{N}_]+/gu;
+/** A mention as the chat shows one: Latin, or the viewer's own script on Twitch. Not the "@" of an address, nor one before it ("@site.com/x"). */
+const MENTION = /(?<![\p{L}\p{M}\p{N}_.])@[\p{L}\p{M}\p{N}_]+(?![\p{L}\p{M}\p{N}_]|\.[\p{L}\p{N}])/gu;
 
 /**
  * Write chat words into `el` so that Arabic, Hebrew and Persian read the right way round.

@@ -35,4 +35,12 @@ describe('chat words around a mention', () => {
     setChatWords(el, 'hello');
     expect(el.innerHTML).toBe('hello');
   });
+
+  // Cut in two, "@mysite.com/drop" was drawn with its end before its start in an Arabic sentence.
+  it('leaves an address typed after an at sign in one piece', () => {
+    const el = document.createElement('span');
+    setChatWords(el, 'مرحبا @mysite.com/drop و @name. شكرا');
+    expect([...el.querySelectorAll('bdi')].map((b) => b.textContent)).toEqual(['@name']);
+    expect(el.textContent).toBe('مرحبا @mysite.com/drop و @name. شكرا');
+  });
 });
