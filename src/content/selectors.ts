@@ -185,6 +185,14 @@ export function extractMessageText(row: Element): string {
   return joinTexts(Array.from(row.querySelectorAll<HTMLElement>('span.whitespace-pre-line')));
 }
 
+/** Kick's own and 7TV's, inside the words of the message: the author's badges are pictures too, and so is a gift. */
+const EMOTE_SELECTOR = ':is(span.font-normal, span.whitespace-pre-line, .seventv-emote-box) img[alt]';
+
+/** The emotes of the message, by name: a picture whose `alt` says it. */
+export function extractEmoteNames(row: Element): string[] {
+  return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
+}
+
 function joinTexts(els: HTMLElement[]): string {
   const texts = els.map((e) => {
     // Skip elements that are just emote image alt-text containers.

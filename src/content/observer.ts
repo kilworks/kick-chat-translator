@@ -113,19 +113,19 @@ export class ChatObserver {
   /** Deleted lines kept on screen, when the reader asked for it. */
   private kept: KeptLines | undefined;
 
-  /** A row with nothing to translate (a lone emote, a deleted line): no message is handed on for it. */
-  private onWordless: ((row: Element, deleted: boolean) => void) | undefined;
+  /** A row no message is handed on for: nothing to translate (a lone emote, a deleted line), or read again unchanged. */
+  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
 
   constructor(
     cb: Callback,
     attachWhenHidden: () => boolean = () => false,
     kept?: KeptLines,
-    onWordless?: (row: Element, deleted: boolean) => void,
+    onUntold?: (row: Element, deleted: boolean) => void,
   ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.kept = kept;
-    this.onWordless = onWordless;
+    this.onUntold = onUntold;
   }
 
   start(): void {
@@ -312,7 +312,7 @@ export class ChatObserver {
         removeAllArtifacts(target);
         row.removeAttribute(PROCESSED_MARK);
       }
-      this.onWordless?.(row, hasDeletionNotice(row));
+      this.onUntold?.(row, hasDeletionNotice(row));
       return;
     }
     const username = extractUsername(row) ?? '';
@@ -324,6 +324,8 @@ export class ChatObserver {
     if (row.getAttribute(PROCESSED_MARK) === mark) {
       // On screen before the option was turned on: known from now on, or a redraw would take what hangs under it for a stranger's.
       this.kept?.rememberAgain(row, text, username);
+      // Its emotes are not in the mark: one drawn after the words may be blocked.
+      this.onUntold?.(row, false);
       return;
     }
     const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);

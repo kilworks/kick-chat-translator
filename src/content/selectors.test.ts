@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   findChatPanel,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -261,5 +262,21 @@ describe('characters nobody sees', () => {
 
   it('stay where they make an emoji or a Persian word', () => {
     for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  const emote = (name: string) => `<span class="relative" data-emote-name="${name}"><img alt="${name}" src="e.png"></span>`;
+
+  it('names the emotes of the message, not the badge beside the author', () => {
+    expect(extractEmoteNames(liveRow(`hola ${emote('KEKW')} amigo ${emote('catJAM')}`))).toEqual(['KEKW', 'catJAM']);
+    expect(extractEmoteNames(liveRow('hola'))).toEqual([]);
+  });
+
+  it('names those 7TV draws, and those of a message sent with a gift, not the gift', () => {
+    const row = liveRow('<span class="seventv-text-token">hola</span><div class="seventv-emote-box"><img class="seventv-chat-emote" alt="KEKW"></div>');
+    expect(extractEmoteNames(row)).toEqual(['KEKW']);
+    document.body.innerHTML = `<div data-index="7"><span class="whitespace-pre-line">hola ${emote('KEKW')}</span><img alt="sticker" src="gift.webp"></div>`;
+    expect(extractEmoteNames(document.querySelector('div[data-index]')!)).toEqual(['KEKW']);
   });
 });
