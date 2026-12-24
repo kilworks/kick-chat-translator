@@ -18,6 +18,11 @@ describe('extractChannelSlug', () => {
     expect(extractChannelSlug('/')).toBeUndefined();
   });
 
+  it('names the channel of a popped-out chat', () => {
+    expect(extractChannelSlug('/popout/SomeChannel/chat')).toBe('somechannel');
+    expect(extractChannelSlug('/popout')).toBeUndefined();
+  });
+
   it('lowercases the slug', () => {
     expect(extractChannelSlug('/AdinRoss')).toBe('adinross');
   });
