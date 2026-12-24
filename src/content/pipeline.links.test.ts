@@ -102,7 +102,7 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
     ['gol gol gol gol x.com/a', 'gol \u27e62\u27e7'],
     ['x.com/a !drop hola amigo mio que tal', '\u27e62\u27e7 hola amigo mio que tal'],
     ['!tts /hola amigo mio que tal x.com/a', '/hola amigo mio que tal \u27e62\u27e7'],
-    ['FAKER x.com/a', 'FAKER \u27e62\u27e7'],
+    ['BANANA x.com/a', 'BANANA \u27e62\u27e7'],
     // One capital word and an emote's name: a link beside them does not make a shouted sentence.
     ['MICROWAVE \u041f\u0420\u0418\u0412\u0415\u0422 x.com/a', '\u041f\u0420\u0418\u0412\u0415\u0422 \u27e62\u27e7'],
     ['I use macOS every day x.com/a', 'I use macOS every day \u27e62\u27e7'],

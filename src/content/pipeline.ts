@@ -414,7 +414,7 @@ export class TranslationPipeline {
     // A link leaves as a placeholder too, where the line had it, and comes back when the answer is
     // shown. A line with brackets of its own, or that placeholders push past the size limit, goes
     // without: its links then follow the translation.
-    // A mark is letters: counted as a word, it had a lone word in capitals ("FAKER x.com/a") lowered.
+    // A mark is letters: counted as a word, it had a lone word in capitals ("BANANA x.com/a") lowered.
     const shouted = lowerShouted(realText, hint) !== realText;
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
