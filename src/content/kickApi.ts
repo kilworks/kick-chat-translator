@@ -1,5 +1,5 @@
 import { KICK_CHANNEL_API } from '~/shared/constants';
-import { normalizeLang } from '~/shared/languages';
+import { langOfTag } from '~/shared/languages';
 import { readLastLang, writeLastLang } from './pageStore';
 
 interface ChannelResponse {
@@ -86,7 +86,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       const data = (await res.json()) as ChannelResponse;
       const rawLang = data.livestream?.lang_iso;
       const meta: CachedMeta = {
-        langIso: rawLang ? normalizeLang(rawLang) : cached?.langIso,
+        langIso: rawLang ? langOfTag(rawLang) : cached?.langIso,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
@@ -112,5 +112,7 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
 export async function fetchChannelLangIso(slug: string): Promise<string | undefined> {
   const live = (await fetchChannelMeta(slug)).langIso;
   if (live) return live;
-  return readLastLang(slug);
+  // Older versions stored a bare `pt` for every Portuguese channel.
+  const last = await readLastLang(slug);
+  return last && langOfTag(last);
 }

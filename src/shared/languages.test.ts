@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  channelWritingLang,
+  langOfTag,
   getLang,
   isSupportedLang,
   normalizeLang,
@@ -101,11 +101,21 @@ describe('Cantonese', () => {
   });
 });
 
-describe('channelWritingLang', () => {
-  it('writes Brazilian on a channel that only says Portuguese', () => {
-    expect(channelWritingLang('pt')).toBe('pt-br');
-    expect(channelWritingLang('pt-br')).toBe('pt-br');
-    expect(channelWritingLang('es')).toBe('es');
-    expect(channelWritingLang(undefined)).toBeUndefined();
+describe('a tag that only says Portuguese', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is Brazilian, and Portugal keeps its own', () => {
+    expect(['pt', 'PT', 'pt-BR', 'pt-PT', 'es'].map(langOfTag)).toEqual(['pt-br', 'pt-br', 'pt-br', 'pt', 'es']);
+  });
+
+  it('reads the browser the same way, unless it names Portugal further on', () => {
+    const browser = (...languages: string[]): string => {
+      vi.stubGlobal('navigator', { language: languages[0], languages });
+      return resolveBrowserLang();
+    };
+    expect(browser('pt', 'en')).toBe('pt-br');
+    expect(browser('pt', 'pt-BR')).toBe('pt-br');
+    expect(browser('pt', 'pt-PT', 'en')).toBe('pt');
+    expect(browser('pt-PT', 'pt')).toBe('pt');
   });
 });

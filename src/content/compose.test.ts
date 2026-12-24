@@ -820,16 +820,3 @@ describe('a short line whose language nobody names', () => {
     expect(await start('petit stream', 'en', { composeTargetLang: 'es' })).toEqual([undefined]);
   });
 });
-
-describe('a channel that says it speaks Portuguese', () => {
-  it('is written to in Brazilian, unless Portugal is picked', async () => {
-    const settings = { ...defaultSettings(), composeEnabled: true, showComposerChip: false };
-    controller!.updateSettings({ ...settings, composeTargetLang: 'auto' });
-    controller!.setChannelLang('pt');
-    await previewFor(composer(), 'how are you all tonight');
-    expect(net.last).toMatchObject({ targetLang: 'pt-br' });
-    controller!.updateSettings({ ...settings, composeTargetLang: 'pt' });
-    await previewFor(composer(), 'see you all tomorrow');
-    expect(net.last).toMatchObject({ targetLang: 'pt' });
-  });
-});

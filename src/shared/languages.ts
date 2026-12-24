@@ -125,19 +125,19 @@ export function resolveBrowserLang(): string {
       ? [navigator.language, ...(navigator.languages ?? [])].filter((c): c is string => Boolean(c))
       : [];
   for (const c of candidates) {
-    const code = normalizeLang(c);
+    // A bare `pt` first and `pt-PT` after it: the browser does say which one.
+    const code = /^pt$/i.test(c) && candidates.some((o) => /^pt[-_]pt$/i.test(o)) ? 'pt' : langOfTag(c);
     if (BY_CODE.has(code)) return code;
   }
   return 'en';
 }
 
 /**
- * The language to write in on a channel that broadcasts in `lang`. The sites say `pt` for
- * Brazil and Portugal alike, and our `pt` is Portugal: Brazil, by far the larger audience,
- * is the guess, and the one these channels got while Google answered `pt` in Brazilian.
+ * A tag from a site or a browser that may say only `pt`. Our `pt` is Portugal, and Brazil, by far
+ * the larger audience, is the guess for a bare one; `pt-PT` still means Portugal.
  */
-export function channelWritingLang(lang: string | undefined): string | undefined {
-  return lang === 'pt' ? 'pt-br' : lang;
+export function langOfTag(raw: string): string {
+  return /^pt$/i.test(raw.trim()) ? 'pt-br' : normalizeLang(raw);
 }
 
 /**

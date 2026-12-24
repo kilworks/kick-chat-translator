@@ -44,6 +44,13 @@ describe('fetchChannelLangIso', () => {
     expect(await fetchChannelLangIso('kt-test-ptbr')).toBe('pt-br');
   });
 
+  it('takes a bare Portuguese for Brazilian, and leaves Portugal its own', async () => {
+    mockFetch({ livestream: { lang_iso: 'pt' } });
+    expect(await fetchChannelLangIso('kt-test-pt')).toBe('pt-br');
+    mockFetch({ livestream: { lang_iso: 'pt-PT' } });
+    expect(await fetchChannelLangIso('kt-test-ptpt')).toBe('pt');
+  });
+
   it('returns undefined for an offline channel', async () => {
     mockFetch({ chatroom: { id: 2 }, livestream: null });
     expect(await fetchChannelLangIso('kt-test-offline')).toBeUndefined();
