@@ -53,6 +53,8 @@ describe('emotes in your own message', () => {
     const link = 'regarde https://www.youtube.com/watch?v=pepeLaugh';
     expect(motsPourMoteur(link)).toBe(link);
     expect(remettreEmotes('hi @pepeLaugh', 'salut @pepeLaugh')).toBe('hi @pepeLaugh');
+    // The mention ends at the comma: what follows it is an emote again, or the engine would get its name.
+    expect(motsPourMoteur('@bob,pepeLaugh hola amigo')).toBe('@bob, hola amigo');
   });
 
   it('keeps two emotes in a row apart', () => {

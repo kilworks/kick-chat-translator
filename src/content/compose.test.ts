@@ -146,6 +146,19 @@ describe('changing the output language while a preview is on its way', () => {
     pressTab(el);
     expect(ui.inserted).toEqual(['EN[nos vemos esta noche en el directo]']);
   });
+
+  it('asks nothing for the language left while its text was still being read', async () => {
+    const el = composer();
+    const into = (lang: string) =>
+      controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: lang, showComposerChip: false });
+    await previewFor(el, 'manana jugamos con los suscriptores');
+    into('de');
+    into('en');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(net.asked).toHaveLength(1);
+    pressTab(el);
+    expect(ui.inserted).toEqual(['EN[manana jugamos con los suscriptores]']);
+  });
 });
 
 // Every click anywhere re-read the composer through innerText, a forced layout.

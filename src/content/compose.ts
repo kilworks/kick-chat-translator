@@ -310,6 +310,8 @@ export class ComposeController {
     const target = this.resolveTarget();
     const detected = words ? await detectLanguageWithBrowser(words) : undefined;
     if (!this.composer || readComposerText(this.composer).trim() !== trimmed) return;
+    // The language changed during the detection: its own run is on the way.
+    if (target !== this.resolveTarget()) return;
     // Looked up or established by the high-confidence on-device LID model (p >= 0.9).
     const confident = words ? confidentLanguage(words) : undefined;
 
