@@ -280,4 +280,5 @@ export const ko: Record<string, string> = {
   "Languages I already read": "이미 읽을 수 있는 언어",
   "Messages in these languages stay as they are. Everything else is translated.": "이 언어로 된 메시지는 그대로 둡니다. 나머지는 모두 번역합니다.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh와 fiiish도 찾습니다. 끝에 별표를 붙이면 똑같이 시작하는 단어를 모두 찾습니다: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "내보낸 파일에는 채널 이름이 포함되어 있습니다. 공유하기 전에 확인하세요.",
 };

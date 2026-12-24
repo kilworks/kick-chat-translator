@@ -30,6 +30,10 @@ describe('Advanced section wording', () => {
     for (const jargon of ['TTL', 'In-flight', 'hammering']) expect(text).not.toContain(jargon);
   });
 
+  it('says beside the export that channel names are in the file', () => {
+    expect(mount().textContent).toContain('The exported file contains channel names');
+  });
+
   it('names the cache duration in plain words', () => {
     const el = mount();
     expect(el.querySelector('[aria-label="Keep translations for (hours)"]')).not.toBeNull();

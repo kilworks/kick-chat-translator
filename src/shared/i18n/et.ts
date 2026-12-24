@@ -280,4 +280,5 @@ export const et: Record<string, string> = {
   "Languages I already read": "Keeled, mida ma juba loen",
   "Messages in these languages stay as they are. Everything else is translated.": "Nendes keeltes sõnumid jäävad nii, nagu on. Kõik muu tõlgitakse.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Tabab ka f1sh ja fiiish. Tärn lõpus tabab kõik samamoodi algavad sõnad: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Eksporditud fail sisaldab kanalite nimesid: kontrollige seda enne jagamist.",
 };

@@ -280,4 +280,5 @@ export const ca: Record<string, string> = {
   "Languages I already read": "Idiomes que ja llegeixo",
   "Messages in these languages stay as they are. Everything else is translated.": "Els missatges en aquests idiomes es queden com estan. Tota la resta es tradueix.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "El fitxer exportat conté noms de canals: comproveu-lo abans de compartir-lo.",
 };

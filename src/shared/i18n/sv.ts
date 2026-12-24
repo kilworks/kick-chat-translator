@@ -469,4 +469,5 @@ export const sv: Record<string, string> = {
   "Languages I already read": "Språk jag redan läser",
   "Messages in these languages stay as they are. Everything else is translated.": "Meddelanden på de här språken lämnas som de är. Allt annat översätts.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Hittar även f1sh och fiiish. En stjärna i slutet hittar alla ord som börjar likadant: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Den exporterade filen innehåller kanalnamn: kontrollera den innan du delar den.",
 };

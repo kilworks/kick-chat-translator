@@ -280,4 +280,5 @@ export const th: Record<string, string> = {
   "Languages I already read": "ภาษาที่ฉันอ่านได้อยู่แล้ว",
   "Messages in these languages stay as they are. Everything else is translated.": "ข้อความในภาษาเหล่านี้จะคงไว้ตามเดิม ส่วนที่เหลือทั้งหมดจะถูกแปล",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "ไฟล์ที่ส่งออกมีชื่อช่อง: ตรวจสอบก่อนแชร์",
 };

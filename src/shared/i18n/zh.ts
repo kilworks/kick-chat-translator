@@ -310,4 +310,5 @@ export const zh: Record<string, string> = {
   "Languages I already read": "我已经看得懂的语言",
   "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "导出的文件包含频道名称：分享前请先检查。",
 };

@@ -280,4 +280,5 @@ export const hi: Record<string, string> = {
   "Languages I already read": "भाषाएँ जो मुझे पहले से आती हैं",
   "Messages in these languages stay as they are. Everything else is translated.": "इन भाषाओं के मैसेज जैसे हैं वैसे ही रहते हैं। बाकी सब का अनुवाद होता है।",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh और fiiish भी पकड़ता है। अंत में तारा लगाने पर वैसे ही शुरू होने वाला हर शब्द पकड़ा जाता है: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "निर्यात की गई फ़ाइल में चैनल नाम हैं: इसे साझा करने से पहले इसकी जांच करें।",
 };

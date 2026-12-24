@@ -280,4 +280,5 @@ export const ta: Record<string, string> = {
   "Languages I already read": "நான் ஏற்கெனவே படிக்கும் மொழிகள்",
   "Messages in these languages stay as they are. Everything else is translated.": "இந்த மொழிகளில் உள்ள செய்திகள் அப்படியே இருக்கும். மற்ற அனைத்தும் மொழிபெயர்க்கப்படும்.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh, fiiish ஆகியவற்றையும் கண்டறியும். இறுதியில் நட்சத்திரக் குறி இட்டால் அதேபோல் தொடங்கும் எல்லாச் சொற்களையும் கண்டறியும்: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "ஏற்றுமதி செய்யப்பட்ட கோப்பில் சேனல் பெயர்கள் உள்ளன: அதைப் பகிர்வதற்கு முன் அதைச் சரிபார்க்கவும்.",
 };

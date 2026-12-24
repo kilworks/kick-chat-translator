@@ -316,4 +316,5 @@ export const sk: Record<string, string> = {
   "Languages I already read": "Jazyky, ktorým už rozumiem",
   "Messages in these languages stay as they are. Everything else is translated.": "Správy v týchto jazykoch ostanú, ako sú. Všetko ostatné sa preloží.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí aj f1sh a fiiish. Hviezdička na konci zachytí každé slovo s rovnakým začiatkom: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Exportovaný súbor obsahuje názvy kanálov: pred zdieľaním ho skontrolujte.",
 };

@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Options, Advanced: a line beside the export button says that channel names are in the file. Importing an older file that does not have your paused channels or channel languages keeps yours.
 - Options, Filters: a comma in the blocked words separates two of them. "fish, spam" on one line hid nothing, it now hides both. A list saved before is read that way too, and the comma of a number ("10,000") is left alone.
 - Options, Filters: the name of an emote in the blocked words hides the messages that use it. "KEKW" only hid messages where the name was typed as text, not those showing the picture.
 - Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
@@ -26,6 +27,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
+- The invisible character some chat add-ons put at the end of a message no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
+- The writing preview comes back when you type again a text you had just erased.
+- Lines that a word taken off the blocked list gives back are translated too.
+- With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
+- The language button in the message box comes and goes with its setting, without reloading the page.
+- Plurals and more names stay in the sentence ("gamingPCs", "liverpoolFC"), and so do the words of a short line in capitals ("BRO THE MICROWAVE").
+- A word shouted at its end is no longer taken for an emote, in the chat and in the writing preview: "noOOOO way he missed" lost its "noOOOO", and "letsGOOOO" was not translated at all.
 - Options, Filters: every filter now applies to the messages already on screen, not only to the next ones: languages, channels, users, bots, minimum length and glossary. Taken off, it gives the translations back.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
@@ -42,7 +51,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
 - A question is no longer given the translation remembered for the same words without the question mark.
-- A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
+- A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Words with a dot that only look like a link are kept as words.
 - The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
 - The writing preview follows a sentence that arrives without a key, by dictation or from a tool that types for you. Nothing showed until the next key.
 - Options, Filter: a screen reader no longer reads the number of messages seen as part of a language's name.
@@ -490,7 +499,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine reads: sent as placeholders they had Chinese come back blank on 7
   lines out of 36.
 - **Brand and person names are no longer deleted before translation**
-  (iPhone, YouTube, PlayStation, LeBron, McDonald's, xQc): the emote-name
+  (iPhone, YouTube, PlayStation, LeBron, McDonald's): the emote-name
   filter took every mixed-case word. 7TV emote names typed as text are
   still removed.
 - **"Hide messages containing" hides what is already on screen.** A keyword

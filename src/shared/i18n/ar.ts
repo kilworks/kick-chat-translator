@@ -280,4 +280,5 @@ export const ar: Record<string, string> = {
   "Languages I already read": "لغات أقرؤها بالفعل",
   "Messages in these languages stay as they are. Everything else is translated.": "تبقى الرسائل بهذه اللغات كما هي، ويُترجم كل ما عداها.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "يشمل أيضًا f1sh وfiiish. والنجمة في النهاية تشمل كل كلمة تبدأ بالطريقة نفسها: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "يحتوي الملف الذي تم تصديره على أسماء القنوات: تحقق منه قبل مشاركته.",
 };

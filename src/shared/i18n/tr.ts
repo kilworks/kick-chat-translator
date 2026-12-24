@@ -280,4 +280,5 @@ export const tr: Record<string, string> = {
   "Languages I already read": "Zaten okuduğum diller",
   "Messages in these languages stay as they are. Everything else is translated.": "Bu dillerdeki mesajlar olduğu gibi kalır. Diğer her şey çevrilir.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Dışa aktarılan dosya kanal adlarını içeriyor: paylaşmadan önce kontrol edin.",
 };

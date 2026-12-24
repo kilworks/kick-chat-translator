@@ -280,4 +280,5 @@ export const ja: Record<string, string> = {
   "Languages I already read": "すでに読める言語",
   "Messages in these languages stay as they are. Everything else is translated.": "この言語のメッセージはそのまま表示します。それ以外はすべて翻訳します。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh や fiiish も対象です。末尾に * を付けると、同じ始まりの単語がすべて対象になります：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "エクスポートされたファイルにはチャンネル名が含まれています。共有する前に確認してください。",
 };

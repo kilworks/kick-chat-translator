@@ -6,7 +6,8 @@ import { CLOUD_ANSWER_DEADLINE_MS, MAX_TEXT_LENGTH } from '~/shared/constants';
 import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
-import { lowerShouted } from '~/shared/normalize';
+import { asRead, lowerShouted } from '~/shared/normalize';
+import { hasBrackets, linkFree, placeholders, placeLinks, trimAroundMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
@@ -369,7 +370,8 @@ export class TranslationPipeline {
       this.userDedup.set(dedupKey, new WeakRef(meta.rowElement));
     }
 
-    const parsed = parseChatContent(rawText).realText;
+    const content = parseChatContent(rawText);
+    const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     const realText = trimForEngine(parsed);
     if (chatLength(realText) < this.settings.minTextLength) {
@@ -438,12 +440,21 @@ export class TranslationPipeline {
     // English gate as the skip above, so a Polish `w` or a French `l` stays.
     // Other languages spell out only on the looked-up answer, never on franc's guess.
     // Names the engines mistranslate leave as placeholders, after detection read the line as written.
-    const typed = lowerShouted(realText, hint);
-    const real = protectNames(
-      this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
-        ? spellOutAbbreviations(typed)
-        : spellOutForLanguage(typed, hint),
-    );
+    // A link leaves as a placeholder too, where the line had it, and comes back when the answer is
+    // shown. A line with brackets of its own, or that placeholders push past the size limit, goes
+    // without: its links then follow the translation.
+    // A mark is letters: counted as a word, it had a lone word in capitals ("BANANA x.com/a") lowered.
+    const shouted = lowerShouted(realText, hint) !== realText;
+    const engineText = (words: string): string => {
+      const typed = shouted ? lowerShouted(words, hint) : words;
+      return protectNames(
+        this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
+          ? spellOutAbbreviations(typed)
+          : spellOutForLanguage(typed, hint),
+      );
+    };
+    const linked = content.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(content.linked, trimForEngine))) : undefined;
+    const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
     return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
@@ -452,7 +463,8 @@ export class TranslationPipeline {
     // blocked line must come back when it carries the next one.
     const blocked = this.isHidden(msg.text, msg.username, msg.rowElement);
     this.setHidden(msg.rowElement, blocked, msg.username);
-    if (blocked) return;
+    // The reason of the message this row held before is not this one's, once it is shown again.
+    if (blocked) return markSkipped(msg.injectionTarget, '');
     const rowText = extractMessageText(msg.rowElement);
     const asking = this.asking;
     const prepared = await this.prepare(msg.text, msg);
@@ -568,14 +580,20 @@ export class TranslationPipeline {
     if (this.settings.displayStyle === 'hover') {
       // Nothing is asked yet: a "…" here is the previous message's, and its answer leaves this row alone.
       msg.injectionTarget.querySelector('.kt-loading')?.remove();
-      armHoverTranslate(msg.injectionTarget, () => {
-        void this.translateAndApply(msg, real, detected, hint);
-      });
+      this.armHover(msg, () => void this.translateAndApply(msg, real, detected, hint));
       return;
     }
 
     // ── 3. Cloud chain (coalesced + batched in the SW) ──
     void this.translateAndApply(msg, real, detected, hint);
+  }
+
+  /** Translates when the pointer rests on the line. Off or paused it asks nothing, and stays armed for later. */
+  private armHover(msg: IncomingDomMessage, ask: () => void): void {
+    armHoverTranslate(msg.injectionTarget, () => {
+      if (this.settings.enabled) ask();
+      else this.armHover(msg, ask);
+    });
   }
 
   /** Shared cloud translate + apply, used by both normal flow and hover-to-translate. */
@@ -714,8 +732,9 @@ export class TranslationPipeline {
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
     const target = this.effTarget;
     const asking = this.asking;
-    await ensureLid(flat);
-    const outcome = await this.requestAgain(flat, target, msg.channel, confidentLanguage(flat));
+    const words = linkFree(flat);
+    await ensureLid(words);
+    const outcome = await this.requestAgain(flat, target, msg.channel, confidentLanguage(words));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
@@ -734,11 +753,11 @@ export class TranslationPipeline {
    * except against an answer already in doubt.
    * Measured on real chat: fires on 23 lines of 577, 13 change, 10 better, 2 worse.
    */
-  private channelLangToAsk(channel: string, real: string, detected: string, doubt: boolean): string | undefined {
-    if (this.channelLang?.slug !== channel || confidentLanguage(real)) return undefined;
+  private channelLangToAsk(channel: string, words: string, detected: string, doubt: boolean): string | undefined {
+    if (this.channelLang?.slug !== channel || confidentLanguage(words)) return undefined;
     const { lang } = this.channelLang;
     const base = (code: string) => code.split('-')[0];
-    if ((!doubt && real.trim().split(/\s+/).length < 2) || base(lang) === base(detected) || base(lang) === base(this.effTarget)) return undefined;
+    if ((!doubt && words.trim().split(/\s+/).length < 2) || base(lang) === base(detected) || base(lang) === base(this.effTarget)) return undefined;
     return lang;
   }
 
@@ -758,6 +777,8 @@ export class TranslationPipeline {
     this.noteAsk(msg);
     const outcome = await this.requestCloud(real, target, msg.channel, true);
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
+    // Turned off meanwhile: nothing failed, and what the line shows is still good.
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveStale(msg);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
       this.showFailure(msg, real);
@@ -860,10 +881,12 @@ export class TranslationPipeline {
     // on a row the change is re-running, and under the new language's cache key.
     const asked = this.askedIn.get(msg);
     if (asked !== undefined && this.outdated(msg, asked)) return this.leaveStale(msg);
+    // What reads a language reads the words alone, as prepare does: a link made a kanji line not one.
+    const words = linkFree(real);
     // Every caller reaches here, the tab cache and the service worker cache included, so a
     // bad `en` verdict that was stored earlier is dropped on the way back in. Before the
     // deleted line below, which would lose a real translation to it.
-    result = { ...result, detectedLang: trustedVerdict(result.detectedLang, real) ?? 'auto' };
+    result = { ...result, detectedLang: trustedVerdict(result.detectedLang, words) ?? 'auto' };
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -885,23 +908,23 @@ export class TranslationPipeline {
       if (this.langAwaited.delete(awaited)) this.langAwaited.add(msg);
       this.noteAsk(msg);
     }
-    const tt = applyUserGlossary(restoreNames(result.translatedText, real), this.settings.glossary);
+    const { text: tt, words: said } = this.shown(msg, real, result);
     if (!tt) {
       this.skip(msg, localised('skipGlossary', 'your glossary emptied the translation'), 'skip_rule');
       removeAllArtifacts(msg.injectionTarget);
       return;
     }
     if (!opts.force) {
-      if (skipOnVerdictForStream(result.detectedLang, this.effTarget, this.settings.ignoreEnglish, real, confidentLanguage(real), this.prior.family(), this.prior.cantonese())) {
+      if (skipOnVerdictForStream(result.detectedLang, this.effTarget, this.settings.ignoreEnglish, words, confidentLanguage(words), this.prior.family(), this.prior.cantonese())) {
         this.skip(msg, localised('skipDetected', 'the translation service found it was already in your language'), 'skip_engine_same');
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
-      const same = readsTheSame(tt, restoreNames(real, real));
+      const same = readsTheSame(said, restoreNames(words, words));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
-      const doubt = !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
-      const left = this.leftByVerdict(result, real, this.langAwaited.has(msg), opts.channelAsked);
+      const doubt = !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(words) && isDoubtfulVerdict(result.detectedLang, words, home);
+      const left = this.leftByVerdict(result, words, this.langAwaited.has(msg), opts.channelAsked);
       // A doubted answer names no language to act on until the channel's own has been asked.
       if (left?.group === 'skip_lang' && !doubt) return this.leaveLine(msg, left);
       if (same || doubt) {
@@ -918,7 +941,7 @@ export class TranslationPipeline {
           void this.retryNormalized(msg, flat);
           return;
         }
-        const channelLang = opts.channelAsked ? undefined : this.channelLangToAsk(msg.channel, real, result.detectedLang, doubt);
+        const channelLang = opts.channelAsked ? undefined : this.channelLangToAsk(msg.channel, words, result.detectedLang, doubt);
         if (channelLang) {
           if (__KT_METRICS__) metrics.count('retry.channel');
           void this.retryInChannelLanguage(msg, real, channelLang, result);
@@ -958,7 +981,7 @@ export class TranslationPipeline {
       cached: false,
     };
     inject(msg.injectionTarget, full, this.settings, () => void this.forceRetranslate(msg, real), msg.text);
-    this.note(real, 'translated');
+    this.note(msg.text, 'translated');
     if (this.firstCount(msg)) incrementFloatingCount();
     updateActiveProvider(result.provider);
     // Provider switch notification.
@@ -980,9 +1003,11 @@ export class TranslationPipeline {
    */
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean, first?: string): Skip | undefined {
     if (result.provider === 'local') {
-      const row = rowLanguage(text, this.effTarget);
+      // The words the table was asked: a name's placeholder is not one of them.
+      const asked = wordsAlone(text);
+      const row = rowLanguage(asked, this.effTarget);
       if (!row) return undefined;
-      if (isReadLang(phraseLanguage(text, this.effTarget), this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+      if (isReadLang(phraseLanguage(asked, this.effTarget), this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
       const byRow = unnamed ? shouldDropBySourceLang(row, this.settings) : undefined;
       return byRow ? leave(dropReasons()[byRow] ?? byRow, 'skip_rule') : undefined;
     }
@@ -1029,11 +1054,17 @@ export class TranslationPipeline {
     return !msg.rowElement.isConnected || extractMessageText(msg.rowElement) !== msg.text || isDeletedRow(msg.rowElement);
   }
 
+  /** The answer as the reader sees it, and its words alone. The one place where names and links come back. */
+  private shown(msg: IncomingDomMessage, real: string, result: RawResult): { text: string; words: string } {
+    return placeLinks(restoreNames(result.translatedText, real), msg.text, parseChatContent(msg.text).links, (t) => applyUserGlossary(t, this.settings.glossary));
+  }
+
   /** The line was deleted while its answer was on the way: what is kept of it still takes the translation. */
   private translateDeleted(msg: IncomingDomMessage, real: string, result: RawResult, first?: string): void {
     if (shouldDropByUserOrChannel(msg, this.settings)) return;
-    const tt = applyUserGlossary(restoreNames(result.translatedText, real), this.settings.glossary);
-    if (!tt || readsTheSame(tt, restoreNames(real, real)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, real, this.langAwaited.has(msg), first)) return;
+    const { text: tt, words: said } = this.shown(msg, real, result);
+    const typed = linkFree(real);
+    if (!tt || readsTheSame(said, restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
     translateKept(msg.rowElement, msg.text, [...mentionsOf(msg.text), tt].join(' '));
   }
 
@@ -1061,7 +1092,7 @@ export class TranslationPipeline {
     // Every row on screen is asked, and reading one properly is what costs: a row without the first word is not it.
     const word = text.split(' ', 1)[0]!;
     for (const row of rows) {
-      if (row.textContent?.includes(word) && extractMessageText(row) === text && !row.querySelector(HANDLED_SELECTOR)) {
+      if (asRead(row.textContent ?? '').includes(word) && extractMessageText(row) === text && !row.querySelector(HANDLED_SELECTOR)) {
         const target = pickInjectionTarget(row);
         return { row, target };
       }

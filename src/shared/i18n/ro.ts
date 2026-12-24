@@ -280,4 +280,5 @@ export const ro: Record<string, string> = {
   "Languages I already read": "Limbi pe care le citesc deja",
   "Messages in these languages stay as they are. Everything else is translated.": "Mesajele în aceste limbi rămân așa cum sunt. Tot restul se traduce.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Fișierul exportat conține nume de canale: verificați-l înainte de a-l partaja.",
 };
