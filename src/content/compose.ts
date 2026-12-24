@@ -69,6 +69,9 @@ export class ComposeController {
     this.scheduleEvaluate();
   };
   private readonly onKeydown = (e: KeyboardEvent): void => this.handleKeydown(e);
+  /** The word an input method is still writing, empty once it closed. */
+  private openWord = '';
+  private readonly onCompose = (e: CompositionEvent): void => void (this.openWord = e.type === 'compositionend' ? '' : (e.data ?? ''));
   private debounceTimer: ReturnType<typeof setTimeout> | undefined;
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
   private polling = false;
@@ -261,6 +264,8 @@ export class ComposeController {
     // Capture on window: Kick's own listener on the box runs before a bubbling
     // one, and blurred the box on Escape before we could stop it (measured).
     window.addEventListener('keydown', this.onKeydown, true);
+    window.addEventListener('compositionupdate', this.onCompose, true);
+    window.addEventListener('compositionend', this.onCompose, true);
     // Kick's emote picker opens on a click, with no key to wake evaluate().
     window.addEventListener('click', this.onClick, true);
     mountComposePreview(composer, this.resolveTarget(), {
@@ -286,6 +291,9 @@ export class ComposeController {
     this.composer?.removeEventListener('paste', this.onInput);
     this.composer?.removeEventListener('cut', this.onInput);
     window.removeEventListener('keydown', this.onKeydown, true);
+    window.removeEventListener('compositionupdate', this.onCompose, true);
+    window.removeEventListener('compositionend', this.onCompose, true);
+    this.openWord = '';
     window.removeEventListener('click', this.onClick, true);
     this.composer = undefined;
   }
@@ -509,11 +517,13 @@ export class ComposeController {
       // Nor may the insert key reach it: Ctrl+Enter there sends the line untranslated.
       if (e.key === 'Escape' || toucheEchange(e, this.settings.composeInsertKey)) e.stopPropagation();
       // Chrome on macOS sends a held key again only when the system binds it to an editing command, and
-      // Cmd+Enter has none: this press is the only one. The open word closes right after it, so wait for that.
+      // Cmd+Enter has none: this press is the only one. An open word may close right after it, so wait for that.
+      // A Japanese or Chinese word still open then keeps its suggestions: inserting would mix with its text.
       if (e.metaKey && e.key === 'Enter') {
         e.preventDefault();
         window.setTimeout(() => {
-          if (isComposePreviewVisible()) this.handleInsert();
+          const choosing = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u.test(this.openWord);
+          if (isComposePreviewVisible() && !choosing) this.handleInsert();
         }, 60);
       }
       return;

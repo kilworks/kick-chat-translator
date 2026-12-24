@@ -358,6 +358,21 @@ describe('a key an input method has', () => {
     expect(ui.inserted).toEqual([`EN[${text}]`]);
   });
 
+  it('leaves a Japanese word still open to its suggestions, and inserts if that press closed it', async () => {
+    const el = composer();
+    await previewFor(el, '今日は日本');
+    const word = (type: string, data: string) => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { data }));
+    const held = { key: 'Enter', metaKey: true, keyCode: 229, isComposing: true };
+    word('compositionupdate', '日本');
+    press(el, held);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual([]);
+    press(el, held);
+    word('compositionend', '日本');
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual(['EN[今日は日本]']);
+  });
+
   // No suggestions to walk: the last word stays open until the next key, which the method gives back.
   // On macOS the same press comes twice, held then given back. Inserting on the first one closed the
   // preview, and the second one, a plain Tab, left the box.
