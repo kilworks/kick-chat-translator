@@ -41,6 +41,9 @@ describe('the report a reader pastes on Discord', () => {
   });
 
   it('leaves an unknown language without a code, so no reviewer is called', () => {
+    const glued = translationReport({ ...line, original: 'thanks to @Alice for the raid', translated: '@Aliceのレイドに感謝します' }, 'Slang', '@alice、レイドありがとう', 'x');
+    expect(glued).toContain('What you got: @userのレイドに感謝します\n');
+    expect(glued).toContain('What it should say: @user、レイドありがとう\n');
     expect(translationReport({ ...line, from: 'auto' }, 'Slang', '', 'x')).toContain('Its language: unknown\n');
   });
 
