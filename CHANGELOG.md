@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resuming a channel, or starting it by hand, also translates the lines already on the screen.
 - Options, Filter: the channel lists know a channel by its name when its address is written differently. Kick writes the "_" of a recent channel as "-" in the address, so "some_name" on the blocklist did nothing, and on the allowlist kept that channel untranslated.
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
+- When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
 - A question is no longer given the translation remembered for the same words without the question mark.
 - A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
 - The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
