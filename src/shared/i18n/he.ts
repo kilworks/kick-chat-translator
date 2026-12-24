@@ -275,5 +275,5 @@ export const he: Record<string, string> = {
   "Report a bug": "דיווח על באג",
   "Correct the interface text": "תיקון הטקסטים של הממשק",
   "The browser refused the copy. Select the text and copy it yourself.": "הדפדפן סירב להעתיק. סמנו את הטקסט והעתיקו אותו בעצמכם.",
-  "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מנחה",
+  "Keep messages deleted by a moderator": "השאר הודעות שנמחקו על ידי מודרטור",
 };

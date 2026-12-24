@@ -186,8 +186,8 @@ describe('keeping a deleted message', () => {
     words.textContent = `EN ${m.text}`;
     m.injectionTarget.appendChild(tr);
   };
-  const start = (on: boolean) => {
-    list().innerHTML = row('ana', 'uno') + row('bob', 'hola amigos') + row('eve', 'tres');
+  const start = (on: boolean, more = '') => {
+    list().innerHTML = row('ana', 'uno') + row('bob', 'hola amigos') + more + row('eve', 'tres');
     const kept = new KeptLines();
     kept.setEnabled(on);
     const obs = new ChatObserver(translate, () => false, kept);
@@ -224,6 +224,34 @@ describe('keeping a deleted message', () => {
     expect(block?.querySelector('.kt-kept-user')?.textContent).toBe('bob');
     expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
     expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+    obs.stop();
+  });
+
+  it('never calls deleted a line whose row now carries a message made of emotes only', () => {
+    const { obs, rows } = start(true);
+    const content = rows[1]!.firstElementChild!;
+    content.innerHTML = '<button class="font-bold" style="color: rgb(1,2,3)">zoe</button><span class="font-normal"><img alt="KEKW"></span>';
+    send({ target: content, addedNodes: [...content.childNodes] as unknown as NodeList });
+    expect(blocks()).toHaveLength(0);
+    // Nor when that emote is deleted in its turn: the words were not its author's.
+    content.querySelector('span')!.outerHTML = '<span class="text-neutral"><span class="font-semibold">Deleted by a moderator</span></span>';
+    send({ target: content, addedNodes: [...content.childNodes] as unknown as NodeList });
+    expect(blocks()).toHaveLength(0);
+    obs.stop();
+  });
+
+  it('keeps every line of a ban that takes two in a row', () => {
+    const { obs, rows } = start(true, row('bob', 'otra'));
+    const [first, , second, last] = rows as [Element, Element, Element, Element];
+    const cb = created.find((r) => r.target === list())!.cb!;
+    const recs = [rows[1]!, second].map((r) => {
+      const rec = { type: 'childList', target: list(), addedNodes: [], removedNodes: [r], previousSibling: r.previousSibling, nextSibling: r.nextSibling };
+      r.remove();
+      return rec as unknown as MutationRecord;
+    });
+    cb(recs, {} as MutationObserver);
+    expect(last.isConnected).toBe(true);
+    expect([...first.querySelectorAll('.kt-kept-text')].map((e) => e.textContent)).toEqual(['hola amigos', 'otra']);
     obs.stop();
   });
 

@@ -114,6 +114,7 @@
   font-size: var(--kt-fc-lg);
   line-height: 1.35;
   color: var(--kt-text-2);
+  overflow-wrap: anywhere;
 }
 
 .kt-kept-mark {

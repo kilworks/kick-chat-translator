@@ -15,7 +15,7 @@
  *   under the previous line still there (`keepGone`). A line taken from the top
  *   of the list (the site trimming its oldest lines), from its bottom (a list
  *   that only draws what is in view) or from a list left empty (chat cleared)
- *   keeps nothing: `removedAnchor` says which.
+ *   keeps nothing: it has no line left on one of its sides.
  *
  * Only lines handed on while the option was on are remembered: a line deleted
  * before it was read, or before the page was opened, has nothing to show.
@@ -65,54 +65,99 @@ export class KeptLines {
     this.lines.set(row, { text, user });
   }
 
+  /** The row now carries a message without words: what it kept belonged to the one before. */
+  forget(row: Element, target: Element): void {
+    // A row that never had words was not recycled, so what hangs under it stays.
+    if (!this.lines.delete(row)) return;
+    clear(target, 'here');
+    clear(target, 'gone');
+  }
+
   /**
    * The line was deleted where it stands. Called before anything takes our
-   * translation out of it, so the translation can still be read. True when the
-   * line has its block.
+   * translation out of it, so the translation can still be read. `user`, when the
+   * site still shows it, must be the author remembered. True when the line has its
+   * block.
    */
-  keepHere(row: Element, target: Element): boolean {
+  keepHere(row: Element, target: Element, user?: string): boolean {
     const line = this.on && !hidden(row) ? this.lines.get(row) : undefined;
-    if (!line) return false;
-    if (!has(target, 'here')) target.appendChild(block(line, translationIn(row), 'here'));
+    if (!line || (user && user !== line.user)) return false;
+    if (!has(target, 'here')) target.insertBefore(block(line, translationIn(row), 'here'), firstKept(target));
     return true;
   }
 
   /**
-   * The line left the page. Called once the site's batch of changes is over,
-   * with what `removedAnchor` found when the line went: drawn only if the line
-   * is still off the page (not moved) and both neighbours are still on it (not
-   * a list emptied, or trimmed several lines at a time). `anchorTarget` is where
-   * the previous line takes its translation. True when a block was drawn.
+   * Lines left the page. Called once the site's batch of changes is over, with
+   * what `noteGone` wrote down as each went. A line is drawn only if it is still
+   * off the page (not moved), has a line left on both sides once the others of the
+   * batch are skipped (not a list trimmed or emptied), and was not drawn again in
+   * a new row. `targetOf` is where a line takes its translation.
    */
-  keepGone(row: Element, around: Neighbours, anchorTarget: Element): boolean {
-    if (row.isConnected || !around.prev.isConnected || !around.next.isConnected) return false;
-    const line = this.on && !hidden(row) ? this.lines.get(row) : undefined;
-    if (!line) return false;
-    this.lines.delete(row);
-    anchorTarget.appendChild(block(line, translationIn(row), 'gone'));
-    return true;
+  keepGone(gone: Gone, isRow: (el: Element) => boolean, targetOf: (row: Element) => Element): void {
+    if (!this.on) return;
+    const left = new Map(gone);
+    const keep = (row: Element, at: Neighbours): void => {
+      if (!left.delete(row)) return;
+      // The one before goes first, so that a ban reads in the order it was said.
+      const before = at.prev && gone.get(at.prev as Element);
+      if (before) keep(at.prev as Element, before);
+      if (row.isConnected) return;
+      const prev = stillThere(at, 'prev', gone);
+      const next = stillThere(at, 'next', gone);
+      if (!prev || !next || !isRow(prev) || !isRow(next)) return;
+      const line = this.lines.get(row);
+      const again = line && this.sameLine(line, prev, next);
+      const target = targetOf(again ?? prev);
+      // What hung under the line, read first: it was said after it.
+      const hung = Array.from(row.querySelectorAll(`.${KEPT_CLASS}[${KEPT_ATTR}="gone"]`));
+      if (line && !again && !hidden(row)) target.appendChild(block(line, translationIn(row), 'gone'));
+      target.append(...hung);
+      this.lines.delete(row);
+    };
+    for (const [row, at] of gone) keep(row, at);
+  }
+
+  /** The row between `prev` and `next` that says `line` again: the site drew it anew. */
+  private sameLine(line: Line, prev: Element, next: Element): Element | undefined {
+    for (let el = prev.nextElementSibling; el && el !== next; el = el.nextElementSibling) {
+      const other = this.lines.get(el);
+      if (other && other.text === line.text && other.user === line.user) return el;
+    }
+    return undefined;
   }
 }
 
-/** The lines a removed row sat between. */
-export interface Neighbours {
-  prev: Element;
-  next: Element;
+/** What a removed row sat between when it went. */
+interface Neighbours {
+  prev: Node | null;
+  next: Node | null;
 }
 
-/**
- * The lines a removed row sat between, when the removal may have deleted a
- * message: a row before it and a row after it. Anything else is the site
- * keeping its list short (oldest lines off the top, lines out of view off the
- * bottom) and keeps nothing. Both are checked again by `keepGone` once the
- * batch is over, since the next line may be on its way out too.
- */
-export function removedAnchor(rec: MutationRecord, isRow: (el: Element) => boolean): Neighbours | null {
-  const prev = rec.previousSibling;
-  const next = rec.nextSibling;
-  if (!(prev instanceof Element) || !(next instanceof Element)) return null;
-  if (!prev.isConnected || !next.isConnected || !isRow(prev) || !isRow(next)) return null;
-  return { prev, next };
+/** The rows taken off in one batch of changes, each with what it sat between. */
+export type Gone = Map<Element, Neighbours>;
+
+/** Writes down the rows a change took off the page, for `keepGone` once the batch is over. */
+export function noteGone(gone: Gone, rec: MutationRecord, isRow: (el: Element) => boolean): void {
+  for (const node of rec.removedNodes) {
+    if (node instanceof Element && isRow(node)) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
+  }
+}
+
+/** The nearest line on one side that is still on the page, past those that left in the same batch. */
+function stillThere(at: Neighbours, side: 'prev' | 'next', gone: Gone): Element | null {
+  let node = at[side];
+  // Bounded: a row taken off twice in a batch could name a neighbour that names it back.
+  for (let i = 0; i <= gone.size && node instanceof Element; i++) {
+    if (node.isConnected) return node;
+    node = gone.get(node)?.[side] ?? null;
+  }
+  return null;
+}
+
+/** Our own lines go before the kept ones, or a late translation would read as that of the deleted line. */
+export function firstKept(target: Element): Element | null {
+  for (const child of target.children) if (child.classList.contains(KEPT_CLASS)) return child;
+  return null;
 }
 
 /** Every kept block under `root`. */

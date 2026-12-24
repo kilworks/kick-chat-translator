@@ -5,12 +5,13 @@ import {
   extractUsername,
   findAllRows,
   findChatContainer,
+  hasDeletionNotice,
   isShown,
   matchesMessageRow,
   pickInjectionTarget,
 } from './selectors';
 import { removeAllArtifacts } from './injector';
-import { removedAnchor, type KeptLines, type Neighbours } from './kept';
+import { noteGone, type Gone, type KeptLines } from './kept';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
 
@@ -185,20 +186,14 @@ export class ChatObserver {
     // fast chat those fire constantly and would thrash the callback for no gain.
     this.listObserver = new MutationObserver((mutations) => {
       const candidates = new Set<Element>();
-      const gone: Array<[Element, Neighbours]> = [];
+      const gone: Gone = new Map();
       for (const mut of mutations) {
         // A translation taken out by the site (Kick or 7TV re-rendering the row)
         // leaves the stamp that hides the original behind: take it off.
         if (mut.removedNodes?.length) {
           dropStaleStamp(mut.target);
           // A line taken off the page from between two others was deleted (a ban): kept, when asked, under the one before.
-          if (this.kept?.enabled) {
-            for (const node of mut.removedNodes) {
-              if (!(node instanceof Element) || !matchesMessageRow(node)) continue;
-              const around = removedAnchor(mut, matchesMessageRow);
-              if (around) gone.push([node, around]);
-            }
-          }
+          if (this.kept?.enabled) noteGone(gone, mut, matchesMessageRow);
         }
         for (const node of mut.addedNodes) {
           if (!(node instanceof Element)) continue;
@@ -223,7 +218,7 @@ export class ChatObserver {
       }
       // Last, once the batch is over: a line moved rather than removed, a chat emptied or a list
       // trimmed several lines at once in the same batch keeps nothing (keepGone checks).
-      for (const [row, around] of gone) this.kept?.keepGone(row, around, pickInjectionTarget(around.prev));
+      if (gone.size) this.kept?.keepGone(gone, matchesMessageRow, pickInjectionTarget);
     });
     this.listObserver.observe(container, { childList: true, subtree: true });
     this.releaseBottom = keepAtBottom(container);
@@ -270,10 +265,14 @@ export class ChatObserver {
       // out: Kick redraws it in place ("Deleted by a moderator") and our translation, a
       // sibling of the text, stayed readable under it. The mark goes with it, so the
       // same words coming back are a new line.
+      const target = pickInjectionTarget(row);
+      if (this.kept?.enabled) {
+        // Kept, when asked, before the translation it shows is taken out. Only on Kick's own notice:
+        // a recycled row whose new message is a lone emote reads as empty too.
+        if (hasDeletionNotice(row)) this.kept.keepHere(row, target, extractUsername(row));
+        else this.kept.forget(row, target);
+      }
       if (row.hasAttribute(PROCESSED_MARK)) {
-        const target = pickInjectionTarget(row);
-        // Kept, when asked, before the translation it shows is taken out.
-        this.kept?.keepHere(row, target);
         removeAllArtifacts(target);
         row.removeAttribute(PROCESSED_MARK);
       }

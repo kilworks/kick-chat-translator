@@ -154,6 +154,10 @@ export const CHAT_PANEL_SELECTOR = '#channel-chatroom';
  * is read from, so it reads as empty (observer.ts), and it has no replay chat.
  */
 export const isDeletedRow = (_row: Element): boolean => false;
+
+/** The notice Kick puts after, or in place of, the words of a deleted line (read in its chat code, 2026-12-24). */
+export const hasDeletionNotice = (row: Element): boolean =>
+  row.querySelector('span.text-neutral > span.font-semibold:last-child') !== null;
 export const isReplayRow = (_row: Element): boolean => false;
 
 export function matchesMessageRow(el: Element): boolean {

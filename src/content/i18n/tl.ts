@@ -77,5 +77,5 @@ export const tl: Record<string, string> = {
   helpAskTitle: 'May nakita kang maling salin?',
   helpAskBody: 'Ituro ang linya at pindutin ang ⚑ para iulat ito sa aming Discord. Ganyan naitatama ang slang.',
   helpAskGo: 'Buksan ang Discord',
-  keptDeleted: 'Tinanggal',
+  keptDeleted: 'Binura',
 };
