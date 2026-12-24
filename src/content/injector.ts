@@ -761,8 +761,10 @@ export function mountFloatingBar(container: Element, settings: Settings, h: Floa
 
   const count = document.createElement('span');
   count.className = 'kt-float-count';
-  count.dataset.n = '0';
-  count.style.display = 'none';
+  // The site threw the last bar away on the same channel: the lines counted there still count.
+  count.dataset.n = String(tally && tally.channel === extractChannelSlug(location.pathname) ? tally.n : 0);
+  if (count.dataset.n === '0') count.style.display = 'none';
+  else paintCount(count);
   bar.appendChild(count);
 
   const localChip = document.createElement('button');
@@ -1013,6 +1015,9 @@ export function updateActiveProvider(provider: string): void {
   label.title = msg('barVia', '$BASE$ · via $PROVIDER$', [base, provider]);
 }
 
+/** What the counter reached and on which channel, for the bar mounted after this one. */
+let tally: { channel: string; n: number } | undefined;
+
 /** Bump the session translation counter shown in the floating bar. */
 export function incrementFloatingCount(): void {
   const bar = findBar();
@@ -1020,6 +1025,8 @@ export function incrementFloatingCount(): void {
   if (!bar || !count) return;
   const n = Number(count.dataset.n ?? '0') + 1;
   count.dataset.n = String(n);
+  const channel = extractChannelSlug(location.pathname);
+  tally = channel ? { channel, n } : undefined;
   if (usageAnswer && n >= USAGE_ASK_AFTER) showUsageAsk(bar);
   if (helpAsked && n >= HELP_ASK_AFTER) showHelpAsk(bar);
   // Five writes and a template fill per line invalidate the bar's backdrop-filter
