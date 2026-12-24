@@ -183,7 +183,6 @@ export const he: Record<string, string> = {
   'Only here': 'רק כאן',
   'Never here': 'אף פעם כאן',
   'No key yet, so DeepL is skipped and the chain moves on.': 'עוד אין מפתח, ולכן DeepL מדולג והשרשרת ממשיכה.',
-  'used this month': 'בשימוש החודש',
   'messages translated': 'הודעות תורגמו',
   'served from cache': 'נלקחו מהמטמון',
   'sent to a provider': 'נשלחו לשירות',
@@ -283,4 +282,5 @@ export const he: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "הודעות בשפות האלה נשארות כמו שהן. כל השאר מתורגם.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "תופס גם f1sh ו-fiiish. כוכבית בסוף תופסת כל מילה שמתחילה אותו דבר: viewbot*",
   "The exported file contains channel names: check it before you share it.": "הקובץ המיוצא מכיל שמות ערוצים: בדוק אותו לפני שתשתף אותו.",
+  "characters used": "תווים שנוצלו",
 };

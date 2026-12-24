@@ -183,7 +183,6 @@ export const vi: Record<string, string> = {
   'Only here': 'Chỉ ở đây',
   'Never here': 'Không bao giờ ở đây',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Chưa có khóa nên DeepL bị bỏ qua và chuỗi chuyển sang dịch vụ tiếp theo.',
-  'used this month': 'đã dùng tháng này',
   'messages translated': 'tin nhắn đã dịch',
   'served from cache': 'lấy từ bộ nhớ đệm',
   'sent to a provider': 'gửi đến dịch vụ',
@@ -283,4 +282,5 @@ export const vi: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Tin nhắn bằng các ngôn ngữ này được giữ nguyên. Mọi thứ khác đều được dịch.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nhận ra cả f1sh và fiiish. Dấu sao ở cuối nhận ra mọi từ có phần đầu giống vậy: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Tệp đã xuất chứa tên kênh: hãy kiểm tra tệp trước khi chia sẻ.",
+  "characters used": "số ký tự đã dùng",
 };

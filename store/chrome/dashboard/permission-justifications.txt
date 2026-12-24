@@ -41,8 +41,10 @@ Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
 api.mymemory.translated.net
 The four translation engines the user picks between. Only the chat text being
 translated is sent, and only to the engine selected at that moment. On Chrome
-138 and later the built-in on-device translator can be used instead, in which
-case no text leaves the machine at all.
+138 and later the built-in on-device translator can translate the incoming chat
+instead; even then, what the user types in the compose preview, a line they
+translate again and a few lines the device cannot translate still go to the
+online engines in their settings.
 
 Remote code
 None. All JavaScript ships inside the package. Nothing is fetched and executed

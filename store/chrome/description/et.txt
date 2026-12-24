@@ -12,7 +12,7 @@ Kanali keele võtab laiendus otse Kickist ning mõlemat keelt saab seadetes muut
 
 MOOTORID JA SEADED
 
-43 keelt, millest araabia, heebrea ja pärsia kuvatakse paremalt vasakule ning regionaalsed variandid, näiteks Brasiilia portugali ja traditsiooniline hiina, hoitakse lahus. Google Translate töötab ilma võtmeta. Kui sul on DeepL API võti, saab DeepL Euroopa keeltega paremini hakkama ja saab viimased chati read kontekstiks, et sõnastus sobiks vestlusega. Chrome ja Edge 138 ning uuemad oskavad tõlkida sinu arvutis, kui see seda toetab: tõlge töötab siis võrguühenduseta ja piiranguteta ning chat ei lahku sinu arvutist. Kui üks mootor kukub läbi, võtab selle koha üle MyMemory või Lingva, sinu määratud järjekorras.
+43 keelt, millest araabia, heebrea ja pärsia kuvatakse paremalt vasakule ning regionaalsed variandid, näiteks Brasiilia portugali ja traditsiooniline hiina, hoitakse lahus. Google Translate töötab ilma võtmeta. Kui sul on DeepL API võti, saab DeepL Euroopa keeltega paremini hakkama ja saab viimased chati read kontekstiks, et sõnastus sobiks vestlusega. Chrome ja Edge 138 ning uuemad oskavad tõlkida sinu arvutis, kui see seda toetab: tõlge töötab siis võrguühenduseta ja piiranguteta. Kui üks mootor kukub läbi, võtab selle koha üle MyMemory või Lingva, sinu määratud järjekorras.
 
 Kuvastiile on neli: sõnumi all, samal real, väikeses kursiivis selle järel või ainult siis, kui hiirega peale lähed. Hover-režiimis ei tõlgita midagi enne, kui sõnumile osutad, mis säästab kiires chatis palju päringuid.
 
@@ -22,7 +22,7 @@ Seadetes saab lisaks muuta teksti suurust, reavahet, kirjatüüpi, rõhuvärvi, 
 
 PRIVAATSUS
 
-Kontot ei ole ja minu serverit ei ole. Analüütika püsib väljas, kui sa just ei nõustu igapäevase anonüümse loendusega kasutatud mootorite, vigade ja kiiruse kohta, mis ei sisalda kunagi sinu sõnumeid, nimesid ega kanaleid. Chati tekst läheb ainult sinu valitud tõlkemootorile. Google'i, MyMemory või Lingva puhul on see iga sõnumi tekst ja mitte midagi muud. DeepL-i puhul lähevad kaasa viimased chati read kontekstina koos kirjutajate nimedega, et tõlge sobiks vestlusega. Kanalit, mida vaatad, ei saadeta kunagi ning seadmesisese tõlke puhul ei lahku sinu arvutist midagi.
+Kontot ei ole ja minu serverit ei ole. Analüütika püsib väljas, kui sa just ei nõustu igapäevase anonüümse loendusega kasutatud mootorite, vigade ja kiiruse kohta, mis ei sisalda kunagi sinu sõnumeid, nimesid ega kanaleid. Chati tekst läheb ainult sinu valitud tõlkemootorile. Google'i, MyMemory või Lingva puhul on see iga sõnumi tekst ja mitte midagi muud. DeepL-i puhul lähevad kaasa viimased chati read kontekstina koos kirjutajate nimedega, et tõlge sobiks vestlusega. Kanalit, mida vaatad, ei saadeta kunagi. Ainult seadmes tõlkimise korral tõlgitakse chat, mida loed, sinu arvutis; see, mida eelvaates kirjutad, rida, mille uuesti tõlgid, ja mõned read, mida seade tõlkida ei oska, lähevad ikka sinu seadetes olevatele veebipõhistele tõlkemootoritele.
 
 Milleks iga luba on: salvestusruum sinu seadetele ja tõlkevahemälule; kick.com, et näidata tõlkeid chatis; mootorid, mida laiendus võib kutsuda (Google, DeepL, MyMemory ja Lingva); ärkamistaimer, et tõlkija püsiks valmis, kui vaatad; ning oma skripti uuesti laadimine juba avatud Kicki lehtedele paigaldamisel või uuendamisel, et need tõlgiksid edasi ilma lehte värskendamata. Laiendus loeb ka GitHubi väljalaskelehte, et anda teada uuema versiooni olemasolust, saatmata selle päringuga midagi kaasa.
 
