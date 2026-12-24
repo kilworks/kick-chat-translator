@@ -221,8 +221,11 @@ export async function translateGroup(
   );
 }
 
-/** An answer without a word, to a line that has some: the place of its link alone is no translation. */
-const isBlank = (req: TranslationRequest, answer: string): boolean => (wordsAlone(req.text) ? wordsAlone(answer) : answer.trim()) === '';
+/**
+ * What an engine said to a line. Only the place of a link back ("the ⟦1⟧" into Japanese) is an answer:
+ * nothing there to translate, so the line stays as typed, and the engine did not fail.
+ */
+const saidTo = (req: TranslationRequest, answer: string): string => (answer.trim() && !wordsAlone(answer) ? req.text : answer);
 
 /** isTransliteration on the words alone: a placeholder's digit hid `テスト ⟦1⟧`, the sounds of "test ⟦1⟧". */
 const spellsSounds = (req: TranslationRequest, answer: string): boolean =>
@@ -293,11 +296,11 @@ async function translateMasked(
         if (__KT_METRICS__) metrics.count(`chain.depth.${depth}`);
         out.forEach((r, k) => {
           const idx = indices[k]!;
-          if (isBlank(reqs[idx]!, r.translatedText)) {
+          if (!r.translatedText.trim()) {
             lastError = new ProviderError(id, 'empty', 'empty');
             return;
           }
-          const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
+          const outcome = ok(reqs[idx]!, id, saidTo(reqs[idx]!, r.translatedText), r.detectedLang);
           if (spellsSounds(reqs[idx]!, r.translatedText)) {
             if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
             return;
@@ -331,11 +334,11 @@ async function translateMasked(
             const runItem = (): ReturnType<typeof provider.translate> =>
               withDeadline(id, PROVIDER_ITEM_DEADLINE_MS, ctx, (c) => provider.translate(reqs[idx]!, c));
             const r = __KT_METRICS__ ? await metrics.measure(`provider.${id}.item`, runItem) : await runItem();
-            if (isBlank(reqs[idx]!, r.translatedText)) throw new ProviderError(id, 'empty', 'empty');
+            if (!r.translatedText.trim()) throw new ProviderError(id, 'empty', 'empty');
             // Marked before the guard: the provider did answer, so its health is
             // not in question, only the usefulness of what it said.
             anySuccess = true;
-            const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
+            const outcome = ok(reqs[idx]!, id, saidTo(reqs[idx]!, r.translatedText), r.detectedLang);
             if (spellsSounds(reqs[idx]!, r.translatedText)) {
               if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
               return;

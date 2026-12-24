@@ -86,13 +86,17 @@ describe('translateGroup, transliteration cascade', () => {
     }
   });
 
-  it('takes an answer that holds only the place of a link for a blank one', async () => {
-    stubFetch({ google: '\u27e61\u27e7', mymemory: `${SEMANTIC} \u27e61\u27e7` });
-    // A module of its own: Google rests after a blank answer, and the tests below ask it first.
-    vi.resetModules();
-    const fresh = await import('./index');
-    const [out] = await fresh.translateGroup([req('b', 'bonjour youtu.be/a')], settings(['google', 'mymemory']), 1);
-    expect(out?.ok && out.result.translatedText).toBe(`${SEMANTIC} youtu.be/a`);
+  // "the ⟦1⟧" into Japanese: there is no word to give back. Taken for a failure, it put the engine on hold.
+  it('leaves a line as typed when the answer holds only the place of its link, and keeps the engine', async () => {
+    for (const texts of [['the x.com/a'], ['the x.com/a', 'the x.com/b']]) {
+      stubFetch({ google: '\u27e61\u27e7', mymemory: `${SEMANTIC} \u27e61\u27e7` });
+      vi.resetModules();
+      const fresh = await import('./index');
+      const s = settings(['google', 'mymemory']);
+      const out = await fresh.translateGroup(texts.map((t, i) => req(`b${i}`, t)), s, 1);
+      expect(out.map((o) => o.ok && [o.result.translatedText, o.result.provider])).toEqual(texts.map((t) => [t, 'google']));
+      expect(fresh.getProviderStatus(s).find((p) => p.id === 'google')).toMatchObject({ available: true, lastError: undefined });
+    }
   });
 
   it('keeps the spelling rather than failing when every provider transliterates', async () => {

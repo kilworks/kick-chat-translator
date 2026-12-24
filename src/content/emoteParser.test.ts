@@ -200,6 +200,8 @@ describe('mentionsOf', () => {
   it('returns each @mention once, as typed', () => {
     expect(mentionsOf('@Bob merci @alice et @bob')).toEqual(['@Bob', '@alice']);
     expect(mentionsOf('mail me at a@b.com')).toEqual([]);
+    expect(mentionsOf('hi @mysite.com/drop come')).toEqual([]);
+    expect(mentionsOf('hi @mysite come')).toEqual(['@mysite']);
     expect(mentionsOf('no mention here')).toEqual([]);
   });
 });

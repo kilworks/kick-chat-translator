@@ -215,4 +215,28 @@ describe('TranslationPipeline, what the reader is shown around a link', () => {
     await shownFor('go to www.example.com/path now', (t) => t.replace('go to', 'va sur'));
     expect(sentText()).toBe('go to \u27e62\u27e7 now');
   });
+
+  it('takes no name out of an address typed after an at sign', async () => {
+    expect(await shownFor('hi @mysite.com/drop come', (t) => t.replace('hi', 'salut').replace('come', 'viens'))).toBe('salut @mysite.com/drop viens');
+  });
+});
+
+describe('TranslationPipeline, a table answer beside a name that travels as a placeholder', () => {
+  const ask = async (typed: string, readLangs: string[]) => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: m.payload.text.replace('dommage', '\u6b8b\u5ff5'), detectedLang: 'fr', provider: 'local', cached: false } },
+    }));
+    await reader({ localEnabled: false, targetLang: 'ja', readLangs }).onDomMessage(domMsg(typed));
+    await flush();
+    return vi.mocked(inject).mock.calls.length;
+  };
+
+  it('is left alone when its language is one the reader reads', async () => {
+    expect(await ask('FACEIT dommage', ['fr'])).toBe(0);
+    expect(await ask('FACEIT dommage x.com/a', ['fr'])).toBe(0);
+    expect(await ask('FACEIT dommage', [])).toBe(1);
+  });
 });
