@@ -1,3 +1,4 @@
+import { MAX_TEXT_LENGTH } from '~/shared/constants';
 import { foldCase } from '~/shared/normalize';
 
 /**
@@ -126,9 +127,11 @@ const WORD_RULES = new Map(
   }),
 );
 
-/** The same for the words inside a sentence of a known language. */
+/** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. */
 export function saySlangWords(text: string, language: string | undefined): string {
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
-  return rule ? text.replace(rule, (word) => WORDS[lang]![word.toLowerCase()] ?? word) : text;
+  if (!rule) return text;
+  const plain = text.replace(rule, (word) => WORDS[lang]![word.toLowerCase()] ?? word);
+  return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

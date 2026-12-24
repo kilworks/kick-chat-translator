@@ -46,6 +46,11 @@ describe('slang words inside a sentence of a known language', () => {
     ['pl', 'to wgl nie działa', 'to w ogóle nie działa'],
   ])('%s: %s', (language, line, plain) => expect(saySlangWords(line, language)).toBe(plain));
 
+  it('sends a wall of slang as typed rather than past the size limit', () => {
+    const wall = 'tkt '.repeat(190).trim();
+    expect(saySlangWords(wall, 'fr')).toBe(wall);
+  });
+
   it('leaves another language, names and longer words alone', () => {
     expect(saySlangWords('tkt je suis la', undefined)).toBe('tkt je suis la');
     expect(saySlangWords('nn ci credo', 'fr')).toBe('nn ci credo');
