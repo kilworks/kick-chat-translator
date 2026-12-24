@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 // A link the parser knew was taken out of the line before translation, and the sentence
 // lost it: measured on the free Google endpoint, "go to www.example.com/path for the
-// giveaway" reached a French reader as "allez pour le cadeau". It now travels as typed.
+// giveaway" reached a French reader as "allez pour le cadeau". Its place now travels.
 const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
 vi.mock('~/shared/messages', () => ({ send: sendMock }));
 vi.mock('./injector', () => ({
@@ -51,18 +51,18 @@ describe('TranslationPipeline, links', () => {
     vi.mocked(inject).mockClear();
   });
 
-  it('sends a link the parser knows as typed, in its place in the sentence', async () => {
+  it('sends the place of a link in the sentence', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('go to www.example.com/path for the giveaway'));
     await flush();
-    expect(sentText()).toBe('go to www.example.com/path for the giveaway');
+    expect(sentText()).toBe('go to \u27e62\u27e7 for the giveaway');
   });
 
-  it('keeps a link out of what lowers capitals: an all caps line keeps its link as typed', async () => {
+  it('lowers an all caps line around its link', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('WATCH IT ON YOUTUBE.COM/WATCH?V=AbC12 NOW'));
     await flush();
-    expect(sentText()).toBe('watch it on YOUTUBE.COM/WATCH?V=AbC12 now');
+    expect(sentText()).toBe('watch it on \u27e62\u27e7 now');
   });
 
   it('gives the on-device model a placeholder and the reader the link as typed', async () => {
@@ -78,7 +78,7 @@ describe('TranslationPipeline, links', () => {
     });
     await reader({ localEnabled: true, engineMode: 'local-first' }).onDomMessage(domMsg('follow me on x.com/someone'));
     await flush();
-    expect(seen).toEqual(['follow me on ⟦1⟧']);
+    expect(seen).toEqual(['follow me on \u27e62\u27e7']);
     expect(shownText()).toBe('suivez-moi sur x.com/someone');
   });
 });
@@ -89,22 +89,22 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
   });
 
-  // The worker refuses a text past the size limit: words that fit go without their link.
-  it('sends the words alone when the link would push the line past the limit', async () => {
+  // The worker refuses a text past the size limit: a link no longer counts, only its place.
+  it('sends the words and the place of a link longer than the limit', async () => {
     await reader({ localEnabled: false }).onDomMessage(domMsg(`look at this https://example.com/${'a'.repeat(900)}`));
     await flush();
-    expect(sentText()).toBe('look at this');
+    expect(sentText()).toBe('look at this \u27e62\u27e7');
   });
 
   // A link hid the repetition, the lone word and the command at its side from what shortens a line.
   it.each([
-    ['join now x.com/a join now x.com/a join now x.com/a join now x.com/a', 'join now x.com/a'],
-    ['gol gol gol gol x.com/a', 'gol x.com/a'],
-    ['x.com/a !drop hola amigo mio que tal', 'x.com/a hola amigo mio que tal'],
-    ['FAKER x.com/a', 'FAKER x.com/a'],
+    ['join now x.com/a join now x.com/a join now x.com/a join now x.com/a', 'join now \u27e62\u27e7'],
+    ['gol gol gol gol x.com/a', 'gol \u27e62\u27e7'],
+    ['x.com/a !drop hola amigo mio que tal', '\u27e62\u27e7 hola amigo mio que tal'],
+    ['FAKER x.com/a', 'FAKER \u27e62\u27e7'],
     // One capital word and an emote's name: a link beside them does not make a shouted sentence.
-    ['MICROWAVE \u041f\u0420\u0418\u0412\u0415\u0422 x.com/a', '\u041f\u0420\u0418\u0412\u0415\u0422 x.com/a'],
-    ['I use macOS every day x.com/a', 'I use macOS every day x.com/a'],
+    ['MICROWAVE \u041f\u0420\u0418\u0412\u0415\u0422 x.com/a', '\u041f\u0420\u0418\u0412\u0415\u0422 \u27e62\u27e7'],
+    ['I use macOS every day x.com/a', 'I use macOS every day \u27e62\u27e7'],
   ])('shortens and lowers a line as if its link were not there: %s', async (line, sent) => {
     await reader({ localEnabled: false }).onDomMessage(domMsg(line));
     await flush();
@@ -115,7 +115,7 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
   it('keeps the link of a repeated line that also says 0', async () => {
     await reader({ localEnabled: false }).onDomMessage(domMsg('0 go go go go go go go go go x.com/a'));
     await flush();
-    expect(sentText()).toContain('x.com/a');
+    expect(sentText()).toContain('\u27e62\u27e7');
   });
 });
 
@@ -138,7 +138,7 @@ describe('TranslationPipeline, a link beside words whose language is in doubt', 
     for (let i = 0; i < 40; i++) await p.onDomMessage(line(`\u3053\u308c\u306f\u672c\u5f53\u306b\u9762\u767d\u3044\u3067\u3059\u306d${i}`));
     await flush();
     vi.mocked(inject).mockClear();
-    sendMock.mockResolvedValue(answer('\u4eca\u5929 x.com/abc', 'zh'));
+    sendMock.mockResolvedValue(answer('\u4eca\u5929 \u27e62\u27e7', 'zh'));
     await p.onDomMessage(line('\u4eca\u65e5 x.com/abc'));
     await flush();
     expect(shownText()).toBe('\u4eca\u5929 x.com/abc');
@@ -158,9 +158,60 @@ describe('TranslationPipeline, a link beside words whose language is in doubt', 
   });
 
   it('shows nothing when the engine changed nothing but the place of the link', async () => {
-    sendMock.mockResolvedValue(answer('mira hermano x.com/a', 'es'));
+    sendMock.mockResolvedValue(answer('mira hermano \u27e62\u27e7', 'es'));
     await reader({ localEnabled: false }).onDomMessage(line('mira x.com/a hermano'));
     await flush();
     expect(vi.mocked(inject)).not.toHaveBeenCalled();
+  });
+});
+
+describe('TranslationPipeline, what the reader is shown around a link', () => {
+  const shownFor = async (typed: string, answers: (text: string) => string, settings: Partial<ReturnType<typeof defaultSettings>> = {}) => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+    sendMock.mockImplementation(async (m: { type: string; payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: answers(m.payload.text ?? ''), detectedLang: 'en', provider: 'google', cached: false } },
+    }));
+    await reader({ localEnabled: false, ...settings }).onDomMessage(domMsg(typed));
+    await flush();
+    await flush();
+    return shownText();
+  };
+
+  it('never flattens a link when it flattens the words for a second try', async () => {
+    expect(await shownFor('bieeen cooool.com!', (t) => (t.startsWith('bien') ? t.replace('bien', 'bon') : t))).toBe('bon cooool.com!');
+  });
+
+  it('keeps a mail address whole', async () => {
+    expect(await shownFor('mail me at jean.paul@orange.fr please', (t) => t.replace('mail me at', 'ecris-moi a').replace('please', 'stp'))).toBe('ecris-moi a jean.paul@orange.fr stp');
+  });
+
+  it.each([
+    ['have you seen x.com/a?', 'have you seen \u27e62\u27e7?', 'as-tu vu x.com/a?'],
+    ['(see x.com/a) ok', '(see \u27e62\u27e7) ok', '(vois x.com/a) ok'],
+    ['see x.com/wiki/A_(b), it is good', 'see \u27e62\u27e7, it is good', 'vois x.com/wiki/A_(b), it is good'],
+  ])('leaves the punctuation around a link to the sentence: %s', async (typed, sent, shown) => {
+    expect(await shownFor(typed, (t) => t.replace('have you seen', 'as-tu vu').replace('see', 'vois'))).toBe(shown);
+    expect(sentText()).toBe(sent);
+  });
+
+  it('runs the glossary on words glued to a link', async () => {
+    const said = await shownFor('https://www.twitch.tv/ watch the drop', (t) => t.replace(/(\S+) watch the drop/, '$1\u914d\u4fe1\u3092\u898b\u3066'), { targetLang: 'ja', glossary: ['\u914d\u4fe1 -> LIVE'] });
+    expect(said).toBe('https://www.twitch.tv/LIVE\u3092\u898b\u3066');
+  });
+
+  it('never lets a glossary rule about a number touch the place of a link', async () => {
+    expect(await shownFor('watch 2 of them x.com/a', (t) => t.replace('watch', 'regarde'), { glossary: ['2 -> deux'] })).toBe('regarde deux of them x.com/a');
+  });
+
+  it('adds a link the engine dropped at the end, and removes the pieces of one it broke', async () => {
+    expect(await shownFor('go to x.com/a now', () => 'va la maintenant')).toBe('va la maintenant x.com/a');
+    expect(await shownFor('go to x.com/a now', (t) => t.replace('go to', 'va a').replace('\u27e6', '\u27e6 ').replace('\u27e7', '').replace('now', 'la \u27e7'))).toBe('va a la x.com/a');
+  });
+
+  it('asks nothing about a link: the engines get its place alone', async () => {
+    await shownFor('go to www.example.com/path now', (t) => t.replace('go to', 'va sur'));
+    expect(sentText()).toBe('go to \u27e62\u27e7 now');
   });
 });

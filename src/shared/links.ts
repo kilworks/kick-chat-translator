@@ -1,3 +1,5 @@
+import { NAME_COUNT } from './glossary';
+
 /**
  * Links in a chat line: found, kept out of what a translation engine may rewrite, and
  * put back exactly as typed.
@@ -27,6 +29,9 @@ const IN_LINK = String.raw`[^\s<>"'${GLUED}\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF
  */
 const FULL_LINK = String.raw`\b(?:https?://|www\.)(?:(?:[a-z0-9-]+\.|[${GLUED}0-9-]+\.)*${IN_LINK}+(?:(?<=[/=_])[^\s<>"']+)?|[^\s<>"']+)`;
 
+/** A mail address, whole: its domain alone was taken for a link, and "jean@" stayed a word. */
+const EMAIL = String.raw`\b[a-z0-9](?:[a-z0-9._%+-]*[a-z0-9_%+-])?@(?:[a-z0-9-]+\.)+[a-z]{2,}\b`;
+
 /**
  * Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured on
  * live chat they reached the engine, which has nothing to translate in them. A short
@@ -40,16 +45,33 @@ const FULL_LINK = String.raw`\b(?:https?://|www\.)(?:(?:[a-z0-9-]+\.|[${GLUED}0-
  * hardly writes as a word glued after a dot. Left out of it because they are words:
  * eu (Portuguese "I"), ca, fi, ch, at. `fr` stays in for `lemonde.fr`, which came back
  * as `limonde.fr`: "crazy.fr" with no space then keeps its "fr" as typed.
+ *
+ * A match may end with the punctuation of the sentence: read it through trimLink.
  */
 export const LINK_RE = new RegExp(
-  String.raw`${FULL_LINK}|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:/${IN_LINK}*)?|(?:gg|io|be|ly|me|link)/${IN_LINK}+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,}){0,3}\.(?:fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]+(?:\.[a-z0-9-]+){0,3}\.[a-z]{2,6}/${IN_LINK}+|\bx\.com\b`,
+  String.raw`${EMAIL}|${FULL_LINK}|(?<!@[\w.-]*)(?:\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:/${IN_LINK}*)?|(?:gg|io|be|ly|me|link)/${IN_LINK}+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]{2,}(?:\.[a-z0-9-]{2,}){0,3}\.(?:fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b(?:/${IN_LINK}*)?|\b[a-z0-9-]+(?:\.[a-z0-9-]+){0,3}\.[a-z]{2,6}/${IN_LINK}+|\bx\.com\b)`,
   'giu',
 );
 
-/** The words of a line alone, for what reads its language: a link says nothing of it. */
-export function withoutLinks(text: string): string {
-  const words = text.replace(LINK_RE, ' ');
-  return words === text ? text : words.replace(/\s+/g, ' ').trim();
+const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+
+/** The link alone, without what belongs to the sentence: "seen x.com/a?", "(see x.com/a) ok". A bracket it opened itself stays. */
+export function trimLink(match: string): string {
+  let link = match;
+  for (;;) {
+    const last = link.at(-1) ?? '';
+    const opener = CLOSERS[last];
+    const stray = opener !== undefined && link.split(last).length > link.split(opener).length;
+    if (!stray && !/[.,!?;:…*’”»]/u.test(last)) return link;
+    link = link.slice(0, -1);
+  }
+}
+
+function replaceLinks(text: string, put: (link: string) => string): string {
+  return text.replace(LINK_RE, (match) => {
+    const link = trimLink(match);
+    return put(link) + match.slice(link.length);
+  });
 }
 
 /**
@@ -65,7 +87,7 @@ export function linkMark(i: number): string {
  * The index in capital letters, A to Z then AZ, BZ...: a digit in the mark would collapse
  * with a typed number in the word dedup of trimForEngine, which keeps letters and digits
  * and folds doubled characters. Capitals, because a line typed in capitals must still
- * read as one to lowerShouted; it lowers the mark too, and putLinksBack ignores case.
+ * read as one to lowerShouted; it lowers the mark too, and swapMarks ignores case.
  */
 function markLetters(i: number): string {
   return String.fromCharCode(65 + (i % 26)) + (i >= 26 ? markLetters(Math.floor(i / 26) - 1) : '');
@@ -76,12 +98,60 @@ const MARK = /\uE000KTURL([A-Z]+)\uE001/gi;
 /** The words around the marks, for what counts words in capitals: a mark is letters too. */
 export const withoutMarks = (text: string): string => text.replace(MARK, ' ');
 
-/** The links back in the places linkMark kept for them. A mark the rework dropped drops its link. */
-export function putLinksBack(text: string, links: readonly string[]): string {
-  if (links.length === 0) return text;
-  const byMark = new Map(links.map((l, i) => [markLetters(i), l]));
-  return text.replace(MARK, (_, m: string) => byMark.get(m.toUpperCase()) ?? '');
+/** Each mark swapped for `put` of its link's index. */
+function swapMarks(text: string, put: (i: number) => string): string {
+  return text.replace(MARK, (_, letters: string) => {
+    let n = 0;
+    for (const c of [...letters.toUpperCase()].reverse()) n = n * 26 + c.charCodeAt(0) - 64;
+    return put(n - 1);
+  });
 }
+
+/**
+ * The marks as placeholders an engine keeps in place, `⟦n⟧`, numbered after the names'
+ * (glossary.ts protectNames). A line goes out, is compared and is cached in this form:
+ * its links come back in placeLinks, when it is shown, so nothing before can touch them
+ * and two lines that differ by a link share an answer without sharing the link.
+ */
+export const placeholders = (text: string): string => swapMarks(text, (i) => `⟦${NAME_COUNT + 1 + i}⟧`);
+
+/** The words around the links' placeholders, for what reads a language or compares two texts. */
+export const linkFree = (text: string): string =>
+  text.replace(PLACEHOLDER, (whole, n: string) => (Number(n) > NAME_COUNT ? ' ' : whole)).replace(/\s+/g, ' ').trim();
+
+/** The line has brackets of its own: no placeholder can be told from them, so its links do not travel. */
+export const hasBrackets = (line: string): boolean => BRACKET.test(line);
+
+/**
+ * The translation of `line` as shown, its links as typed: in their place, or at the end
+ * when the engine dropped the place. `change`, the reader's glossary, runs while they are
+ * marks, which no entry can match: "drop -> butin" made `example.com/butin` of a link.
+ * `words` is what it says without them. Both are empty when `change` leaves no word.
+ */
+export function placeLinks(translated: string, line: string, links: readonly string[], change: (text: string) => string): { text: string; words: string } {
+  if (links.length === 0) {
+    const text = change(translated);
+    return { text, words: text };
+  }
+  const placed = new Set<number>();
+  const marked = hasBrackets(line)
+    ? translated
+    : translated
+        .replace(PLACEHOLDER, (_, n: string) => {
+          const i = Number(n) - NAME_COUNT - 1;
+          if (links[i] === undefined) return '';
+          placed.add(i);
+          return linkMark(i);
+        })
+        // The pieces of one the engine pulled apart.
+        .replace(/⟦\s*\d*\s*|\s*⟧/g, '');
+  const said = change(marked);
+  const words = withoutMarks(said).replace(/\s+/g, ' ').trim();
+  if (!SAYS.test(words) && SAYS.test(withoutMarks(marked))) return { text: '', words: '' };
+  const missing = links.filter((l, i) => links.indexOf(l) === i && !placed.has(i));
+  return { text: [swapMarks(said, (i) => links[i] ?? ''), ...missing].join(' '), words };
+}
+const SAYS = /[\p{L}\p{N}\p{S}]/u;
 
 const EDGE_MARKS = /^((?:\uE000KTURL[A-Z]+\uE001\s*)*)(.*?)((?:\s*\uE000KTURL[A-Z]+\uE001)*)$/isu;
 
@@ -89,13 +159,6 @@ const EDGE_MARKS = /^((?:\uE000KTURL[A-Z]+\uE001\s*)*)(.*?)((?:\s*\uE000KTURL[A-
 export function trimAroundMarks(text: string, trim: (words: string) => string): string {
   const [, lead = '', words = '', tail = ''] = EDGE_MARKS.exec(trim(text)) ?? [];
   return `${lead}${trim(words)}${tail}`;
-}
-
-/** The answer to the words of `line` alone, with its links back: the one it began with first, the others after. */
-export function linksAround(answer: string, line: string): string {
-  const links = line.match(LINK_RE) ?? [];
-  const lead = links[0] !== undefined && line.trimStart().startsWith(links[0]) ? links.splice(0, 1) : [];
-  return [...lead, answer, ...links].join(' ');
 }
 
 const PLACEHOLDER = /⟦\s*(\d+)\s*⟧/g;
@@ -113,12 +176,15 @@ export function maskLinks(text: string): { text: string; links: { mark: number; 
     // No placeholder can be told from the reader's brackets: the links stay home and
     // follow the translation, as they did when the parser took every link out.
     const links: { mark: number; link: string }[] = [];
-    for (const link of text.match(LINK_RE) ?? []) links.push({ mark: -1, link });
-    return { text: withoutLinks(text), links };
+    const bare = replaceLinks(text, (link) => {
+      links.push({ mark: -1, link });
+      return ' ';
+    });
+    return { text: bare.replace(/\s+/g, ' ').trim(), links };
   }
   let next = Math.max(0, ...[...text.matchAll(PLACEHOLDER)].map((m) => Number(m[1]))) + 1;
   const links: { mark: number; link: string }[] = [];
-  const masked = text.replace(LINK_RE, (link) => {
+  const masked = replaceLinks(text, (link) => {
     links.push({ mark: next, link });
     return `⟦${next++}⟧`;
   });
@@ -144,4 +210,17 @@ export function unmaskLinks(translated: string, links: readonly { mark: number; 
   // reader's (maskLinks sends no line with brackets of its own): only whole ones stay.
   const clean = missing.length > 0 && links.some((l) => l.mark > 0) ? out.replace(/⟦\s*\d+\s*⟧|⟦\s*\d*\s*|\s*⟧/g, (m) => (/^⟦\s*\d+\s*⟧$/.test(m) ? m : '')) : out;
   return missing.length > 0 ? `${clean} ${missing.join(' ')}` : out;
+}
+
+/** The words around every placeholder of a masked text. */
+export const wordsAlone = (masked: string): string => masked.replace(PLACEHOLDER, ' ').replace(/\s+/g, ' ').trim();
+
+/** What `lookup` answers to the words of `line` alone, with its links back: the one it began with first, the others after. */
+export function answerAround(line: string, lookup: (words: string) => string | undefined): string | undefined {
+  const { text, links } = maskLinks(line);
+  const answer = lookup(wordsAlone(text));
+  if (answer === undefined) return undefined;
+  const marks: string[] = text.match(PLACEHOLDER) ?? [];
+  const lead = marks[0] !== undefined && text.trimStart().startsWith(marks[0]) ? marks.splice(0, 1) : [];
+  return unmaskLinks([...lead, answer, ...marks].join(' '), links);
 }

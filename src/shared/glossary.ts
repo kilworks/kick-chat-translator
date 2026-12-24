@@ -1,5 +1,3 @@
-import { LINK_RE } from './links';
-
 /**
  * Streaming / Twitch-Kick slang that should NOT be translated: it has no
  * meaningful target-language rendering ("poggers" → "poggers"). A message made
@@ -103,23 +101,16 @@ function compileGlossary(entries: readonly string[]): CompiledGlossaryRule[] {
 /**
  * Apply user-defined glossary replacements to a translated string.
  * Each entry is "source→replacement" (or `->`, `=>`). Case-insensitive Unicode
- * whole-word replace, compiled once per glossary list. Links are left as typed:
- * "drop -> butin" made `example.com/butin` of `example.com/drop`. Empty when the
- * entries leave no word around them.
+ * whole-word replace, compiled once per glossary list.
  */
 export function applyUserGlossary(text: string, entries: string[]): string {
   if (entries.length === 0) return text;
-  const rules = compileGlossary(entries);
-  const words = text.split(LINK_RE);
-  const links = text.match(LINK_RE) ?? [];
-  const out = words.map((part) => {
-    let done = part;
+  let out = text;
+  for (const { re, to } of compileGlossary(entries)) {
     // A function: in a plain string, `$$` and `$&` are replacement patterns.
-    for (const { re, to } of rules) done = done.replace(re, () => to);
-    return done;
-  });
-  if (links.length > 0 && !out.join('').trim() && words.join('').trim()) return '';
-  return out.map((part, i) => part + (links[i] ?? '')).join('');
+    out = out.replace(re, () => to);
+  }
+  return out;
 }
 
 /**
@@ -136,6 +127,9 @@ export function applyUserGlossary(text: string, entries: string[]): string {
 const KEEP_AS_IS = ['FACEIT'];
 const KEEP_RE = new RegExp(String.raw`(?<![\p{L}\p{N}])(${KEEP_AS_IS.join('|')})(?![\p{L}\p{N}])`, 'giu');
 
+/** How many placeholders are names': the numbers after them are links' (links.ts). */
+export const NAME_COUNT = KEEP_AS_IS.length;
+
 const BRACKET = /[⟦⟧]/;
 const PLACEHOLDERS = /⟦\d+⟧/g;
 
@@ -151,6 +145,7 @@ export function protectNames(text: string): string {
  * The names back in place, in the translation of `sent` (what protectNames gave
  * the engine). A placeholder the engine dropped stays dropped; one it mangled is
  * removed, never shown. When no placeholder went out, any bracket is the reader's.
+ * One of `sent` that is no name's is a link's: it stays, for placeLinks (links.ts).
  *
  * shortcut: a line whose only brackets are typed as well-formed placeholders
  * ("⟦1⟧") reads as protected; upgrade by passing protectNames' verdict along
@@ -159,7 +154,7 @@ export function protectNames(text: string): string {
 export function restoreNames(translated: string, sent: string): string {
   if (!sent.match(PLACEHOLDERS) || BRACKET.test(sent.replace(PLACEHOLDERS, ''))) return translated;
   return translated
-    .replace(/⟦\s*(\d+)\s*⟧/g, (_, n: string) => KEEP_AS_IS[Number(n) - 1] ?? '')
+    .replace(/⟦\s*(\d+)\s*⟧/g, (_, n: string) => KEEP_AS_IS[Number(n) - 1] ?? (sent.includes(`⟦${n}⟧`) ? `⟦${n}⟧` : ''))
     // MyMemory pulls the two brackets apart around other words (34 of 100 bench lines), so the pair above misses them.
-    .replace(/⟦\s*\d*\s*|\s*⟧/g, '');
+    .replace(/(⟦\d+⟧)|⟦\s*\d*\s*|\s*⟧/g, '$1');
 }

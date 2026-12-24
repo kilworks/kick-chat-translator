@@ -6,7 +6,7 @@ import { decodeHtmlEntities } from '~/shared/decode';
 import { isDeeplPremium, routeForBudget } from '~/shared/langTiers';
 import { normalizeLang } from '~/shared/languages';
 import { isTransliteration } from '~/shared/transliterationGuard';
-import { maskLinks, unmaskLinks } from '~/shared/links';
+import { maskLinks, unmaskLinks, wordsAlone } from '~/shared/links';
 import { CLOUD_ANSWER_DEADLINE_MS, PROVIDER_BATCH_DEADLINE_MS, PROVIDER_ITEM_DEADLINE_MS } from '~/shared/constants';
 import { ConcurrencyQueue } from '../queue';
 import { googleProvider } from './google';
@@ -221,6 +221,10 @@ export async function translateGroup(
   );
 }
 
+/** isTransliteration on the words alone: a placeholder's digit hid `テスト ⟦1⟧`, the sounds of "test ⟦1⟧". */
+const spellsSounds = (req: TranslationRequest, answer: string): boolean =>
+  isTransliteration(wordsAlone(req.text), wordsAlone(answer), req.targetLang);
+
 async function translateMasked(
   reqs: TranslationRequest[],
   settings: Settings,
@@ -291,7 +295,7 @@ async function translateMasked(
             return;
           }
           const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
-          if (isTransliteration(reqs[idx]!.text, r.translatedText, reqs[idx]!.targetLang)) {
+          if (spellsSounds(reqs[idx]!, r.translatedText)) {
             if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
             return;
           }
@@ -329,7 +333,7 @@ async function translateMasked(
             // not in question, only the usefulness of what it said.
             anySuccess = true;
             const outcome = ok(reqs[idx]!, id, r.translatedText, r.detectedLang);
-            if (isTransliteration(reqs[idx]!.text, r.translatedText, reqs[idx]!.targetLang)) {
+            if (spellsSounds(reqs[idx]!, r.translatedText)) {
               if (!translitFallback.has(idx)) translitFallback.set(idx, outcome);
               return;
             }

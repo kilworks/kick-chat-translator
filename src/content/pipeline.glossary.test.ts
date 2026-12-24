@@ -118,7 +118,7 @@ describe('links under the user glossary and the in-tab cache', () => {
     await new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, localEnabled: false, glossary: ['drop -> butin'] }).onDomMessage(line);
     expect(kept.keepHere(line.rowElement, line.injectionTarget)).toBe(true);
     line.rowElement.remove();
-    reply({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'le drop est sur www.example.com/drop', detectedLang: 'en', provider: 'google' } } });
+    reply({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'le drop est sur \u27e62\u27e7', detectedLang: 'en', provider: 'google' } } });
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(line.rowElement.querySelector('.kt-kept-tr')?.textContent).toBe('le butin est sur www.example.com/drop');
   });

@@ -1,5 +1,5 @@
 import { SLANG } from '~/shared/glossary';
-import { LINK_RE, linkMark, withoutMarks } from '~/shared/links';
+import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
 import type { TextToken } from '~/shared/types';
 
 // Kick chat content uses [emote:<id>:<name>] tokens for emotes,
@@ -88,11 +88,12 @@ export function parseChatContent(content: string): ParsedContent {
 
   for (const match of content.matchAll(LINK_RE)) {
     if (match.index === undefined) continue;
-    if (overlaps(markers, match.index, match.index + match[0].length)) continue;
+    const href = trimLink(match[0]);
+    if (overlaps(markers, match.index, match.index + href.length)) continue;
     markers.push({
       start: match.index,
-      end: match.index + match[0].length,
-      token: { kind: 'url', href: match[0] },
+      end: match.index + href.length,
+      token: { kind: 'url', href },
       plain: ' [link] ',
     });
   }
@@ -153,8 +154,9 @@ export function parseChatContent(content: string): ParsedContent {
 /** The words of the line with each link kept as its mark (the same one for a link typed again), emote names stripped as in realText. */
 function withLinkMarks(tokens: TextToken[], links: string[]): string {
   const joined = tokens
-    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(links.indexOf(t.href))] : []))
-    .join(' ')
+    // Nothing added around a mark: what touches the link touches it in the translation too.
+    .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : ' '))
+    .join('')
     .replace(/\s+/g, ' ')
     .trim();
   return stripInlineEmoteNames(joined);

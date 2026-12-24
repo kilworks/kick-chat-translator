@@ -77,6 +77,15 @@ describe('translateGroup, transliteration cascade', () => {
     }
   });
 
+  // The placeholder of a link is not Latin: it hid the spelling from the check.
+  it('sees a transliteration beside a link too', async () => {
+    stubFetch({ google: `テスト \u27e61\u27e7`, mymemory: `${SEMANTIC} \u27e61\u27e7` });
+    for (const text of ['test youtu.be/a', 'test \u27e61\u27e7']) {
+      const [out] = await translateGroup([req('l', text)], settings(['google', 'mymemory']), 1);
+      expect(out?.ok && out.result.translatedText, text).toContain(SEMANTIC);
+    }
+  });
+
   it('keeps the spelling rather than failing when every provider transliterates', async () => {
     stubFetch({ google: KATA, mymemory: KATA });
 

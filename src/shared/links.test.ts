@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { LINK_RE, linkMark, maskLinks, putLinksBack, unmaskLinks } from './links';
+import { LINK_RE, linkFree, linkMark, maskLinks, placeholders, placeLinks, trimLink, unmaskLinks } from './links';
 
-const found = (t: string): string[] => t.match(LINK_RE) ?? [];
+const found = (t: string): string[] => (t.match(LINK_RE) ?? []).map(trimLink);
 
 describe('LINK_RE', () => {
   // Each one came back rewritten from the free Google endpoint, or passed by the old list.
@@ -46,6 +46,25 @@ describe('LINK_RE', () => {
     }
   });
 
+  it('leaves the punctuation of the sentence out, and keeps the brackets of an address', () => {
+    for (const [line, link] of [
+      ['have you seen x.com/a?', 'x.com/a'],
+      ['(see x.com/a) ok', 'x.com/a'],
+      ['look: https://example.com/a...', 'https://example.com/a'],
+      ['"www.example.com/a!!"', 'www.example.com/a'],
+      ['x.com/wiki/A_(b)', 'x.com/wiki/A_(b)'],
+      ['x.com/watch?v=1', 'x.com/watch?v=1'],
+    ] as const) {
+      expect(found(line), line).toEqual([link]);
+    }
+  });
+
+  // The name before the @ stayed a word and the rest a link: the address came back in two pieces.
+  it('takes a mail address whole, never its domain alone', () => {
+    expect(found('mail me at jean.paul@mail.orange.fr please')).toEqual(['jean.paul@mail.orange.fr']);
+    expect(found('hi @mail.orange.fr')).toEqual([]);
+  });
+
   it('leaves words joined by a dot alone', () => {
     for (const line of ['ok.so what now', 'e.g. this one', 'look.at this', 'kkk.eu também quero', 'isso.ca sim', 'nice.thanks', '1.5/10 game', 'es.es verdad']) {
       expect(found(line), line).toEqual([]);
@@ -76,10 +95,23 @@ describe('maskLinks and unmaskLinks', () => {
     const sent = maskLinks('⟦1⟧ go to x.com/a now');
     expect(unmaskLinks('⟦1⟧ allez à ⟦ 2 maintenant ⟧', sent.links)).toBe('⟦1⟧ allez à maintenant x.com/a');
   });
+});
 
-  it('puts links back where their marks are, whatever the case of the mark', () => {
-    expect(putLinksBack(`go to ${linkMark(0)} and ${linkMark(1).toLowerCase()}`, ['a.com/x', 'B.TV'])).toBe('go to a.com/x and B.TV');
-    const many = Array.from({ length: 30 }, (_, i) => `l${i}.com`);
-    expect(putLinksBack(many.map((_, i) => linkMark(i)).join(' '), many)).toBe(many.join(' '));
+describe('a chat line, from marks to placeholders to links', () => {
+  const same = (t: string): string => t;
+
+  it('numbers the links after the names, whatever the case of the mark, and gives each back', () => {
+    const many = Array.from({ length: 800 }, (_, i) => `l${i}.com`);
+    const sent = placeholders(many.map((_, i) => linkMark(i)).join(' ').toLowerCase().replace(/kturl/g, 'KTURL'));
+    expect(sent.startsWith('\u27e62\u27e7 \u27e63\u27e7')).toBe(true);
+    expect(placeLinks(sent, many.join(' '), many, same).text).toBe(many.join(' '));
+  });
+
+  it('reads a language on the words, a name included', () => {
+    expect(linkFree('\u27e61\u27e7 see \u27e62\u27e7 now')).toBe('\u27e61\u27e7 see now');
+  });
+
+  it('leaves the brackets the reader typed alone, and puts the links after', () => {
+    expect(placeLinks('\u27e62\u27e7 vois', '\u27e62\u27e7 see x.com/a', ['x.com/a'], same).text).toBe('\u27e62\u27e7 vois x.com/a');
   });
 });

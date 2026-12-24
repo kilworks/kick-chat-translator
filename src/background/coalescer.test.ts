@@ -4,7 +4,6 @@ import type { Settings } from '~/shared/settings';
 import type { TranslationOutcome, TranslationRequest } from '~/shared/types';
 import { BATCH_MAX_ITEMS, BATCH_WINDOW_MS, MIN_BATCH_WINDOW_MS } from '~/shared/constants';
 import { TranslationCoalescer } from './coalescer';
-import { cacheKey } from '~/shared/normalize';
 import { translateGroup } from './translator';
 import type { TranslationCache } from './cache';
 import type { StatsTracker } from './stats';
@@ -69,14 +68,6 @@ describe('TranslationCoalescer', () => {
       'tres',
     ]);
     expect(results.every((r) => r.ok)).toBe(true);
-  });
-
-  // A copy joins the request on its way, and two links that differ by their case are no copies.
-  it('asks for each of two lines whose links differ by their capitals alone', async () => {
-    const { coalescer } = makeCoalescer();
-    const lines = ['look youtu.be/AbCdEf', 'look youtu.be/abcdef'];
-    const results = await Promise.all(lines.map((l) => coalescer.submit(req(l, 'fr'), cacheKey(l, 'fr'))));
-    expect(results.map((r) => r.ok && r.result.translatedText)).toEqual(lines.map((l) => `t:${l}`));
   });
 
   it('tells a line that rides along from one that costs a request', async () => {
