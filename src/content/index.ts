@@ -22,7 +22,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE } from './observer';
-import { KeptLines } from './kept';
+import { KeptLines, removeKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -432,6 +432,7 @@ async function main(): Promise<void> {
 
     if (!slug) {
       observer.stop();
+      removeKept(document);
       unmountFloatingBar();
       compose.stop();
       compose.setChannelLang(undefined);
@@ -446,7 +447,11 @@ async function main(): Promise<void> {
     if (vue.enabled) {
       observer.reset();
       observer.start();
-    } else observer.stop();
+    } else {
+      observer.stop();
+      // Nobody watches the rows any more: a recycled one would show another author's deleted line.
+      removeKept(document);
+    }
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
@@ -695,6 +700,7 @@ async function main(): Promise<void> {
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
+      removeKept(document);
     }
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();

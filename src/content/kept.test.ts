@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { type Gone, KEPT_CLASS, KeptLines, noteGone, removeKept } from './kept';
+import { type Gone, KEPT_CLASS, KeptLines, noteGone, removeKept, translateKept } from './kept';
 
 /** A chat line as any site draws one: the row, the part our translation goes into, the translation. */
 function line(list: Element, text: string, translation?: string): { row: Element; target: Element } {
@@ -69,8 +69,37 @@ describe('a line deleted where it stands', () => {
     k.setEnabled(true);
     const { row, target } = line(document.body, 'hola');
     k.remember(row, target, 'hola', 'ana');
-    expect(k.keepHere(row, target, 'bob')).toBe(false);
     expect(k.keepHere(row, target, 'ana')).toBe(true);
+    // The row went to a line of bob, deleted before it was read: ana's words must not read as his.
+    expect(k.keepHere(row, target, 'bob')).toBe(false);
+    expect(kept(target)).toHaveLength(0);
+  });
+
+  it('never brings back a line a blocked keyword hid, even once its row is shown again', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'spoiler');
+    k.remember(row, target, 'spoiler', 'ana');
+    (row as HTMLElement).style.display = 'none';
+    expect(k.keepHere(row, target)).toBe(false);
+    (row as HTMLElement).style.display = '';
+    expect(k.keepHere(row, target)).toBe(false);
+    expect(kept(document.body)).toHaveLength(0);
+  });
+
+  it('takes a translation that comes after the deletion, once, and only its own', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'hola');
+    k.remember(row, target, 'hola', 'ana');
+    k.keepHere(row, target);
+    const tr = () => Array.from(target.querySelectorAll('.kt-kept-tr')).map((e) => e.textContent);
+    translateKept(row, 'otro', 'other');
+    translateKept(row, 'hola', 'hola');
+    expect(tr()).toEqual([]);
+    translateKept(row, 'hola', 'hello');
+    translateKept(row, 'hola', 'hi');
+    expect(tr()).toEqual(['hello']);
   });
 
   it('keeps nothing for a line it never saw', () => {
@@ -111,6 +140,29 @@ describe('a line taken off the page', () => {
     expect(block?.querySelector('.kt-kept-user')?.textContent).toBe('u1');
     expect(block?.querySelector('.kt-kept-text')?.textContent).toBe('hola amigos');
     expect(block?.querySelector('.kt-kept-tr')?.textContent).toBe('EN hola amigos');
+  });
+
+  it('takes a translation that comes after it left', () => {
+    const { k, rows, targets } = chat('uno', 'dos', 'tres');
+    rows[1]!.querySelector('.kt-translation')!.remove();
+    batch(k, rows[1]!)();
+    translateKept(rows[1]!, 'dos', 'two');
+    expect(targets[0]!.querySelector('.kt-kept-tr')?.textContent).toBe('two');
+  });
+
+  it('keeps its translation when it was marked deleted before it left', () => {
+    const { k, rows, targets } = chat('uno', 'dos', 'tres');
+    k.keepHere(rows[1]!, targets[1]!);
+    rows[1]!.querySelector('.kt-translation')!.remove();
+    batch(k, rows[1]!)();
+    expect(targets[0]!.querySelector('.kt-kept-tr')?.textContent).toBe('EN dos');
+  });
+
+  it('goes under a line that can be seen when the one before it is hidden', () => {
+    const { k, rows, targets } = chat('uno', 'spoiler', 'tres', 'cuatro');
+    (rows[1] as HTMLElement).style.display = 'none';
+    batch(k, rows[2]!)();
+    expect(words(targets[0]!)).toEqual(['tres']);
   });
 
   it('is not a deletion when the oldest line leaves the top, or the last one the bottom', () => {

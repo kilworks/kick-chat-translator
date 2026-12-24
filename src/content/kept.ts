@@ -26,13 +26,16 @@ export const KEPT_CLASS = 'kt-kept';
 const KEPT_ATTR = 'data-kt-kept';
 type Kind = 'here' | 'gone';
 
-/** The words of our own translation in a line, whatever the display style. The badges carry no `dir`. */
-const TRANSLATION_WORDS = '.kt-translation > [dir], .kt-translation-inline > [dir], .kt-translation-replace > [dir]';
+/** Our own translation in a line, whatever the display style, or the one it kept once deleted. The badges carry no `dir`. */
+const TRANSLATION_WORDS = '.kt-kept[data-kt-kept="here"] > .kt-kept-tr, .kt-translation > [dir], .kt-translation-inline > [dir], .kt-translation-replace > [dir]';
 
 interface Line {
   text: string;
   user: string;
 }
+
+/** The block drawn for a row, for a translation still on its way when the line was deleted. */
+const drawn = new WeakMap<Element, HTMLElement>();
 
 export class KeptLines {
   private on = false;
@@ -80,9 +83,14 @@ export class KeptLines {
    * block.
    */
   keepHere(row: Element, target: Element, user?: string): boolean {
-    const line = this.on && !hidden(row) ? this.lines.get(row) : undefined;
-    if (!line || (user && user !== line.user)) return false;
-    if (!has(target, 'here')) target.insertBefore(block(line, translationIn(row), 'here'), firstKept(target));
+    const line = this.lines.get(row);
+    if (!line) return false;
+    // Forgotten for good: the row may be shown again, or already hold the block of its line before.
+    if (hidden(row) || (user && user !== line.user)) {
+      this.forget(row, target);
+      return false;
+    }
+    if (!has(target, 'here')) target.insertBefore(block(row, line, 'here'), firstKept(target));
     return true;
   }
 
@@ -107,10 +115,13 @@ export class KeptLines {
       if (!prev || !next || !isRow(prev) || !isRow(next)) return;
       const line = this.lines.get(row);
       const again = line && this.sameLine(line, prev, next);
-      const target = targetOf(again ?? prev);
+      // Under a line a filter hides, it could not be seen.
+      let host = prev;
+      while (hidden(host) && host.previousElementSibling && isRow(host.previousElementSibling)) host = host.previousElementSibling;
+      const target = targetOf(again ?? host);
       // What hung under the line, read first: it was said after it.
       const hung = Array.from(row.querySelectorAll(`.${KEPT_CLASS}[${KEPT_ATTR}="gone"]`));
-      if (line && !again && !hidden(row)) target.appendChild(block(line, translationIn(row), 'gone'));
+      if (line && !again && !hidden(row)) target.appendChild(block(row, line, 'gone'));
       target.append(...hung);
       this.lines.delete(row);
     };
@@ -160,6 +171,13 @@ export function firstKept(target: Element): Element | null {
   return null;
 }
 
+/** A translation that came back after its line was deleted. `text` is what was sent: the row may be on another line by now. */
+export function translateKept(row: Element, text: string, translation: string): void {
+  const el = drawn.get(row);
+  if (!el || translation === text || el.querySelector('.kt-kept-tr')) return;
+  if (el.querySelector('.kt-kept-text')?.textContent === text) el.appendChild(part('kt-kept-tr', translation, true));
+}
+
 /** Every kept block under `root`. */
 export function removeKept(root: ParentNode): void {
   for (const el of Array.from(root.querySelectorAll(`.${KEPT_CLASS}`))) el.remove();
@@ -191,7 +209,8 @@ function part(className: string, text: string, dir = false): HTMLElement {
   return el;
 }
 
-function block(line: Line, translation: string, kind: Kind): HTMLElement {
+function block(row: Element, line: Line, kind: Kind): HTMLElement {
+  const translation = translationIn(row);
   const el = document.createElement('div');
   el.className = KEPT_CLASS;
   el.setAttribute(KEPT_ATTR, kind);
@@ -199,5 +218,6 @@ function block(line: Line, translation: string, kind: Kind): HTMLElement {
   if (kind === 'gone' && line.user) el.appendChild(part('kt-kept-user', line.user));
   el.appendChild(part('kt-kept-text', line.text, true));
   if (translation && translation !== line.text) el.appendChild(part('kt-kept-tr', translation, true));
+  drawn.set(row, el);
   return el;
 }
