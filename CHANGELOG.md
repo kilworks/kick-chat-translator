@@ -24,6 +24,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
+- The invisible character some chat add-ons put at the end of a message no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
+- The writing preview comes back when you type again a text you had just erased.
+- Lines that a word taken off the blocked list gives back are translated too.
+- With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
+- The language button in the message box comes and goes with its setting, without reloading the page.
+- Plurals and more names stay in the sentence ("gamingPCs", "liverpoolFC"), and so do the words of a short line in capitals ("BRO THE MICROWAVE").
 - Chat slang in French, Spanish, Portuguese, German, Italian, Turkish, Polish, Russian, Indonesian, Japanese, Korean and Arabic is translated by what it means, for about 110 expressions: "oh la vache" came back as "oh the cow", "que onda" as "what a wave", "ないす" as "Noisu". The message on screen does not change.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
@@ -32,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The last lines a paused channel received are no longer translated as if they came from the next channel you open.
 - Reading in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days. On a Portuguese channel, "Channel language" still writes in Brazilian, and now says so: pick Portuguese (Portugal) to write in it.
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
+- English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
 - The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
 - The writing preview leaves chat commands alone: "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
 - A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview: these languages put no space between words, so the whole sentence counted as one word.
@@ -40,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The waiting mark "…" no longer stays on a line that was replaced by another, and a late failure no longer writes on the wrong message.
 - When someone writes a message, then another, then the first one again, the first line keeps its translation after you change the reading language or the display, or scroll back up to it. It was taken for a repeat of the later one and stayed untranslated.
 - A question is no longer given the translation remembered for the same words without the question mark.
-- A bare link such as "example.com/page" is left out whole, and words with a dot that only look like a link are kept.
+- A link, even written without https ("example.com/page"), comes out of the translation exactly as it was typed, in its place in the sentence, and your glossary leaves it alone. Words with a dot that only look like a link are kept as words.
 - The writing preview follows a text pasted or cut with the mouse menu. It waited for the next key: nothing showed after a paste, and the old translation stayed up after a cut.
 - The writing preview follows a sentence that arrives without a key, by dictation or from a tool that types for you. Nothing showed until the next key.
 - Options, Filter: a screen reader no longer reads the number of messages seen as part of a language's name.

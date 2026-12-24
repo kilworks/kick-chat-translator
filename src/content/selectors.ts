@@ -9,6 +9,8 @@
  * and adds the class `seventv-chat-observer` to the scroll container.
  */
 
+import { asRead } from '~/shared/normalize';
+
 export const SELECTORS = {
   containers: [
     '#channel-chatroom .no-scrollbar',
@@ -184,21 +186,18 @@ export function extractMessageText(row: Element): string {
 }
 
 function joinTexts(els: HTMLElement[]): string {
-  return els
-    .map((e) => {
-      // Skip elements that are just emote image alt-text containers.
-      // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
-      if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
-      // Only the text nodes of a mixed span: an emote or a link stands for a space, or
-      // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
-      const text = Array.from(e.childNodes)
-        .map((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
-        .join('');
-      return text.trim() ? text : (e.textContent ?? '');
-    })
-    .join(' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const texts = els.map((e) => {
+    // Skip elements that are just emote image alt-text containers.
+    // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
+    if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
+    // Only the text nodes of a mixed span: an emote or a link stands for a space, or
+    // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
+    const text = Array.from(e.childNodes)
+      .map((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
+      .join('');
+    return text.trim() ? text : (e.textContent ?? '');
+  });
+  return asRead(texts.join(' '));
 }
 
 /** Best-effort username extraction (lowercased). */
