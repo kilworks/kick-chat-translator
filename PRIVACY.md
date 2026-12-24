@@ -43,9 +43,8 @@ sent there.
 ## What gets sent off-device
 
 To translate a chat message, its **text content** (after we strip emotes,
-URLs, and `@mentions`) is sent to the online engines in your settings, in the
-order you set: when one fails, the next one gets the line. These are the
-engines it can reach:
+URLs, and `@mentions`) is sent to the online engines in your settings: when one fails, the next one
+gets the line. These are the engines it can reach:
 
 | Provider | Endpoint | Sends |
 |---|---|---|

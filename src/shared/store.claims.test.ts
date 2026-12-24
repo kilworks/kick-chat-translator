@@ -147,6 +147,8 @@ describe('Chrome store descriptions', () => {
         if (text.includes(singleEngine[lang]!)) found.push(`${store} ${lang}`);
       }
     }
+    // "Besides the engine you chose" in the AMO listings said the same in English.
+    if (readFileSync(join(root, 'store/amo/description/en.txt'), 'utf8').includes('the engine you chose')) found.push('amo en: the engine you chose');
     for (const path of ['store/amo/data-collection.txt', 'store/chrome/dashboard/data-usage.txt', 'store/chrome/dashboard/permission-justifications.txt', 'PRIVACY.md']) {
       const text = readFileSync(join(root, path), 'utf8').replace(/\s+/g, ' ');
       if (/engine the user selected|engine selected at that moment|provider you configure|engine you picked|first provider of your list/.test(text)) found.push(path);

@@ -24,7 +24,7 @@ W ustawieniach znajdziesz też rozmiar tekstu, odstęp między wierszami, krój 
 
 CO OPUSZCZA TWOJĄ PRZEGLĄDARKĘ
 
-Tekst czatu trafia tylko do silników online z twoich ustawień, a gdy jeden zawiedzie, przejmuje następny. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości, bez kanału i bez nazwy autora. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej. Nie ma konta ani mojego serwera, a rozszerzenie łączy się tylko z Kick i z wybranym przez ciebie silnikiem. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
+Tekst czatu trafia tylko do silników online z twoich ustawień, a gdy jeden zawiedzie, przejmuje następny. W przypadku Google, MyMemory i Lingva to tekst każdej wiadomości, bez kanału i bez nazwy autora. W przypadku DeepL razem z nim idzie kilka ostatnich linijek czatu jako kontekst, wraz z nazwami osób, które je napisały, żeby tłumaczenie pasowało do rozmowy. Do tego odnosi się wiersz „zawartość witryn” w uprawnieniach powyżej. Nie ma konta ani mojego serwera, a rozszerzenie łączy się tylko z Kick i z silnikami online z twoich ustawień. Jeśli zaznaczysz opcjonalny wybór "dane techniczne i dane o interakcjach", wysyła też do Google Analytics codzienne anonimowe zliczenie użytych silników, błędów i szybkości, nigdy twoich wiadomości, nazw ani kanałów.
 
 ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 

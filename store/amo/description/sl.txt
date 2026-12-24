@@ -24,7 +24,7 @@ V nastavitvah so še velikost besedila, razmik med vrsticami, pisava, barva poud
 
 KAJ ZAPUSTI VAŠ BRSKALNIK
 
-Besedilo chata gre samo k spletnim prevajalnikom v vaših nastavitvah, in ko eden odpove, ga zamenja naslednji. Pri Googlu, MyMemory ali Lingva je to besedilo vsakega sporočila, brez kanala in brez imena avtorja. Pri DeepL gre kot kontekst zraven tudi nekaj zadnjih vrstic chata z imeni tistih, ki so jih napisali, da se prevod prilega pogovoru. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni in mojega strežnika tudi ne, razširitev pa komunicira samo s Kickom in s pogonom, ki ste ga izbrali. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
+Besedilo chata gre samo k spletnim prevajalnikom v vaših nastavitvah, in ko eden odpove, ga zamenja naslednji. Pri Googlu, MyMemory ali Lingva je to besedilo vsakega sporočila, brez kanala in brez imena avtorja. Pri DeepL gre kot kontekst zraven tudi nekaj zadnjih vrstic chata z imeni tistih, ki so jih napisali, da se prevod prilega pogovoru. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni in mojega strežnika tudi ne, razširitev pa komunicira samo s Kickom in s spletnimi prevajalniki v vaših nastavitvah. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
 
 BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 

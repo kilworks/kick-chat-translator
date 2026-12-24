@@ -24,7 +24,7 @@ Inställningarna omfattar dessutom textstorlek, radavstånd, typsnitt, accentfä
 
 VAD SOM LÄMNAR DIN WEBBLÄSARE
 
-Chattext går bara till onlinemotorerna i dina inställningar, och nästa tar över när en misslyckas. Med Google, MyMemory eller Lingva är det texten i varje meddelande, utan kanalen och utan namnet på den som skrev. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Det är vad raden "webbplatsinnehåll" i behörigheterna ovan syftar på. Det finns inget konto och ingen server av mig, och tillägget pratar bara med Kick och med den motor du valt. Om du kryssar i det valfria "teknisk data och interaktionsdata" skickar tillägget också en daglig anonym räkning av använda motorer, fel och hastighet till Google Analytics, aldrig dina meddelanden, namn eller kanaler.
+Chattext går bara till onlinemotorerna i dina inställningar, och nästa tar över när en misslyckas. Med Google, MyMemory eller Lingva är det texten i varje meddelande, utan kanalen och utan namnet på den som skrev. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Det är vad raden "webbplatsinnehåll" i behörigheterna ovan syftar på. Det finns inget konto och ingen server av mig, och tillägget pratar bara med Kick och med onlinemotorerna i dina inställningar. Om du kryssar i det valfria "teknisk data och interaktionsdata" skickar tillägget också en daglig anonym räkning av använda motorer, fel och hastighet till Google Analytics, aldrig dina meddelanden, namn eller kanaler.
 
 GRATIS MED TILLGÄNGLIG KÄLLKOD
 
