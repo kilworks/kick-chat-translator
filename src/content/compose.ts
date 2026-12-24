@@ -85,6 +85,10 @@ export class ComposeController {
     // After the editor wrote the closed word: it handles this event after our capture listener.
     this.armInsert(0, () => this.insertClosedWord());
   };
+  /** The caret left the box: inserting focuses it, and would take the caret back from where the person went. */
+  private readonly onFocusOut = (e: FocusEvent): void => {
+    if (!(e.relatedTarget instanceof Node) || !this.composer?.contains(e.relatedTarget)) this.cancelInsert();
+  };
   /** A Cmd+Enter that waits for the open word to close, inserts then, or gives up. */
   private insertTimer: ReturnType<typeof setTimeout> | undefined;
   private insertOnClose = false;
@@ -198,14 +202,10 @@ export class ComposeController {
     this.insertFor = undefined;
   }
 
-  private insertIfShown(): void {
-    if (isComposePreviewVisible()) this.handleInsert();
-  }
-
   private insertClosedWord(): void {
     if (!this.composer) return;
     const typed = readComposerText(this.composer).trim();
-    if (typed === this.lastSource) return this.insertIfShown();
+    if (typed === this.lastSource) return void (isComposePreviewVisible() && this.handleInsert());
     // The preview is of the open word: the press is for what it became, so wait for that translation.
     this.armInsert(ANSWER_WAIT_MS, () => undefined);
     this.insertFor = typed;
@@ -324,6 +324,7 @@ export class ComposeController {
     // neither `input` nor `beforeinput` follows (measured on Lexical and Slate, 2026-12-24).
     composer.addEventListener('paste', this.onInput);
     composer.addEventListener('cut', this.onInput);
+    composer.addEventListener('focusout', this.onFocusOut);
     // Capture on window: Kick's own listener on the box runs before a bubbling
     // one, and blurred the box on Escape before we could stop it (measured).
     window.addEventListener('keydown', this.onKeydown, true);
@@ -353,6 +354,7 @@ export class ComposeController {
     this.composer?.removeEventListener('beforeinput', this.onInput);
     this.composer?.removeEventListener('paste', this.onInput);
     this.composer?.removeEventListener('cut', this.onInput);
+    this.composer?.removeEventListener('focusout', this.onFocusOut);
     window.removeEventListener('keydown', this.onKeydown, true);
     window.removeEventListener('compositionupdate', this.onCompose, true);
     window.removeEventListener('compositionend', this.onCompose, true);
@@ -555,6 +557,7 @@ export class ComposeController {
       void this.evaluate();
       return;
     }
+    this.cancelInsert(); // a click on the preview serves a press still waiting
     insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
     countUsage('compose_insert');
     noteComposeInserted();
@@ -574,6 +577,8 @@ export class ComposeController {
    * Tab as navigation at all times sets composeInsertKey to 'ctrl-enter'.
    */
   private handleKeydown(e: KeyboardEvent): void {
+    // The same press again, by someone who saw nothing happen yet: it must not call off the first one.
+    const again = this.insertTimer !== undefined && e.metaKey && e.key === 'Enter';
     // Typing on means a waiting Cmd+Enter was not meant for the word that closes next.
     if (e.key !== 'Meta') this.cancelInsert();
     if (!isComposePreviewVisible()) return;
@@ -590,7 +595,8 @@ export class ComposeController {
       if (e.metaKey && e.key === 'Enter') {
         e.preventDefault();
         this.armInsert(60, () => {
-          if (!this.openWord) return this.insertIfShown();
+          // It may have closed into other letters already: the preview is then still of the open word.
+          if (!this.openWord) return void (isComposePreviewVisible() && this.insertClosedWord());
           if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u.test(this.openWord)) return;
           this.armInsert(OPEN_WORD_WAIT_MS, () => undefined);
           this.insertOnClose = true;
@@ -617,7 +623,8 @@ export class ComposeController {
     if (toucheEchange(e, this.settings.composeInsertKey)) {
       e.preventDefault();
       e.stopPropagation();
-      this.handleInsert();
+      if (again) this.insertClosedWord();
+      else this.handleInsert();
     } else if (e.key === 'Escape') {
       // Kick blurs the box on Escape: closing our preview must not cost the
       // user their caret (measured: focus left the composer).
