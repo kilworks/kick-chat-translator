@@ -183,7 +183,6 @@ export const th: Record<string, string> = {
   'Only here': 'เฉพาะที่นี่',
   'Never here': 'ไม่ใช้ที่นี่',
   'No key yet, so DeepL is skipped and the chain moves on.': 'ยังไม่มีคีย์ จึงข้าม DeepL ไปบริการถัดไป',
-  'used this month': 'ใช้ไปในเดือนนี้',
   'messages translated': 'ข้อความที่แปลแล้ว',
   'served from cache': 'มาจากแคช',
   'sent to a provider': 'ส่งไปยังบริการ',
@@ -283,4 +282,5 @@ export const th: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "ข้อความในภาษาเหล่านี้จะคงไว้ตามเดิม ส่วนที่เหลือทั้งหมดจะถูกแปล",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
   "The exported file contains channel names: check it before you share it.": "ไฟล์ที่ส่งออกมีชื่อช่อง: ตรวจสอบก่อนแชร์",
+  "characters used": "จำนวนอักขระที่ใช้ไป",
 };

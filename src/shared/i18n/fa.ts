@@ -183,7 +183,6 @@ export const fa: Record<string, string> = {
   'Only here': 'فقط اینجا',
   'Never here': 'هرگز اینجا',
   'No key yet, so DeepL is skipped and the chain moves on.': 'هنوز کلیدی وارد نشده، پس DeepL رد می‌شود و زنجیره به سرویس بعدی می‌رود.',
-  'used this month': 'مصرف این ماه',
   'messages translated': 'پیام ترجمه‌شده',
   'served from cache': 'از حافظه پنهان',
   'sent to a provider': 'ارسال‌شده به سرویس',
@@ -283,4 +282,5 @@ export const fa: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "پیام‌های این زبان‌ها همان‌طور که هستند می‌مانند. بقیه ترجمه می‌شوند.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh و fiiish را هم می‌گیرد. ستاره در انتها هر کلمه‌ای را که همان‌طور شروع شود می‌گیرد: viewbot*",
   "The exported file contains channel names: check it before you share it.": "فایل صادر شده حاوی نام کانال است: قبل از اشتراک گذاری آن را بررسی کنید.",
+  "characters used": "نویسه‌های مصرف‌شده",
 };

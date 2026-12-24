@@ -183,7 +183,6 @@ export const uk: Record<string, string> = {
   'Only here': 'Лише тут',
   'Never here': 'Тут ніколи',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ключа поки немає, тому DeepL пропускається і береться наступний сервіс у ланцюжку.',
-  'used this month': 'використано цього місяця',
   'messages translated': 'повідомлень перекладено',
   'served from cache': 'з кешу',
   'sent to a provider': 'надіслано сервісу',
@@ -283,4 +282,5 @@ export const uk: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Повідомлення цими мовами залишаються як є. Усе інше перекладається.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Знаходить і f1sh, і fiiish. Зірочка в кінці знаходить усі слова з таким самим початком: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Експортований файл містить назви каналів: перевірте його, перш ніж надавати доступ до нього.",
+  "characters used": "використано символів",
 };
