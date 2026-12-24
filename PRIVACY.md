@@ -86,9 +86,9 @@ These pieces of data live in your browser's extension storage:
   its background worker can read the key, the email and the settings.
 - A settings export is a file you may share, so it leaves out what belongs to
   you: the DeepL key, your MyMemory email and a custom Lingva address. It does
-  hold your channel and user lists, blocked keywords and glossary, so that
-  exporting, resetting and importing gives your configuration back: read it
-  before you share it. Importing a file never replaces the key, the email, the
+  hold your channel and user lists, the channels you paused, the language kept
+  for each channel, blocked keywords and glossary, so that exporting, resetting
+  and importing gives your configuration back: read it before you share it. Importing a file never replaces the key, the email, the
   Lingva address or your usage statistics choice.
 - A cache of recent translations (text + translation pair), keyed by text, on
   this device. Entries are deleted after the age and count set in the options

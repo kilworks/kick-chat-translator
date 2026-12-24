@@ -30,6 +30,15 @@ afterEach(() => {
 // up with is the same one a real chat line would get. Picking a style has to move
 // that class, otherwise the preview is decoration rather than an answer to "what
 // does this style look like".
+describe('what the writing preview uses', () => {
+  const TYPED = 'What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.';
+  it('claims no shared engine, and says it goes online under on-device only', () => {
+    expect(mount({}).textContent).not.toMatch(/same engine/i);
+    expect(mount({}).textContent).not.toContain(TYPED);
+    expect(mount({ engineMode: 'local-only' }).textContent).toContain(TYPED);
+  });
+});
+
 describe('display style preview', () => {
   it.each([
     ['below', 'kt-translation'],
