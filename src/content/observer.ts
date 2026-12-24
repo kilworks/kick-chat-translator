@@ -114,13 +114,14 @@ export class ChatObserver {
   private kept: KeptLines | undefined;
 
   /** A row no message is handed on for: nothing to translate (a lone emote, a deleted line), or read again unchanged. */
-  private onUntold: ((row: Element, deleted: boolean) => void) | undefined;
+  /** A row with no new words to read. True back: read it as a new message all the same. */
+  private onUntold: ((row: Element, deleted: boolean) => boolean | void) | undefined;
 
   constructor(
     cb: Callback,
     attachWhenHidden: () => boolean = () => false,
     kept?: KeptLines,
-    onUntold?: (row: Element, deleted: boolean) => void,
+    onUntold?: (row: Element, deleted: boolean) => boolean | void,
   ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
@@ -324,8 +325,11 @@ export class ChatObserver {
     if (row.getAttribute(PROCESSED_MARK) === mark) {
       // On screen before the option was turned on: known from now on, or a redraw would take what hangs under it for a stranger's.
       this.kept?.rememberAgain(row, text, username);
-      // Its emotes are not in the mark: one drawn after the words may be blocked.
-      this.onUntold?.(row, false);
+      // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
+      // is gone, the same words were never translated: they go as a new message.
+      if (this.onUntold?.(row, false) === true) {
+        this.cb({ rowElement: row, reused: true, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
+      }
       return;
     }
     const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
