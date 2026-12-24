@@ -27,6 +27,18 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+describe('a mention in the preview', () => {
+  it('is set apart from the Arabic or Hebrew words after it', () => {
+    const box = document.body.appendChild(document.createElement('textarea'));
+    mountComposePreview(box, 'ar', { onInsert: () => undefined });
+    updateComposePreview({ kind: 'ready', text: '@viewer_23 مرحبا', provider: 'google' });
+    const words = document.querySelector('.kt-compose-text');
+    expect(words?.querySelector('bdi')?.textContent).toBe('@viewer_23');
+    expect(words?.textContent).toBe('@viewer_23 مرحبا');
+    unmountComposePreview();
+  });
+});
+
 describe('readComposerText', () => {
   it('reads a textarea value', () => {
     const el = document.createElement('textarea');
@@ -180,5 +192,15 @@ describe('isComposePreviewVisible', () => {
     updateComposePreview({ kind: 'hidden' });
     expect(isComposePreviewVisible()).toBe(false);
     unmountComposePreview();
+  });
+});
+
+describe('the box the page script writes in', () => {
+  it('is only ever the last one written to', () => {
+    document.body.innerHTML = '<div contenteditable="true"><img data-emote-id="1"></div>'.repeat(2);
+    const [old, live] = [...document.body.children] as [HTMLElement, HTMLElement];
+    insertIntoComposer(old, 'one', 'insert');
+    insertIntoComposer(live, 'two', 'insert');
+    expect([...document.querySelectorAll('[data-kt-composer]')]).toEqual([live]);
   });
 });

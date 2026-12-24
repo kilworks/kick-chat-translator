@@ -58,6 +58,13 @@ describe('TranslationPipeline, links', () => {
     expect(sentText()).toBe('go to \u27e62\u27e7 for the giveaway');
   });
 
+  it('says the slang of a sentence plainly around its link', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'fr', provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg('mais osef de ce lien www.example.com/path je ne vais pas cliquer dessus'));
+    await flush();
+    expect(sentText()).toBe("mais on s'en fiche de ce lien \u27e62\u27e7 je ne vais pas cliquer dessus");
+  });
+
   it('lowers an all caps line around its link', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('WATCH IT ON YOUTUBE.COM/WATCH?V=AbC12 NOW'));
@@ -235,6 +242,12 @@ describe('TranslationPipeline, what the reader is shown around a link', () => {
 
   it('puts a name in front once, however often and in whatever case it was typed', async () => {
     expect(await shownFor('@Bob i think @bob is right and @Carl knows @carl is', () => 'il a raison')).toBe('@Bob @Carl il a raison');
+  });
+
+  it('says slang plainly beside a name, which then goes in front', async () => {
+    expect(await shownFor('oh la vache @Alice', () => 'oh my God', { targetLang: 'en' }))
+      .toBe('@Alice oh my God');
+    expect(sentText()).toBe('oh mon Dieu');
   });
 
   it('takes no name out of an address typed after an at sign', async () => {

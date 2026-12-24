@@ -61,6 +61,8 @@ const DRAFTS_MAX = 100;
 const OPEN_WORD_WAIT_MS = 1_500;
 /** And for the translation of what that word became, when it closed into other letters. */
 const ANSWER_WAIT_MS = 3_000;
+/** After a change of address, the time the site takes to switch from one chat panel to the other. */
+const PANELS_SETTLE_MS = 1_500;
 
 /** How long the preview waits for its second try. */
 const SECOND_TRY_MS = 1_500;
@@ -97,6 +99,7 @@ export class ComposeController {
   private insertOnClose = false;
   /** What the box held once the word closed into other letters (pinyin into Han): its translation is on its way. */
   private insertFor: string | undefined;
+  private settleTimer: ReturnType<typeof setTimeout> | undefined;
   private debounceTimer: ReturnType<typeof setTimeout> | undefined;
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
   private polling = false;
@@ -166,8 +169,19 @@ export class ComposeController {
     this.watch();
   }
 
+  /**
+   * The address changed: look for the box now, and once more when the panels have settled. Back on a chat
+   * Kick still holds in the page, it only switches which panel is displayed: no node is added, so watch() sees nothing.
+   */
+  followRoute(): void {
+    this.attach();
+    clearTimeout(this.settleTimer);
+    this.settleTimer = setTimeout(() => this.attach(), PANELS_SETTLE_MS);
+  }
+
   stop(): void {
     this.running = false;
+    clearTimeout(this.settleTimer);
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
     if (this.pollTimer) clearTimeout(this.pollTimer);
     if (this.guardTimer) clearTimeout(this.guardTimer);
