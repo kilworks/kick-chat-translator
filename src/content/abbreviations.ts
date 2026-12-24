@@ -1,3 +1,5 @@
+import { saySlangWords } from './chatSlang';
+
 /**
  * English chat abbreviations, spelled out before an English line goes to the
  * engine for a reader in another language.
@@ -86,8 +88,9 @@ const SPELLED_OUT_BY_LANGUAGE = new Map<string, Map<string, string>>([
 
 export function spellOutForLanguage(text: string, language: string | undefined): string {
   const table = language ? SPELLED_OUT_BY_LANGUAGE.get(language) : undefined;
-  if (!table) return text;
-  return text.replace(/[\p{L}\p{N}']+/gu, (word) => table.get(word.toLowerCase()) ?? word);
+  const plain = saySlangWords(text, language);
+  if (!table) return plain;
+  return plain.replace(/[\p{L}\p{N}']+/gu, (word) => table.get(word.toLowerCase()) ?? word);
 }
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */

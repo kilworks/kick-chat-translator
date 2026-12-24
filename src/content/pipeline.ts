@@ -12,6 +12,7 @@ import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
+import { saySlangLine } from './chatSlang';
 import { CHAT_PANEL_SELECTOR, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
@@ -60,6 +61,8 @@ interface Prepared {
   detected: string | undefined;
   /** `confidentLanguage` of the line as written. */
   sure: string | undefined;
+  /** The language of a line that was one slang expression, sent in plain words. */
+  slang?: string;
   /** The engine's `sl`: the sure answer, or what the stream suggests. */
   hint: string | undefined;
 }
@@ -141,6 +144,8 @@ export class TranslationPipeline {
   private langChannel = '';
   /** Lines whose language only the service will name: the allowlist counts them once it answers. */
   private readonly langAwaited = new WeakSet<IncomingDomMessage>();
+  /** Lines sent as plain words in place of slang, and the language of it: known, so no answer is doubted for it. */
+  private readonly slangIn = new WeakMap<IncomingDomMessage, string>();
   /** Lines whose language the service alone can say, asked past the caches. */
   private readonly askAnew = new WeakSet<IncomingDomMessage>();
   private langOn = false;
@@ -404,6 +409,14 @@ export class TranslationPipeline {
     const byLang = shouldDropBySourceLang(detected, this.settings);
     if (byLang) return leave(dropReasons()[byLang] ?? byLang, 'skip_rule');
 
+    // A line that is one slang expression ("la vache", "foda") goes out in plain words, its language told.
+    // Not for a reader of that language or past the allowlist, nor beside a link, which the words alone would lose.
+    const slang = saySlangLine(realText, [hint, this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined]);
+    const wanted = slang && !isSameLanguageAsTarget(slang.language, this.effTarget) && !isReadLang(slang.language, this.settings) && !this.outside(slang.language);
+    if (wanted && !parseChatContent(rawText).tokens.some((t) => t.kind === 'url')) {
+      return { real: slang.text, detected, sure: hint, hint: slang.language, slang: slang.language };
+    }
+
     // "ngl", "idc", "lmk" reach a reader in another language as they are, or as
     // something else. Spelled out, the engine translates what was said. Same
     // English gate as the skip above, so a Polish `w` or a French `l` stays.
@@ -441,7 +454,8 @@ export class TranslationPipeline {
     // This line is going to be translated, so drop any reason left on it by the
     // message that used this row before the virtual scroller recycled it.
     if (sameRow) this.skip(msg, '');
-    const { real, detected, sure, hint: suggested } = prepared;
+    const { real, detected, sure, hint: suggested, slang } = prepared;
+    if (slang) this.slangIn.set(msg, slang);
     // A language only the stream suggests must not decide what happens to the line: the service would send it
     // back as its own answer. It is asked without it then, and past the caches, which may hold such an echo.
     const hint = suggested !== sure && (isReadLang(suggested, this.settings) || this.outside(suggested)) ? sure : suggested;
@@ -811,7 +825,8 @@ export class TranslationPipeline {
     // Every caller reaches here, the tab cache and the service worker cache included, so a
     // bad `en` verdict that was stored earlier is dropped on the way back in. Before the
     // deleted line below, which would lose a real translation to it.
-    result = { ...result, detectedLang: trustedVerdict(result.detectedLang, real) ?? 'auto' };
+    const slang = this.slangIn.get(msg);
+    result = { ...result, detectedLang: slang ?? trustedVerdict(result.detectedLang, real) ?? 'auto' };
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -829,6 +844,7 @@ export class TranslationPipeline {
       msg = { ...msg, rowElement: rescued.row, injectionTarget: rescued.target };
       // A retry carries the moved message on: the allowlist still has to judge its answer.
       if (this.langAwaited.delete(awaited)) this.langAwaited.add(msg);
+      if (slang) this.slangIn.set(msg, slang);
       this.noteAsk(msg);
     }
     const tt = applyUserGlossary(restoreNames(result.translatedText, real), this.settings.glossary);
@@ -843,10 +859,11 @@ export class TranslationPipeline {
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
-      const same = readsTheSame(tt, restoreNames(real, real));
+      // Slang left in other words than typed: an answer equal to those still says something new ("りょ", 了解).
+      const same = !slang && readsTheSame(tt, restoreNames(real, real));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
-      const doubt = !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
+      const doubt = !slang && !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
       const left = this.leftByVerdict(result, real, this.langAwaited.has(msg), opts.channelAsked);
       // A doubted answer names no language to act on until the channel's own has been asked.
       if (left?.group === 'skip_lang' && !doubt) return this.leaveLine(msg, left);

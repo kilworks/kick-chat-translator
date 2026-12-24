@@ -607,6 +607,56 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await flush();
     expect(sentText()).toBe('pqp lag');
   });
+
+  // Measured on Google (2026-12-24): "la vache" came back as "the cow", "sem som" as "I'm here", read as Slovak.
+  it('says a line of slang plainly, in any language, and tells the engine which', async () => {
+    const pipeline = reader('en');
+    for (const line of ['La vache !', 'Sem som']) await pipeline.onDomMessage(lineMsg(line));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
+    expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([['oh mon Dieu !', 'fr'], ['está sem som', 'pt']]);
+  });
+
+  it('sends slang as typed to a reader of its language, or beside a link', async () => {
+    await reader('fr').onDomMessage(lineMsg('la vache'));
+    await reader('en').onDomMessage(lineMsg('la vache https://example.com/a'));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
+    expect(sent.filter((t) => /Dieu/.test(t))).toEqual([]);
+  });
+
+  it('shows the answer when the plain words are written the same in both languages', async () => {
+    vi.mocked(inject).mockClear();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: '了解', detectedLang: 'ja', provider: 'google', cached: false } } });
+    await reader('zh-CN').onDomMessage(lineMsg('りょ'));
+    await flush();
+    expect(sentText()).toBe('了解');
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask the channel language again for a line of slang from another one', async () => {
+    vi.mocked(inject).mockClear();
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'wow', detectedLang: 'pt', provider: 'google', cached: false } } });
+    const pipeline = reader('en');
+    pipeline.setChannelLang('chan', 'es');
+    await pipeline.onDomMessage(lineMsg('que isso'));
+    await flush();
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves slang as typed in a language the reader reads', async () => {
+    const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', readLangs: ['pt'], pauseWhenHidden: false });
+    await pipeline.onDomMessage(lineMsg('foda'));
+    await flush();
+    expect(sentText()).toBe('foda');
+  });
+
+  it('spells out French shorthand inside a sentence it is sure is French', async () => {
+    await reader('en').onDomMessage(lineMsg('mais tkt pas je suis là demain pour la suite'));
+    await flush();
+    expect(sentText()).toBe("mais ne t'inquiète pas je suis là demain pour la suite");
+  });
 });
 
 describe('TranslationPipeline, the browser detector behind the raw answer', () => {
