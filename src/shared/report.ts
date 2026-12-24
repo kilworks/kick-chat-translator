@@ -28,7 +28,8 @@ const BARE_LINK =
 function publicText(text: string, names: readonly string[] = []): string {
   // A name of the original first: glued to a Japanese sentence, it took the sentence with it.
   return names
-    .reduce((t, name) => t.replace(new RegExp(String.raw`[@＠]${name.replace(/[^\p{L}\p{M}\p{N}_]/gu, String.raw`\$&`)}(?![a-z0-9_])`, 'giu'), KNOWN), text)
+    // Not the @ of an address: "bob@gmail.com" and "@stream.tv" go out whole, as links.
+    .reduce((t, name) => t.replace(new RegExp(String.raw`(?<![\w.+-])[@＠]${name.replace(/[^\p{L}\p{M}\p{N}_]/gu, String.raw`\$&`)}(?![a-z0-9_]|\.[a-z0-9])`, 'giu'), KNOWN), text)
     .replace(BARE_LINK, '[link]')
     .replace(/\S*(?:https?:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, '[link]')
     // Marks, symbols and joiners too: "@하늘★별" left its end, a Thai or Hindi name its vowels.
@@ -41,7 +42,7 @@ const KNOWN = '\uE002';
 
 /** The names a line mentions, longest first: whole, and their Latin part when more is glued on. */
 const namesIn = (line: string): string[] =>
-  [...line.matchAll(/[@＠]((?:[a-z0-9_]{2,})?)([\p{L}\p{M}\p{N}_]*)/giu)].flatMap((m) => [m[1]! + m[2]!, m[1]!]).filter(Boolean).sort((a, b) => b.length - a.length);
+  [...line.replace(BARE_LINK, ' ').matchAll(/[@＠]((?:[a-z0-9_]{2,})?)([\p{L}\p{M}\p{N}_]*)/giu)].flatMap((m) => [m[1]! + m[2]!, m[1]!]).filter(Boolean).sort((a, b) => b.length - a.length);
 
 export function langLabel(code: string): string {
   if (!code || code === 'auto') return 'unknown';

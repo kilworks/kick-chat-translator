@@ -115,7 +115,9 @@ export function linkMark(i: number): string {
 const DIGITS = 'CFGHMNPQ';
 const markLetters = (i: number): string => i.toString(8).replace(/\d/g, (d) => DIGITS[Number(d)]!);
 
-const MARK = /\uE000KTURL([CFGHMNPQ]+)\uE001/gi;
+/** A mark, for a rule that reads up to the end of a line: "he is salty @bob" ends where the name starts. */
+export const MARK_SOURCE = String.raw`\uE000KTURL[CFGHMNPQ]+\uE001`;
+const MARK = new RegExp(String.raw`\uE000KTURL([CFGHMNPQ]+)\uE001`, 'gi');
 
 /** The words around the marks, for what counts words in capitals: a mark is letters too. */
 export const withoutMarks = (text: string): string => text.replace(MARK, ' ');
