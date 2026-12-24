@@ -19,7 +19,8 @@ export interface ReportLine {
 function publicText(text: string): string {
   return text
     .replace(/\S*(?:https?:\/\/|www\.|\.[a-z]{2,}\/)\S*/gi, '[link]')
-    .replace(/@[\p{L}\p{N}_.-]+/gu, '@user')
+    // Marks, symbols and joiners too: "@하늘★별" left its end, a Thai or Hindi name its vowels.
+    .replace(/[@＠][\p{L}\p{M}\p{N}\p{S}\p{Cf}_.・·-]+/gu, '@user')
     .replace(/\s+/g, ' ')
     .trim();
 }

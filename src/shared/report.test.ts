@@ -38,3 +38,17 @@ describe('the report a reader pastes on Discord', () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe('names in a public post', () => {
+  const said = (original: string) => translationReport({ ...line, original }, 'Slang', '', 'x').split('\n')[0]!.replace('Original line: ', '');
+
+  it.each([
+    ['@하늘★별 안녕', '@user 안녕'],
+    ['สวัสดี @น้ำใส ครับ', 'สวัสดี @user ครับ'],
+    ['@हिन्दी नमस्ते', '@user नमस्ते'],
+    ['＠田中・太郎 すごい', '@user すごい'],
+    ['@one, @two_2! hi', '@user, @user! hi'],
+  ])('takes the whole name out of %s', (original, shown) => {
+    expect(said(original)).toBe(shown);
+  });
+});
