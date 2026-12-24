@@ -13,8 +13,8 @@ to translated chat in a few minutes. No coding needed.
 3. That's it. Foreign messages now show an English line underneath. ✅
 
 > On **Chrome/Edge** it can run fully **on the device** (free, unlimited).
-> On **Brave** (or for best quality anywhere), add a **free DeepL key** — see
-> ["Best quality"](#-best-quality-free-deepl-key) below.
+> On **Brave** (or for best quality anywhere), add a **DeepL key** of your own, see
+> ["Best quality"](#-best-quality-a-deepl-key) below.
 
 ---
 
@@ -79,17 +79,17 @@ Open **Options** (the ⚙ on the bar, or right-click the icon → Options).
 
 ---
 
-## 💎 Best quality: free DeepL key
+## 💎 Best quality: a DeepL key
 
-DeepL gives the nicest translations. The key is **free** (no charge) — it just
-takes ~2 minutes to create.
+DeepL gives the nicest translations. It needs an API key of your own, which
+takes a few minutes to create.
 
-1. Go to **<https://www.deepl.com/pro-api>** and sign up for **DeepL API Free**.
-   - It asks for a card to verify, but the **Free** plan is **0 € / 1,000,000 characters per month**. You're not charged.
-2. Copy your **Authentication Key** (it ends with **`:fx`**).
+1. Go to **<https://www.deepl.com/pro-api>**, pick a plan and create a key.
+   DeepL's page gives each plan's price and character allowance.
+2. Copy your **Authentication Key**. A key from a free DeepL plan ends with **`:fx`**.
 3. In the extension → **Options → Providers**:
    - Paste the key into **DeepL → API key**.
-   - Set **Plan = Free (api-free.deepl.com)**. ⚠️ This must be **Free** for an `:fx` key.
+   - Set **Plan = Free (api-free.deepl.com)** for an `:fx` key, **Pro (api.deepl.com)** for any other.
    - In **Cloud fallback chain**, click **+ DeepL** and move it to **#1** with the ↑ arrow.
 4. Done — chat now translates via DeepL.
 

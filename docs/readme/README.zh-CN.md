@@ -120,7 +120,7 @@ Kick Chat Translator 没有把庞大的第三方库直接糊在朴素的 `Mutati
 
 - **`content.js` 内的确定性前置规则（未压缩 `161.0 KB`，较 `364.6 KB` 缩减 `-55.8%`）：** 排他脚本检查、数据驱动的 OpenCC 汉字表（`506` 个繁体字、`592` 个简体字、`151` 个日文独有汉字）、指数衰减频道流先验（`0.014 us/行`）、粤语流计数器、`45` 种书面笑声词典、组合式乱敲键盘过滤器，以及表情/链接/`@提及`保护机制。
 - **Service Worker 中按需加载的本地线性分类器（`public/lid/st3all-lin.bin`，`3.01 MB` int8，FNV-1a 校验）：** 基于 `4,098,036` 条数据训练（`2.30M` 增强 Tatoeba + `~360k` 伪标注 Kick 与 Twitch 聊天行 x5），单行推理仅 **0.013 ms p50**（`0.044 ms p95`），采用标量温度缩放（`T = 0.533974`）与严格 `0.90` 置信度阈值，未达阈值时才回退至 `chrome.i18n.detectLanguage`。
-- **云端优先的四服务商级联与本地兜底：** Google Translate -> DeepL（可选免费 100 万字符/月密钥，仅存本机）-> MyMemory（可选本地联系电子邮件，将限额从 `5,000` 提至 `50,000` 词/天）-> 自定义 HTTPS Lingva，辅以 Chromium 内置 `Translator` API（实测 `22 ms` p50 对比云端 `1,618 ms`，因盲测 MQM 评委给 Google 打 `0.90` 优于 Chrome Translator 的 `1.38`，默认作为兜底引擎）。
+- **云端优先的四服务商级联与本地兜底：** Google Translate -> DeepL（可选，使用你自己的密钥，仅存本机）-> MyMemory（可选本地联系电子邮件，将限额从 `5,000` 提至 `50,000` 词/天）-> 自定义 HTTPS Lingva，辅以 Chromium 内置 `Translator` API（实测 `22 ms` p50 对比云端 `1,618 ms`，因盲测 MQM 评委给 Google 打 `0.90` 优于 Chrome Translator 的 `1.38`，默认作为兜底引擎）。
 - **面向虚拟列表的安全 DOM 管线（每行 `0.2 ms` p50，低于 16.7 ms 帧预算 `55 倍`）：** `40 ms` 批量合并器（突发流量请求数省 `2.5 倍`）、带 2 秒上滚保护的 `keepAtBottom` `ResizeObserver`（Firefox 与 Chromium 共 `0/317` 次回拉）、`1,000 ms` 等待占位符延迟（省略号抖动降 `-91%`），以及两级缓存（标签页内缓存 + 72 小时 IndexedDB，吸收了 **38%** 的真实 KCT 翻译量）。
 
 ### 全维度工程前沿总览
@@ -397,7 +397,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 | 翻译服务 | 密钥 / 配置 | 配额与费用 | 实测表现与定位 |
 |---|---|---|---|
 | **Google Translate** | 无需配置（默认） | 免费，无需账号 | 默认主引擎（自 `v3.5.0` 起 `cloud-first`）。MQM 罚分最低（同条件 `0.90` / 全集 `1.30`）；批接口与单条接口在 `354/354` 配对请求中结果完全一致。 |
-| **DeepL** | 免费 API 密钥（仅存 `storage.local`） | 免费每月 1,000,000 字符 | 欧洲语言对的高质量升级选项；开启**只对欧洲语言使用 DeepL**（`deeplSmartRouting`）后仅把配额用在优势语对上。绝不同步也不导出。 |
+| **DeepL** | 你自己的 API 密钥（仅存 `storage.local`） | 取决于你的 DeepL 套餐 | 欧洲语言对的高质量升级选项；开启**只对欧洲语言使用 DeepL**（`deeplSmartRouting`）后仅把配额用在优势语对上。绝不同步也不导出。 |
 | **MyMemory** | 可选本地联系电子邮件 | 匿名 `5,000` 词/天 -> 填邮箱升至 **`50,000` 词/天** | 免费兜底引擎（MQM 罚分 `2.34`，严重错误率 `29.3%`；波兰语最差 `3.75`）。同语言拒译缺陷（`137/399` 法语行）已于 `v3.8.0` 修复。 |
 | **Lingva** | 自建 `https://` 实例 URL（默认关闭） | 取决于自建宿主 | 公共实例 `lingva.ml` 与 `lingva.lunar.icu` 因持续 HTTP 500 及未经明示转发聊天流量，已于 `v3.6.3` 和 `v3.9.0` 移除。 |
 | **Chrome 内置 Translator** | Chrome / Edge `138+`（按语对一键下载模型） | 零网络请求，零配额消耗 | 速度最快（实测 `22 ms` p50，`n=8`，对比云端 `1,618 ms`）且完全离线，但在全部 6 个被测源语言上质量落后于 Google（`1.38 vs 0.90`）。在 `cloud-first` 下充当自动兜底，用户也可手动选为**优先本地，必要时用云端**或**仅本地（不向网络发送任何内容）**。Firefox 不支持。 |
@@ -638,7 +638,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 刷新页面。如果反复出现，请提交 [issue](https://github.com/kilworks/kick-chat-translator/issues)，注明浏览器版本及消失前的操作。
 
 **如何获得更高质量的欧洲语言译文？**
-在**选项 -> 翻译服务**中添加免费的 [DeepL API 密钥](https://www.deepl.com/pro-api)（每月 `1,000,000` 字符）。密钥仅保留在你的设备 `storage.local` 中，且**只对欧洲语言使用 DeepL**（`deeplSmartRouting`）会将配额留给 DeepL 优于免费引擎的语对。
+在**选项 -> 翻译服务**中添加你自己的 [DeepL API 密钥](https://www.deepl.com/pro-api)（套餐及额度见该页面）。密钥仅保留在你的设备 `storage.local` 中，且**只对欧洲语言使用 DeepL**（`deeplSmartRouting`）会将配额留给 DeepL 优于免费引擎的语对。
 
 **应该选用哪种显示样式？**
 **下方**（显示在消息下方的新一行）是重点测试的主布局。**行内**、**替换**与**悬停时**均可正常使用，并持续打磨中。
