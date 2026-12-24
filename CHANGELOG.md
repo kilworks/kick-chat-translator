@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - A translation you double-click to copy no longer stays pale.
+- After a channel change without a reload, the preview follows the new chat's message box, not the hidden one Kick keeps from the previous channel.
 - The invitation to report goes away with the bar.
 - The button of the bar that downloads the on-device model is as tall as the others, so it is easier to hit.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
