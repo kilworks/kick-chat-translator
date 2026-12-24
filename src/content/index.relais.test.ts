@@ -44,6 +44,7 @@ vi.mock('./pipeline', () => ({
     resetLangBlocked(): void {}
     dispose(): void {}
     reapplyBlocked(): void {}
+    onWordlessRow(): void {}
     recentDecisions(): unknown[] {
       return [];
     }

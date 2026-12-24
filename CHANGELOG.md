@@ -14,9 +14,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After 200 translated lines on a page, the chat invites you once to report wrong translations. It never asks again.
 - These texts are translated in all 43 languages.
 - Options, Display: "Keep messages deleted by a moderator", off by default. On, a deleted line stays readable, marked "Deleted", with its words and its translation, in the line itself or, when Kick takes the line off the page, with the author's name under the line before it. A kept line is lost once it scrolls out of the part of the chat Kick draws; lines trimmed from the top and a cleared chat keep nothing. Turning it off removes every kept line.
+- Options, Filters: "Languages I already read". Messages in the languages you tick stay as they are, everything else is translated.
+- Options, Filters: "Hide messages from blocked users", off by default. On, their messages leave the chat, those already on screen and the deleted ones kept there included. Turning it off brings them back.
+
+### Changed
+
+- Options, Filters: a blocked word is also found when it is disguised. "fish" hides "fiiish", "f1sh" and "f!sh", "casino" hides "c@sino" and "casino777", and a star at the end takes everything that starts the same ("viewbot*"). Short words and real words around them are left alone.
+- With languages picked in the allowlist, a line whose language the extension cannot tell is now translated instead of dropped. If the service finds it is in a language you did not pick, the line is left as it is.
 
 ### Fixed
 
+- Options, Filters: picking one variant of a language in the allowlist takes the others too. "Portuguese (Brazil)" alone let no Portuguese message through.
+- Options, Filters: an address pasted in a list of names, such as "kick.com/name", counts as the name. It matched nothing, and in the channel allowlist it stopped every translation.
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile. Blocking a word of a line no longer hides the message kept under it, turning the option on also covers the lines already on screen, and a line the site draws again beside the old one is no longer shown as deleted.
 - Arriving on a paused or not yet started channel takes our translations of the previous one off the lines still on screen, so they can never sit under the new channel's messages.
 - The last lines a paused channel received are no longer translated as if they came from the next channel you open.

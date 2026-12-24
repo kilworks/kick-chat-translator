@@ -276,4 +276,8 @@ export const th: Record<string, string> = {
   "Correct the interface text": "แก้ข้อความในอินเทอร์เฟซ",
   "The browser refused the copy. Select the text and copy it yourself.": "เบราว์เซอร์ไม่ยอมให้คัดลอก เลือกข้อความแล้วคัดลอกเอง",
   "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
+  "Hide messages from blocked users": "ซ่อนข้อความจากผู้ใช้ที่บล็อก",
+  "Languages I already read": "ภาษาที่ฉันอ่านได้อยู่แล้ว",
+  "Messages in these languages stay as they are. Everything else is translated.": "ข้อความในภาษาเหล่านี้จะคงไว้ตามเดิม ส่วนที่เหลือทั้งหมดจะถูกแปล",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
 };

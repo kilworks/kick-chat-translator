@@ -276,4 +276,8 @@ export const pt_pt: Record<string, string> = {
   "Correct the interface text": "Corrigir os textos da interface",
   "The browser refused the copy. Select the text and copy it yourself.": "O navegador recusou a cópia. Seleciona o texto e copia-o tu.",
   "Keep messages deleted by a moderator": "Manter as mensagens apagadas por um moderador",
+  "Hide messages from blocked users": "Ocultar as mensagens dos utilizadores bloqueados",
+  "Languages I already read": "Idiomas que já leio",
+  "Messages in these languages stay as they are. Everything else is translated.": "As mensagens nestes idiomas ficam como estão. Tudo o resto é traduzido.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Também apanha f1sh e fiiish. Um asterisco no fim apanha todas as palavras que começam da mesma forma: viewbot*",
 };

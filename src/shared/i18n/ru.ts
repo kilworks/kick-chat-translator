@@ -276,4 +276,8 @@ export const ru: Record<string, string> = {
   "Correct the interface text": "Исправить тексты интерфейса",
   "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дал скопировать. Выдели текст и скопируй его вручную.",
   "Keep messages deleted by a moderator": "Сохранять сообщения, удаленные модератором",
+  "Hide messages from blocked users": "Скрывать сообщения заблокированных пользователей",
+  "Languages I already read": "Языки, которые я уже знаю",
+  "Messages in these languages stay as they are. Everything else is translated.": "Сообщения на этих языках остаются как есть. Всё остальное переводится.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Находит и f1sh, и fiiish. Звёздочка в конце находит все слова с таким же началом: viewbot*",
 };

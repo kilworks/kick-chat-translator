@@ -21,6 +21,30 @@ export function foldCase(text: string): string {
   return text.toLowerCase().split(COMBINING_DOT_ABOVE).join('');
 }
 
+/** The address of a channel or of its chat window, on either site, with the path that follows. */
+const CHANNEL_ADDRESS = /^(?:https?:\/\/)?(?:(?:www|m|dashboard)\.)?(?:kick\.com|twitch\.tv)\/+([^?#]*)/i;
+/** What comes before the name in the address of a chat window, a player or a moderator page. */
+const BEFORE_THE_NAME = new Set(['popout', 'moderator', 'embed', 'u']);
+/** Pages of the two sites that hold no name. */
+const NOT_A_NAME = new Set([
+  'about', 'analytics', 'browse', 'categories', 'category', 'clips', 'community', 'community-guidelines', 'creator-program',
+  'dashboard', 'directory', 'downloads', 'drops', 'following', 'friends', 'help', 'inventory', 'jobs', 'login', 'messages',
+  'p', 'payments', 'prime', 'privacy', 'search', 'settings', 'signup', 'store', 'subscriptions', 'terms-of-service', 'tos',
+  'turbo', 'video', 'videos', 'vods', 'wallet',
+]);
+
+/**
+ * The name in a list entry, which a reader often pastes as an address: `kick.com/name` and
+ * `https://www.twitch.tv/name/videos?x=1` give `name`. Anything else comes back as it is, and
+ * the address of a page that belongs to nobody comes back empty.
+ */
+export function nameFromAddress(entry: string): string {
+  const path = CHANNEL_ADDRESS.exec(entry)?.[1];
+  if (path === undefined) return entry;
+  const name = path.split('/').find((part) => part !== '' && !BEFORE_THE_NAME.has(part.toLowerCase())) ?? '';
+  return NOT_A_NAME.has(name.toLowerCase()) ? '' : name.replace(/^@/, '');
+}
+
 /**
  * A line of several words typed all in capitals, in lower case for the engine, which
  * reads capitals as titles and acronyms ("ALL U" came back as "TOUS VOUS"). Blind

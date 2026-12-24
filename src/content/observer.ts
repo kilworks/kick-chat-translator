@@ -113,10 +113,19 @@ export class ChatObserver {
   /** Deleted lines kept on screen, when the reader asked for it. */
   private kept: KeptLines | undefined;
 
-  constructor(cb: Callback, attachWhenHidden: () => boolean = () => false, kept?: KeptLines) {
+  /** A row with nothing to translate (a lone emote, a deleted line): no message is handed on for it. */
+  private onWordless: ((row: Element, deleted: boolean) => void) | undefined;
+
+  constructor(
+    cb: Callback,
+    attachWhenHidden: () => boolean = () => false,
+    kept?: KeptLines,
+    onWordless?: (row: Element, deleted: boolean) => void,
+  ) {
     this.cb = cb;
     this.attachWhenHidden = attachWhenHidden;
     this.kept = kept;
+    this.onWordless = onWordless;
   }
 
   start(): void {
@@ -303,6 +312,7 @@ export class ChatObserver {
         removeAllArtifacts(target);
         row.removeAttribute(PROCESSED_MARK);
       }
+      this.onWordless?.(row, hasDeletionNotice(row));
       return;
     }
     const username = extractUsername(row) ?? '';

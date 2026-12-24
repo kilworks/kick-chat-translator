@@ -5,8 +5,10 @@ import {
   channelBlockedBy,
   chatLength,
   hasBlockedKeyword,
+  isHiddenUser,
   isKeyboardSmash,
   isNoise,
+  isReadLang,
   isSameLanguageAsTarget,
   shouldDropBySourceLang,
   shouldDropByUserOrChannel,
@@ -389,5 +391,102 @@ describe('Cantonese stream', () => {
   it('does not skip a Han-only line the engine calls Chinese', () => {
     expect(skipOnVerdictForStream('zh', 'zh-tw', true, han, undefined, 'zh', false)).toBe(true);
     expect(skipOnVerdictForStream('zh', 'zh-tw', true, han, undefined, 'zh', true)).toBe(false);
+  });
+});
+
+// Spammers write round a blocked word: a letter held, a digit or a sign for a letter, a tail of digits.
+describe('hasBlockedKeyword, a word in disguise', () => {
+  const hides = (word: string, text: string) => hasBlockedKeyword(text, { ...defaultSettings(), blockedKeywords: [word] });
+  const taken: [string, string[]][] = [
+    ['fish', ['fiiish', 'FIIISH', 'f1sh', 'f!sh', 'fish22', 'go f1shhh now']],
+    ['casino', ['c@sino', 'casinò', 'CASINÒ', 'casino777', 'c4s1n0', '$ casin0!', 'casinooooo']],
+    ['viewbot*', ['viewbots', 'viewbotting', 'viewbot', 'v1ewbotting']],
+    ['good game', ['g00d game', 'good gaaame', 'good game2']],
+    ['!fish', ['!f1sh', '!fiiish']],
+    ['bat', ['baaat', 'battt']],
+    ['loss', ['l0ss', '1oss', 'losssss']],
+    ['spam*', ['spammer', '$pamming']],
+    ['バカ', ['このバカ野郎']],
+    ['777', ['win 777 now']],
+  ];
+  for (const [word, lines] of taken) for (const l of lines) it(`${word} takes "${l}"`, () => expect(hides(word, l)).toBe(true));
+
+  const left: [string, string[]][] = [
+    // Twice is another word, three times is the same one held.
+    ['bat', ['baat', 'b4t', 'bát', 'bat2', 'batman']],
+    ['rat', ['congrats', 'pirate', 'r4t']],
+    // Not one real letter left: a score, a year, a price.
+    ['loss', ['1055', '1 055', 'lose']],
+    ['bill', ['8111']],
+    ['taxi', ['tax!', 'no tax! today']],
+    ['fish', ['fisherman', 'selfish', 'fiish']],
+    // An accent the reader typed is a letter they asked for.
+    ['schön', ['schon']],
+    ['viewbot*', ['review', 'myviewbots']],
+    // Too short a start would take half the chat: the star is then a plain character.
+    ['a*', ['anything', 'a']],
+    ['*', ['anything']],
+    ['777', ['7777', 'lll']],
+  ];
+  for (const [word, lines] of left) for (const l of lines) it(`${word} leaves "${l}"`, () => expect(hides(word, l)).toBe(false));
+
+  it('keeps a short start with its star as it was typed', () => {
+    expect(hides('a*', 'you a* there')).toBe(true);
+  });
+
+  it('reads the longest line in no time, whatever the word', () => {
+    const t0 = performance.now();
+    for (const line of ['1'.repeat(500), 'il'.repeat(250), 'i'.repeat(500), 'o0'.repeat(250)]) {
+      for (const word of ['illillillil', 'oooooooo', 'illicit illicit', 'lililili*']) hides(word, line);
+    }
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
+
+describe('names pasted as addresses', () => {
+  const s = { ...defaultSettings(), ignoreBots: true };
+  const by = (username: string, over: Partial<typeof s>) => shouldDropByUserOrChannel({ username, channel: 'foo_bar', isBot: false }, { ...s, ...over });
+  // Lists saved before addresses were understood hold them as they were typed.
+  it('match in every list already saved', () => {
+    expect(channelBlockedBy({ ...s, blacklistChannels: ['kick.com/foo_bar'] }, 'foo_bar')).toBe('channel_blacklisted');
+    expect(channelBlockedBy({ ...s, whitelistChannels: ['https://www.twitch.tv/foo_bar'] }, 'foo_bar')).toBeUndefined();
+    expect(by('Eve_1', { blacklistUsers: ['https://kick.com/eve-1'] })).toBe('user_blacklisted');
+    expect(by('Eve_1', { extraBots: ['twitch.tv/eve_1'] })).toBe('bot');
+  });
+  it('do not match someone else, nor a line whose author is unknown', () => {
+    expect(by('eve', { blacklistUsers: ['kick.com/adam'] })).toBeUndefined();
+    expect(by('', { blacklistUsers: ['kick.com/category/x', ''] })).toBeUndefined();
+  });
+});
+
+describe('isHiddenUser', () => {
+  it('needs both the option and the name', () => {
+    const s = { ...defaultSettings(), blacklistUsers: ['eve'] };
+    expect(isHiddenUser('eve', s)).toBe(false);
+    expect(isHiddenUser('Eve', { ...s, hideBlockedUsers: true })).toBe(true);
+    expect(isHiddenUser('adam', { ...s, hideBlockedUsers: true })).toBe(false);
+  });
+});
+
+describe('language lists and variants', () => {
+  const allow = (code: string) => ({ ...defaultSettings(), sourceLangAllowlist: [code] });
+  // The detector says "pt" for both Portuguese: "pt-br" alone let no Portuguese line through.
+  it('the allowlist takes every variant of a language it names', () => {
+    for (const [picked, said] of [['pt-br', 'pt'], ['pt', 'pt-br'], ['zh', 'zh-tw'], ['zh-tw', 'zh']] as const) {
+      expect(shouldDropBySourceLang(said, allow(picked))).toBeUndefined();
+    }
+    expect(shouldDropBySourceLang('es', allow('pt-br'))).toBe('lang_not_allowed');
+  });
+  it('a language nobody could name is not outside the allowlist', () => {
+    expect(shouldDropBySourceLang(undefined, allow('ja'))).toBeUndefined();
+    expect(shouldDropBySourceLang('auto', allow('ja'))).toBeUndefined();
+  });
+  it('the languages already read: one Portuguese, two written Chinese', () => {
+    const read = (code: string) => ({ ...defaultSettings(), readLangs: [code] });
+    expect(isReadLang('pt', read('pt-br'))).toBe(true);
+    expect(isReadLang('zh-tw', read('zh'))).toBe(false);
+    expect(isReadLang('es', read('es'))).toBe(true);
+    expect(isReadLang(undefined, read('es'))).toBe(false);
+    expect(isReadLang('es', defaultSettings())).toBe(false);
   });
 });

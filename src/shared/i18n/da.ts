@@ -276,4 +276,8 @@ export const da: Record<string, string> = {
   "Correct the interface text": "Ret teksterne i brugerfladen",
   "The browser refused the copy. Select the text and copy it yourself.": "Browseren afviste kopieringen. Markér teksten, og kopiér den selv.",
   "Keep messages deleted by a moderator": "Behold beskeder slettet af en moderator",
+  "Hide messages from blocked users": "Skjul beskeder fra blokerede brugere",
+  "Languages I already read": "Sprog, jeg allerede læser",
+  "Messages in these languages stay as they are. Everything else is translated.": "Beskeder på disse sprog bliver, som de er. Alt andet oversættes.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Fanger også f1sh og fiiish. En stjerne til sidst fanger alle ord, der begynder ens: viewbot*",
 };

@@ -276,4 +276,8 @@ export const el: Record<string, string> = {
   "Correct the interface text": "Διόρθωση των κειμένων της διεπαφής",
   "The browser refused the copy. Select the text and copy it yourself.": "Ο browser αρνήθηκε την αντιγραφή. Επίλεξε το κείμενο και αντίγραψέ το μόνος σου.",
   "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
+  "Hide messages from blocked users": "Απόκρυψη μηνυμάτων από αποκλεισμένους χρήστες",
+  "Languages I already read": "Γλώσσες που ήδη διαβάζω",
+  "Messages in these languages stay as they are. Everything else is translated.": "Τα μηνύματα σε αυτές τις γλώσσες μένουν ως έχουν. Όλα τα άλλα μεταφράζονται.",
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Πιάνει και τα f1sh και fiiish. Ένας αστερίσκος στο τέλος πιάνει κάθε λέξη που αρχίζει το ίδιο: viewbot*",
 };

@@ -536,3 +536,17 @@ describe('a list at its bottom', () => {
     expect(live).toBe(0);
   });
 });
+
+describe('a row with nothing to translate', () => {
+  it('is told, with whether the line was deleted', () => {
+    const list = document.querySelector('[data-which="messages"]')!;
+    list.innerHTML =
+      '<div data-index="0"><button class="font-bold">bob</button><img alt="wave"></div>' +
+      '<div data-index="1"><button class="font-bold">bob</button><span class="font-normal">hola</span></div>';
+    const told: [Element, boolean][] = [];
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => told.push([row, deleted]));
+    obs.start();
+    expect(told).toEqual([[list.children[0], false]]);
+    obs.stop();
+  });
+});

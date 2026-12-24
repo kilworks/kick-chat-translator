@@ -1,0 +1,207 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// What the Filters tab decides about a line, from the row on screen to the service's answer.
+const { sendMock } = vi.hoisted(() => ({ sendMock: vi.fn() }));
+vi.mock('~/shared/messages', () => ({ send: sendMock }));
+vi.mock('./injector', async (original) => ({ ...(await original<object>()), inject: vi.fn(), markSkipped: vi.fn(), showLangBlocked: vi.fn() }));
+vi.mock('./localEngine', () => ({
+  localEngine: { present: () => localPresent, noteSeen: vi.fn(), isReady: () => true, translate: vi.fn(async () => 'une traduction du modèle') },
+}));
+vi.mock('./memcache', () => ({ memCache: { get: () => undefined, set: vi.fn() } }));
+
+import { inject, markSkipped, showLangBlocked } from './injector';
+import { confidentLanguage, detectLanguage } from './langDetect';
+import { TranslationPipeline } from './pipeline';
+import { defaultSettings } from '~/shared/settings';
+import type { Settings } from '~/shared/settings';
+
+let localPresent = false;
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const settings = (over: Partial<Settings>): Settings => ({
+  ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, minTextLength: 1, engineMode: 'cloud-first', ...over,
+});
+
+let n = 0;
+/** A row both sites read: its text, its author, and the place a translation goes. */
+function line(text: string, user = 'ana') {
+  const row = document.createElement('div');
+  row.className = 'chat-line__message';
+  row.setAttribute('data-index', String(n));
+  row.setAttribute('data-a-user', user);
+  row.innerHTML =
+    `<div class="w-full min-w-0 shrink-0"><button title="${user}">${user}</button>` +
+    '<span class="font-normal" data-a-target="chat-message-text"></span></div>';
+  row.querySelector('span')!.textContent = text;
+  document.body.appendChild(row);
+  return { rowElement: row, injectionTarget: row.firstElementChild!, id: `f${n++}`, text, channel: 'chan', username: user, isBot: false };
+}
+const shown = (m: { rowElement: Element }) => (m.rowElement as HTMLElement).style.display !== 'none';
+const answer = (detectedLang: string, provider = 'google') =>
+  sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'une traduction', detectedLang, provider } } });
+const asked = () => sendMock.mock.calls.filter((c) => c[0]?.type === 'translate').length;
+const reason = () => vi.mocked(markSkipped).mock.calls.at(-1)?.[1];
+
+beforeEach(() => {
+  document.body.innerHTML = '';
+  localPresent = false;
+  sendMock.mockReset();
+  vi.mocked(inject).mockClear();
+  vi.mocked(markSkipped).mockClear();
+  vi.mocked(showLangBlocked).mockClear();
+  answer('es');
+});
+
+describe('hiding the messages of blocked users', () => {
+  const off = settings({ blacklistUsers: ['eve'] });
+  const on = { ...off, hideBlockedUsers: true };
+
+  it('leaves them on screen until the option is on', async () => {
+    const m = line('hola a todos', 'eve');
+    await new TranslationPipeline(off).onDomMessage(m);
+    expect(shown(m)).toBe(true);
+    expect(asked()).toBe(0);
+  });
+
+  it('hides a new line, and shows the row again once it carries someone else', async () => {
+    const p = new TranslationPipeline(on);
+    const m = line('hola a todos', 'eve');
+    await p.onDomMessage(m);
+    expect(shown(m)).toBe(false);
+    await p.onDomMessage({ ...m, username: 'ana' });
+    expect(shown(m)).toBe(true);
+  });
+
+  it('hides what is on screen when turned on, and gives it all back when turned off or paused', () => {
+    const p = new TranslationPipeline(off);
+    const eve = line('hola a todos', 'eve');
+    const ana = line('hola a todos', 'ana');
+    document.body.insertAdjacentHTML('beforeend', '<div class="kt-kept" data-kt-kept="gone" data-kt-kept-by="eve"><span class="kt-kept-text">adios</span></div>');
+    const kept = document.querySelector<HTMLElement>('.kt-kept')!;
+    const seen = () => [shown(eve), shown(ana), kept.style.display !== 'none'];
+    p.updateSettings(on);
+    expect(seen()).toEqual([false, true, false]);
+    p.updateSettings({ ...on, enabled: false });
+    expect(seen()).toEqual([true, true, true]);
+    p.updateSettings(on);
+    p.updateSettings({ ...on, blacklistUsers: ['ana'] });
+    expect(seen()).toEqual([true, false, true]);
+    p.updateSettings(off);
+    expect(seen()).toEqual([true, true, true]);
+  });
+
+  it('hides a row without words too, and leaves a deleted line as it was', () => {
+    const p = new TranslationPipeline(on);
+    const emote = line('', 'eve').rowElement as HTMLElement;
+    p.onWordlessRow(emote, false);
+    expect(emote.style.display).toBe('none');
+    const recycled = line('', 'ana').rowElement as HTMLElement;
+    recycled.style.display = 'none';
+    p.onWordlessRow(recycled, true);
+    expect(recycled.style.display).toBe('none');
+    p.onWordlessRow(recycled, false);
+    expect(recycled.style.display).toBe('');
+  });
+});
+
+describe('languages already read', () => {
+  it('leaves a line it is sure of before any request', async () => {
+    await new TranslationPipeline(settings({ readLangs: ['ja'] })).onDomMessage(line('これはテストメッセージです'));
+    await flush();
+    expect(asked()).toBe(0);
+    expect(reason()).toBe('you already read its language');
+  });
+
+  it('asks the service about a line whose language is only guessed, and follows its answer', async () => {
+    const text = 'Ele pediu desculpas por estar atrasado';
+    expect([detectLanguage(text), confidentLanguage(text)]).toEqual(['pt', undefined]);
+    const p = new TranslationPipeline(settings({ readLangs: ['pt'] }));
+    answer('pt');
+    await p.onDomMessage(line(text));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toBe('you already read its language');
+    // The guess was wrong: the reader cannot read this one.
+    answer('gl');
+    await p.onDomMessage(line(text, 'bea'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('asks the service rather than the model on the device, which cannot say what language it was', async () => {
+    // Our tables do not name this line, the browser calls it English: a guess the model is told.
+    vi.stubGlobal('chrome', { i18n: { detectLanguage: async () => ({ isReliable: true, languages: [{ language: 'en', percentage: 99 }] }), getMessage: () => '', getUILanguage: () => 'en' } });
+    localPresent = true;
+    answer('en');
+    const onDevice = (readLangs: string[]) => new TranslationPipeline(settings({ readLangs, engineMode: 'local-first', localEnabled: true }));
+    await onDevice(['en']).onDomMessage(line('insane aim'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+    // Nothing ticked: the model takes it, as before.
+    await onDevice([]).onDomMessage(line('insane aim'));
+    await flush();
+    vi.unstubAllGlobals();
+    expect(asked()).toBe(1);
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('translates everything else, and everything when nothing is ticked', async () => {
+    await new TranslationPipeline(settings({ readLangs: ['ja'] })).onDomMessage(line('hola que tal estan todos'));
+    await new TranslationPipeline(settings({})).onDomMessage(line('これはテストメッセージです'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(2);
+  });
+
+  it('wins over the allowlist when a language is ticked in both', async () => {
+    await new TranslationPipeline(settings({ readLangs: ['ja'], sourceLangAllowlist: ['ja'] })).onDomMessage(line('これはテストメッセージです'));
+    expect(asked()).toBe(0);
+  });
+});
+
+describe('the allowlist and a line no detector names', () => {
+  const UNNAMED = 'wacho re piola';
+  it('is translated when the service names an allowed language, or none', async () => {
+    expect(detectLanguage(UNNAMED)).toBeUndefined();
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['es'] }));
+    await p.onDomMessage(line(UNNAMED, 'a'));
+    answer('auto');
+    await p.onDomMessage(line(UNNAMED, 'b'));
+    await flush();
+    expect(asked()).toBe(2);
+    expect(inject).toHaveBeenCalledTimes(2);
+  });
+
+  it('is left when the service names a language outside the list, and the bar counts it', async () => {
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['ja'] }));
+    for (const user of ['a', 'b', 'c']) {
+      await p.onDomMessage(line(UNNAMED, user));
+      await flush();
+    }
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toBe('its language is not on your allowed list');
+    expect(p.langBlockedCount()).toBe(3);
+  });
+
+  it('counts nothing for an answer that lands on another channel', async () => {
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['ja'] }));
+    const pending: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => pending.push(r)));
+    for (const user of ['a', 'b', 'c']) await p.onDomMessage(line(UNNAMED, user));
+    p.resetLangBlocked('other');
+    for (const r of pending) r({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'es', provider: 'google' } } });
+    await flush();
+    expect(p.langBlockedCount()).toBe(0);
+  });
+
+  it('is shown all the same when the reader asks for it by hand', async () => {
+    const p = new TranslationPipeline(settings({ sourceLangAllowlist: ['es'] }));
+    await p.onDomMessage(line(UNNAMED));
+    await flush();
+    const retry = vi.mocked(inject).mock.calls[0]![3];
+    answer('it');
+    retry!();
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(2);
+  });
+});
