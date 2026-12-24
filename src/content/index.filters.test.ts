@@ -110,6 +110,37 @@ it('follows on a tab that was hidden meanwhile, once it is shown', async () => {
   hidden.mockRestore();
 });
 
+// A paused channel is the same as the main switch here: what changed meanwhile counts once reading goes on.
+it.each<[string, Partial<Settings>]>([
+  ['translation off', { enabled: false }],
+  ['the channel paused', { pausedChannels: ['aaa'] }],
+])('follows a filter changed with %s, once it is back on', async (_name, off) => {
+  await change(off);
+  await change({ ...off, blacklistUsers: ['eve'] });
+  await change({ blacklistUsers: ['eve'] });
+  expect(drawn()).toEqual([true, false]);
+  await change({ ...off, blacklistUsers: ['eve'] });
+  await change(off);
+  await change({});
+  expect(drawn()).toEqual([true, true]);
+  // On again with nothing changed, the lines are left as they are.
+  const before = rowsOf().map((r) => r.querySelector('[class^="kt-translation"]'));
+  await change(off);
+  await change({});
+  expect(rowsOf().every((r, i) => r.contains(before[i]!))).toBe(true);
+  expect(asked).toBe(2);
+});
+
+it('translates a line whose blocked word was taken off with translation off', async () => {
+  await change({ blockedKeywords: ['hola'] });
+  rowsOf()[1]!.insertAdjacentHTML('afterend', row('bea', 'hola que tal estan todos', 2));
+  await wait(60);
+  await change({ enabled: false, blockedKeywords: ['hola'] });
+  await change({ enabled: false });
+  await change({});
+  expect(drawn().every(Boolean)).toBe(true);
+});
+
 it('hides a message whose blocked emote is drawn after its words', async () => {
   await change({ blockedKeywords: ['kekw'] });
   const display = (): string[] => rowsOf().map((r) => (r as HTMLElement).style.display);

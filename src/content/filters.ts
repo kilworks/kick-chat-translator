@@ -117,8 +117,8 @@ for (let c = 0xc0; c < 0x1f00; c++) {
   if (/[a-z]/.test(base)) ACCENTED.set(base, (ACCENTED.get(base) ?? base) + ch);
 }
 
-/** Bold or wide letters as the plain ones, and an accent typed as a character of its own with its letter. Signs stay: "™" is not "TM". */
-const plainLetters = (text: string): string => text.normalize('NFC').replace(/[\p{L}\p{N}]+/gu, (word) => word.normalize('NFKC'));
+/** Bold or wide letters as the plain ones, and an accent typed as a character of its own with its letter. Signs stay: "™" is not "TM", and so do Korean letters typed one by one, which it would join: "ㅋㅠ" is not "큐". */
+const plainLetters = (text: string): string => text.normalize('NFC').replace(/(?:(?![\u3131-\u318E])[\p{L}\p{N}])+/gu, (word) => word.normalize('NFKC'));
 
 /** Each "S" of a "SS" in capitals, which is a "ß" or two "s": the pattern of either letter takes it. No line holds one, `plainLetters` makes it an "s". */
 const LONG_S = 'ſ';
