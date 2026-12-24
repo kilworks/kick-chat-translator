@@ -23,7 +23,7 @@ import { foldCase } from '~/shared/normalize';
  */
 const WORDS: Record<string, Record<string, string>> = {
   fr: {
-    tkt: "ne t'inquiète pas", 'tkt pas': "ne t'inquiète pas", jpp: "je n'en peux plus", osef: "on s'en fiche",
+    tkt: "ne t'inquiète pas", jpp: "je n'en peux plus", osef: "on s'en fiche",
     askip: "à ce qu'il paraît", ptn: 'putain', frr: 'frère', reuf: 'frère',
   },
   es: { tqm: 'te quiero mucho', nmms: 'no lo puedo creer' },
@@ -34,11 +34,11 @@ const WORDS: Record<string, Record<string, string>> = {
   pl: { wgl: 'w ogóle' },
 };
 
-/** A whole line that is nothing else in any other language: read whatever the detector says of it. */
+/** A whole line that is nothing else in any other language: read when nothing says its language, or the same. */
 const LINES: Record<string, Record<string, string>> = {
   fr: {
     jpp: "je n'en peux plus", osef: "on s'en fiche", askip: "à ce qu'il paraît",
-    bjr: 'bonjour', balek: "je m'en fous", relou: 'pénible', cheh: "tu l'as bien mérité", 'mon reuf': 'mon frère', 'chui mort': 'je suis mort',
+    bjr: 'bonjour', relou: 'pénible', cheh: "tu l'as bien mérité", 'mon reuf': 'mon frère', 'chui mort': 'je suis mort',
     'oh la vache': 'oh mon Dieu', 'de ouf': 'carrément',
     'pas ouf': 'pas très bon', "c'est pas ouf": "ce n'est pas très bon", "c'est pas terrible": "ce n'est pas très bon",
     'je me casse': "je m'en vais", 'casse toi': "va-t'en", 'casse-toi': "va-t'en",
@@ -46,22 +46,21 @@ const LINES: Record<string, Record<string, string>> = {
     'rien a foutre': "je m'en fous", "c'est abuse": "c'est exagéré", 'ca lag': 'il y a du lag',
   },
   es: {
-    'que manco': 'qué malo', 'eres un crack': 'eres buenísimo', 'que crack': 'qué bueno', 'no mames': 'no lo puedo creer',
-    nmms: 'no lo puedo creer', 'que onda': 'qué tal', 'ni modo': 'no hay remedio', 'ya valio': 'ya se acabó todo',
+    'eres un crack': 'eres buenísimo', 'no mames': 'no lo puedo creer',
+    nmms: 'no lo puedo creer', 'ni modo': 'no hay remedio', 'ya valio': 'ya se acabó todo',
     'de puta madre': 'buenísimo', 'la madre que me pario': 'no me lo puedo creer',
   },
   pt: {
     vlw: 'obrigado', vsf: 'vá se foder', nossa: 'meu Deus',
     'vc e foda': 'você é incrível', 'voce e foda': 'você é incrível',
-    'que mito': 'que lenda',
-    'caiu a live': 'a transmissão foi interrompida', eita: 'uau', 'manda salve': 'manda um alô',
-    'sem som': 'está sem som', 'boa mano': 'muito bem, mano',
+    'caiu a live': 'a transmissão foi interrompida',
+    'boa mano': 'muito bem, mano',
     'man do ceu': 'meu Deus',
   },
-  de: { digga: 'Bruder', 'lauft bei dir': 'du machst das großartig', 'kein plan': 'keine Ahnung' },
+  de: { 'lauft bei dir': 'du machst das großartig', 'kein plan': 'keine Ahnung' },
   it: { 'sei scarso': 'giochi male' },
   pl: { nwm: 'nie wiem' },
-  ru: { 'го катку': 'давай сыграем', 'лагает': 'есть лаги', 'жиза': 'знакомая ситуация', 'красава': 'молодец' },
+  ru: { 'го катку': 'давай сыграем', 'лагает': 'есть лаги', 'жиза': 'знакомая ситуация' },
   id: { 'gas terus': 'ayo terus' },
   ja: {
     'ないす': 'ナイス', 'どんまい': '気にしないで', 'おつ': 'お疲れ様', 'りょ': '了解', 'わろた': '笑った', 'つよ': '強い',
@@ -73,17 +72,17 @@ const LINES: Record<string, Record<string, string>> = {
 
 /**
  * A whole line that is also a word, a name or an abbreviation elsewhere ("boh" is God in Slovak, "dale" a
- * first name): read only when the line or the channel is known to be in that language.
+ * first name, "que mito" Spanish too): read only when the line or the channel is known to be in that language.
  */
 const LINES_AT_HOME: Record<string, Record<string, string>> = {
-  fr: { tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
-  es: { manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
-  pt: { flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
-  de: { kp: 'keine Ahnung', moin: 'hallo', servus: 'hallo' },
+  fr: { balek: "je m'en fous", tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
+  es: { 'que onda': 'qué tal', 'que manco': 'qué malo', 'que crack': 'qué bueno', manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
+  pt: { 'que mito': 'que lenda', eita: 'uau', 'manda salve': 'manda um alô', 'sem som': 'está sem som', flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
+  de: { digga: 'Bruder', kp: 'keine Ahnung', moin: 'hallo', servus: 'hallo' },
   it: { peccato: 'che peccato', boh: 'non lo so', tvb: 'ti voglio bene' },
   tr: { slm: 'selam', aga: 'kardeşim', kib: 'kendine iyi bak', nbr: 'ne haber', oha: 'vay canına' },
   pl: { nara: 'do zobaczenia', masakra: 'to jest straszne', zw: 'zaraz wracam' },
-  ru: { 'го': 'давай', 'изи': 'это было легко' },
+  ru: { 'красава': 'молодец', 'го': 'давай', 'изи': 'это было легко' },
   id: { semangat: 'tetap semangat', anjir: 'astaga', anjay: 'wow' },
   ja: { '乙': 'お疲れ様' },
 };
@@ -106,16 +105,16 @@ const AT_HOME = lineIndex(LINES_AT_HOME);
 
 /**
  * The plain words of a line made of one slang expression, and its language, which the engine is told: alone,
- * "sem som" was read as Slovak. `known` is the looked-up language of the line, then the channel's. What stands
- * around the words stays ("que onda?"), and "nossaaaa" is read as "nossa".
+ * "sem som" was read as Slovak. `known` is the looked-up language of the line, then the channel's: the first one
+ * known decides, and another language than the table's leaves the line as typed. What stands around the words stays ("que onda?"), and "nossaaaa" is read as "nossa".
  */
 export function saySlangLine(text: string, known: (string | undefined)[]): { text: string; language: string } | undefined {
   const [, before = '', words = '', after = ''] = /^([\s\p{P}\p{S}]*)([^]*?)([\s\p{P}\p{S}]*)$/u.exec(text) ?? [];
   if (!words || words.length > 40) return undefined;
   const key = plainKey(words);
-  const homes = known.map(base);
+  const home = known.map(base).find(Boolean);
   for (const said of [key, key.replace(/(\p{L})\1{2,}/gu, '$1')]) {
-    const found = ANYWHERE.get(said)?.[0] ?? homes.flatMap((home) => (AT_HOME.get(said) ?? []).filter(([lang]) => lang === home))[0];
+    const found = [...(ANYWHERE.get(said) ?? []), ...(home ? (AT_HOME.get(said) ?? []) : [])].find(([lang]) => !home || lang === home);
     if (found) return { text: before + found[1] + after, language: found[0] };
   }
   return undefined;
@@ -123,10 +122,12 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
 
 /** "ne te tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */
 const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on)\s+`;
+/** "tkt pas" is one expression at the end of what is said, or before a new clause or someone: elsewhere "pas" belongs to what follows ("tkt pas grave"). */
+const TKT_PAS = String.raw`tkt\s+pas(?=\s*(?:$|[\p{P}\p{S}])|\s+(?:[jtc]['’]|(?:je|tu|il|ils|on|ça va|ca va|mec|frr|frère|reuf|bro|poto|gros|mdr|lol)(?![\p{L}\p{N}])))`;
 const WORD_RULES = new Map(
   Object.entries(WORDS).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length);
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${said.join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${[...(lang === 'fr' ? [TKT_PAS] : []), ...said].join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
   }),
 );
 
@@ -135,6 +136,9 @@ export function saySlangWords(text: string, language: string | undefined): strin
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
   if (!rule) return text;
-  const plain = text.replace(rule, (word) => WORDS[lang]![word.toLowerCase()] ?? word);
+  const plain = text.replace(rule, (word, at: number) => {
+    const said = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
+    return /^tkt$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${said},` : said;
+  });
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

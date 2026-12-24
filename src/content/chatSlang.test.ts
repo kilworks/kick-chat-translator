@@ -5,11 +5,11 @@ describe('a line made of one slang expression', () => {
   // Google, before: "oh the cow", "no" (from Maori), "what a wave", "Noisu", "lies", "I'm here" (from Slovak).
   it.each([
     ['oh la vache', 'fr', 'oh mon Dieu'],
-    ['eita', 'pt', 'uau'],
-    ['que onda?', 'es', 'qué tal?'],
+    ['vlw', 'pt', 'obrigado'],
+    ['no mames?', 'es', 'no lo puedo creer?'],
     ['ないす！', 'ja', 'ナイス！'],
     ['лагает', 'ru', 'есть лаги'],
-    ['Sem som', 'pt', 'está sem som'],
+    ['Boa mano', 'pt', 'muito bem, mano'],
     ["C’est pas terrible...", 'fr', "ce n'est pas très bon..."],
     ['Läuft bei dir', 'de', 'du machst das großartig'],
     ['NOSSAAAA', 'pt', 'meu Deus'],
@@ -17,13 +17,23 @@ describe('a line made of one slang expression', () => {
     expect(saySlangLine(line, [undefined, undefined])).toEqual({ text: plain, language });
   });
 
-  it('is read over a wrong guess when it is nothing else', () => {
-    expect(saySlangLine('que onda', ['pt'])).toEqual({ text: 'qué tal', language: 'es' });
+  it('is left as typed when the line, or else the channel, is known to be in another language', () => {
+    expect(saySlangLine('que onda', ['pt', 'es'])).toBeUndefined();
+    expect(saySlangLine('que mito', ['es', undefined])).toBeUndefined();
+    expect(saySlangLine('nossa', [undefined, 'it'])).toBeUndefined();
+    // What the line says of itself comes before its channel.
+    expect(saySlangLine('nossa', ['pt', 'en'])).toEqual({ text: 'meu Deus', language: 'pt' });
+    expect(saySlangLine('que mito', [undefined, 'pt-BR'])).toEqual({ text: 'que lenda', language: 'pt' });
+  });
+
+  it('waits for the language when another one has the same words', () => {
+    for (const line of ['que mito', 'que onda', 'que manco', 'que crack', 'manda salve', 'eita', 'sem som', 'balek', 'digga', 'красава']) expect(saySlangLine(line, [undefined, undefined]), line).toBeUndefined();
   });
 
   it('waits for the language when it is a word elsewhere', () => {
     for (const line of ['boh', 'nan', 'dale', 'wey', '乙', 'oha', 'jsp', 'tkt', 'flw']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
-    expect(saySlangLine('boh', ['sk', 'it'])).toEqual({ text: 'non lo so', language: 'it' });
+    expect(saySlangLine('boh', ['sk', 'it'])).toBeUndefined();
+    expect(saySlangLine('boh', [undefined, 'it'])).toEqual({ text: 'non lo so', language: 'it' });
     expect(saySlangLine('nan', ['fr', undefined])).toEqual({ text: 'non', language: 'fr' });
     expect(saySlangLine('bora', [undefined, 'pt-BR'])).toEqual({ text: 'vamos', language: 'pt' });
   });
@@ -48,6 +58,12 @@ describe('slang words inside a sentence of a known language', () => {
   it.each([
     ['fr', "tkt je suis la demain", "ne t'inquiète pas je suis la demain"],
     ['fr', 'mais tkt pas', "mais ne t'inquiète pas"],
+    ['fr', 'tkt pas, je suis la', "ne t'inquiète pas, je suis la"],
+    ['fr', 'tkt pas je gère', "ne t'inquiète pas je gère"],
+    ['fr', "tkt pas c'est rien", "ne t'inquiète pas c'est rien"],
+    ['fr', 'tkt pas mec', "ne t'inquiète pas mec"],
+    ['fr', 'tkt pas besoin de ça', "ne t'inquiète pas, pas besoin de ça"],
+    ['fr', 'tkt pas grave', "ne t'inquiète pas, pas grave"],
     ['fr', 'Jpp de ce jeu', "je n'en peux plus de ce jeu"],
     ['pt', 'vlw mano boa noite', 'valeu mano boa noite'],
     ['pt-br', 'não vlw a pena', 'não valeu a pena'],

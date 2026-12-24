@@ -62,8 +62,8 @@ interface Prepared {
   detected: string | undefined;
   /** `confidentLanguage` of the line as written. */
   sure: string | undefined;
-  /** The language of a line that was one slang expression, sent in plain words. */
-  slang?: string;
+  /** A line that was one slang expression, sent in plain words: its language, and the line as typed. */
+  slang?: { language: string; typed: string };
   /** The engine's `sl`: the sure answer, or what the stream suggests. */
   hint: string | undefined;
 }
@@ -147,8 +147,8 @@ export class TranslationPipeline {
   private langChannel = '';
   /** Lines whose language only the service will name: the allowlist counts them once it answers. */
   private readonly langAwaited = new WeakSet<IncomingDomMessage>();
-  /** Lines sent as plain words in place of slang, and the language of it: known, so no answer is doubted for it. */
-  private readonly slangIn = new WeakMap<IncomingDomMessage, string>();
+  /** Lines sent as plain words in place of slang. The language is known, so no answer is doubted for it. */
+  private readonly slangIn = new WeakMap<IncomingDomMessage, NonNullable<Prepared['slang']>>();
   /** Lines whose language the service alone can say, asked past the caches. */
   private readonly askAnew = new WeakSet<IncomingDomMessage>();
   private langOn = false;
@@ -445,7 +445,7 @@ export class TranslationPipeline {
     const slang = saySlangLine(realText, [hint, this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined]);
     const wanted = slang && !isSameLanguageAsTarget(slang.language, this.effTarget) && !isReadLang(slang.language, this.settings) && !this.outside(slang.language);
     if (wanted && !parseChatContent(rawText).tokens.some((t) => t.kind === 'url')) {
-      return { real: slang.text, detected, sure: hint, hint: slang.language, slang: slang.language };
+      return { real: slang.text, detected, sure: hint, hint: slang.language, slang: { language: slang.language, typed: realText } };
     }
 
     // "ngl", "idc", "lmk" reach a reader in another language as they are, or as
@@ -500,6 +500,7 @@ export class TranslationPipeline {
     if (sameRow) this.skip(msg, '');
     const { real, detected, sure, hint: suggested, slang } = prepared;
     if (slang) this.slangIn.set(msg, slang);
+    else this.slangIn.delete(msg);
     // A language only the stream suggests must not decide what happens to the line: the service would send it
     // back as its own answer. It is asked without it then, and past the caches, which may hold such an echo.
     const hint = suggested !== sure && (isReadLang(suggested, this.settings) || this.outside(suggested)) ? sure : suggested;
@@ -516,7 +517,7 @@ export class TranslationPipeline {
     this.noteAsk(msg);
 
     // ── 0. In-tab memory cache: instant, zero round-trip ──
-    const held = memCache.get(real, target);
+    const held = memCache.get(this.memKey(msg, real), target);
     // Asked again, the line still takes an answer in which the service named the language itself, or the one its own question would bring.
     const mem = asksAnew && !held?.ownVerdict && (hint === undefined || held?.hint !== hint) ? undefined : held;
     // A model's answer made before the lists changed: it may no longer take this line.
@@ -632,7 +633,7 @@ export class TranslationPipeline {
     // guessed it. A guessed `sl` makes the engine translate from the wrong
     // language, and the result is either dropped for matching the original or
     // shown while saying something else.
-    const outcome = await this.requestCloud(real, target, msg.channel, this.askAnew.has(msg), hint);
+    const outcome = await this.requestCloud(real, target, msg.channel, this.askAnew.has(msg), hint, this.slangIn.has(msg));
     clearTimeout(loading);
     // The reader changed language or a filter meanwhile: neither this answer nor its error is for this row any more.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
@@ -684,7 +685,7 @@ export class TranslationPipeline {
     // Asked with a source language, the service may only have handed it back: the answer is not its own verdict.
     const origin: Origin = outcome.result.cached ? {} : hint === undefined ? { ownVerdict: true } : { hint };
     // Asked past the worker's cache, this answer is kept here even when it leaves the line: each repeat would cost a request.
-    if (this.askAnew.has(msg)) this.remember(real, outcome.result, origin);
+    if (this.askAnew.has(msg)) this.remember(msg, real, outcome.result, origin);
     this.applyTranslation(msg, real, outcome.result, { store: true, origin });
     // Only the success path is timed. A line that ended on showError never
     // reached the reader, and folding those into the same series would drag the
@@ -702,13 +703,19 @@ export class TranslationPipeline {
    * Before the glossary: a replay passes through applyTranslation again, and a glossary changed since
    * applies to it. Names are restored so the compose path never shows a placeholder.
    */
-  private remember(real: string, result: RawResult, origin: Origin = {}): void {
-    memCache.set(real, this.effTarget, {
+  private remember(msg: IncomingDomMessage, real: string, result: RawResult, origin: Origin = {}): void {
+    memCache.set(this.memKey(msg, real), this.effTarget, {
       translatedText: restoreNames(result.translatedText, real),
       detectedLang: result.detectedLang,
       provider: result.provider,
       ...origin,
     });
+  }
+
+  /** Apart for the plain words of slang: "vamos" sent for "dale" is Spanish, typed by someone it may be Portuguese. */
+  private memKey(msg: IncomingDomMessage, real: string): string {
+    const slang = this.slangIn.get(msg);
+    return slang ? `${slang.language}\n${real}` : real;
   }
 
   private outside(lang: string | undefined): boolean {
@@ -789,7 +796,7 @@ export class TranslationPipeline {
     const target = this.effTarget;
     const asking = this.asking;
     this.noteAsk(msg);
-    const outcome = await this.requestCloud(real, target, msg.channel, true, this.slangIn.get(msg));
+    const outcome = await this.requestCloud(real, target, msg.channel, true, this.slangIn.get(msg)?.language, this.slangIn.has(msg));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     // Turned off meanwhile: nothing failed, and what the line shows is still good.
     if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveStale(msg);
@@ -901,7 +908,7 @@ export class TranslationPipeline {
     // bad `en` verdict that was stored earlier is dropped on the way back in. Before the
     // deleted line below, which would lose a real translation to it.
     const slang = this.slangIn.get(msg);
-    result = { ...result, detectedLang: slang ?? trustedVerdict(result.detectedLang, words) ?? 'auto' };
+    result = { ...result, detectedLang: slang?.language ?? trustedVerdict(result.detectedLang, words) ?? 'auto' };
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -936,7 +943,7 @@ export class TranslationPipeline {
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
-      const same = readsTheSame(said, restoreNames(words, words));
+      const same = readsTheSame(said, slang?.typed ?? restoreNames(words, words));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
       const doubt = !slang && !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(words) && isDoubtfulVerdict(result.detectedLang, words, home);
@@ -952,7 +959,7 @@ export class TranslationPipeline {
         // "sooo goood" from "tellement bon" into "alors mon Dieu". After a refusal
         // there is nothing left to spoil.
         const flat = normalizeElongation(real);
-        if (same && !opts.normalized && flat !== real && flat.length > 0) {
+        if (same && !slang && !opts.normalized && flat !== real && flat.length > 0) {
           if (__KT_METRICS__) metrics.count('retry.normalized');
           void this.retryNormalized(msg, flat);
           return;
@@ -987,7 +994,7 @@ export class TranslationPipeline {
         metrics.count('cache.mem.store');
         metrics.timing('cache.mem.size', memCache.size());
       }
-      this.remember(real, result, opts.origin);
+      this.remember(msg, real, result, opts.origin);
     }
     const mentions = mentionsOf(msg.text);
     const full: TranslationResult = {
@@ -1081,7 +1088,7 @@ export class TranslationPipeline {
     if (shouldDropByUserOrChannel(msg, this.settings)) return;
     const { text: tt, words: said } = this.shown(msg, real, result);
     const typed = linkFree(real);
-    if (!tt || readsTheSame(said, restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
+    if (!tt || readsTheSame(said, this.slangIn.get(msg)?.typed ?? restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
     translateKept(msg.rowElement, msg.text, [...mentionsOf(msg.text), tt].join(' '));
   }
 
