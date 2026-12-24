@@ -674,7 +674,7 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await flush();
     expect(sendMock).toHaveBeenCalledTimes(2);
     expect((sendMock.mock.calls[0]![0] as { payload: { skipCacheWrite?: boolean } }).payload.skipCacheWrite).toBe(true);
-    const kept = vi.mocked(memCache.set).mock.calls.slice(-2).map((c) => c[0]);
+    const kept = vi.mocked(memCache).set.mock.calls.slice(-2).map((c) => c[0]);
     expect(kept).toEqual(['pt\nuau', 'uau']);
   });
 
