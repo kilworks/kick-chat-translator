@@ -393,7 +393,10 @@ async function main(): Promise<void> {
     refresh7TV();
     logPlatform();
     observer.reset();
-    observer.start();
+    // Off or paused here: nothing reads the chat. Read anyway, each line was marked as seen, so
+    // resuming left everything on screen untranslated.
+    if (vue.enabled) observer.start();
+    else observer.stop();
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
