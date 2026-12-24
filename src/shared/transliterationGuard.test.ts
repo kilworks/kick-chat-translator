@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import {
   isTransliteration,
   getSemanticOverride,
+  OVERRIDE_KEYS,
+  phraseLanguage,
+  SHARED_ROWS,
 } from './transliterationGuard';
 
 // ─── isTransliteration ──────────────────────────────────────────────────────
@@ -182,5 +185,25 @@ describe('getSemanticOverride', () => {
     expect(getSemanticOverride('good game', 'ja')).toBe('いい試合だった');
     expect(getSemanticOverride('well played', 'ja')).toBe('お見事');
     expect(getSemanticOverride('well done', 'ko')).toBe('잘했어');
+  });
+});
+
+describe('phraseLanguage', () => {
+  it('names the language of the row that answers the line', () => {
+    expect(phraseLanguage('good game', 'ja')).toBe('en');
+    expect(phraseLanguage('GOOD LUCK!!', 'zh')).toBe('en');
+    expect(phraseLanguage('merciii', 'ko')).toBe('fr');
+    expect(phraseLanguage('valeu', 'de')).toBe('pt');
+    expect(phraseLanguage('arigatou', 'ru')).toBe('ja');
+  });
+  it('names none where the table does not answer, or the row is shared by several languages', () => {
+    expect(phraseLanguage('good game', 'fr')).toBeUndefined();
+    expect(phraseLanguage('what a good game', 'ja')).toBeUndefined();
+    expect(phraseLanguage('bravo', 'ja')).toBeUndefined();
+    expect(phraseLanguage('hola', 'ja')).toBeUndefined();
+  });
+  it('has a language, or is said to be shared, for every row of the table', () => {
+    const lost = OVERRIDE_KEYS.filter((k) => !SHARED_ROWS.includes(k) && phraseLanguage(k, 'ja') === undefined);
+    expect(lost).toEqual([]);
   });
 });

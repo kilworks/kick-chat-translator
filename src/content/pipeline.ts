@@ -7,6 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { lowerShouted } from '~/shared/normalize';
+import { phraseLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
@@ -898,10 +899,17 @@ export class TranslationPipeline {
    * The service named the language of a line: one the reader already reads, or, for a line nobody
    * could name before (`unnamed`), one outside the allowlist. The line stays as it is. A line already
    * found to be in the allowlist is not judged again: the service takes short lines for a neighbour.
-   * A model on the device only repeats the language it was told.
+   * A model on the device only repeats the language it was told. The phrase table asks nobody either,
+   * but its row is written in one language: that one is judged, named or not before.
    */
   private leftByVerdict(result: RawResult, text: string, unnamed: boolean, first?: string): Skip | undefined {
-    if (result.provider === 'local') return undefined;
+    if (result.provider === 'local') {
+      const row = phraseLanguage(text, this.effTarget);
+      if (!row) return undefined;
+      if (isReadLang(row, this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+      const byRow = shouldDropBySourceLang(row, this.settings);
+      return byRow ? leave(dropReasons()[byRow] ?? byRow, 'skip_rule') : undefined;
+    }
     const said = result.detectedLang;
     if (first !== undefined) {
       // Asked in the channel's language, the service only repeats it. The first answer counts, and that language where it saves the line.

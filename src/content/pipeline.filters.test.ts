@@ -387,3 +387,45 @@ describe('a language that was only suggested', () => {
     expect(inject).not.toHaveBeenCalled();
   });
 });
+
+// The phrase table answers without a service, so nothing named the language of a line no detector names
+// ("hello", "sorry", "por favor"): the row says which one it is.
+describe('a line the phrase table answers', () => {
+  const table = (translatedText: string, detectedLang: string) =>
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText, detectedLang, provider: 'local' } } });
+
+  it.each(['en', 'auto'])('leaves "hello" for a reader of English, the row saying so when the worker says %s', async (said) => {
+    expect(confidentLanguage('hello')).toBeUndefined();
+    table('こんにちは', said);
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['en'] })).onDomMessage(line('hello'));
+    await flush();
+    expect(asked()).toBe(1);
+    expect(inject).not.toHaveBeenCalled();
+    expect(reason()).toMatch(/already read/);
+  });
+
+  it('leaves "sorry" and "por favor" outside the languages let through', async () => {
+    const p = new TranslationPipeline(settings({ targetLang: 'ja', sourceLangAllowlist: ['fr'] }));
+    table('ごめんなさい', 'en');
+    await p.onDomMessage(line('sorry'));
+    table('お願いします', 'es');
+    await p.onDomMessage(line('por favor'));
+    await flush();
+    expect(asked()).toBe(2);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it('shows them where the lists allow their language', async () => {
+    table('こんにちは', 'en');
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'], sourceLangAllowlist: ['en'] })).onDomMessage(line('hello'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a row shared by several languages as before', async () => {
+    table('やあ', 'auto');
+    await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'] })).onDomMessage(line('salut'));
+    await flush();
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+});
