@@ -551,6 +551,16 @@ describe('a key an input method has', () => {
     expect(ui.inserted).toEqual(['EN[今天 你好]']);
   });
 
+  // The site can wipe the panel meanwhile: it comes back hidden until the answer, and Ctrl/Cmd+Enter may send the line there.
+  it('keeps waiting on a second Cmd+Enter while the panel is hidden, and keeps the key from the site', async () => {
+    const el = composer();
+    const answer = await awaited(el);
+    ui.state = 'hidden';
+    expect(press(el, { key: 'Enter', metaKey: true, keyCode: 13 }).defaultPrevented).toBe(true);
+    await answer();
+    expect(ui.inserted).toEqual(['EN[今天 你好]']);
+  });
+
   it('still gives up on another key while the translation is on its way', async () => {
     const el = composer();
     const answer = await awaited(el);

@@ -581,7 +581,7 @@ export class ComposeController {
     const again = this.insertTimer !== undefined && e.metaKey && e.key === 'Enter';
     // Typing on means a waiting Cmd+Enter was not meant for the word that closes next.
     if (e.key !== 'Meta') this.cancelInsert();
-    if (!isComposePreviewVisible()) return;
+    if (!isComposePreviewVisible() && !(again && this.asking !== undefined)) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
     if (imeHasKey(e)) {
       // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
