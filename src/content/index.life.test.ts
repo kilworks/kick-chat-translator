@@ -432,6 +432,47 @@ describe('a paused channel drawn into the rows one at a time', () => {
     await attendre(60);
     expect(recues.filter((x) => x.startsWith('ll:'))).toEqual(['ll:que buena partida']);
   });
+
+  it('gives it too when the row that takes it held only an emote', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    liste().insertAdjacentHTML('afterbegin', rangee('<img alt="KEKW">', 7));
+    await injecter('lm');
+    history.replaceState(null, '', '/kt-pause');
+    liste().querySelector('span.font-normal')!.textContent = 'que buena partida';
+    await attendre(20);
+    recues.length = 0;
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('lm:'))).toContain('lm:que buena partida');
+  });
+
+  it('gives all of them when the old chat stays in the page as a hidden copy', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('ln');
+    await attendre(600); // the list on screen is checked twice a second at most
+    (Element.prototype as { checkVisibility?: () => boolean }).checkVisibility = function (this: Element) {
+      return !this.closest('[hidden]');
+    };
+    try {
+      const vieille = liste();
+      const neuve = vieille.cloneNode() as Element;
+      vieille.setAttribute('hidden', '');
+      vieille.after(neuve);
+      history.replaceState(null, '', '/kt-pause');
+      neuve.innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+      await attendre(700);
+      recues.length = 0;
+      enPause = [];
+      annoncer(reglages());
+      await attendre(60);
+      expect(recues.filter((x) => x.startsWith('ln:'))).toEqual(['ln:buenas noches a todos', 'ln:que buena partida']);
+    } finally {
+      delete (Element.prototype as { checkVisibility?: () => boolean }).checkVisibility;
+    }
+  });
 });
 
 describe('a tab hidden between the change of address and the poll', () => {
@@ -467,6 +508,21 @@ describe('a setting changed when the page is already on a paused channel', () =>
     annoncer({ ...reglages(), displayStyle: 'inline' });
     await attendre(60);
     expect(recues.filter((x) => x.startsWith('oo:'))).toEqual(['oo:buenas noches a todos']);
+  });
+});
+
+describe('a channel paused by the same change that keeps deleted lines', () => {
+  it('leaves the next one read when the page is already on it', async () => {
+    page('/kt-actif');
+    await injecter('op');
+    history.replaceState(null, '', '/kt-actif-2');
+    liste().innerHTML = rangee('buenas noches a todos', 5);
+    enPause = ['kt-actif'];
+    annoncer({ ...reglages(), keepDeleted: true });
+    await attendre(700);
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 6));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('op:'))).toContain('op:que buena partida');
   });
 });
 

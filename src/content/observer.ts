@@ -263,10 +263,14 @@ export class ChatObserver {
     this.containerWatcher.observe(document.body, { childList: true, subtree: true });
   }
 
+  /** Rows seen without a word (a lone emote, a deleted line): the message they get next is not their first. */
+  private wordless = new WeakSet<Element>();
+
   private process(row: Element): void {
     if (__KT_METRICS__) metrics.count('dom.row.seen');
     const text = extractMessageText(row);
     if (!text) {
+      this.wordless.add(row);
       // A row the observer matched but whose text selector returned nothing. A
       // handful is normal (system lines, emote-only rows). A ratio climbing
       // toward dom.row.seen means the message selectors stopped matching, which
@@ -300,7 +304,7 @@ export class ChatObserver {
       this.kept?.rememberAgain(row, text, username);
       return;
     }
-    const reused = row.hasAttribute(PROCESSED_MARK);
+    const reused = this.wordless.delete(row) || row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
     this.kept?.remember(row, target, text, username);
