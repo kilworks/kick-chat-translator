@@ -182,12 +182,12 @@ function joinTexts(els: HTMLElement[]): string {
       // Skip elements that are just emote image alt-text containers.
       // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
       if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
-      // Filter out <img> alt text from mixed content spans.
+      // Only the text nodes of a mixed span: an emote or a link stands for a space, or
+      // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
       const text = Array.from(e.childNodes)
-        .filter((n) => n.nodeType === Node.TEXT_NODE)
-        .map((n) => n.textContent ?? '')
+        .map((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
         .join('');
-      return text || (e.textContent ?? '');
+      return text.trim() ? text : (e.textContent ?? '');
     })
     .join(' ')
     .replace(/\s+/g, ' ')
