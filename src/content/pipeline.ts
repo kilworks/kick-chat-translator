@@ -475,11 +475,14 @@ export class TranslationPipeline {
 
   /** Shared cloud translate + apply, used by both normal flow and hover-to-translate. */
   private async translateAndApply(msg: IncomingDomMessage, real: string, sourceLang?: string, hint?: string): Promise<void> {
+    // Set again here: a line armed for hover can be asked long after it was read.
+    const target = this.effTarget;
+    this.askedIn.set(msg, target);
     // Put on at once, "…" flashed on every line over the channel budget, whose
     // refusal comes back in milliseconds: two layouts a line for nothing.
     // Not on a row that no longer holds this message (deleted, redrawn): no answer would take it off.
     const loading = setTimeout(() => {
-      if (!this.rowRecycled(msg)) showLoading(msg.injectionTarget);
+      if (target === this.effTarget && !this.rowRecycled(msg)) showLoading(msg.injectionTarget);
       // A reader who hovered a line to have it translated is watching that line: tell them sooner.
     }, this.settings.displayStyle === 'hover' ? 250 : LOADING_DELAY_MS);
     // Counterpart of `e2e.local`. This span covers the whole round trip the
@@ -491,8 +494,10 @@ export class TranslationPipeline {
     // guessed it. A guessed `sl` makes the engine translate from the wrong
     // language, and the result is either dropped for matching the original or
     // shown while saying something else.
-    const outcome = await this.requestCloud(real, this.effTarget, msg.channel, false, hint);
+    const outcome = await this.requestCloud(real, target, msg.channel, false, hint);
     clearTimeout(loading);
+    // The reader changed language meanwhile: the row was re-run, neither this answer nor its error is for it.
+    if (target !== this.effTarget) return;
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     if (!outcome) {
       showError(msg.injectionTarget, localised('errTranslateFailed', 'Translation failed'), () => void this.forceRetranslate(msg, real));
