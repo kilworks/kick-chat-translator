@@ -186,7 +186,9 @@ for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 
 function isShouted(text: string): boolean {
   if (/\p{Ll}/u.test(text)) return false;
   const words = withoutMarks(text).replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
-  return new Set(words.filter((w) => !SHOUTS.has(w.toLowerCase()))).size > 1;
+  const said = new Set(words.map((w) => w.toLowerCase()).filter((w) => !SHOUTS.has(w)));
+  // "YEP CLAP" is two words and still only chat slang: one of them must be a word of a sentence.
+  return said.size > 1 && [...said].some((w) => !SLANG.has(w));
 }
 
 /**

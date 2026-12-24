@@ -578,6 +578,16 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
     expect(hides('spaß', 'SPASS*')).toBe(true);
   });
 
+  it('finds a word that has both a ß and a real ss', () => {
+    expect(hides('große klasse', 'GROSSE KLASSE')).toBe(true);
+    expect(hides('große klasse', 'das ist GROSSE klasse')).toBe(true);
+    expect(hides('schlossstraße', 'SCHLOSSSTRASSE 5')).toBe(true);
+    expect(hides('schussgröße', 'SCHUSSGRÖSSE')).toBe(true);
+    expect(hides('fußstapfen', 'FUSSSTAPFEN')).toBe(true);
+    expect(hides('große klasse', 'GROSE KLASSE')).toBe(false);
+    expect(hides('spaß', 'SPASSS')).toBe(false);
+  });
+
   it('still takes small letters for what they are', () => {
     expect(hides('scheiße', 'so eine scheisse')).toBe(false);
     expect(hides('sık', 'sik')).toBe(false);

@@ -97,13 +97,16 @@ for (let c = 0xc0; c < 0x1f00; c++) {
 /** Bold or wide letters as the plain ones, and an accent typed as a character of its own with its letter. Signs stay: "™" is not "TM". */
 const plainLetters = (text: string): string => text.normalize('NFC').replace(/[\p{L}\p{N}]+/gu, (word) => word.normalize('NFKC'));
 
+/** Each "S" of a "SS" in capitals, which is a "ß" or two "s": the pattern of either letter takes it. No line holds one, `plainLetters` makes it an "s". */
+const LONG_S = 'ſ';
+
 /**
  * Letters whose capital is the capital of another one: lowercased, "SCHEISSE" is not "scheiße"
  * nor "SIKICI" "sıkıcı". Such a word is looked for a second time, its capitals read as its own.
  * Not in a name after an at sign, which has neither letter.
  */
 const CAPITALS: { letter: string; inCapitals: RegExp; small: (text: string) => string }[] = [
-  { letter: 'ß', inCapitals: /SS/, small: (text) => text.replace(/@\w+|SS/g, (m) => (m === 'SS' ? 'ß' : m)) },
+  { letter: 'ß', inCapitals: /SS/, small: (text) => text.replace(/@\w+|S{2,}/g, (m) => (m[0] === '@' ? m : LONG_S.repeat(m.length))) },
   { letter: 'ı', inCapitals: /I/, small: (text) => text.replace(/@\w+|I/g, (m) => (m === 'I' ? 'ı' : m)) },
 ];
 
@@ -129,7 +132,11 @@ function wordPattern(word: string): string {
       out += escaped(c).repeat(n);
       continue;
     }
-    const letter = disguised ? (ACCENTED.get(c) ?? c) : c;
+    if (c === 'ß') {
+      out += `(?:(?:ß|${LONG_S}{2}){${n}}|ß{${Math.max(3, n)},})`;
+      continue;
+    }
+    const letter = (disguised ? (ACCENTED.get(c) ?? c) : c) + (c === 's' ? LONG_S : '');
     let alike = disguised ? (LOOK_ALIKES[c] ?? '') : '';
     // "@lex" is someone's name, not "alex", and "!deal" a command, not "ideal".
     if (i === n) alike = alike.replace(/[@!|]/g, '');
