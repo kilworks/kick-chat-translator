@@ -11,14 +11,14 @@ import { foldCase } from '~/shared/normalize';
  * literal, and the second one right. One reader judged them, on the expression alone or in 45 sentences
  * written for it: no blind judges and no real chat lines, unlike `slk` and `pqp` in abbreviations.ts.
  * An ordinary message spoiled costs more than slang missed, so each entry had to hold against ordinary
- * messages too. Left out for failing that: "la vache" (a cow on screen), "c'est mort", "foda" (great, or
- * rough), "nossa senhora", "jogou muito", "que pedo", "magari", "efsane" (a rarity), "tg", 牛, 菜, and what
+ * messages too. Left out for failing that: "la vache" (a cow on screen), "c'est mort", "foda" and 绝了 (great, or
+ * rough), "nossa senhora", "jogou muito", "que pedo", "magari", "efsane" (a rarity), "elo" (a rating), "tg", 牛, 菜, and what
  * Google already gets ("tjrs").
  */
 
 /**
  * Words replaced inside a sentence, only when the sentence is sure to be in that language. Not `dsl` (a line
- * to the internet), `jsp` (a web page), `ntp`, `blz` (a game studio), `tmj` or `kp` (hit points): alone on a line
+ * to the internet), `jsp` (a web page), `ntp`, `blz` (a game studio), `flw` (a follow), `mds` (a ministry) or `kp` (hit points): alone on a line
  * they are slang, there they may not be.
  */
 const WORDS: Record<string, Record<string, string>> = {
@@ -27,7 +27,7 @@ const WORDS: Record<string, Record<string, string>> = {
     askip: "à ce qu'il paraît", ptn: 'putain', frr: 'frère', reuf: 'frère',
   },
   es: { tqm: 'te quiero mucho', nmms: 'no lo puedo creer' },
-  pt: { vlw: 'obrigado', flw: 'tchau', mds: 'meu Deus' },
+  pt: { vlw: 'valeu' },
   de: { vllt: 'vielleicht', iwie: 'irgendwie' },
   it: { nn: 'non', tvb: 'ti voglio bene' },
   tr: { nbr: 'ne haber', mrb: 'merhaba' },
@@ -37,23 +37,23 @@ const WORDS: Record<string, Record<string, string>> = {
 /** A whole line that is nothing else in any other language: read whatever the detector says of it. */
 const LINES: Record<string, Record<string, string>> = {
   fr: {
-    tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', jpp: "je n'en peux plus", osef: "on s'en fiche", askip: "à ce qu'il paraît",
+    jpp: "je n'en peux plus", osef: "on s'en fiche", askip: "à ce qu'il paraît",
     bjr: 'bonjour', balek: "je m'en fous", relou: 'pénible', cheh: "tu l'as bien mérité", 'mon reuf': 'mon frère', 'chui mort': 'je suis mort',
-    'oh la vache': 'oh mon Dieu', 'de ouf': "c'est incroyable",
+    'oh la vache': 'oh mon Dieu', 'de ouf': 'carrément',
     'pas ouf': 'pas très bon', "c'est pas ouf": "ce n'est pas très bon", "c'est pas terrible": "ce n'est pas très bon",
     'je me casse': "je m'en vais", 'casse toi': "va-t'en", 'casse-toi': "va-t'en",
     "j'ai le seum": 'je suis énervé', 'il a le seum': 'il est énervé', 'ca passe creme': 'ça passe sans problème', 'force a toi': 'bon courage',
     'rien a foutre': "je m'en fous", "c'est abuse": "c'est exagéré", 'ca lag': 'il y a du lag',
   },
   es: {
-    'que manco': 'qué mal juegas', 'eres un crack': 'eres buenísimo', 'que crack': 'qué bueno eres', 'no mames': 'no lo puedo creer',
+    'que manco': 'qué malo', 'eres un crack': 'eres buenísimo', 'que crack': 'qué bueno', 'no mames': 'no lo puedo creer',
     nmms: 'no lo puedo creer', 'que onda': 'qué tal', 'ni modo': 'no hay remedio', 'ya valio': 'ya se acabó todo',
     'de puta madre': 'buenísimo', 'la madre que me pario': 'no me lo puedo creer',
   },
   pt: {
-    vlw: 'obrigado', flw: 'tchau', vsf: 'vá se foder', nossa: 'meu Deus',
-    'que foda': 'que incrível', 'vc e foda': 'você é incrível', 'voce e foda': 'você é incrível',
-    mitou: 'jogou muito bem', 'que mito': 'que lenda',
+    vlw: 'obrigado', vsf: 'vá se foder', nossa: 'meu Deus',
+    'vc e foda': 'você é incrível', 'voce e foda': 'você é incrível',
+    'que mito': 'que lenda',
     'caiu a live': 'a transmissão foi interrompida', eita: 'uau', 'manda salve': 'manda um alô',
     'sem som': 'está sem som', 'boa mano': 'muito bem, mano',
     'man do ceu': 'meu Deus',
@@ -65,10 +65,9 @@ const LINES: Record<string, Record<string, string>> = {
   id: { 'gas terus': 'ayo terus' },
   ja: {
     'ないす': 'ナイス', 'どんまい': '気にしないで', 'おつ': 'お疲れ様', 'りょ': '了解', 'わろた': '笑った', 'つよ': '強い',
-    'それな': '本当にそう', 'えぐい': 'すごすぎる',
+    'それな': '本当にそう',
   },
   ko: { '존버': '끝까지 버티자', '수고': '수고했어요', 'ㄹㅇ': '진짜' },
-  zh: { '绝了': '太棒了' },
   ar: { 'كفو': 'عمل رائع', 'والله قوي': 'إنه قوي حقا' },
 };
 
@@ -77,13 +76,13 @@ const LINES: Record<string, Record<string, string>> = {
  * first name): read only when the line or the channel is known to be in that language.
  */
 const LINES_AT_HOME: Record<string, Record<string, string>> = {
-  fr: { slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
-  es: { manco: 'juegas mal', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
-  pt: { blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
+  fr: { tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
+  es: { manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
+  pt: { flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
   de: { kp: 'keine Ahnung', moin: 'hallo', servus: 'hallo' },
   it: { peccato: 'che peccato', boh: 'non lo so', tvb: 'ti voglio bene' },
   tr: { slm: 'selam', aga: 'kardeşim', kib: 'kendine iyi bak', nbr: 'ne haber', oha: 'vay canına' },
-  pl: { elo: 'cześć', nara: 'do zobaczenia', masakra: 'to jest straszne', zw: 'zaraz wracam' },
+  pl: { nara: 'do zobaczenia', masakra: 'to jest straszne', zw: 'zaraz wracam' },
   ru: { 'го': 'давай', 'изи': 'это было легко' },
   id: { semangat: 'tetap semangat', anjir: 'astaga', anjay: 'wow' },
   ja: { '乙': 'お疲れ様' },
@@ -122,10 +121,12 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
   return undefined;
 }
 
+/** "ne te tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */
+const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on)\s+`;
 const WORD_RULES = new Map(
   Object.entries(WORDS).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length);
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])(?:${said.join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${said.join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
   }),
 );
 

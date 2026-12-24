@@ -625,13 +625,25 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     expect(sent.filter((t) => /Dieu/.test(t))).toEqual([]);
   });
 
-  it('shows the answer when the plain words are written the same in both languages', async () => {
+  it('never shows the plain words themselves when the service hands them back', async () => {
     vi.mocked(inject).mockClear();
-    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: '了解', detectedLang: 'ja', provider: 'google', cached: false } } });
-    await reader('zh-CN').onDomMessage(lineMsg('りょ'));
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'uau', detectedLang: 'pt', provider: 'google', cached: false } } });
+    const pipeline = reader('en');
+    pipeline.setChannelLang('chan', 'es');
+    await pipeline.onDomMessage(lineMsg('eita'));
     await flush();
-    expect(sentText()).toBe('了解');
-    expect(inject).toHaveBeenCalledTimes(1);
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it('asks again in the language of the slang when the reader retries', async () => {
+    vi.mocked(showError).mockClear();
+    await reader('en').onDomMessage(lineMsg('eita'));
+    await flush();
+    vi.mocked(showError).mock.calls[0]![2]!();
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
+    expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([['uau', 'pt'], ['uau', 'pt']]);
   });
 
   it('does not ask the channel language again for a line of slang from another one', async () => {

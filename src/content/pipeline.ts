@@ -734,7 +734,7 @@ export class TranslationPipeline {
     showLoading(msg.injectionTarget);
     const target = this.effTarget;
     this.noteAsk(msg);
-    const outcome = await this.requestCloud(real, target, msg.channel, true);
+    const outcome = await this.requestCloud(real, target, msg.channel, true, this.slangIn.get(msg));
     if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome || !outcome.ok) {
       // A failed retry must not delete the button that started it.
@@ -859,8 +859,7 @@ export class TranslationPipeline {
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
-      // Slang left in other words than typed: an answer equal to those still says something new ("りょ", 了解).
-      const same = !slang && readsTheSame(tt, restoreNames(real, real));
+      const same = readsTheSame(tt, restoreNames(real, real));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
       const doubt = !slang && !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
@@ -881,7 +880,8 @@ export class TranslationPipeline {
           void this.retryNormalized(msg, flat);
           return;
         }
-        const channelLang = opts.channelAsked ? undefined : this.channelLangToAsk(msg.channel, real, result.detectedLang, doubt);
+        // Slang handed back is not asked in the channel's language: its own is known.
+        const channelLang = opts.channelAsked || slang ? undefined : this.channelLangToAsk(msg.channel, real, result.detectedLang, doubt);
         if (channelLang) {
           if (__KT_METRICS__) metrics.count('retry.channel');
           void this.retryInChannelLanguage(msg, real, channelLang, result);
