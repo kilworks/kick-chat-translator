@@ -1,0 +1,77 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+const dir = join(__dirname, '../../store/chrome/description');
+const read = (lang: string): string => readFileSync(join(dir, `${lang}.txt`), 'utf8');
+
+// The Chrome descriptions once said that with on-device translation nothing, or no
+// chat text, leaves the computer. It is not true: in "On-device only (incoming chat)"
+// what you type in the compose preview, a line you translate again and the few
+// lines the device hands back untranslated still go to a cloud engine, and in the
+// other strategies the cloud engine translates the chat. These are the old claims,
+// one list per listing language, so that none comes back in a later rewrite.
+const oldClaims: Record<string, string[]> = {
+  ar: ["ولا تغادر الدردشة جهازك", "ومع الترجمة على الجهاز لا يغادر أي شيء حاسوبك", "ومع الترجمة على الجهاز لا يغادر أي نص دردشة حاسوبك"],
+  bg: ["а чатът не напуска машината ти", "а при превод на самото устройство нищо не напуска компютъра ти", "а при превод на самото устройство текстът от чата не напуска компютъра ти"],
+  bn: ["আর চ্যাট কখনো আপনার মেশিনের বাইরে যায় না", "আর ডিভাইসে অনুবাদের সময় আপনার কম্পিউটার থেকে কিছুই বাইরে যায় না", "আর ডিভাইসে অনুবাদের সময় চ্যাটের কোনো লেখা আপনার কম্পিউটার থেকে বাইরে যায় না"],
+  ca: ["i el xat no surt mai de la teva màquina", "i amb la traducció al dispositiu res no surt del teu ordinador", "i amb la traducció al dispositiu cap text del xat no surt del teu ordinador"],
+  cs: ["bez limitu a chat počítač neopustí", "a při překladu v zařízení nic neopustí váš počítač", "se enginu nikdy neposílá a při překladu v zařízení žádný text chatu počítač neopustí"],
+  da: ["og chatten forlader aldrig din maskine", "og med oversættelse på enheden forlader intet din computer", "og med oversættelse på enheden forlader ingen chattekst din computer"],
+  de: ["und der Chat verlässt deinen Rechner nie", "und bei der Übersetzung auf dem Gerät verlässt nichts deinen Computer", "und bei der Übersetzung auf dem Gerät verlässt kein Chattext deinen Computer"],
+  el: ["και το chat δεν φεύγει από το μηχάνημά σου", "και με τη μετάφραση στη συσκευή τίποτα δεν φεύγει από τον υπολογιστή σου", "και με τη μετάφραση στη συσκευή το κείμενο του chat δεν φεύγει από τον υπολογιστή σου"],
+  en: ["and the chat never leaves your machine", "and with on-device translation nothing leaves your computer", "and with on-device translation no chat text leaves your computer"],
+  es: ["y el chat nunca sale de tu máquina", "y con la traducción en el dispositivo nada sale de tu ordenador", "y con la traducción en el dispositivo ningún texto del chat sale de tu ordenador"],
+  et: ["võrguühenduseta ja piiranguteta ning chat ei lahku sinu arvutist", "ei saadeta kunagi ning seadmesisese tõlke puhul ei lahku sinu arvutist midagi", "ei saadeta kunagi tõlkemootorile ning seadmesisese tõlke puhul ei lahku sinu arvutist ühtegi chati teksti"],
+  fa: ["آفلاین و بدون محدودیت کار می‌کند و چت هرگز از دستگاه شما خارج نمی‌شود", "و با ترجمه روی دستگاه هیچ چیز از رایانه شما خارج نمی‌شود", "و با ترجمه روی دستگاه هیچ متن چتی از رایانه شما خارج نمی‌شود"],
+  fi: ["eikä chat poistu koneeltasi", "eikä laitteella tapahtuvassa käännöksessä mikään poistu tietokoneeltasi", "eikä laitteella tapahtuvassa käännöksessä mikään chat-teksti poistu tietokoneeltasi"],
+  fil: ["at hindi lumalabas sa makina mo ang chat", "walang lumalabas sa computer mo", "walang text ng chat na lumalabas sa computer mo"],
+  fr: ["et le chat ne quitte jamais ta machine", "et avec la traduction en local rien ne quitte ton ordinateur", "et avec la traduction en local aucun texte du chat ne quitte ton ordinateur"],
+  he: ["והצ'אט אף פעם לא עוזב את המחשב", "ועם תרגום על המכשיר שום דבר לא יוצא מהמחשב", "ועם תרגום על המכשיר שום טקסט צ'אט לא יוצא מהמחשב"],
+  hi: ["और चैट आपकी मशीन से बाहर कभी नहीं जाती", "और डिवाइस पर अनुवाद के साथ आपके कंप्यूटर से कुछ भी बाहर नहीं जाता", "और डिवाइस पर अनुवाद में चैट का कोई टेक्स्ट आपके कंप्यूटर से बाहर नहीं जाता"],
+  hu: ["a chat pedig nem hagyja el a gépedet", "és eszközön futó fordításnál semmi sem hagyja el a számítógépedet", "és eszközön futó fordításnál a chat szövege nem hagyja el a számítógépedet"],
+  id: ["dan chat tidak pernah keluar dari komputermu", "dan dengan terjemahan di perangkat tidak ada yang keluar dari komputermu", "dan dengan terjemahan di perangkat teks chat tidak keluar dari komputermu"],
+  it: ["e la chat non lascia mai la tua macchina", "e con la traduzione sul dispositivo nulla lascia il tuo computer", "e con la traduzione sul dispositivo nessun testo della chat lascia il tuo computer"],
+  ja: ["チャットがパソコンの外に出ることもありません", "端末内翻訳なら何もパソコンから出ません", "端末内翻訳ならチャットの文章はパソコンから出ません"],
+  ko: ["채팅이 컴퓨터 밖으로 나가지 않습니다", "기기 내 번역에서는 아무것도 컴퓨터를 떠나지 않습니다", "기기 내 번역에서는 채팅 문장이 컴퓨터를 떠나지 않습니다"],
+  lt: ["o pokalbis nepalieka tavo kompiuterio", "o su vertimu įrenginyje niekas nepalieka tavo kompiuterio", "o su vertimu įrenginyje joks pokalbio tekstas nepalieka tavo kompiuterio"],
+  lv: ["un čats datoru neatstāj", "nekas neatstāj tavu datoru", "neviens čata teksts neatstāj tavu datoru"],
+  ms: ["dan chat tidak pernah keluar dari mesin kamu", "dan dengan terjemahan pada peranti tiada apa-apa yang keluar dari komputer kamu", "dan dengan terjemahan pada peranti tiada teks chat yang keluar dari komputer kamu"],
+  nl: ["en de chat verlaat je machine nooit", "en bij vertaling op je apparaat verlaat niets je computer", "en bij vertaling op je apparaat verlaat geen chattekst je computer"],
+  no: ["og chatten forlater aldri maskinen din", "og med oversettelse på enheten forlater ingenting datamaskinen din", "og med oversettelse på enheten forlater ingen chattekst datamaskinen din"],
+  pl: ["a czat nie opuszcza twojego komputera", "a przy tłumaczeniu na urządzeniu nic nie opuszcza twojego komputera", "a przy tłumaczeniu na urządzeniu żaden tekst czatu nie opuszcza twojego komputera"],
+  'pt-BR': ["e o chat nunca sai da sua máquina", "e com a tradução no próprio aparelho nada sai do seu computador", "e com a tradução no próprio aparelho nenhum texto do chat sai do seu computador"],
+  'pt-PT': ["e o chat nunca sai da tua máquina", "e com a tradução no dispositivo nada sai do teu computador", "e com a tradução no dispositivo nenhum texto do chat sai do teu computador"],
+  ro: ["iar chatul nu îți părăsește niciodată calculatorul", "iar cu traducerea pe dispozitiv nimic nu iese din calculatorul tău", "iar cu traducerea pe dispozitiv niciun text din chat nu iese din calculatorul tău"],
+  ru: ["и чат не покидает вашу машину", "а при переводе на устройстве ничего не покидает ваш компьютер", "а при переводе на устройстве текст чата не покидает ваш компьютер"],
+  sk: ["bez limitu a chat počítač neopustí", "a pri preklade v zariadení nič neopustí váš počítač", "sa enginu nikdy neposiela a pri preklade v zariadení žiadny text chatu počítač neopustí"],
+  sl: ["chat pa računalnika ne zapusti", "pri prevajanju v napravi pa nič ne zapusti vašega računalnika", "pri prevajanju v napravi pa nobeno besedilo chata ne zapusti vašega računalnika"],
+  sv: ["och chatten lämnar aldrig din dator", "och med översättning på enheten lämnar ingenting din dator", "och med översättning på enheten lämnar ingen chattext din dator"],
+  ta: ["அரட்டை உங்கள் கணினியை விட்டு வெளியேறாது", "சாதனத்திலேயே மொழிபெயர்ப்பில் எதுவும் உங்கள் கணினியை விட்டு வெளியேறாது", "சாதனத்திலேயே மொழிபெயர்ப்பில் எந்த அரட்டை உரையும் உங்கள் கணினியை விட்டு வெளியேறாது"],
+  th: ["แบบนี้ใช้ออฟไลน์ได้ ไม่จำกัดจำนวน และแชทไม่ออกจากเครื่องของคุณ", "จะไม่ถูกส่งไปเลย และถ้าแปลบนเครื่อง จะไม่มีอะไรออกจากคอมพิวเตอร์คุณ", "จะไม่ถูกส่งไปที่เอนจินเลย และถ้าแปลบนเครื่อง จะไม่มีข้อความแชทออกจากคอมพิวเตอร์คุณ"],
+  tr: ["sohbet de makinenden hiç çıkmaz", "cihazda çeviride de hiçbir şey bilgisayarından çıkmaz", "cihazda çeviride de sohbet metni bilgisayarından çıkmaz"],
+  uk: ["і чат не залишає твою машину", "а під час перекладу на пристрої нічого не залишає твій комп'ютер", "а під час перекладу на пристрої текст чату не залишає твій комп'ютер"],
+  vi: ["và chat không rời khỏi máy của bạn", "và khi dịch trên thiết bị thì không có gì rời khỏi máy tính của bạn", "và khi dịch trên thiết bị thì nội dung chat không rời khỏi máy tính của bạn"],
+  zh: ["聊天内容也不会离开你的电脑", "任何内容都不会离开你的电脑", "聊天文本不会离开你的电脑"],
+  'zh-TW': ["聊天內容也不會離開你的電腦", "任何內容都不會離開你的電腦", "聊天文字不會離開你的電腦"],
+};
+
+describe('Chrome store descriptions', () => {
+  it('covers every listing language', () => {
+    const langs = readdirSync(dir).map((name) => name.replace(/\.txt$/, '')).sort();
+    expect(langs).toEqual(Object.keys(oldClaims).sort());
+  });
+
+  it('never says that on-device translation keeps everything on the computer', () => {
+    const found = Object.entries(oldClaims).flatMap(([lang, claims]) =>
+      claims.filter((claim) => read(lang).includes(claim)).map((claim) => `${lang}: ${claim}`),
+    );
+    expect(found).toEqual([]);
+  });
+
+  it('says what still reaches the engine in on-device only mode', () => {
+    expect(read('en')).toContain(
+      'In on-device only mode, the chat you read is translated on your computer; what you type in the preview, a line you translate again, and a few lines your device cannot translate still go to the engine you picked.',
+    );
+  });
+});

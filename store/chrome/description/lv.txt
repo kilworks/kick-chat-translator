@@ -12,7 +12,7 @@ Kanāla valoda tiek nolasīta no paša Kick, un abas valodas var mainīt iestat�
 
 DZINĒJI UN IESTATĪJUMI
 
-43 valodas, tostarp arābu, ivrits un persiešu, kas tiek rādītas no labās uz kreiso pusi; reģionālie varianti, piemēram, Brazīlijas portugāļu un tradicionālā ķīniešu valoda, tiek turēti atsevišķi. Google Translate darbojas bez atslēgas. Ja tev ir DeepL API atslēga, DeepL labāk tulko Eiropas valodas un kā kontekstu saņem pēdējās čata rindas, lai formulējumi atbilstu sarunai. Chrome un Edge no 138. versijas var tulkot tavā datorā, ja tas to atbalsta: tad tulkošana darbojas bezsaistē, bez ierobežojuma, un čats datoru neatstāj. Kad viens dzinējs atsakās, pārņem MyMemory vai Lingva tādā secībā, kādu iestatīsi.
+43 valodas, tostarp arābu, ivrits un persiešu, kas tiek rādītas no labās uz kreiso pusi; reģionālie varianti, piemēram, Brazīlijas portugāļu un tradicionālā ķīniešu valoda, tiek turēti atsevišķi. Google Translate darbojas bez atslēgas. Ja tev ir DeepL API atslēga, DeepL labāk tulko Eiropas valodas un kā kontekstu saņem pēdējās čata rindas, lai formulējumi atbilstu sarunai. Chrome un Edge no 138. versijas var tulkot tavā datorā, ja tas to atbalsta: tad tulkošana darbojas bezsaistē un bez ierobežojuma. Kad viens dzinējs atsakās, pārņem MyMemory vai Lingva tādā secībā, kādu iestatīsi.
 
 Ir četri attēlošanas stili: zem ziņas, tajā pašā rindā, aiz tās mazākā kursīvā vai tikai tad, kad virzi virsū peli. Peles režīmā netiek tulkots nekas, kamēr nenorādi uz ziņu, un ātrā čatā tas ietaupa daudz pieprasījumu.
 
@@ -22,7 +22,7 @@ Iestatījumos vēl var mainīt teksta izmēru, rindstarpas, burtveidolu, akcenta
 
 PRIVĀTUMS
 
-Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēdz: tad reizi dienā tiek nosūtīta anonīma izmantoto dzinēju, kļūdu un ātruma uzskaite, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies. Izmantojot Google, MyMemory vai Lingva, tas ir katras ziņas teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, netiek sūtīts nekad, un, tulkojot ierīcē, nekas neatstāj tavu datoru.
+Nav ne konta, ne mana servera. Analītika ir izslēgta, kamēr pats to neieslēdz: tad reizi dienā tiek nosūtīta anonīma izmantoto dzinēju, kļūdu un ātruma uzskaite, nekad tavas ziņas, vārdi vai kanāli. Čata teksts nonāk tikai tajā tulkošanas dzinējā, ko izvēlies. Izmantojot Google, MyMemory vai Lingva, tas ir katras ziņas teksts un nekas cits. Izmantojot DeepL, līdzi kā konteksts tiek nosūtītas arī dažas pēdējās čata rindas kopā ar to autoru vārdiem, lai tulkojums atbilstu sarunai. Kanāls, ko skaties, netiek sūtīts nekad. Režīmā tikai ierīcē čats, ko lasi, tiek tulkots tavā datorā; tas, ko raksti priekšskatījumā, rinda, ko tulko vēlreiz, un dažas rindas, ko ierīce nespēj iztulkot, joprojām nonāk tajā tulkošanas dzinējā, ko izvēlies.
 
 Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmiņai; kick.com, lai čatā parādītu tulkojumus; dzinēji, ko paplašinājums var izsaukt (Google, DeepL, MyMemory un Lingva); modinātājs, lai tulkotājs paliktu gatavs, kamēr skaties; un sava skripta atkārtota ielāde Kick cilnēs, kas instalēšanas vai atjaunināšanas brīdī jau ir atvērtas, lai tās turpinātu tulkot bez atsvaidzināšanas. Paplašinājums arī nolasa GitHub laidienu lapu, lai paziņotu, ka pieejama jaunāka versija, un ar šo pieprasījumu nesūta neko.
 

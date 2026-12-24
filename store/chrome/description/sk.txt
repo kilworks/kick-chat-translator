@@ -12,7 +12,7 @@ Jazyk kanála sa načítava priamo z Kicku a oba jazyky sa dajú zmeniť v nasta
 
 ENGINY A NASTAVENIA
 
-43 jazykov, z toho arabčina, hebrejčina a perzština sa zobrazujú sprava doľava a regionálne varianty, napríklad brazílska portugalčina a tradičná čínština, sa vedú osobitne. Google Translate funguje bez kľúča. Ak máte API kľúč DeepL, DeepL si s európskymi jazykmi poradí lepšie a ako kontext dostane posledných niekoľko riadkov chatu, aby formulácie zapadli do konverzácie. Chrome a Edge od verzie 138 vedia prekladať priamo vo vašom počítači, ak to podporuje: preklad potom funguje offline, bez limitu a chat počítač neopustí. Keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva, v poradí, ktoré nastavíte.
+43 jazykov, z toho arabčina, hebrejčina a perzština sa zobrazujú sprava doľava a regionálne varianty, napríklad brazílska portugalčina a tradičná čínština, sa vedú osobitne. Google Translate funguje bez kľúča. Ak máte API kľúč DeepL, DeepL si s európskymi jazykmi poradí lepšie a ako kontext dostane posledných niekoľko riadkov chatu, aby formulácie zapadli do konverzácie. Chrome a Edge od verzie 138 vedia prekladať priamo vo vašom počítači, ak to podporuje: preklad potom funguje offline a bez limitu. Keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva, v poradí, ktoré nastavíte.
 
 Preklad sa dá zobraziť štyrmi spôsobmi: pod správou, na tom istom riadku, za ňou menšou kurzívou alebo len po nabehnutí myšou. V režime nabehnutia myšou sa nepreloží nič, kým na správu neukážete, čo v rýchlom chate ušetrí veľa požiadaviek.
 
@@ -22,7 +22,7 @@ V nastaveniach nájdete aj veľkosť textu, riadkovanie, písmo, farbu zvýrazne
 
 SÚKROMIE
 
-Neexistuje žiadny účet ani môj server. Analytika je vypnutá, kým ju sami nezapnete: potom raz denne odošle anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály. Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy a nič iné. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Kanál, ktorý sledujete, sa nikdy neposiela, a pri preklade v zariadení nič neopustí váš počítač.
+Neexistuje žiadny účet ani môj server. Analytika je vypnutá, kým ju sami nezapnete: potom raz denne odošle anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály. Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy a nič iné. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Kanál, ktorý sledujete, sa nikdy neposiela. V režime iba v zariadení sa chat, ktorý čítate, prekladá vo vašom počítači; to, čo píšete do ukážky, riadok, ktorý dáte preložiť znova, a niekoľko riadkov, ktoré zariadenie preložiť nevie, idú naďalej do prekladového enginu, ktorý ste zvolili.
 
 Na čo slúži každé povolenie: úložisko pre vaše nastavenia a vyrovnávaciu pamäť prekladov; kick.com, aby sa preklady zobrazili v chate; enginy, ktoré môže volať (Google, DeepL, MyMemory a Lingva); časovač, aby prekladač zostal pripravený, kým pozeráte; a opätovné načítanie vlastného skriptu do kariet Kick, ktoré sú pri inštalácii alebo aktualizácii už otvorené, aby ďalej prekladali bez obnovenia stránky. Číta aj stránku vydaní na GitHub, aby vám oznámilo novšiu verziu, a s touto požiadavkou nič neposiela.
 

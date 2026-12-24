@@ -12,7 +12,7 @@ Kanalens språk hämtar tillägget från Kick själv, och du kan ändra båda sp
 
 MOTORER OCH INSTÄLLNINGAR
 
-43 språk, där arabiska, hebreiska och persiska visas från höger till vänster och regionala varianter som brasiliansk portugisiska och traditionell kinesiska hålls isär. Google Translate fungerar utan nyckel. Har du en DeepL API-nyckel hanterar DeepL europeiska språk bättre och får de senaste chattraderna som sammanhang, så att formuleringen passar samtalet. Chrome och Edge 138 och senare kan översätta på din dator när den klarar det: översättningen fungerar då offline och utan gräns, och chatten lämnar aldrig din dator. Om en motor fallerar tar MyMemory eller Lingva över, i den ordning du ställer in.
+43 språk, där arabiska, hebreiska och persiska visas från höger till vänster och regionala varianter som brasiliansk portugisiska och traditionell kinesiska hålls isär. Google Translate fungerar utan nyckel. Har du en DeepL API-nyckel hanterar DeepL europeiska språk bättre och får de senaste chattraderna som sammanhang, så att formuleringen passar samtalet. Chrome och Edge 138 och senare kan översätta på din dator när den klarar det: översättningen fungerar då offline och utan gräns. Om en motor fallerar tar MyMemory eller Lingva över, i den ordning du ställer in.
 
 Det finns fyra visningsstilar: under meddelandet, på samma rad, i liten kursiv stil efter det, eller bara när du håller muspekaren över. I hovringsläget översätts inget förrän du pekar på ett meddelande, vilket sparar många anrop i en snabb chatt.
 
@@ -22,7 +22,7 @@ Inställningarna omfattar dessutom textstorlek, radavstånd, typsnitt, accentfä
 
 INTEGRITET
 
-Det finns inget konto och ingen server av mig. Analys är avstängd om du inte säger ja till en daglig anonym räkning av använda motorer, fel och hastighet, som aldrig innehåller dina meddelanden, namn eller kanaler. Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande och inget annat. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Kanalen du tittar på skickas aldrig, och med översättning på enheten lämnar ingenting din dator.
+Det finns inget konto och ingen server av mig. Analys är avstängd om du inte säger ja till en daglig anonym räkning av använda motorer, fel och hastighet, som aldrig innehåller dina meddelanden, namn eller kanaler. Chattext går bara till den översättningsmotor du valt. Med Google, MyMemory eller Lingva är det texten i varje meddelande och inget annat. Med DeepL skickas de senaste chattraderna med som sammanhang, tillsammans med namnen på dem som skrev, så att översättningen passar samtalet. Kanalen du tittar på skickas aldrig. I läget bara på enheten översätts chatten du läser på din dator; det du skriver i förhandsvisningen, en rad du översätter igen och några rader som enheten inte kan översätta går fortfarande till den översättningsmotor du valt.
 
 Vad varje behörighet är till för: lagring för dina inställningar och översättningscachen; kick.com, för att visa översättningar i chatten; de motorer det kan anropa (Google, DeepL, MyMemory och Lingva); en väckningstimer, så att översättaren är redo medan du tittar; och att ladda om sitt eget skript i Kick-flikar som redan är öppna när du installerar eller uppdaterar, så att de fortsätter översätta utan omladdning. Tillägget läser också GitHubs releasesida för att tala om när en nyare version finns, utan att skicka något med den förfrågan.
 

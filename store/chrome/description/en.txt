@@ -12,7 +12,7 @@ The channel's language comes from Kick itself, and you can change both languages
 
 ENGINES AND SETTINGS
 
-43 languages, with Arabic, Hebrew and Persian shown right to left, and regional variants kept apart, such as Brazilian Portuguese and Traditional Chinese. Google Translate works with no key. If you have a DeepL API key, DeepL handles European languages better, and it gets the last few chat lines as context so the wording fits the conversation. Chrome and Edge 138 and later can translate on your computer when it supports it: the translation then works offline, without a limit, and the chat never leaves your machine. If one engine fails, MyMemory or Lingva takes over, in the order you set.
+43 languages, with Arabic, Hebrew and Persian shown right to left, and regional variants kept apart, such as Brazilian Portuguese and Traditional Chinese. Google Translate works with no key. If you have a DeepL API key, DeepL handles European languages better, and it gets the last few chat lines as context so the wording fits the conversation. Chrome and Edge 138 and later can translate on your computer when it supports it: the translation then works offline and without a limit. If one engine fails, MyMemory or Lingva takes over, in the order you set.
 
 There are four display styles: under the message, on the same line, in small italics after it, or only when you hover. In hover mode nothing is translated until you point at a message, which saves a lot of requests on a fast chat.
 
@@ -22,7 +22,7 @@ The settings also cover text size, line spacing, typeface, accent colour, dark o
 
 PRIVACY
 
-There is no account and no server of mine. Analytics stay off unless you opt in to a daily anonymous count of engines used, errors and speed, which never includes your messages, names or channels. Chat text goes only to the translation engine you picked. With Google, MyMemory or Lingva, that is the text of each message and nothing else. With DeepL, the last few chat lines go along as context, with the names of whoever wrote them, so the translation fits the conversation. The channel you watch is never sent, and with on-device translation nothing leaves your computer.
+There is no account and no server of mine. Analytics stay off unless you opt in to a daily anonymous count of engines used, errors and speed, which never includes your messages, names or channels. Chat text goes only to the translation engine you picked. With Google, MyMemory or Lingva, that is the text of each message and nothing else. With DeepL, the last few chat lines go along as context, with the names of whoever wrote them, so the translation fits the conversation. The channel you watch is never sent. In on-device only mode, the chat you read is translated on your computer; what you type in the preview, a line you translate again, and a few lines your device cannot translate still go to the engine you picked.
 
 What each permission is for: storage, for your settings and the translation cache; kick.com, to show translations in the chat; the engines it can call (Google, DeepL, MyMemory and Lingva); a wake-up timer, so the translator stays ready while you watch; and reloading its own script into Kick tabs that are already open when you install or update it, so they keep translating without a refresh. It also reads the GitHub releases page to tell you when a newer version exists, and sends nothing with that request.
 

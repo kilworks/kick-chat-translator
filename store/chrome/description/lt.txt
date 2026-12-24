@@ -12,7 +12,7 @@ Kanalo kalba nuskaitoma tiesiai iš Kick, o abi kalbas galima keisti nustatymuos
 
 VARIKLIAI IR NUSTATYMAI
 
-43 kalbos, tarp jų arabų, hebrajų ir persų, kurios rodomos iš dešinės į kairę; regioniniai variantai, pavyzdžiui, Brazilijos portugalų ir tradicinė kinų, laikomi atskirai. Google Translate veikia be rakto. Jei turi DeepL API raktą, DeepL geriau verčia Europos kalbas ir kaip kontekstą gauna paskutines pokalbio eilutes, kad formuluotės tiktų pokalbiui. Chrome ir Edge nuo 138 versijos gali versti tavo kompiuteryje, jei jis tai palaiko: tada vertimas veikia neprisijungus, be apribojimų, o pokalbis nepalieka tavo kompiuterio. Kai vienas variklis nepasiteisina, perima MyMemory arba Lingva, tokia tvarka, kokią nustatysi.
+43 kalbos, tarp jų arabų, hebrajų ir persų, kurios rodomos iš dešinės į kairę; regioniniai variantai, pavyzdžiui, Brazilijos portugalų ir tradicinė kinų, laikomi atskirai. Google Translate veikia be rakto. Jei turi DeepL API raktą, DeepL geriau verčia Europos kalbas ir kaip kontekstą gauna paskutines pokalbio eilutes, kad formuluotės tiktų pokalbiui. Chrome ir Edge nuo 138 versijos gali versti tavo kompiuteryje, jei jis tai palaiko: tada vertimas veikia neprisijungus ir be apribojimų. Kai vienas variklis nepasiteisina, perima MyMemory arba Lingva, tokia tvarka, kokią nustatysi.
 
 Yra keturi rodymo stiliai: po pranešimu, toje pačioje eilutėje, mažu kursyvu po jo arba tik užvedus pelę. Užvedimo režimu nieko neverčiama, kol nenukreipi pelės į pranešimą, todėl greitame pokalbyje sutaupoma daug užklausų.
 
@@ -22,7 +22,7 @@ Nustatymuose dar galima keisti teksto dydį, eilučių tarpus, šriftą, akcento
 
 PRIVATUMAS
 
-Nėra nei paskyros, nei mano serverio. Analitika išjungta, kol pats jos neįjungsi: tada kartą per dieną siunčiamas anoniminis naudotų variklių, klaidų ir greičio skaičius, niekada tavo žinutės, vardai ar kanalai. Pokalbio tekstas keliauja tik tavo pasirinktam vertimo varikliui. Su Google, MyMemory ar Lingva tai kiekvieno pranešimo tekstas ir daugiau nieko. Su DeepL kartu kaip kontekstas siunčiamos paskutinės pokalbio eilutės su jų autorių vardais, kad vertimas tiktų pokalbiui. Kanalas, kurį žiūri, niekada nesiunčiamas, o su vertimu įrenginyje niekas nepalieka tavo kompiuterio.
+Nėra nei paskyros, nei mano serverio. Analitika išjungta, kol pats jos neįjungsi: tada kartą per dieną siunčiamas anoniminis naudotų variklių, klaidų ir greičio skaičius, niekada tavo žinutės, vardai ar kanalai. Pokalbio tekstas keliauja tik tavo pasirinktam vertimo varikliui. Su Google, MyMemory ar Lingva tai kiekvieno pranešimo tekstas ir daugiau nieko. Su DeepL kartu kaip kontekstas siunčiamos paskutinės pokalbio eilutės su jų autorių vardais, kad vertimas tiktų pokalbiui. Kanalas, kurį žiūri, niekada nesiunčiamas. Režimu tik įrenginyje pokalbis, kurį skaitai, verčiamas tavo kompiuteryje; tai, ką rašai peržiūroje, eilutė, kurią verti iš naujo, ir kelios eilutės, kurių įrenginys negali išversti, vis tiek siunčiamos tavo pasirinktam vertimo varikliui.
 
 Kam skirtas kiekvienas leidimas: saugykla tavo nustatymams ir vertimų talpyklai; kick.com, kad pokalbyje būtų rodomi vertimai; varikliai, kuriuos plėtinys gali kviesti (Google, DeepL, MyMemory ir Lingva); pažadinimo laikmatis, kad vertėjas išliktų pasirengęs, kol žiūri; ir savo skripto įkėlimas iš naujo į Kick korteles, kurios jau atidarytos diegiant ar atnaujinant, kad jos toliau versty be perkrovimo. Plėtinys taip pat skaito GitHub leidimų puslapį, kad praneštų apie naujesnę versiją, su ta užklausa nieko nesiųsdamas.
 
