@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COMMON_BOTS } from '~/shared/bots';
 import { defaultSettings } from '~/shared/settings';
+import { splitWords } from '~/shared/normalize';
 import {
   channelBlockedBy,
   chatLength,
@@ -585,6 +586,26 @@ describe('hasBlockedKeyword, several words on one line', () => {
   it('keeps the comma of a number', () => {
     expect(hides('10,000 viewers', 'get 10,000 viewers')).toBe(true);
     expect(hides('10,000 viewers', 'top 10')).toBe(false);
+  });
+
+  it('cuts a line that holds an emoji, and keeps the emoji as an entry', () => {
+    const entry = 'fish, \u{1F41F}, spam';
+    expect(hides(entry, 'go fish now')).toBe(true);
+    expect(hides(entry, 'this is spam')).toBe(true);
+    expect(hides(entry, 'look \u{1F41F}')).toBe(true);
+    expect(hides(entry, 'hello, you')).toBe(false);
+    expect(splitWords(entry)).toEqual(['fish', '\u{1F41F}', 'spam']);
+    expect(splitWords('fish, :,)')).toEqual(['fish']);
+  });
+
+  it('cuts at a comma between words with digits, and keeps it only in a number in groups of three', () => {
+    expect(splitWords('bet365,1xbet')).toEqual(['bet365', '1xbet']);
+    expect(hides('bet365,1xbet', 'try 1xbet now')).toBe(true);
+    expect(splitWords('10,000 viewers')).toEqual(['10,000 viewers']);
+    expect(splitWords('1,000,000')).toEqual(['1,000,000']);
+    expect(splitWords('3,5')).toEqual(['3', '5']);
+    expect(splitWords('10,00')).toEqual(['10', '00']);
+    expect(splitWords('1234,567')).toEqual(['1234', '567']);
   });
 
   it('hides nothing for a line of commas alone', () => {

@@ -34,17 +34,34 @@ export function asRead(text: string): string {
   return text.replace(UNSEEN, '').replace(/\s+/g, ' ').trim();
 }
 
+/** A comma of any script, and a number written in groups of three: "10,000", "1,000,000". */
+const COMMA = /[,،，、]/u;
+const GROUPED_NUMBER = /(?<![\p{L}\p{N}])\d{1,3}(?:,\d{3})+(?!\p{N})/gu;
+/** What makes a piece of a line a word to block: a letter, a number or an emoji. */
+const HAS_WORD = /[\p{L}\p{N}\p{Extended_Pictographic}]/u;
+
 /**
- * The words and phrases of one line of blocked words: "fish, spam" is two. The comma of every script
- * counts, but not the one inside a number: "10,000 viewers" would block every "10",
- * nor that of an emoticon: ":,)" would block every ":". Each part has to hold a letter or a number.
+ * The words and phrases of one line of blocked words: "fish, spam" is two, and so are "fish, 🐟"
+ * and "bet365,1xbet". The comma of every script counts, but not the one of a number in groups of
+ * three: "10,000 viewers" would block every "10". A piece with no letter, number or emoji is dropped,
+ * since ":" would hide half the chat; when no piece has one, the line stays whole, as ":,)" does.
  */
 export function splitWords(line: string): string[] {
-  const parts = line
-    .split(/(?<!\d)[,،，、]|[,،，、](?!\d)/)
-    .map((s) => s.trim())
-    .filter(Boolean);
-  return parts.every((s) => /[\p{L}\p{N}]/u.test(s)) ? parts : [line.trim()];
+  const kept = new Set<number>();
+  for (const m of line.matchAll(GROUPED_NUMBER)) {
+    for (let i = m.index; i < m.index + m[0].length; i++) if (line[i] === ',') kept.add(i);
+  }
+  const parts: string[] = [];
+  let from = 0;
+  for (let i = 0; i <= line.length; i++) {
+    if (i < line.length && (kept.has(i) || !COMMA.test(line[i]!))) continue;
+    parts.push(line.slice(from, i).trim());
+    from = i + 1;
+  }
+  const filled = parts.filter(Boolean);
+  const words = filled.filter((s) => HAS_WORD.test(s));
+  if (words.length) return words;
+  return filled.length ? [line.trim()] : [];
 }
 
 /** The address of a channel or of its chat window, on either site, with the path that follows. */
