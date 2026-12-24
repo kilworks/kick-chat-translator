@@ -109,14 +109,13 @@ export function parseChatContent(content: string): ParsedContent {
   // words. We strip them to recover the translatable text underneath.
   const realText = stripInlineEmoteNames(rawReal);
   const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
-  return { plain, realText, linked: links.length > 0 ? withLinkMarks(tokens) : realText, links, tokens };
+  return { plain, realText, linked: links.length > 0 ? withLinkMarks(tokens, links) : realText, links, tokens };
 }
 
-/** The words of the line with each link kept as its mark, emote names stripped as in realText. */
-function withLinkMarks(tokens: TextToken[]): string {
-  let i = 0;
+/** The words of the line with each link kept as its mark (the same one for a link typed again), emote names stripped as in realText. */
+function withLinkMarks(tokens: TextToken[], links: string[]): string {
   const joined = tokens
-    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(i++)] : []))
+    .flatMap((t) => (t.kind === 'text' ? [t.value] : t.kind === 'url' ? [linkMark(links.indexOf(t.href))] : []))
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();

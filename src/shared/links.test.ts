@@ -21,6 +21,31 @@ describe('LINK_RE', () => {
     }
   });
 
+  // The path ran to the next space, so a sentence with no spaces went with the link and was never translated.
+  it('ends a link where a script written without spaces begins', () => {
+    for (const [line, link] of [
+      ['x.com/aを見てください', 'x.com/a'],
+      ['discord.gg/abc来て', 'discord.gg/abc'],
+      ['www.example.com/pathカタカナ', 'www.example.com/path'],
+      ['https://example.com/p?v=Ab1에서 봐요', 'https://example.com/p?v=Ab1'],
+      ['clips.twitch.tv/abcดูนี่', 'clips.twitch.tv/abc'],
+      ['x.com/a、見て', 'x.com/a'],
+      ['youtube.comを見て', 'youtube.com'],
+      ['https://example.comを見て', 'https://example.com'],
+      // A name in such a script is still a link, and never reaches an engine.
+      ['see https://日本語.jp/a now', 'https://日本語.jp/a'],
+      ['see www.한국어.kr now', 'www.한국어.kr'],
+      ['see https://例え.中国/a now', 'https://例え.中国/a'],
+      ['www.example.comを見て.GG', 'www.example.com'],
+      ['watch x.com/a！nice stream', 'x.com/a'],
+      // Pasted from an address bar that shows them: a part of the path written in such a script.
+      ['https://ko.wikipedia.org/wiki/한국어', 'https://ko.wikipedia.org/wiki/한국어'],
+      ['https://ja.wikipedia.org/wiki/日本_(曖昧) 見て', 'https://ja.wikipedia.org/wiki/日本_(曖昧)'],
+    ] as const) {
+      expect(found(line), line).toEqual([link]);
+    }
+  });
+
   it('leaves words joined by a dot alone', () => {
     for (const line of ['ok.so what now', 'e.g. this one', 'look.at this', 'kkk.eu também quero', 'isso.ca sim', 'nice.thanks', '1.5/10 game', 'es.es verdad']) {
       expect(found(line), line).toEqual([]);

@@ -96,10 +96,68 @@ describe('TranslationPipeline, links in a long or repeated line', () => {
     expect(sentText()).toBe('look at this');
   });
 
+  // A link hid the repetition, the lone word and the command at its side from what shortens a line.
+  it.each([
+    ['join now x.com/a join now x.com/a join now x.com/a join now x.com/a', 'join now x.com/a'],
+    ['gol gol gol gol x.com/a', 'gol x.com/a'],
+    ['x.com/a !drop hola amigo mio que tal', 'x.com/a hola amigo mio que tal'],
+    ['FAKER x.com/a', 'FAKER x.com/a'],
+  ])('shortens and lowers a line as if its link were not there: %s', async (line, sent) => {
+    await reader({ localEnabled: false }).onDomMessage(domMsg(line));
+    await flush();
+    expect(sentText()).toBe(sent);
+  });
+
   // The word dedup keys a word by its letters and digits: a mark made of its index was a typed "0".
   it('keeps the link of a repeated line that also says 0', async () => {
     await reader({ localEnabled: false }).onDomMessage(domMsg('0 go go go go go go go go go x.com/a'));
     await flush();
     expect(sentText()).toContain('x.com/a');
+  });
+});
+
+// The checks that run once the answer is back read the words alone, as the ones before the request do.
+describe('TranslationPipeline, a link beside words whose language is in doubt', () => {
+  let n = 0;
+  const line = (text: string) => ({ ...domMsg(text), id: `d${++n}`, username: `user${n}` });
+  const answer = (translatedText: string, detectedLang: string) => ({
+    type: 'translate.result',
+    payload: { ok: true, result: { translatedText, detectedLang, provider: 'google', cached: false } },
+  });
+  beforeEach(() => {
+    sendMock.mockReset();
+    vi.mocked(inject).mockClear();
+  });
+
+  it('translates a kanji line of a Japanese chat the service calls Chinese, link or not', async () => {
+    const p = reader({ localEnabled: false, targetLang: 'zh', minTextLength: 2 });
+    sendMock.mockResolvedValue(answer('x', 'ja'));
+    for (let i = 0; i < 40; i++) await p.onDomMessage(line(`\u3053\u308c\u306f\u672c\u5f53\u306b\u9762\u767d\u3044\u3067\u3059\u306d${i}`));
+    await flush();
+    vi.mocked(inject).mockClear();
+    sendMock.mockResolvedValue(answer('\u4eca\u5929 x.com/abc', 'zh'));
+    await p.onDomMessage(line('\u4eca\u65e5 x.com/abc'));
+    await flush();
+    expect(shownText()).toBe('\u4eca\u5929 x.com/abc');
+  });
+
+  it.each([
+    ['a few words read as another language', 'abi naber lan x.com/a', 'ha', 'interdit', 2],
+    ['one word handed back', 'gelirsin x.com/a', 'id', undefined, 1],
+  ])('asks in the language of the channel by the words alone: %s', async (_why, text, detected, first, asks) => {
+    const p = reader({ localEnabled: false });
+    p.setChannelLang('chan', 'tr');
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => answer(first ?? m.payload.text, detected));
+    await p.onDomMessage(line(text));
+    await flush();
+    await flush();
+    expect(sendMock.mock.calls.filter((c) => (c[0] as { type: string }).type === 'translate')).toHaveLength(asks);
+  });
+
+  it('shows nothing when the engine changed nothing but the place of the link', async () => {
+    sendMock.mockResolvedValue(answer('mira hermano x.com/a', 'es'));
+    await reader({ localEnabled: false }).onDomMessage(line('mira x.com/a hermano'));
+    await flush();
+    expect(vi.mocked(inject)).not.toHaveBeenCalled();
   });
 });

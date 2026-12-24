@@ -7,7 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { lowerShouted } from '~/shared/normalize';
-import { maskLinks, putLinksBack, unmaskLinks } from '~/shared/links';
+import { maskLinks, putLinksBack, trimAroundMarks, unmaskLinks, withoutLinks } from '~/shared/links';
 import { createMetrics } from '~/shared/metrics';
 import { mentionsOf, parseChatContent } from './emoteParser';
 import { countUsage } from './usage';
@@ -35,13 +35,13 @@ const THROTTLE_HOLD_MS = 5000;
  */
 const LOADING_DELAY_MS = 1000;
 
-/** The worker's answer, or undefined once `ms` has passed; an answer after that is dropped. */
 /** The on-device model, under the same rule as the cloud: a link goes in as a placeholder and comes back as typed. */
 async function translateOnDevice(source: string, target: string, text: string): Promise<string> {
   const sent = maskLinks(text);
   return unmaskLinks(await localEngine.translate(source, target, sent.text), sent.links);
 }
 
+/** The worker's answer, or undefined once `ms` has passed; an answer after that is dropped. */
 function withinDeadline<T>(answer: Promise<T>, ms: number): Promise<T | undefined> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<undefined>((resolve) => {
@@ -376,15 +376,17 @@ export class TranslationPipeline {
     // Links go back in only now, as typed, where the line had them: detection and the filters
     // above read the words alone, and nothing in between may lower or spell out a link.
     // A line the links push past the size limit goes without them, as every line did before.
+    // A mark is letters: counted as a word, it had a lone word in capitals ("FAKER x.com/a") lowered.
+    const shouted = lowerShouted(realText, hint) !== realText;
     const engineText = (words: string): string => {
-      const typed = lowerShouted(words, hint);
+      const typed = shouted ? lowerShouted(words, hint) : words;
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
           : spellOutForLanguage(typed, hint),
       );
     };
-    const linked = content.links.length > 0 ? putLinksBack(engineText(trimForEngine(content.linked)), content.links) : undefined;
+    const linked = content.links.length > 0 ? putLinksBack(engineText(trimAroundMarks(content.linked, trimForEngine)), content.links) : undefined;
     const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
     return { real, detected, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
@@ -603,8 +605,9 @@ export class TranslationPipeline {
    */
   private async retryNormalized(msg: IncomingDomMessage, flat: string): Promise<void> {
     const target = this.effTarget;
-    await ensureLid(flat);
-    const outcome = await this.requestCloud(flat, target, msg.channel, true, confidentLanguage(flat));
+    const words = withoutLinks(flat);
+    await ensureLid(words);
+    const outcome = await this.requestCloud(flat, target, msg.channel, true, confidentLanguage(words));
     if (target !== this.effTarget) return this.leaveStale(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
@@ -623,11 +626,11 @@ export class TranslationPipeline {
    * except against an answer already in doubt.
    * Measured on real chat: fires on 23 lines of 577, 13 change, 10 better, 2 worse.
    */
-  private channelLangToAsk(channel: string, real: string, detected: string, doubt: boolean): string | undefined {
-    if (this.channelLang?.slug !== channel || confidentLanguage(real)) return undefined;
+  private channelLangToAsk(channel: string, words: string, detected: string, doubt: boolean): string | undefined {
+    if (this.channelLang?.slug !== channel || confidentLanguage(words)) return undefined;
     const { lang } = this.channelLang;
     const base = (code: string) => code.split('-')[0];
-    if ((!doubt && real.trim().split(/\s+/).length < 2) || base(lang) === base(detected) || base(lang) === base(this.effTarget)) return undefined;
+    if ((!doubt && words.trim().split(/\s+/).length < 2) || base(lang) === base(detected) || base(lang) === base(this.effTarget)) return undefined;
     return lang;
   }
 
@@ -732,10 +735,12 @@ export class TranslationPipeline {
     // on a row the change is re-running, and under the new language's cache key.
     const asked = this.askedIn.get(msg);
     if (asked !== undefined && asked !== this.effTarget) return this.leaveStale(msg);
+    // What reads a language reads the words alone, as prepare does: "x.com/a" made a kanji line not one.
+    const words = withoutLinks(real);
     // Every caller reaches here, the tab cache and the service worker cache included, so a
     // bad `en` verdict that was stored earlier is dropped on the way back in. Before the
     // deleted line below, which would lose a real translation to it.
-    result = { ...result, detectedLang: trustedVerdict(result.detectedLang, real) ?? 'auto' };
+    result = { ...result, detectedLang: trustedVerdict(result.detectedLang, words) ?? 'auto' };
     // If the original row was recycled by virtual scroll, try to find another
     // visible row that still holds the same text and inject there instead of
     // silently dropping the translation we just paid for.
@@ -759,14 +764,14 @@ export class TranslationPipeline {
       return;
     }
     if (!opts.force) {
-      if (skipOnVerdictForStream(result.detectedLang, this.effTarget, this.settings.ignoreEnglish, real, confidentLanguage(real), this.prior.family(), this.prior.cantonese())) {
+      if (skipOnVerdictForStream(result.detectedLang, this.effTarget, this.settings.ignoreEnglish, words, confidentLanguage(words), this.prior.family(), this.prior.cantonese())) {
         this.skip(msg, localised('skipDetected', 'the translation service found it was already in your language'), 'skip_engine_same');
         removeAllArtifacts(msg.injectionTarget);
         return;
       }
-      const same = readsTheSame(tt, restoreNames(real, real));
+      const same = this.sameWords(tt, real);
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
-      const doubt = !same && !opts.channelAsked && home !== undefined && !confidentLanguage(real) && isDoubtfulVerdict(result.detectedLang, real, home);
+      const doubt = !same && !opts.channelAsked && home !== undefined && !confidentLanguage(words) && isDoubtfulVerdict(result.detectedLang, words, home);
       if (same || doubt) {
         // The engine handed the line straight back. On stretched chat that is
         // usually why: "BINNNNNNNGOOOOOOO" and "muuuuy biennnn" both return
@@ -781,7 +786,7 @@ export class TranslationPipeline {
           void this.retryNormalized(msg, flat);
           return;
         }
-        const channelLang = opts.channelAsked ? undefined : this.channelLangToAsk(msg.channel, real, result.detectedLang, doubt);
+        const channelLang = opts.channelAsked ? undefined : this.channelLangToAsk(msg.channel, words, result.detectedLang, doubt);
         if (channelLang) {
           if (__KT_METRICS__) metrics.count('retry.channel');
           void this.retryInChannelLanguage(msg, real, channelLang, result);
@@ -850,10 +855,17 @@ export class TranslationPipeline {
     return !msg.rowElement.isConnected || extractMessageText(msg.rowElement) !== msg.text || isDeletedRow(msg.rowElement);
   }
 
+  /** The answer says what the line said, a link the engine moved or dropped set apart. */
+  private sameWords(tt: string, real: string): boolean {
+    const typed = restoreNames(real, real);
+    const words = withoutLinks(typed);
+    return readsTheSame(tt, typed) || (words !== typed && readsTheSame(withoutLinks(tt), words));
+  }
+
   /** The line was deleted while its answer was on the way: what is kept of it still takes the translation. */
   private translateDeleted(msg: IncomingDomMessage, real: string, result: RawResult): void {
     const tt = applyUserGlossary(restoreNames(result.translatedText, real), this.settings.glossary);
-    if (!tt || readsTheSame(tt, restoreNames(real, real)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget)) return;
+    if (!tt || this.sameWords(tt, real) || isSameLanguageAsTarget(result.detectedLang, this.effTarget)) return;
     translateKept(msg.rowElement, msg.text, [...mentionsOf(msg.text), tt].join(' '));
   }
 

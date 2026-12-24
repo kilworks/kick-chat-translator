@@ -1,3 +1,5 @@
+import { LINK_RE } from './links';
+
 /**
  * Streaming / Twitch-Kick slang that should NOT be translated: it has no
  * meaningful target-language rendering ("poggers" → "poggers"). A message made
@@ -101,16 +103,23 @@ function compileGlossary(entries: readonly string[]): CompiledGlossaryRule[] {
 /**
  * Apply user-defined glossary replacements to a translated string.
  * Each entry is "source→replacement" (or `->`, `=>`). Case-insensitive Unicode
- * whole-word replace, compiled once per glossary list.
+ * whole-word replace, compiled once per glossary list. Links are left as typed:
+ * "drop -> butin" made `example.com/butin` of `example.com/drop`. Empty when the
+ * entries leave no word around them.
  */
 export function applyUserGlossary(text: string, entries: string[]): string {
   if (entries.length === 0) return text;
-  let out = text;
-  for (const { re, to } of compileGlossary(entries)) {
+  const rules = compileGlossary(entries);
+  const words = text.split(LINK_RE);
+  const links = text.match(LINK_RE) ?? [];
+  const out = words.map((part) => {
+    let done = part;
     // A function: in a plain string, `$$` and `$&` are replacement patterns.
-    out = out.replace(re, () => to);
-  }
-  return out;
+    for (const { re, to } of rules) done = done.replace(re, () => to);
+    return done;
+  });
+  if (links.length > 0 && !out.join('').trim() && words.join('').trim()) return '';
+  return out.map((part, i) => part + (links[i] ?? '')).join('');
 }
 
 /**

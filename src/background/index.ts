@@ -11,6 +11,7 @@ import { anyProviderReady, getProviderStatus, resetProviderHealth } from './tran
 import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
+import { linksAround, withoutLinks } from '~/shared/links';
 import { getSemanticOverride } from '~/shared/transliterationGuard';
 import { ecrireAutourDesEmotes } from './lexicalWrite';
 import { CHAT_MESSAGES } from '~/content/i18n';
@@ -119,7 +120,7 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
   // table's own chat register, matches on 29, and answers all 90 without touching
   // the network. The saved calls are the larger half of what it buys, and the
   // file's header does not say so.
-  const override = getSemanticOverride(req.text, req.targetLang);
+  const override = getSemanticOverride(withoutLinks(req.text), req.targetLang);
   if (override) {
     const detected = req.sourceLangHint ?? 'auto';
     // 'local' and not 'google': nothing was asked of a provider, and 'local'
@@ -129,7 +130,7 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
       ok: true,
       result: {
         messageId: req.messageId,
-        translatedText: override,
+        translatedText: linksAround(override, req.text),
         detectedLang: detected,
         provider: 'local',
         cached: false,

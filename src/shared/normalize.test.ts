@@ -60,6 +60,18 @@ describe('normalizeForKey', () => {
     }
   });
 
+  // Case and repeated letters count in a link: two of them on one key showed the second reader the first one's link.
+  it('keeps links apart that differ by their capitals, a repeated letter or their end', () => {
+    for (const [a, b] of [
+      ['look youtu.be/AbCdEf', 'look youtu.be/abcdef'],
+      ['look youtu.be/xaaaab', 'look youtu.be/xaab'],
+      ['look discord.gg/abc!', 'look discord.gg/abc?x'],
+    ] as const) {
+      expect(cacheKey(a, 'fr'), `${a} / ${b}`).not.toBe(cacheKey(b, 'fr'));
+    }
+    expect(cacheKey('LOOOOK youtu.be/AbCdEf', 'fr')).toBe(cacheKey('loook youtu.be/AbCdEf', 'fr'));
+  });
+
   it('still folds the end punctuation that changes nothing', () => {
     for (const [a, b] of [
       ['¿hola!', 'hola.'],

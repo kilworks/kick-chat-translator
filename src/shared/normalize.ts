@@ -1,3 +1,5 @@
+import { LINK_RE } from './links';
+
 /**
  * Normalize chat text so cosmetic variations collapse to the same cache key.
  * Chat repeats heavily ("WWWW"/"wwww", "loooool"/"lool", trailing punctuation).
@@ -61,9 +63,13 @@ const ASKED = /^[\s\p{P}\p{S}]*[¿?？؟]|[?？؟][\s\p{P}\p{S}]*$/u;
 /**
  * A question and the same words said as a statement translate differently, so they
  * never share an answer. The other end punctuation changes nothing worth a request.
+ *
+ * Links go in as typed besides: `youtu.be/AbCdEf` and `youtu.be/abcdef` are two videos,
+ * and the answer kept for one line carries that line's link.
  */
 export function cacheKey(text: string, targetLang: string): string {
-  return `${keyPrefix(targetLang)}${normalizeForKey(text)}${ASKED.test(text) ? '?' : ''}`;
+  const links = text.match(LINK_RE);
+  return `${keyPrefix(targetLang)}${normalizeForKey(text)}${ASKED.test(text) ? '?' : ''}${links ? `\n${links.join('\n')}` : ''}`;
 }
 
 /**
