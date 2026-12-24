@@ -24,7 +24,7 @@ Ayarlar ayrıca yazı boyutunu, satır aralığını, yazı tipini, vurgu rengin
 
 TARAYICINDAN NE ÇIKIYOR
 
-Sohbet metni yalnızca seçtiğin çeviri motoruna gider. Google, MyMemory ya da Lingva ile giden, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnidir. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve seçtiğin motorla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
+Sohbet metni yalnızca ayarlarındaki çevrimiçi çeviri motorlarına gider (biri başarısız olursa sıradaki devralır). Google, MyMemory ya da Lingva ile giden, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnidir. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve seçtiğin motorla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
 
 ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 

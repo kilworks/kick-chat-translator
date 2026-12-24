@@ -24,7 +24,7 @@ As definições abrangem ainda o tamanho do texto, o espaçamento entre linhas, 
 
 O QUE SAI DO TEU NAVEGADOR
 
-O texto do chat vai apenas para o motor de tradução que escolheste. Com o Google, o MyMemory ou o Lingva, é o texto de cada mensagem, sem o canal nem o nome de quem a escreveu. Com o DeepL, as últimas linhas do chat seguem como contexto, com os nomes de quem as escreveu, para que a tradução se ajuste à conversa. É a isto que se refere a linha "conteúdo de sites" nas permissões acima. Não há conta nem servidor meu, e a extensão só comunica com o Kick e com o motor que escolheste. Se marcares a opção facultativa "dados técnicos e de interação", também envia ao Google Analytics uma contagem diária anónima de motores usados, erros e velocidade, nunca as tuas mensagens, nomes ou canais.
+O texto do chat vai apenas para os motores online das tuas definições, e o seguinte assume quando um falha. Com o Google, o MyMemory ou o Lingva, é o texto de cada mensagem, sem o canal nem o nome de quem a escreveu. Com o DeepL, as últimas linhas do chat seguem como contexto, com os nomes de quem as escreveu, para que a tradução se ajuste à conversa. É a isto que se refere a linha "conteúdo de sites" nas permissões acima. Não há conta nem servidor meu, e a extensão só comunica com o Kick e com o motor que escolheste. Se marcares a opção facultativa "dados técnicos e de interação", também envia ao Google Analytics uma contagem diária anónima de motores usados, erros e velocidade, nunca as tuas mensagens, nomes ou canais.
 
 GRATUITO E COM CÓDIGO-FONTE DISPONÍVEL
 

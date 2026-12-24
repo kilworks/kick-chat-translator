@@ -24,7 +24,7 @@ Innstillingene dekker dessuten tekststørrelse, linjeavstand, skrifttype, aksent
 
 HVA SOM FORLATER NETTLESEREN DIN
 
-Chatteksten går bare til oversettelsesmotoren du har valgt. Med Google, MyMemory eller Lingva er det teksten i hver melding, uten kanalen og uten navnet til den som skrev. Med DeepL følger de siste chatlinjene med som kontekst, sammen med navnene til dem som skrev dem, slik at oversettelsen passer til samtalen. Det er dette linjen "nettstedinnhold" i tillatelsene ovenfor viser til. Det finnes ingen konto og ingen server fra meg, og utvidelsen snakker bare med Kick og med motoren du valgte. Hvis du krysser av for det valgfrie "tekniske data og samhandlingsdata", sender den også en daglig anonym telling av brukte motorer, feil og hastighet til Google Analytics, aldri meldingene, navnene eller kanalene dine.
+Chatteksten går bare til nettmotorene i innstillingene dine, og den neste tar over når en svikter. Med Google, MyMemory eller Lingva er det teksten i hver melding, uten kanalen og uten navnet til den som skrev. Med DeepL følger de siste chatlinjene med som kontekst, sammen med navnene til dem som skrev dem, slik at oversettelsen passer til samtalen. Det er dette linjen "nettstedinnhold" i tillatelsene ovenfor viser til. Det finnes ingen konto og ingen server fra meg, og utvidelsen snakker bare med Kick og med motoren du valgte. Hvis du krysser av for det valgfrie "tekniske data og samhandlingsdata", sender den også en daglig anonym telling av brukte motorer, feil og hastighet til Google Analytics, aldri meldingene, navnene eller kanalene dine.
 
 GRATIS MED TILGJENGELIG KILDEKODE
 

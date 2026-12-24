@@ -90,4 +90,68 @@ describe('Chrome store descriptions', () => {
     const usage = readFileSync(join(root, 'store/chrome/dashboard/data-usage.txt'), 'utf8').replace(/\s+/g, ' ');
     expect(usage).toContain('still go to the online engines in their settings');
   });
+
+  // "Chat text goes only to the engine you picked" was not true either: a line walks the
+  // cloud chain in the order set, the next engine taking it when one fails
+  // (background/translator/index.ts, translateMasked's loop over eligibleOrder).
+  it('names no single engine for the chat text, in any listing or form', () => {
+    const singleEngine: Record<string, string> = {
+  ar: "إلى محرك الترجمة الذي اخترته",
+  bg: "при преводача, който си избрал",
+  bn: "শুধু আপনার বাছা অনুবাদ ইঞ্জিনের কাছেই যায়",
+  ca: "al motor de traducció que has triat",
+  cs: "do překladového enginu, který jste zvolili",
+  da: "til den oversættelsesmotor, du har valgt",
+  de: "an die Übersetzungs-Engine, die du gewählt hast",
+  el: "στη μηχανή μετάφρασης που διάλεξες",
+  en: "the translation engine you picked",
+  es: "al motor de traducción que elegiste",
+  et: "sinu valitud tõlkemootorile",
+  fa: "به موتور ترجمه‌ای که انتخاب کرده‌اید می‌رود",
+  fi: "valitsemallesi käännösmoottorille",
+  fil: "Sa translation engine lang na pinili mo napupunta ang text ng chat",
+  fr: "au moteur de traduction que tu as choisi",
+  he: "למנוע התרגום שבחרתם",
+  hi: "सिर्फ़ उसी ट्रांसलेशन इंजन के पास जाता है जो आपने चुना है",
+  hu: "az általad választott fordítómotorhoz jut el",
+  id: "ke mesin terjemahan yang kamu pilih",
+  it: "al motore di traduzione che hai scelto",
+  ja: "あなたが選んだ翻訳エンジンにだけ送られ",
+  ko: "선택한 번역 엔진으로만",
+  lt: "tavo pasirinktam vertimo varikliui",
+  lv: "tajā tulkošanas dzinējā, ko izvēlies",
+  ms: "kepada enjin terjemahan yang kamu pilih",
+  nl: "naar de vertaalengine die je hebt gekozen",
+  no: "til oversettelsesmotoren du har valgt",
+  pl: "do wybranego przez ciebie silnika",
+  "pt-BR": "para o motor de tradução que você escolheu",
+  "pt-PT": "para o motor de tradução que escolheste",
+  ro: "la motorul de traducere ales de tine",
+  ru: "выбранному вами движку перевода",
+  sk: "do prekladového enginu, ktorý ste zvolili",
+  sl: "v prevajalski pogon, ki ste ga izbrali",
+  sv: "till den översättningsmotor du valt",
+  ta: "நீங்கள் தேர்ந்த மொழிபெயர்ப்பு இயந்திரத்திற்கு மட்டுமே செல்லும்",
+  th: "จะไปที่เอนจินแปลที่คุณเลือกเท่านั้น",
+  tr: "seçtiğin çeviri motoruna gider",
+  uk: "до рушія перекладу, який ти обрав",
+  vi: "đến công cụ dịch mà bạn đã chọn",
+  zh: "只发送给你选择的翻译引擎",
+  "zh-TW": "只會傳給你選擇的翻譯引擎",
+    };
+    const found: string[] = [];
+    for (const store of ['chrome', 'amo']) {
+      for (const name of readdirSync(join(root, 'store', store, 'description'))) {
+        const lang = name.replace(/\.txt$/, '');
+        const text = readFileSync(join(root, 'store', store, 'description', name), 'utf8');
+        if (text.includes(singleEngine[lang]!)) found.push(`${store} ${lang}`);
+      }
+    }
+    for (const path of ['store/amo/data-collection.txt', 'store/chrome/dashboard/data-usage.txt', 'store/chrome/dashboard/permission-justifications.txt', 'PRIVACY.md']) {
+      const text = readFileSync(join(root, path), 'utf8').replace(/\s+/g, ' ');
+      if (/engine the user selected|engine selected at that moment|provider you configure|engine you picked|first provider of your list/.test(text)) found.push(path);
+    }
+    expect(found).toEqual([]);
+  });
 });
+
