@@ -1265,3 +1265,12 @@ describe('the counter when the site drops the bar', () => {
     expect(document.querySelector('#kt-help-ask')).toBeNull();
   });
 });
+
+// Same rule as the rest of the bar: WCAG 2.5.8's 24px. This button was 21px tall.
+describe('the on-device model button', () => {
+  it('is never shorter than a 24px target', () => {
+    const rule = /\n\.kt-float-local \{[^}]*\}/.exec(injectCss)?.[0] ?? '';
+    expect(rule, 'no .kt-float-local rule found').not.toBe('');
+    expect(rule).toMatch(/min-height:\s*24px/);
+  });
+});

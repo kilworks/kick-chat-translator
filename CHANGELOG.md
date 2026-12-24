@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The numbers in the options follow what you do: engine states, the DeepL allowance of the current key, cleared cache and statistics, and a new day at midnight. The languages of the Activity tab have their names in your language.
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - The invitation to report goes away with the bar.
+- The button of the bar that downloads the on-device model is as tall as the others, so it is easier to hit.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.
 - A message made only of emoji is never sent to be translated. Those built from several signs (a heart on fire, a flag with a symbol, a keycap digit) were taken for words: under emoji spam they used up requests meant for real sentences.
 - Emoji spam and fast chats cost the page less: the language of a line is looked up once instead of three times, and a translation that comes back for a line that changed finds its place faster.
@@ -43,7 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The message sent with a gift is translated.
 - Words on each side of an emote are no longer stuck together before being translated.
 - A chat opened in its own window knows its channel.
-- The README, its Spanish, Japanese, Portuguese and Chinese translations, and the user guide no longer promise a free DeepL key with 1,000,000 characters a month: that plan does not exist. The AMO form answers no longer say "no analytics" next to the optional usage statistics the manifest declares.
+- The README, its Spanish, Japanese, Portuguese and Chinese translations, and the user guide no longer promise a free DeepL key with 1,000,000 characters a month. DeepL's free plan gives 1,000,000 characters once, in total, and they do not come back. The AMO form answers no longer say "no analytics" next to the optional usage statistics the manifest declares.
 
 ### License
 
@@ -1730,7 +1731,7 @@ Quality + reach polish, and a correct two-store release pipeline.
 - **Budget-aware DeepL routing** (`deeplSmartRouting`, default on): DeepL is spent only
   on the European language pairs where it measurably beats the free engines; other
   targets (Japanese, Korean, Chinese, Arabic, Hindi, Thai…) demote it to a last-resort
-  fallback — stretching the Free **1,000,000 chars/month** quota much further. Toggle in
+  fallback, stretching the free DeepL allowance much further. Toggle in
   Options → Providers → DeepL.
 
 ### Changed / Fixed
@@ -1743,7 +1744,8 @@ Quality + reach polish, and a correct two-store release pipeline.
   builds — previously the published `-chromium` asset actually contained the Firefox
   build and no correct Firefox zip was produced. `build:firefox` is now cross-platform
   (`cross-env`); new `package:all` produces both store zips locally.
-- Corrected the stale DeepL Free quota copy (500k → 1,000,000 chars/month).
+- Changed the DeepL Free quota copy from 500k to 1,000,000 characters a month. That figure was wrong:
+  DeepL's free plan gives 1,000,000 characters once, in total (corrected 2026-12-24).
 
 ### Tests
 - 116 unit tests (was 91): budget routing, MyMemory code mapping, compose-panel geometry.

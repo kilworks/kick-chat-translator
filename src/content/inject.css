@@ -615,6 +615,8 @@ html[data-kt-scheme='light'] .kt-translation-replace {
   cursor: pointer;
   line-height: 1.4;
   white-space: nowrap;
+  /* WCAG 2.5.8's 24px minimum target, like the rest of the bar. */
+  min-height: 24px;
 }
 .kt-float-local:hover {
   background: rgb(var(--kt-green-rgb) / 0.2);
