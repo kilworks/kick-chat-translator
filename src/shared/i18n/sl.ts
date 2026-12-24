@@ -183,7 +183,6 @@ export const sl: Record<string, string> = {
   'Only here': 'Samo tukaj',
   'Never here': 'Nikoli tukaj',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Ključa še ni, zato se DeepL preskoči in veriga gre naprej.',
-  'used this month': 'porabljeno ta mesec',
   'messages translated': 'prevedenih sporočil',
   'served from cache': 'iz predpomnilnika',
   'sent to a provider': 'poslano ponudniku',
@@ -283,4 +282,5 @@ export const sl: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Sporočila v teh jezikih ostanejo, kot so. Vse drugo se prevede.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Izvožena datoteka vsebuje imena kanalov: preverite jo, preden jo daste v skupno rabo.",
+  "characters used": "porabljeni znaki",
 };

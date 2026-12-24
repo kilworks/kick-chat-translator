@@ -210,7 +210,6 @@ export const zh: Record<string, string> = {
   'Never here': '此频道不翻译',
   'No key yet, so DeepL is skipped and the chain moves on.':
     '还没有密钥，所以会跳过 DeepL，继续用顺序中的下一个。',
-  'used this month': '本月已用',
   'messages translated': '已翻译的消息',
   'served from cache': '来自缓存',
   'sent to a provider': '发给翻译服务',
@@ -312,4 +311,5 @@ export const zh: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
   "The exported file contains channel names: check it before you share it.": "导出的文件包含频道名称：分享前请先检查。",
+  "characters used": "已用字符",
 };

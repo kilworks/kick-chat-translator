@@ -183,7 +183,6 @@ export const id: Record<string, string> = {
   'Only here': 'Hanya di sini',
   'Never here': 'Tidak di sini',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Belum ada kunci, jadi DeepL dilewati dan rantai lanjut ke penyedia berikutnya.',
-  'used this month': 'terpakai bulan ini',
   'messages translated': 'pesan diterjemahkan',
   'served from cache': 'dari cache',
   'sent to a provider': 'dikirim ke penyedia',
@@ -283,4 +282,5 @@ export const id: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Pesan dalam bahasa ini dibiarkan apa adanya. Yang lainnya diterjemahkan.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Juga menangkap f1sh dan fiiish. Tanda bintang di akhir menangkap semua kata yang awalnya sama: viewbot*",
   "The exported file contains channel names: check it before you share it.": "File yang diekspor berisi nama saluran: periksa sebelum Anda membagikannya.",
+  "characters used": "karakter terpakai",
 };
