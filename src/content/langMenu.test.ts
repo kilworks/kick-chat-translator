@@ -126,9 +126,18 @@ describe('a search still being composed by an input method', () => {
       input.dispatchEvent(e);
       return e;
     };
+    const composing = (data: string) => input.dispatchEvent(Object.assign(new Event('compositionupdate', { bubbles: true }), { data }));
+    composing('にほん');
     for (const key of ['Enter', 'Escape', 'ArrowDown']) expect(press(key, true).defaultPrevented).toBe(false);
     expect(did).toEqual([]);
     press('Enter', false);
     expect(did).toEqual(['close', 'auto']);
+    // Korean and Vietnamese offer nothing to pick from: Enter is for the list.
+    for (const data of ['한국', 'tiếng']) {
+      did.length = 0;
+      composing(data);
+      press('Enter', true);
+      expect(did).toEqual(['close', 'auto']);
+    }
   });
 });

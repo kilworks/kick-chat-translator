@@ -80,6 +80,7 @@ describe('a search still being composed by an input method', () => {
   it('leaves Enter, Escape and the arrows to it', () => {
     const { picks } = open();
     const input = document.querySelector<HTMLInputElement>('.kt-chip-search')!;
+    input.dispatchEvent(Object.assign(new Event('compositionupdate', { bubbles: true }), { data: 'にほん' }));
     for (const key of ['Enter', 'Escape', 'ArrowDown']) {
       const e = new KeyboardEvent('keydown', { key, isComposing: true, bubbles: true, cancelable: true });
       input.dispatchEvent(e);
@@ -88,5 +89,14 @@ describe('a search still being composed by an input method', () => {
     expect(picks).toEqual([]);
     expect(document.activeElement).toBe(input);
     expect(document.querySelector<HTMLElement>('.kt-chip-menu')!.hidden).toBe(false);
+  });
+
+  it('still picks on Enter in Vietnamese, whose last word stays open', () => {
+    const { picks } = open();
+    const input = document.querySelector<HTMLInputElement>('.kt-chip-search')!;
+    input.dispatchEvent(Object.assign(new Event('compositionend', { bubbles: true }), { data: 'tiếng' }));
+    input.dispatchEvent(Object.assign(new Event('compositionupdate', { bubbles: true }), { data: 'anh' }));
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
+    expect(picks).toHaveLength(1);
   });
 });

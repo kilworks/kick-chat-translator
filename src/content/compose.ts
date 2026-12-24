@@ -504,7 +504,7 @@ export class ComposeController {
   private handleKeydown(e: KeyboardEvent): void {
     if (!isComposePreviewVisible()) return;
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
-    if (e.isComposing && imeHasKey(e, readComposerText(this.composer))) {
+    if (imeHasKey(e)) {
       // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
       if (e.key === 'Escape') e.stopPropagation();
       return;

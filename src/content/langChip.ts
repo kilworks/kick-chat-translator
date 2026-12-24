@@ -406,7 +406,7 @@ function fillMenu(menu: HTMLElement, state: ChipState, h: ChipHandlers, close: (
   };
   search.addEventListener('input', applyFilter);
   search.addEventListener('keydown', (e) => {
-    if (imeHasKey(e, search.value)) return;
+    if (imeHasKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       menu.querySelector<HTMLElement>('.kt-chip-row:not([hidden])')?.focus();
@@ -594,7 +594,7 @@ export function mountLangChip(composer: HTMLElement, state: ChipState, h: ChipHa
   let wantCol = 0;
   let movedTo: HTMLElement | undefined;
   const onMenuKey = (e: KeyboardEvent): void => {
-    if (imeHasKey(e, menu.querySelector<HTMLInputElement>('.kt-chip-search')?.value ?? '')) return;
+    if (imeHasKey(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       // Read off the DOM in grid order, rows and the visible separator alike,
       // so the lines match what CSS draws: see gridLines.

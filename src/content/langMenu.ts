@@ -110,14 +110,37 @@ export function matchesQuery(name: string, code: string, query: string, native =
   return fold(name).includes(q) || fold(code).includes(q) || fold(native).includes(q);
 }
 
+/** Kana, Chinese characters and bopomofo, or the wide letters a kana starts with. */
+const HAS_CANDIDATES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}\uff21-\uff5a]/u;
+/** What the input method is composing right now, as its events give it. */
+let composing = '';
 /**
- * The key belongs to an input method composing a word: Tab and the arrows walk its suggestions,
- * Enter confirms one, Escape drops it. macOS and Linux still name the key then.
- * Not in Korean, which has no suggestions and keeps the last syllable open until the next key:
- * there the key is meant for us.
+ * Whether the reader writes with a method that offers candidates. Pinyin is still plain letters while it
+ * is typed, as Vietnamese is: only what the word before became, or at first the browser's language, tells them apart.
  */
-export function imeHasKey(e: Pick<KeyboardEvent, 'isComposing'>, text: string): boolean {
-  return e.isComposing && !/\p{Script=Hangul}\s*$/u.test(text);
+let picksCandidates = typeof navigator !== 'undefined' && (navigator.languages ?? []).some((l) => /^(?:ja|zh|yue)\b/i.test(l));
+
+function noteComposition(e: CompositionEvent): void {
+  composing = e.data ?? '';
+  if (e.type !== 'compositionend') return;
+  if (HAS_CANDIDATES.test(composing)) picksCandidates = true;
+  // Plain letters prove nothing: a Chinese method writes "lol" too.
+  else if (/[\p{Script=Hangul}\u00c0-\u024f\u1e00-\u1eff]/u.test(composing)) picksCandidates = false;
+}
+if (typeof document !== 'undefined') {
+  for (const type of ['compositionstart', 'compositionupdate', 'compositionend'] as const) document.addEventListener(type, noteComposition, true);
+}
+
+/**
+ * The key belongs to an input method composing Japanese or Chinese: Tab and the arrows walk its
+ * suggestions, Enter confirms one, Escape drops it. macOS and Linux still name the key then.
+ * Korean and Vietnamese offer no suggestions and keep the last word open until the next key: there
+ * the key is meant for us. Judged on the word being composed, not on the box, which may hold anything
+ * after the caret.
+ */
+export function imeHasKey(e: Pick<KeyboardEvent, 'isComposing'>): boolean {
+  if (!e.isComposing) return false;
+  return HAS_CANDIDATES.test(composing) || (picksCandidates && /^[\p{Script=Latin}\p{M}\s'’]*$/u.test(composing));
 }
 
 /** Text in its own direction, isolated from the line around it. */
@@ -441,7 +464,7 @@ export function fillLangMenu(
 
   search.addEventListener('input', applyFilter);
   search.addEventListener('keydown', (e) => {
-    if (imeHasKey(e, search.value)) return;
+    if (imeHasKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       visible()[0]?.focus();
@@ -505,7 +528,7 @@ export function fillLangMenu(
   const onEsc = (e: KeyboardEvent): void => {
     if (e.key === 'Escape') {
       e.stopPropagation();
-      if (imeHasKey(e, search.value)) return;
+      if (imeHasKey(e)) return;
       e.preventDefault();
       close();
     }

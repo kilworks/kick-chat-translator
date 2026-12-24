@@ -329,14 +329,38 @@ describe('text that arrives without a key', () => {
 // macOS and Linux name the real key while an input method is composing: Tab moves through its
 // suggestions there, Escape drops them, Enter confirms the word.
 describe('a word still being composed by an input method', () => {
-  it.each([{ key: 'Tab' }, { key: 'Enter', ctrlKey: true }, { key: 'Escape' }])('leaves $key to the input method', async (init) => {
-    const el = composer();
-    await previewFor(el, 'hola amigo como estas');
+  const compose = (el: HTMLElement, type: string, data: string) => el.dispatchEvent(Object.assign(new Event(type, { bubbles: true }), { data }));
+  const press = (el: HTMLElement, init: KeyboardEventInit): KeyboardEvent => {
     const e = new KeyboardEvent('keydown', { ...init, isComposing: true, bubbles: true, cancelable: true });
     el.dispatchEvent(e);
-    expect(e.defaultPrevented).toBe(false);
+    return e;
+  };
+  const KEYS = [{ key: 'Tab' }, { key: 'Enter', ctrlKey: true }, { key: 'Escape' }];
+  const leftToTheMethod = (el: HTMLElement, init: KeyboardEventInit): void => {
+    expect(press(el, init).defaultPrevented).toBe(false);
     expect(ui.inserted).toEqual([]);
     expect(ui.state).toBe('ready');
+  };
+  // Forgets the word before.
+  beforeEach(() => compose(composer(), 'compositionend', 'quá'));
+
+  it.each(KEYS)('leaves $key to Japanese and Chinese', async (init) => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    for (const data of ['にほん', '日本', '你好', 'ㄋㄧˇ']) {
+      compose(el, 'compositionupdate', data);
+      leftToTheMethod(el, init);
+    }
+  });
+
+  // Pinyin shows its letters until a character is picked: the word before says which method it is.
+  it.each(KEYS)('leaves $key to pinyin still in letters, after a Chinese word', async (init) => {
+    const el = composer();
+    await previewFor(el, '你好 zhong guo');
+    compose(el, 'compositionend', '你好');
+    compose(el, 'compositionend', 'lol');
+    compose(el, 'compositionupdate', 'zhong guo');
+    leftToTheMethod(el, init);
   });
 
   // The site blurs the box on Escape, so it must not hear this one.
@@ -345,16 +369,35 @@ describe('a word still being composed by an input method', () => {
     await previewFor(el, 'hola amigo como estas');
     let heard = 0;
     el.addEventListener('keydown', () => heard++);
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', isComposing: true, bubbles: true }));
+    compose(el, 'compositionupdate', '日本');
+    press(el, { key: 'Escape' });
     expect(heard).toBe(0);
   });
 
-  // Korean keeps its last syllable open until the next key, and has no suggestions to walk.
-  it('still inserts on the first Tab in Korean', async () => {
-    const el = composer();
-    await previewFor(el, '오늘 방송 정말 재미있어요');
-    el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', isComposing: true, bubbles: true, cancelable: true }));
-    expect(ui.inserted).toEqual(['EN[오늘 방송 정말 재미있어요]']);
+  // Both keep the last word open until the next key, and have no suggestions to walk. What the box
+  // holds after the caret says nothing about the word being written.
+  describe.each([
+    ['Korean', '오늘 방송 정말 재미있어요', '요'],
+    ['Korean before an emoji', '오늘 방송 정말 재미있어요 😂', '요'],
+    ['Korean before "!"', '오늘 방송 정말 재미있어요!', '요'],
+    ['Korean before "lol"', '오늘 방송 정말 재미있어요 lol', '요'],
+    ['Vietnamese', 'hôm nay chơi hay quá', 'quá'],
+    ['Vietnamese without an accent', 'hôm nay anh chơi hay', 'hay'],
+  ])('%s', (_, text, data) => {
+    it.each(KEYS.slice(0, 2))('inserts on $key', async (init) => {
+      const el = composer();
+      await previewFor(el, text);
+      compose(el, 'compositionupdate', data);
+      expect(press(el, init).defaultPrevented).toBe(true);
+      expect(ui.inserted).toEqual([`EN[${text}]`]);
+    });
+    it('closes the preview on Escape', async () => {
+      const el = composer();
+      await previewFor(el, text);
+      compose(el, 'compositionupdate', data);
+      press(el, { key: 'Escape' });
+      expect(ui.state).toBe('hidden');
+    });
   });
 });
 
