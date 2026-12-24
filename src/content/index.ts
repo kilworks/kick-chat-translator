@@ -40,7 +40,7 @@ import { logPlatform, refresh7TV } from './platform';
 import { resolveBrowserLang, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine } from '~/shared/channelLang';
 import { readStarted, setStarted } from '~/shared/startedChannels';
-import { EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
+import { CHANNEL_LANG_RETRY_MS, EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
 
@@ -358,6 +358,34 @@ async function main(): Promise<void> {
     }, 12_000);
   }
 
+  let langRetry: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * Auto-detect the channel's chat language (Kick API): the compose target in
+   * 'auto' mode, so the user writes in the channel's language with no setup.
+   *
+   * Asked again while it is unknown. Kick only names it during a broadcast, so a
+   * page opened before the stream started kept writing in English all through it.
+   */
+  function askChannelLang(slug: string): void {
+    const again = (): void => {
+      clearTimeout(langRetry);
+      langRetry = setTimeout(() => {
+        if (estOrphelin() || slug !== currentSlug) return;
+        // Nobody writes from a hidden tab: wait for the next turn without a request.
+        if (document.hidden) again();
+        else askChannelLang(slug);
+      }, CHANNEL_LANG_RETRY_MS);
+    };
+    void fetchChannelLangIso(slug).then((lang) => {
+      // The answer for a channel already left must not land on the one shown now.
+      if (estOrphelin() || slug !== currentSlug) return;
+      compose.setChannelLang(lang);
+      pipeline.setChannelLang(slug, lang);
+      if (!lang) again();
+    });
+  }
+
   /**
    * `force` sert quand le slug n'a pas bouge mais que son verdict, si : sortir
    * la chaine courante de pause. Sans lui, la sortie anticipee sur
@@ -400,14 +428,7 @@ async function main(): Promise<void> {
     compose.start();
     scheduleHealthCheck(slug);
 
-    // Auto-detect the channel's chat language (Kick API) → the compose target in
-    // 'auto' mode, so the user writes in the channel's language with no setup.
-    void fetchChannelLangIso(slug).then((lang) => {
-      // The answer for a channel already left must not land on the one shown now.
-      if (estOrphelin() || slug !== currentSlug) return;
-      compose.setChannelLang(lang);
-      pipeline.setChannelLang(slug, lang);
-    });
+    askChannelLang(slug);
   }
 
   // Compose preview is independent of the incoming-translation master switch, so
