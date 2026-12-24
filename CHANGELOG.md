@@ -17,6 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation).
+- Arriving on a paused or not yet started channel takes our translations of the previous one off the lines still on screen, so they can never sit under the new channel's messages.
+- The last lines a paused channel received are no longer translated as if they came from the next channel you open.
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
 - The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
 - Resuming a channel, or starting it by hand, also translates the lines already on the screen.

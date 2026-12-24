@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
+import { pickInjectionTarget } from './selectors';
 
 /**
  * What the content script does with a tab nobody is looking at, a copy that was
@@ -203,6 +204,251 @@ describe('leaving a paused channel for one that is on', () => {
     annoncer(reglages());
     await attendre(60);
     expect(lues()).toEqual(['t:hola amigo que tal']);
+  });
+});
+
+const aller = (chemin: string): void => {
+  history.replaceState(null, '', chemin);
+  dispatchEvent(new PopStateEvent('popstate'));
+};
+
+describe('going from a translated channel to a paused one that reuses the lines', () => {
+  const traduire = (row: Element): void => {
+    const t = document.createElement('div');
+    t.className = 'kt-translation';
+    t.textContent = 'hello friend how are you';
+    pickInjectionTarget(row).append(t);
+  };
+
+  it('takes our translation and our mark off the lines on screen', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('u');
+    const row = liste().firstElementChild!;
+    traduire(row);
+    aller('/kt-pause');
+    // The site writes the paused channel's message into the same row.
+    row.querySelector('span.font-normal')!.textContent = 'que buena partida';
+    await attendre(60);
+    expect(row.querySelector('.kt-translation')).toBeNull();
+    expect(row.hasAttribute('data-kt-id')).toBe(false);
+  });
+
+  it('takes off an answer that lands after the change', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('v');
+    aller('/kt-pause');
+    const row = liste().firstElementChild!;
+    traduire(row);
+    await attendre(60);
+    expect(row.querySelector('.kt-translation')).toBeNull();
+  });
+
+  it('gives those lines again when the reader goes back before the site changed them', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('w');
+    aller('/kt-pause');
+    await attendre(600);
+    recues.length = 0;
+    aller('/kt-actif');
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('w:'))).toEqual(['w:hola amigo que tal']);
+  });
+
+  it('gives them again too when a late line of the old channel was the first sign of the change', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('aa');
+    history.replaceState(null, '', '/kt-pause');
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 8));
+    await attendre(60);
+    recues.length = 0;
+    aller('/kt-actif');
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('aa:'))).toEqual(['aa:hola amigo que tal', 'aa:que buena partida']);
+  });
+
+  it('gives the paused channel, once resumed, what it wrote into those lines in a hidden tab', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('bb');
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    history.replaceState(null, '', '/kt-pause');
+    liste().querySelector('span.font-normal')!.textContent = 'que buena partida';
+    await attendre(600);
+    cache.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    recues.length = 0;
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('bb:'))).toEqual(['bb:que buena partida']);
+  });
+});
+
+describe('a channel paused while the page is already on the next one', () => {
+  it('does not hold the lines of the next one back', async () => {
+    page('/kt-pause');
+    await injecter('cc');
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    history.replaceState(null, '', '/kt-actif');
+    liste().innerHTML = rangee('bonsoir tout le monde', 9);
+    enPause = ['kt-pause'];
+    annoncer(reglages());
+    cache.mockReturnValue(false);
+    await attendre(600);
+    expect(recues.filter((x) => x.startsWith('cc:'))).toContain('cc:bonsoir tout le monde');
+  });
+});
+
+describe('a channel paused with its translations on screen', () => {
+  it('is still known as itself under the next one when a setting draws the lines again', async () => {
+    page('/kt-pause');
+    await injecter('dd');
+    const t = document.createElement('div');
+    t.className = 'kt-translation';
+    t.textContent = 'hello friend how are you';
+    pickInjectionTarget(liste().firstElementChild!).append(t);
+    enPause = ['kt-pause'];
+    annoncer(reglages());
+    await attendre(20);
+    aller('/kt-actif');
+    recues.length = 0;
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('dd:'))).toEqual([]);
+  });
+});
+
+describe('a line that reached a paused channel just before it was left', () => {
+  const quitter = async (copie: string): Promise<string[]> => {
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 8));
+    await attendre(5);
+    aller('/kt-actif');
+    // The new channel's own line, drawn once the address has changed.
+    liste().insertAdjacentHTML('beforeend', rangee('bonsoir tout le monde', 9));
+    await attendre(60);
+    return recues.filter((x) => x.startsWith(`${copie}:`));
+  };
+
+  it('is not taken for the new one, however late it came', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('x');
+    await attendre(600);
+    expect(await quitter('x')).toEqual(['x:bonsoir tout le monde']);
+  });
+
+  it('is not taken for the new one either when it came in a hidden tab', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('y');
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    liste().insertAdjacentHTML('beforeend', rangee('buenas noches a todos', 7));
+    await attendre(600);
+    cache.mockReturnValue(false);
+    expect(await quitter('y')).toEqual(['y:bonsoir tout le monde']);
+  });
+
+  it('does not hold back a line the new channel drew before the address poll saw the change', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('z');
+    history.replaceState(null, '', '/kt-actif');
+    liste().innerHTML = rangee('bonsoir tout le monde', 9);
+    await attendre(600);
+    expect(recues.filter((x) => x.startsWith('z:'))).toEqual(['z:bonsoir tout le monde']);
+  });
+});
+
+describe('a channel whose tab was hidden when its last lines came', () => {
+  it('does not give them to the paused one opened next', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('ee');
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    // Every line the channel had marked is gone: only the ones nobody read are left.
+    liste().innerHTML = rangee('buenas noches a todos', 7);
+    await attendre(20);
+    aller('/kt-pause');
+    await attendre(20);
+    cache.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    recues.length = 0;
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ee:'))).toEqual([]);
+  });
+
+  it('reads them once the tab is shown again on the same channel', async () => {
+    page('/kt-actif');
+    await injecter('ff');
+    recues.length = 0;
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    liste().insertAdjacentHTML('beforeend', rangee('buenas noches a todos', 7));
+    await attendre(20);
+    cache.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ff:'))).toContain('ff:buenas noches a todos');
+  });
+});
+
+describe('a row that held a line of a paused channel', () => {
+  it('is read when the new channel writes the same words in it later', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-pause');
+    await injecter('gg');
+    aller('/kt-actif');
+    await attendre(60);
+    const mots = liste().querySelector('span.font-normal')!;
+    for (const texte of ['que buena partida', 'hola amigo que tal']) {
+      mots.textContent = texte;
+      await attendre(20);
+    }
+    expect(recues.filter((x) => x.startsWith('gg:'))).toEqual(['gg:que buena partida', 'gg:hola amigo que tal']);
+  });
+});
+
+describe('a paused channel drawn into the rows one at a time', () => {
+  it('gives its first line once resumed, though the old chat was still around it', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    liste().insertAdjacentHTML('beforeend', rangee('buenas noches a todos', 7));
+    await injecter('ll');
+    history.replaceState(null, '', '/kt-pause');
+    liste().querySelector('span.font-normal')!.textContent = 'que buena partida';
+    await attendre(20);
+    recues.length = 0;
+    enPause = [];
+    annoncer(reglages());
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ll:'))).toEqual(['ll:que buena partida']);
+  });
+});
+
+describe('a tab hidden between the change of address and the poll', () => {
+  it('still knows the lines of the channel before as its own', async () => {
+    page('/kt-actif');
+    await injecter('mm');
+    const cache = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    history.replaceState(null, '', '/kt-actif-2');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await attendre(600);
+    aller('/kt-actif');
+    cache.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    recues.length = 0;
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('mm:'))).toContain('mm:hola amigo que tal');
   });
 });
 

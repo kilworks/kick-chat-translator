@@ -26,6 +26,8 @@ export interface DomMessage {
   id: string;
   text: string;
   usernameGuess: string | undefined;
+  /** The row held another message before this one. */
+  reused: boolean;
 }
 
 type Callback = (msg: DomMessage) => void;
@@ -43,6 +45,12 @@ const PROCESSED_MARK = 'data-kt-id';
  * leur etre egale.
  */
 export const INSTANCE = Math.random().toString(36).slice(2, 8);
+
+/** True while the row still holds the message its mark was written for. */
+export function holdsMarkedMessage(row: Element): boolean {
+  const id = buildSyntheticId(row, extractUsername(row) ?? '', extractMessageText(row));
+  return row.getAttribute(PROCESSED_MARK) === `${INSTANCE}:${id}`;
+}
 
 /** The stamp inject() puts on a line that holds a translation: without one, nothing may hide the original. */
 function dropStaleStamp(target: Node): void {
@@ -285,12 +293,14 @@ export class ChatObserver {
     // If the row already carries our id mark AND it matches, we already processed it.
     const mark = `${INSTANCE}:${id}`;
     if (row.getAttribute(PROCESSED_MARK) === mark) return;
+    const reused = row.hasAttribute(PROCESSED_MARK);
     row.setAttribute(PROCESSED_MARK, mark);
     const target = pickInjectionTarget(row);
     this.kept?.remember(row, target, text, username);
 
     this.cb({
       rowElement: row,
+      reused,
       injectionTarget: target,
       id,
       text,
