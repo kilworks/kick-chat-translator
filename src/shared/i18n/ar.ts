@@ -275,4 +275,5 @@ export const ar: Record<string, string> = {
   "Report a bug": "الإبلاغ عن خطأ",
   "Correct the interface text": "تصحيح نصوص الواجهة",
   "The browser refused the copy. Select the text and copy it yourself.": "رفض المتصفح النسخ. حدد النص وانسخه بنفسك.",
+  "Keep messages deleted by a moderator": "الاحتفاظ بالرسائل التي حذفها مشرف",
 };

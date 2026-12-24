@@ -22,6 +22,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE } from './observer';
+import { KeptLines, removeKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
 import { setUsageEnabled } from './usage';
@@ -204,6 +205,9 @@ async function main(): Promise<void> {
     return true;
   }
 
+  // Lines a moderator deleted, kept on screen only when the reader turned it on.
+  const kept = new KeptLines();
+  kept.setEnabled(settings.keepDeleted);
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
@@ -235,7 +239,7 @@ async function main(): Promise<void> {
       username: msg.usernameGuess ?? '',
       isBot: false,
     }).catch((e: unknown) => log.warn('line failed', e));
-  }, () => !settings.pauseWhenHidden);
+  }, () => !settings.pauseWhenHidden, kept);
 
   // ── On-device chip state ───────────────────────────────────────────
   function computeLocalChip(): LocalChipState {
@@ -428,6 +432,7 @@ async function main(): Promise<void> {
 
     if (!slug) {
       observer.stop();
+      removeKept(document);
       unmountFloatingBar();
       compose.stop();
       compose.setChannelLang(undefined);
@@ -442,7 +447,11 @@ async function main(): Promise<void> {
     if (vue.enabled) {
       observer.reset();
       observer.start();
-    } else observer.stop();
+    } else {
+      observer.stop();
+      // Nobody watches the rows any more: a recycled one would show another author's deleted line.
+      removeKept(document);
+    }
     pipeline.reapplyBlocked();
     mountBar();
     // Compose preview self-gates on composeEnabled and finds the composer itself.
@@ -673,6 +682,8 @@ async function main(): Promise<void> {
     updateFloatingBar(vue, isWaiting());
     applyShowOriginal(next.showOriginal);
     applyDisplayStyle(next.displayStyle);
+    // Off takes every kept line away at once.
+    kept.setEnabled(next.keepDeleted);
     refreshChip();
     void loadChatTable(locale).then(() => {
       if (estOrphelin()) return;
@@ -689,6 +700,7 @@ async function main(): Promise<void> {
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
+      removeKept(document);
     }
     if (next.showFloatingBar) mountBar();
     else unmountFloatingBar();

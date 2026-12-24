@@ -10,6 +10,7 @@ import {
   placeLangMenu,
 } from './langMenu';
 import { findChatPanel } from './selectors';
+import { firstKept } from './kept';
 import { msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
@@ -323,7 +324,7 @@ export function showLoading(targetEl: Element): void {
   const span = document.createElement('span');
   span.className = LOADING_CLASS;
   span.textContent = ' …';
-  targetEl.appendChild(span);
+  targetEl.insertBefore(span, firstKept(targetEl));
 }
 
 export function showError(targetEl: Element, text: string, onRetry?: () => void): void {
@@ -334,7 +335,7 @@ export function showError(targetEl: Element, text: string, onRetry?: () => void)
   // Without this the line is indistinguishable from one that was never
   // translated, and there is nothing left to click to ask again.
   if (onRetry) span.appendChild(makeRetry(onRetry));
-  targetEl.appendChild(span);
+  targetEl.insertBefore(span, firstKept(targetEl));
 }
 
 export function inject(
@@ -387,7 +388,7 @@ export function inject(
   attachCopyHandler(el as HTMLElement, result.translatedText);
   // The stylesheet finds the line that holds a translation by this, not by :has().
   targetEl.setAttribute('data-kt-tr', replace ? 'replace' : inline ? 'inline' : 'block');
-  targetEl.appendChild(el);
+  targetEl.insertBefore(el, firstKept(targetEl));
 }
 
 /** Le badge de langue d'une ligne : le drapeau dessine, ou les deux lettres d'une langue qui n'en a pas. */

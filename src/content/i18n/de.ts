@@ -77,4 +77,5 @@ export const de: Record<string, string> = {
   helpAskTitle: 'Eine falsche Übersetzung gesehen?',
   helpAskBody: 'Zeig auf die Zeile und klick auf ⚑, um sie auf unserem Discord zu melden. So wird der Slang besser.',
   helpAskGo: 'Discord öffnen',
+  keptDeleted: 'Gelöscht',
 };

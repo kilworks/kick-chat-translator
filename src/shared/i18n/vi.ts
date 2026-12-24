@@ -275,4 +275,5 @@ export const vi: Record<string, string> = {
   "Report a bug": "Báo lỗi",
   "Correct the interface text": "Sửa chữ trong giao diện",
   "The browser refused the copy. Select the text and copy it yourself.": "Trình duyệt không cho sao chép. Hãy chọn đoạn văn bản và tự sao chép.",
+  "Keep messages deleted by a moderator": "Giữ tin nhắn bị người kiểm duyệt xóa",
 };

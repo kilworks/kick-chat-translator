@@ -305,4 +305,5 @@ export const yue: Record<string, string> = {
   "Report a bug": "回報問題",
   "Correct the interface text": "改正介面文字",
   "The browser refused the copy. Select the text and copy it yourself.": "瀏覽器唔畀複製。請揀選文字自己複製。",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

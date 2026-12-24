@@ -275,4 +275,5 @@ export const lt: Record<string, string> = {
   "Report a bug": "Pranešti apie klaidą",
   "Correct the interface text": "Taisyti sąsajos tekstus",
   "The browser refused the copy. Select the text and copy it yourself.": "Naršyklė neleido kopijuoti. Pažymėk tekstą ir nukopijuok pats.",
+  "Keep messages deleted by a moderator": "Išsaugoti moderatoriaus ištrintus pranešimus",
 };

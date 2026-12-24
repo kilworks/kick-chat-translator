@@ -77,4 +77,5 @@ export const vi: Record<string, string> = {
   helpAskTitle: 'Bạn thấy bản dịch sai?',
   helpAskBody: 'Trỏ vào dòng đó và bấm ⚑ để báo trên Discord của chúng tôi. Tiếng lóng được sửa nhờ vậy.',
   helpAskGo: 'Mở Discord',
+  keptDeleted: 'Đã xóa',
 };

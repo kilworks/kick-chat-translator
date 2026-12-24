@@ -275,4 +275,5 @@ export const el: Record<string, string> = {
   "Report a bug": "Αναφορά σφάλματος",
   "Correct the interface text": "Διόρθωση των κειμένων της διεπαφής",
   "The browser refused the copy. Select the text and copy it yourself.": "Ο browser αρνήθηκε την αντιγραφή. Επίλεξε το κείμενο και αντίγραψέ το μόνος σου.",
+  "Keep messages deleted by a moderator": "Διατήρηση μηνυμάτων που διέγραψε συντονιστής",
 };

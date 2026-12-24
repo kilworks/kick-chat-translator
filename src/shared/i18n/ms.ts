@@ -275,4 +275,5 @@ export const ms: Record<string, string> = {
   "Report a bug": "Laporkan pepijat",
   "Correct the interface text": "Betulkan teks antara muka",
   "The browser refused the copy. Select the text and copy it yourself.": "Pelayar enggan menyalin. Pilih teks dan salin sendiri.",
+  "Keep messages deleted by a moderator": "Simpan mesej yang dipadam oleh moderator",
 };

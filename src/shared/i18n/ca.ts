@@ -275,4 +275,5 @@ export const ca: Record<string, string> = {
   "Report a bug": "Informa d'un error",
   "Correct the interface text": "Corregeix els textos de la interfície",
   "The browser refused the copy. Select the text and copy it yourself.": "El navegador ha rebutjat la còpia. Selecciona el text i copia'l tu.",
+  "Keep messages deleted by a moderator": "Conserva els missatges suprimits per un moderador",
 };

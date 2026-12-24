@@ -77,4 +77,5 @@ export const et: Record<string, string> = {
   helpAskTitle: 'Nägid vale tõlget?',
   helpAskBody: 'Osuta reale ja vajuta ⚑, et teatada sellest meie Discordis. Nii saab släng paremaks.',
   helpAskGo: 'Ava Discord',
+  keptDeleted: 'Kustutatud',
 };

@@ -275,4 +275,5 @@ export const hu: Record<string, string> = {
   "Report a bug": "Hiba jelentése",
   "Correct the interface text": "A felület szövegeinek javítása",
   "The browser refused the copy. Select the text and copy it yourself.": "A böngésző megtagadta a másolást. Jelöld ki a szöveget, és másold ki te magad.",
+  "Keep messages deleted by a moderator": "A moderátor által törölt üzenetek megtartása",
 };

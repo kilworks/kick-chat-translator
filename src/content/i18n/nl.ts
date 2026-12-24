@@ -77,4 +77,5 @@ export const nl: Record<string, string> = {
   helpAskTitle: 'Een foute vertaling gezien?',
   helpAskBody: 'Wijs de regel aan en klik op ⚑ om het op onze Discord te melden. Zo wordt de straattaal beter.',
   helpAskGo: 'Discord openen',
+  keptDeleted: 'Verwijderd',
 };

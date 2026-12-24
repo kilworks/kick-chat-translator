@@ -275,4 +275,5 @@ export const bn: Record<string, string> = {
   "Report a bug": "বাগ রিপোর্ট করুন",
   "Correct the interface text": "ইন্টারফেসের লেখা ঠিক করুন",
   "The browser refused the copy. Select the text and copy it yourself.": "ব্রাউজার কপি করতে দেয়নি। লেখাটি নির্বাচন করে নিজে কপি করুন।",
+  "Keep messages deleted by a moderator": "মডারেটরের মুছে ফেলা বার্তা রাখুন",
 };

@@ -275,4 +275,5 @@ export const fa: Record<string, string> = {
   "Report a bug": "گزارش اشکال",
   "Correct the interface text": "اصلاح متن‌های رابط کاربری",
   "The browser refused the copy. Select the text and copy it yourself.": "مرورگر اجازهٔ کپی نداد. متن را انتخاب کن و خودت کپی کن.",
+  "Keep messages deleted by a moderator": "نگه داشتن پیام‌هایی که ناظر حذف کرده است",
 };

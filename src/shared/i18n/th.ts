@@ -275,4 +275,5 @@ export const th: Record<string, string> = {
   "Report a bug": "รายงานบั๊ก",
   "Correct the interface text": "แก้ข้อความในอินเทอร์เฟซ",
   "The browser refused the copy. Select the text and copy it yourself.": "เบราว์เซอร์ไม่ยอมให้คัดลอก เลือกข้อความแล้วคัดลอกเอง",
+  "Keep messages deleted by a moderator": "เก็บข้อความที่ถูกลบโดยผู้ดูแล",
 };

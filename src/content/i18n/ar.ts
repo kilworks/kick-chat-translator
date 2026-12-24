@@ -77,4 +77,5 @@ export const ar: Record<string, string> = {
   helpAskTitle: 'هل رأيت ترجمة خاطئة؟',
   helpAskBody: 'أشر إلى السطر واضغط ⚑ للإبلاغ عنه على Discord الخاص بنا. هكذا تتحسن ترجمة العامية.',
   helpAskGo: 'فتح Discord',
+  keptDeleted: 'تم الحذف',
 };

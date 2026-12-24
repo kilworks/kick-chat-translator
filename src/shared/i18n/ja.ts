@@ -275,4 +275,5 @@ export const ja: Record<string, string> = {
   "Report a bug": "不具合を報告",
   "Correct the interface text": "画面の文言を直す",
   "The browser refused the copy. Select the text and copy it yourself.": "ブラウザがコピーを拒否しました。テキストを選択して手動でコピーしてください。",
+  "Keep messages deleted by a moderator": "モデレーターが削除したメッセージを残す",
 };

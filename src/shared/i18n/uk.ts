@@ -275,4 +275,5 @@ export const uk: Record<string, string> = {
   "Report a bug": "Повідомити про помилку",
   "Correct the interface text": "Виправити тексти інтерфейсу",
   "The browser refused the copy. Select the text and copy it yourself.": "Браузер не дозволив копіювання. Виділи текст і скопіюй його вручну.",
+  "Keep messages deleted by a moderator": "Зберігати повідомлення, видалені модератором",
 };

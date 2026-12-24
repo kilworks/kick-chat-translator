@@ -77,4 +77,5 @@ export const fa: Record<string, string> = {
   helpAskTitle: 'ترجمهٔ اشتباهی دیدی؟',
   helpAskBody: 'روی خط برو و ⚑ را بزن تا آن را در Discord ما گزارش کنی. اصطلاحات عامیانه این‌طور اصلاح می‌شوند.',
   helpAskGo: 'باز کردن Discord',
+  keptDeleted: 'حذف شد',
 };

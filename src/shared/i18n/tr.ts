@@ -275,4 +275,5 @@ export const tr: Record<string, string> = {
   "Report a bug": "Hata bildir",
   "Correct the interface text": "Arayüz metinlerini düzelt",
   "The browser refused the copy. Select the text and copy it yourself.": "Tarayıcı kopyalamaya izin vermedi. Metni seç ve kendin kopyala.",
+  "Keep messages deleted by a moderator": "Moderatörün sildiği mesajları sakla",
 };

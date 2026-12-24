@@ -275,4 +275,5 @@ export const da: Record<string, string> = {
   "Report a bug": "Rapportér en fejl",
   "Correct the interface text": "Ret teksterne i brugerfladen",
   "The browser refused the copy. Select the text and copy it yourself.": "Browseren afviste kopieringen. Markér teksten, og kopiér den selv.",
+  "Keep messages deleted by a moderator": "Behold beskeder slettet af en moderator",
 };

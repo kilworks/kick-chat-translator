@@ -77,4 +77,5 @@ export const yue: Record<string, string> = {
   helpAskTitle: '見到譯錯嘢？',
   helpAskBody: '將滑鼠移到嗰行，撳 ⚑ 就可以喺我哋嘅 Discord 回報。潮語就係咁改善嘅。',
   helpAskGo: '開 Discord',
+  keptDeleted: '已刪除',
 };

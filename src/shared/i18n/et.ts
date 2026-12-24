@@ -275,4 +275,5 @@ export const et: Record<string, string> = {
   "Report a bug": "Teata veast",
   "Correct the interface text": "Paranda liidese tekste",
   "The browser refused the copy. Select the text and copy it yourself.": "Brauser keeldus kopeerimast. Vali tekst ja kopeeri see ise.",
+  "Keep messages deleted by a moderator": "Säilita moderaatori kustutatud sõnumid",
 };

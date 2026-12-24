@@ -77,4 +77,5 @@ export const sk: Record<string, string> = {
   helpAskTitle: 'Videl si zlý preklad?',
   helpAskBody: 'Ukáž na riadok a klikni na ⚑, nahlásiš ho na našom Discorde. Takto sa slang zlepšuje.',
   helpAskGo: 'Otvoriť Discord',
+  keptDeleted: 'Odstránené',
 };

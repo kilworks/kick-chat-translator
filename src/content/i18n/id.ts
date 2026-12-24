@@ -77,4 +77,5 @@ export const id: Record<string, string> = {
   helpAskTitle: 'Melihat terjemahan yang salah?',
   helpAskBody: 'Arahkan ke barisnya lalu tekan ⚑ untuk melaporkannya di Discord kami. Begitulah slang diperbaiki.',
   helpAskGo: 'Buka Discord',
+  keptDeleted: 'Dihapus',
 };

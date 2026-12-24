@@ -77,4 +77,5 @@ export const fr: Record<string, string> = {
   helpAskTitle: 'Tu as vu une mauvaise traduction ?',
   helpAskBody: 'Pointe la ligne et appuie sur ⚑ pour la signaler sur notre Discord. C\'est comme ça que l\'argot se corrige.',
   helpAskGo: 'Ouvrir Discord',
+  keptDeleted: 'Supprimé',
 };

@@ -77,4 +77,5 @@ export const hu: Record<string, string> = {
   helpAskTitle: 'Rossz fordítást láttál?',
   helpAskBody: 'Mutass a sorra, és kattints a ⚑ jelre, hogy jelezd a Discordunkon. Így javul a szleng fordítása.',
   helpAskGo: 'Discord megnyitása',
+  keptDeleted: 'Törölve',
 };

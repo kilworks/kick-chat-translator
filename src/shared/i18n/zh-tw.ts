@@ -305,4 +305,5 @@ export const zh_tw: Record<string, string> = {
   "Report a bug": "回報錯誤",
   "Correct the interface text": "修正介面文字",
   "The browser refused the copy. Select the text and copy it yourself.": "瀏覽器拒絕複製。請選取文字自行複製。",
+  "Keep messages deleted by a moderator": "保留版主刪除的訊息",
 };

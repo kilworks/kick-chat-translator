@@ -275,4 +275,5 @@ export const tl: Record<string, string> = {
   "Report a bug": "Mag-ulat ng bug",
   "Correct the interface text": "Itama ang mga teksto ng interface",
   "The browser refused the copy. Select the text and copy it yourself.": "Tumanggi ang browser na kumopya. Piliin ang teksto at ikaw na ang kumopya.",
+  "Keep messages deleted by a moderator": "Panatilihin ang mga mensaheng binura ng moderator",
 };

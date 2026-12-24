@@ -77,4 +77,5 @@ export const ru: Record<string, string> = {
   helpAskTitle: 'Заметил неверный перевод?',
   helpAskBody: 'Наведи на строку и нажми ⚑, чтобы сообщить о ней в нашем Discord. Так исправляется сленг.',
   helpAskGo: 'Открыть Discord',
+  keptDeleted: 'Удалено',
 };

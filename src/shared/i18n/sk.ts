@@ -311,4 +311,5 @@ export const sk: Record<string, string> = {
   "Report a bug": "Nahlásiť chybu",
   "Correct the interface text": "Opraviť texty rozhrania",
   "The browser refused the copy. Select the text and copy it yourself.": "Prehliadač kopírovanie odmietol. Označ text a skopíruj ho ručne.",
+  "Keep messages deleted by a moderator": "Ponechať správy odstránené moderátorom",
 };

@@ -275,4 +275,5 @@ export const ko: Record<string, string> = {
   "Report a bug": "버그 신고",
   "Correct the interface text": "화면 문구 고치기",
   "The browser refused the copy. Select the text and copy it yourself.": "브라우저가 복사를 거부했습니다. 글을 선택해 직접 복사하세요.",
+  "Keep messages deleted by a moderator": "모더레이터가 삭제한 메시지 유지",
 };

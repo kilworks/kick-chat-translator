@@ -77,4 +77,5 @@ export const ta: Record<string, string> = {
   helpAskTitle: 'தவறான மொழிபெயர்ப்பைப் பார்த்தீர்களா?',
   helpAskBody: 'வரியின் மேல் சென்று ⚑ ஐ அழுத்தி எங்கள் Discord இல் தெரிவிக்கவும். கொச்சைச் சொற்கள் இப்படித்தான் சரியாகின்றன.',
   helpAskGo: 'Discord ஐத் திற',
+  keptDeleted: 'நீக்கப்பட்டது',
 };
