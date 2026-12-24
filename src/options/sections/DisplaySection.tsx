@@ -252,7 +252,7 @@ export function DisplaySection({ settings, onPatch }: Props) {
           )}
           {/* It never asks the on-device engine: said where the reader chose not to go online. */}
           {settings.engineMode === 'local-only' &&
-            ` ${t('What you type, and the lines you translate again, still go to the cloud engines.')}`}
+            ` ${t('What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.')}`}
         </p>
         <ToggleRow
           checked={settings.composeEnabled}

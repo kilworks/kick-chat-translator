@@ -53,7 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A report of a wrong translation takes out links without "https" and the whole name of a person you mention.
 - A translation you double-click to copy no longer stays pale.
 - In a translation into Arabic, Hebrew or Persian, the @name a reply starts with keeps its place at the start of the sentence, on the right, and the punctuation goes to the correct end. The name used to turn the whole sentence left to right. The same goes for the writing preview and for deleted messages you keep.
-- Options say what three settings really do. "On-device only" covers the chat you read: what you type, and a line you translate again, still go online. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off.
+- Options say what three settings really do. "On-device only" covers the chat you read: what you type, a line you translate again, and a few lines your device hands back untranslated still go online. Saving DeepL depends on the language you translate into, not on the one of the chat. Lines clearly in your language are skipped even with "Skip messages already in target language" off.
 - The invitation to report goes away with the bar.
 - The button of the bar that downloads the on-device model is as tall as the others, so it is easier to hit.
 - The counter of the bar no longer falls back to zero when the site redraws the chat.

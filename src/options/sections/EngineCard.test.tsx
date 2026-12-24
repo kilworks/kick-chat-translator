@@ -54,10 +54,10 @@ describe('engine switch and strategy, with the on-device API', () => {
   });
 });
 
-// "Nothing sent online" was not true: the writing preview and the retry button ask the cloud engines
-// in every mode (compose.test.ts, engineMode.combos.test.ts).
+// "Nothing sent online" was not true: the writing preview, the retry button and the second try on a
+// line handed back unchanged ask the cloud engines in every mode (compose.test.ts, engineMode.combos.test.ts).
 describe('what on-device only covers', () => {
-  const TYPED = 'What you type, and the lines you translate again, still go to the cloud engines.';
+  const TYPED = 'What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.';
   afterEach(() => {
     delete (self as unknown as { Translator?: unknown }).Translator;
   });

@@ -54,7 +54,7 @@ describe('the cloud list says what it is for', () => {
   it('on-device only: what is still sent there, and the list is greyed out', () => {
     withLocal();
     const el = mount({ engineMode: 'local-only', localEnabled: true });
-    expect(el.textContent).toContain('What you type, and the lines you translate again, still go to the cloud engines.');
+    expect(el.textContent).toContain('What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.');
     expect(el.textContent).not.toContain('Not used');
     expect(el.querySelector('fieldset')?.disabled).toBe(true);
   });

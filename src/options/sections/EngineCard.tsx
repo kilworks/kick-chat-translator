@@ -184,10 +184,10 @@ export function EngineCard({ settings, onPatch }: Props) {
                   'On-device translates on your computer: free, fast, private, no daily limit. Each language is a one-time download: pick it below, or "Local" in the chat.',
                 )}
         </p>
-        {/* The writing preview and the retry button ask the cloud in every mode. */}
+        {/* The writing preview, the retry button and the second try on a line handed back ask the cloud in every mode. */}
         {settings.engineMode === 'local-only' && (
           <p class="text-xs text-kick-muted">
-            {t('What you type, and the lines you translate again, still go to the cloud engines.')}
+            {t('What you type, the lines you translate again, and a few lines your device hands back untranslated still go to the cloud engines.')}
           </p>
         )}
       </div>
