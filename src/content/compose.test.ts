@@ -342,7 +342,10 @@ describe('a word still being composed by an input method', () => {
     expect(ui.state).toBe('ready');
   };
   // Forgets the word before.
-  beforeEach(() => compose(composer(), 'compositionend', 'quá'));
+  beforeEach(() => {
+    compose(composer(), 'compositionend', 'được');
+    compose(composer(), 'compositionstart', '');
+  });
 
   it.each(KEYS)('leaves $key to Japanese and Chinese', async (init) => {
     const el = composer();
@@ -357,20 +360,30 @@ describe('a word still being composed by an input method', () => {
   it.each(KEYS)('leaves $key to pinyin still in letters, after a Chinese word', async (init) => {
     const el = composer();
     await previewFor(el, '你好 zhong guo');
-    compose(el, 'compositionend', '你好');
-    compose(el, 'compositionend', 'lol');
-    compose(el, 'compositionupdate', 'zhong guo');
+    for (const before of ['你好', 'lol', 'é']) compose(el, 'compositionend', before);
+    for (const data of ['zhong guo', "xi'an", 'lü', 'nei5 hou2']) {
+      compose(el, 'compositionstart', '');
+      compose(el, 'compositionupdate', data);
+      leftToTheMethod(el, init);
+    }
+  });
+
+  it.each(KEYS)('leaves $key to it on a suggestion that is an emoji or a digit', async (init) => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    for (const data of ['えがお', '😊', '１', '♪']) compose(el, 'compositionupdate', data);
     leftToTheMethod(el, init);
   });
 
   // The site blurs the box on Escape, so it must not hear this one.
-  it('keeps the Escape of the input method from the site', async () => {
+  // Nor Ctrl+Enter, which sends the line as it is, untranslated.
+  it.each([{ key: 'Escape' }, { key: 'Enter', ctrlKey: true }])('keeps $key of the input method from the site', async (init) => {
     const el = composer();
     await previewFor(el, 'hola amigo como estas');
     let heard = 0;
     el.addEventListener('keydown', () => heard++);
     compose(el, 'compositionupdate', '日本');
-    press(el, { key: 'Escape' });
+    press(el, init);
     expect(heard).toBe(0);
   });
 

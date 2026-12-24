@@ -110,22 +110,31 @@ export function matchesQuery(name: string, code: string, query: string, native =
   return fold(name).includes(q) || fold(code).includes(q) || fold(native).includes(q);
 }
 
-/** Kana, Chinese characters and bopomofo, or the wide letters a kana starts with. */
-const HAS_CANDIDATES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}\uff21-\uff5a]/u;
+/** Kana, Chinese characters, bopomofo: only a method that offers candidates composes them. */
+const HAS_CANDIDATES = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u;
+/** Letters only Korean and Vietnamese write. */
+const NO_CANDIDATES = /[\p{Script=Hangul}ăđơư\u1ea0-\u1ef9]/iu;
 /** What the input method is composing right now, as its events give it. */
 let composing = '';
+/** This composition has held kana or a character: its suggestions may still be an emoji, a symbol or a digit. */
+let sawCandidates = false;
 /**
  * Whether the reader writes with a method that offers candidates. Pinyin is still plain letters while it
- * is typed, as Vietnamese is: only what the word before became, or at first the browser's language, tells them apart.
+ * is typed, as Vietnamese is: only the words before, or at first the browser's languages, tell them apart.
  */
-let picksCandidates = typeof navigator !== 'undefined' && (navigator.languages ?? []).some((l) => /^(?:ja|zh|yue)\b/i.test(l));
+let picksCandidates =
+  typeof navigator !== 'undefined' &&
+  /^(?:ja|zh|yue)/i.test((navigator.languages ?? []).find((l) => /^(?:ja|zh|yue|ko|vi)\b/i.test(l)) ?? '');
 
 function noteComposition(e: CompositionEvent): void {
   composing = e.data ?? '';
-  if (e.type !== 'compositionend') return;
-  if (HAS_CANDIDATES.test(composing)) picksCandidates = true;
+  // A start carries the text it replaces, not what is being written.
+  if (e.type === 'compositionstart') {
+    composing = '';
+    sawCandidates = false;
+  } else if (HAS_CANDIDATES.test(composing)) sawCandidates = picksCandidates = true;
   // Plain letters prove nothing: a Chinese method writes "lol" too.
-  else if (/[\p{Script=Hangul}\u00c0-\u024f\u1e00-\u1eff]/u.test(composing)) picksCandidates = false;
+  else if (NO_CANDIDATES.test(composing)) picksCandidates = false;
 }
 if (typeof document !== 'undefined') {
   for (const type of ['compositionstart', 'compositionupdate', 'compositionend'] as const) document.addEventListener(type, noteComposition, true);
@@ -140,7 +149,8 @@ if (typeof document !== 'undefined') {
  */
 export function imeHasKey(e: Pick<KeyboardEvent, 'isComposing'>): boolean {
   if (!e.isComposing) return false;
-  return HAS_CANDIDATES.test(composing) || (picksCandidates && /^[\p{Script=Latin}\p{M}\s'’]*$/u.test(composing));
+  // An accented letter is Vietnamese; ü alone is pinyin.
+  return sawCandidates || (picksCandidates && !/[\p{Script=Hangul}\u00c0-\u00db\u00dd-\u00fb\u00fd-\u024f\u1e00-\u1eff]/u.test(composing));
 }
 
 /** Text in its own direction, isolated from the line around it. */

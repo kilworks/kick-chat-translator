@@ -95,6 +95,7 @@ describe('a search still being composed by an input method', () => {
     const { picks } = open();
     const input = document.querySelector<HTMLInputElement>('.kt-chip-search')!;
     input.dispatchEvent(Object.assign(new Event('compositionend', { bubbles: true }), { data: 'tiếng' }));
+    input.dispatchEvent(Object.assign(new Event('compositionstart', { bubbles: true }), { data: '' }));
     input.dispatchEvent(Object.assign(new Event('compositionupdate', { bubbles: true }), { data: 'anh' }));
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));
     expect(picks).toHaveLength(1);

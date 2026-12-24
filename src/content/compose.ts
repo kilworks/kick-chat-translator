@@ -506,7 +506,8 @@ export class ComposeController {
     if (!(e.target instanceof Node) || !this.composer?.contains(e.target)) return;
     if (imeHasKey(e)) {
       // The site blurs the box on Escape (below): dropping a suggestion must not cost the caret either.
-      if (e.key === 'Escape') e.stopPropagation();
+      // Nor may the insert key reach it: Ctrl+Enter there sends the line untranslated.
+      if (e.key === 'Escape' || toucheEchange(e, this.settings.composeInsertKey)) e.stopPropagation();
       return;
     }
     // Tab finishes Kick's own `:emote` / `@user` completion, not ours.

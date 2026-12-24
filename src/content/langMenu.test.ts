@@ -135,6 +135,7 @@ describe('a search still being composed by an input method', () => {
     // Korean and Vietnamese offer nothing to pick from: Enter is for the list.
     for (const data of ['한국', 'tiếng']) {
       did.length = 0;
+      input.dispatchEvent(new Event('compositionstart', { bubbles: true }));
       composing(data);
       press('Enter', true);
       expect(did).toEqual(['close', 'auto']);
