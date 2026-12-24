@@ -247,7 +247,7 @@ export const ca: Record<string, string> = {
   '{lang}, downloaded': '{lang}, descarregat',
   '{lang}, not available': '{lang}, no disponible',
   'Spaces and commas also separate names.': 'Els espais i les comes també separen els noms.',
-  'Each line is one word or phrase.': 'Cada línia és una paraula o una frase.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Una paraula o frase per línia, o separades per comes. El nom d'un emote amaga els missatges que el contenen.",
   'Update available': 'Actualització disponible',
   'Version {current} installed, {latest} available': 'Versió {current} instal·lada, {latest} disponible',
   'Cache cleared': 'Memòria cau esborrada',
@@ -282,4 +282,5 @@ export const ca: Record<string, string> = {
   "Languages I already read": "Idiomes que ja llegeixo",
   "Messages in these languages stay as they are. Everything else is translated.": "Els missatges en aquests idiomes es queden com estan. Tota la resta es tradueix.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "El fitxer exportat conté noms de canals: comproveu-lo abans de compartir-lo.",
 };

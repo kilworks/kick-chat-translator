@@ -247,7 +247,7 @@ export const el: Record<string, string> = {
   '{lang}, downloaded': '{lang}, έγινε λήψη',
   '{lang}, not available': '{lang}, μη διαθέσιμα',
   'Spaces and commas also separate names.': 'Τα κενά και τα κόμματα χωρίζουν επίσης τα ονόματα.',
-  'Each line is one word or phrase.': 'Κάθε γραμμή είναι μία λέξη ή φράση.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Μία λέξη ή φράση ανά γραμμή, ή χωρισμένες με κόμματα. Το όνομα ενός emote κρύβει τα μηνύματα που το περιέχουν.",
   'Update available': 'Διαθέσιμη ενημέρωση',
   'Version {current} installed, {latest} available': 'Έκδοση {current} εγκατεστημένη, διαθέσιμη η {latest}',
   'Cache cleared': 'Η προσωρινή μνήμη εκκαθαρίστηκε',
@@ -282,4 +282,5 @@ export const el: Record<string, string> = {
   "Languages I already read": "Γλώσσες που ήδη διαβάζω",
   "Messages in these languages stay as they are. Everything else is translated.": "Τα μηνύματα σε αυτές τις γλώσσες μένουν ως έχουν. Όλα τα άλλα μεταφράζονται.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Πιάνει και τα f1sh και fiiish. Ένας αστερίσκος στο τέλος πιάνει κάθε λέξη που αρχίζει το ίδιο: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Το εξαγόμενο αρχείο περιέχει ονόματα καναλιών: ελέγξτε το πριν το μοιραστείτε.",
 };

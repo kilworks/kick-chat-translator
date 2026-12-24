@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   findChatPanel,
+  extractEmoteNames,
   extractMessageText,
   extractUsername,
   findAllRows,
@@ -237,5 +238,45 @@ describe('isShown', () => {
     const rects = vi.spyOn(el, 'getClientRects').mockReturnValue([{}] as unknown as DOMRectList);
     expect(isShown(el)).toBe(true);
     expect(rects).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Chat add-ons put a character nobody sees at the end of a message, so that the same words can be sent twice.
+describe('characters nobody sees', () => {
+  const read = (text: string): string => {
+    const row = document.createElement('div');
+    row.className = 'chat-line__message';
+    row.setAttribute('data-index', '0');
+    row.innerHTML = '<div><span class="font-normal" data-a-target="chat-message-text"></span></div>';
+    row.querySelector('span')!.textContent = text;
+    return extractMessageText(row);
+  };
+
+  it('are not part of the message', () => {
+    for (const mark of ['\u{E0000}', '\u034F', '\u200B', '\u2060', '\u00AD']) {
+      expect(read(`KEKW ${mark}`)).toBe('KEKW');
+      expect(read(`ca${mark}sino`)).toBe('casino');
+      expect(read(mark)).toBe('');
+    }
+  });
+
+  it('stay where they make an emoji or a Persian word', () => {
+    for (const text of ['🏳️‍🌈', '🏴󠁧󠁢󠁥󠁮󠁧󠁿', 'می‌خوام']) expect(read(text)).toBe(text);
+  });
+});
+
+describe('extractEmoteNames', () => {
+  const emote = (name: string) => `<span class="relative" data-emote-name="${name}"><img alt="${name}" src="e.png"></span>`;
+
+  it('names the emotes of the message, not the badge beside the author', () => {
+    expect(extractEmoteNames(liveRow(`hola ${emote('KEKW')} amigo ${emote('catJAM')}`))).toEqual(['KEKW', 'catJAM']);
+    expect(extractEmoteNames(liveRow('hola'))).toEqual([]);
+  });
+
+  it('names those 7TV draws, and those of a message sent with a gift, not the gift', () => {
+    const row = liveRow('<span class="seventv-text-token">hola</span><div class="seventv-emote-box"><img class="seventv-chat-emote" alt="KEKW"></div>');
+    expect(extractEmoteNames(row)).toEqual(['KEKW']);
+    document.body.innerHTML = `<div data-index="7"><span class="whitespace-pre-line">hola ${emote('KEKW')}</span><img alt="sticker" src="gift.webp"></div>`;
+    expect(extractEmoteNames(document.querySelector('div[data-index]')!)).toEqual(['KEKW']);
   });
 });

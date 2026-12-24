@@ -247,7 +247,7 @@ export const tr: Record<string, string> = {
   '{lang}, downloaded': '{lang}, indirildi',
   '{lang}, not available': '{lang}, mevcut değil',
   'Spaces and commas also separate names.': 'Boşluk ve virgül de adları ayırır.',
-  'Each line is one word or phrase.': 'Her satır bir kelime veya ifadedir.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Her satıra bir kelime veya ifade ya da virgülle ayrılmış olarak. Bir emote adı, onu içeren mesajları gizler.",
   'Update available': 'Güncelleme var',
   'Version {current} installed, {latest} available': 'Sürüm {current} yüklü, {latest} mevcut',
   'Cache cleared': 'Önbellek temizlendi',
@@ -282,4 +282,5 @@ export const tr: Record<string, string> = {
   "Languages I already read": "Zaten okuduğum diller",
   "Messages in these languages stay as they are. Everything else is translated.": "Bu dillerdeki mesajlar olduğu gibi kalır. Diğer her şey çevrilir.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Dışa aktarılan dosya kanal adlarını içeriyor: paylaşmadan önce kontrol edin.",
 };

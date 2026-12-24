@@ -282,7 +282,7 @@ export const pl: Record<string, string> = {
   '{lang}, downloaded': '{lang}, pobrany',
   '{lang}, not available': '{lang}, niedostępny',
   'Spaces and commas also separate names.': 'Nazwy rozdzielają też spacje i przecinki.',
-  'Each line is one word or phrase.': 'Każdy wiersz to jedno słowo lub fraza.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Jedno słowo lub fraza w wierszu albo rozdzielone przecinkami. Nazwa emotki ukrywa wiadomości, które ją zawierają.",
   'Update available': 'Dostępna aktualizacja',
   'Version {current} installed, {latest} available': 'Zainstalowana wersja {current}, dostępna {latest}',
   'Cache cleared': 'Wyczyszczono pamięć',
@@ -317,4 +317,5 @@ export const pl: Record<string, string> = {
   "Languages I already read": "Języki, które już znam",
   "Messages in these languages stay as they are. Everything else is translated.": "Wiadomości w tych językach zostają bez zmian. Cała reszta jest tłumaczona.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Wykrywa też f1sh i fiiish. Gwiazdka na końcu wykrywa każde słowo o takim samym początku: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Wyeksportowany plik zawiera nazwy kanałów: sprawdź go przed udostępnieniem.",
 };

@@ -247,7 +247,7 @@ export const da: Record<string, string> = {
   '{lang}, downloaded': '{lang}, downloadet',
   '{lang}, not available': '{lang}, ikke tilgængelig',
   'Spaces and commas also separate names.': 'Mellemrum og kommaer adskiller også navne.',
-  'Each line is one word or phrase.': 'Hver linje er ét ord eller udtryk.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Ét ord eller udtryk pr. linje, eller adskilt af kommaer. Navnet på en emote skjuler de beskeder, der bruger den.",
   'Update available': 'Opdatering tilgængelig',
   'Version {current} installed, {latest} available': 'Version {current} installeret, {latest} tilgængelig',
   'Cache cleared': 'Cache ryddet',
@@ -282,4 +282,5 @@ export const da: Record<string, string> = {
   "Languages I already read": "Sprog, jeg allerede læser",
   "Messages in these languages stay as they are. Everything else is translated.": "Beskeder på disse sprog bliver, som de er. Alt andet oversættes.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Fanger også f1sh og fiiish. En stjerne til sidst fanger alle ord, der begynder ens: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Den eksporterede fil indeholder kanalnavne: tjek den, før du deler den.",
 };

@@ -247,7 +247,7 @@ export const sl: Record<string, string> = {
   '{lang}, downloaded': '{lang}, preneseno',
   '{lang}, not available': '{lang}, ni na voljo',
   'Spaces and commas also separate names.': 'Imena ločujejo tudi presledki in vejice.',
-  'Each line is one word or phrase.': 'Vsaka vrstica je ena beseda ali besedna zveza.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Ena beseda ali besedna zveza na vrstico ali ločene z vejicami. Ime emotikona skrije sporočila, ki ga vsebujejo.",
   'Update available': 'Na voljo je posodobitev',
   'Version {current} installed, {latest} available': 'Nameščena je različica {current}, na voljo je {latest}',
   'Cache cleared': 'Predpomnilnik počiščen',
@@ -282,4 +282,5 @@ export const sl: Record<string, string> = {
   "Languages I already read": "Jeziki, ki jih že razumem",
   "Messages in these languages stay as they are. Everything else is translated.": "Sporočila v teh jezikih ostanejo, kot so. Vse drugo se prevede.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Izvožena datoteka vsebuje imena kanalov: preverite jo, preden jo daste v skupno rabo.",
 };

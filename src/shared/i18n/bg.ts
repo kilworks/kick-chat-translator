@@ -247,7 +247,7 @@ export const bg: Record<string, string> = {
   '{lang}, downloaded': '{lang}, изтеглен',
   '{lang}, not available': '{lang}, не е наличен',
   'Spaces and commas also separate names.': 'Интервалите и запетаите също разделят имената.',
-  'Each line is one word or phrase.': 'Всеки ред е една дума или фраза.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "По една дума или фраза на ред, или разделени със запетаи. Името на емотикон скрива съобщенията, които го съдържат.",
   'Update available': 'Налична актуализация',
   'Version {current} installed, {latest} available': 'Инсталирана версия {current}, налична {latest}',
   'Cache cleared': 'Кешът е изчистен',
@@ -282,4 +282,5 @@ export const bg: Record<string, string> = {
   "Languages I already read": "Езици, които вече разбирам",
   "Messages in these languages stay as they are. Everything else is translated.": "Съобщенията на тези езици остават, както са. Всичко останало се превежда.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Хваща и f1sh и fiiish. Звездичка в края хваща всяка дума със същото начало: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Експортираният файл съдържа имена на канали: проверете го, преди да го споделите.",
 };

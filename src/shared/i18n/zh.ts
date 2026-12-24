@@ -276,7 +276,7 @@ export const zh: Record<string, string> = {
   '{lang}, downloaded': '{lang}：已下载',
   '{lang}, not available': '{lang}：不支持',
   'Spaces and commas also separate names.': '空格和逗号也可以分隔名称。',
-  'Each line is one word or phrase.': '每行一个词或短语。',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "每行一个词或短语，或用逗号分隔。填写表情名会隐藏含有该表情的消息。",
   'Update available': '有可用更新',
   'Version {current} installed, {latest} available': '已安装版本 {current}，可更新到 {latest}',
   'Cache cleared': '缓存已清除',
@@ -311,4 +311,5 @@ export const zh: Record<string, string> = {
   "Languages I already read": "我已经看得懂的语言",
   "Messages in these languages stay as they are. Everything else is translated.": "这些语言的消息保持原样，其余全部翻译。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "导出的文件包含频道名称：分享前请先检查。",
 };

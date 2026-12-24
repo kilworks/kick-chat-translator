@@ -282,7 +282,7 @@ export const sk: Record<string, string> = {
   '{lang}, downloaded': '{lang}, stiahnuté',
   '{lang}, not available': '{lang}, nedostupné',
   'Spaces and commas also separate names.': 'Názvy oddeľujú aj medzery a čiarky.',
-  'Each line is one word or phrase.': 'Každý riadok je jedno slovo alebo fráza.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Jedno slovo alebo fráza na riadok, alebo oddelené čiarkami. Názov emotikonu skryje správy, ktoré ho obsahujú.",
   'Update available': 'Dostupná aktualizácia',
   'Version {current} installed, {latest} available': 'Nainštalovaná verzia {current}, dostupná {latest}',
   'Cache cleared': 'Pamäť vymazaná',
@@ -317,4 +317,5 @@ export const sk: Record<string, string> = {
   "Languages I already read": "Jazyky, ktorým už rozumiem",
   "Messages in these languages stay as they are. Everything else is translated.": "Správy v týchto jazykoch ostanú, ako sú. Všetko ostatné sa preloží.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí aj f1sh a fiiish. Hviezdička na konci zachytí každé slovo s rovnakým začiatkom: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Exportovaný súbor obsahuje názvy kanálov: pred zdieľaním ho skontrolujte.",
 };

@@ -21,6 +21,28 @@ export function foldCase(text: string): string {
   return text.toLowerCase().split(COMBINING_DOT_ABOVE).join('');
 }
 
+/**
+ * Characters that draw nothing. Chat add-ons end a message with one so that the same words can be
+ * sent twice, and spammers cut a word with one. Not the joiners of an emoji or a Persian word.
+ */
+const UNSEEN = /\u034F|[\u00AD\u200B\u2060\uFEFF\u{E0000}]/gu;
+
+/** A message as it reads on screen: without the characters nobody sees, and one space between words. */
+export function asRead(text: string): string {
+  return text.replace(UNSEEN, '').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The words and phrases of one line of blocked words: "fish, spam" is two. The comma of every script
+ * counts, but not the one inside a number: "10,000 viewers" would block every "10".
+ */
+export function splitWords(line: string): string[] {
+  return line
+    .split(/(?<!\d)[,،，、]|[,،，、](?!\d)/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
 /** The address of a channel or of its chat window, on either site, with the path that follows. */
 const CHANNEL_ADDRESS = /^(?:https?:\/\/)?(?:(?:www|m|dashboard)\.)?(kick\.com|twitch\.tv)\/+([^?#]*)/i;
 /**
@@ -58,14 +80,34 @@ export function nameFromAddress(entry: string): string {
   return paths.pages.has(name.toLowerCase()) ? '' : name.replace(/^@/, '');
 }
 
+/** What an emote name or a laugh starts with: "monkaSSS" and "hahaHAAA" are no words. */
+const NO_WORD_STEM =
+  'pepe|peepo|pepo|widepeepo|wide|monka|omega|cat|dog|blob|rat|duck|frog|bear|bunny|kek|lul|sadge|pog|feels|weird|okay|dank|gachi|giga|mega|hyper|gg|ez|' +
+  'xd|lo+l|lmf?ao|rofl|mdr|uwu|owo|k+|rs(?:rs)*|(?:h[aeiu]|j[aeiu]|ah|eh|hue)+[hj]?';
+
+/**
+ * A word whose end is held in capitals ("letsGOOOO", "noOOOO"), as a pattern without captures. It has the
+ * shape of an emote name, but one capital held to the end is a shout: taken for an emote, "noOOOO way he
+ * missed" reached a French reader as "la façon dont il a raté".
+ */
+export const SHOUTED_END = String.raw`(?!(?:${NO_WORD_STEM})[A-Z])[a-z]{2,}[A-Z]*(?:${Array.from('abcdefghijklmnopqrstuvwxyz', (c) => `${c.toUpperCase()}{3,}${c}*`).join('|')})\b`;
+/** Not inside a link or a name, where the case matters. */
+const SHOUTED_END_RE = new RegExp(String.raw`(?<![/@.]\S*)\b${SHOUTED_END}`, 'g');
+
+/** Those words in lower case: Google hands "letsGOOOO" back as "laisseGOOOO" and reads "letsgoooo". */
+export function lowerShoutedEnds(text: string): string {
+  return text.replace(SHOUTED_END_RE, (word) => word.toLowerCase());
+}
+
 /**
  * A line of several words typed all in capitals, in lower case for the engine, which
  * reads capitals as titles and acronyms ("ALL U" came back as "TOUS VOUS"). Blind
  * judged on 170 real chat lines in six languages: better 104 times, worse 32. One
  * word alone stays as typed (22 against 13, a toss-up). `lang` settles the Turkish i.
+ * In any other line, only the words shouted at their end are lowered.
  */
 export function lowerShouted(text: string, lang?: string): string {
-  if (text !== text.toUpperCase() || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return text;
+  if (text !== text.toUpperCase() || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return lowerShoutedEnds(text);
   return lang === 'tr' || lang === 'az' ? text.toLocaleLowerCase(lang) : foldCase(text);
 }
 

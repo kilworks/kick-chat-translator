@@ -11,7 +11,9 @@ vi.mock('./memcache', () => ({ memCache: { get: () => remembered, set: memSet } 
 
 import { inject, markSkipped, showLangBlocked } from './injector';
 import { confidentLanguage, detectLanguage } from './langDetect';
+import { KeptLines } from './kept';
 import { TranslationPipeline } from './pipeline';
+import { CHAT_PANEL_SELECTOR, pickInjectionTarget } from './selectors';
 import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 
@@ -144,6 +146,165 @@ describe('hiding the messages of blocked users', () => {
     spam.rowElement.querySelector('span')!.textContent = '';
     p.onWordlessRow(spam.rowElement, true);
     expect(shown(spam)).toBe(false);
+  });
+});
+
+describe('hiding a message for the name of an emote', () => {
+  /** An emote as both sites draw one, inside the words of the message. */
+  const withEmote = (text: string, name = 'KEKW', user = 'ana') => {
+    const m = line(text, user);
+    const words = m.rowElement.querySelector('span')!;
+    const body = document.createElement('span');
+    body.className = 'font-normal';
+    body.setAttribute('data-a-target', 'chat-line-message-body');
+    words.replaceWith(body);
+    words.className = '';
+    body.append(...(text ? [words] : []));
+    body.insertAdjacentHTML('beforeend', `<img class="chat-image" alt="${name}">`);
+    return m;
+  };
+  const on = settings({ blockedKeywords: ['kekw'] });
+
+  it('hides a new message, with words around the emote or none', async () => {
+    const p = new TranslationPipeline(on);
+    const words = withEmote('hola a todos');
+    await p.onDomMessage(words);
+    expect(shown(words)).toBe(false);
+    expect(asked()).toBe(0);
+    const alone = withEmote('');
+    p.onWordlessRow(alone.rowElement, false);
+    expect(shown(alone)).toBe(false);
+  });
+
+  it('hides those on screen when the name is added, and gives them back when it goes', () => {
+    const p = new TranslationPipeline(settings({}));
+    const rows = [withEmote('hola a todos'), withEmote(''), withEmote('hola', 'peepoKEKW'), line('hola a todos')];
+    p.updateSettings(on);
+    expect(rows.map(shown)).toEqual([false, false, true, true]);
+    p.updateSettings({ ...on, blockedKeywords: ['kek*'] });
+    expect(rows.map(shown)).toEqual([false, false, true, true]);
+    p.updateSettings(settings({}));
+    expect(rows.map(shown)).toEqual([true, true, true, true]);
+  });
+
+  it('does not take the picture of a badge for an emote', () => {
+    const p = new TranslationPipeline(settings({}));
+    const m = line('hola a todos');
+    m.rowElement.querySelector('button')!.insertAdjacentHTML('afterbegin', '<img alt="Moderator">');
+    p.updateSettings(settings({ blockedKeywords: ['moderator'] }));
+    expect(shown(m)).toBe(true);
+  });
+});
+
+describe('a filter changed while an answer is on its way', () => {
+  const pending = async (before: Partial<Settings>, after: Partial<Settings>, result: object) => {
+    let land: (r: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((r) => (land = r)));
+    const p = new TranslationPipeline(settings(before));
+    const m = line('hola a todos amigos', 'eve');
+    await p.onDomMessage(m);
+    await flush();
+    expect(asked()).toBe(1);
+    p.updateSettings(settings(after));
+    land({ type: 'translate.result', payload: result });
+    await flush();
+    return m;
+  };
+  const good = { ok: true, result: { translatedText: 'bonjour à tous', detectedLang: 'es', provider: 'google' } };
+
+  it.each([
+    ['a blocked user', { blacklistUsers: ['eve'] }],
+    ['a blocked channel', { blacklistChannels: ['chan'] }],
+    ['a longer minimum', { minTextLength: 50 }],
+    ['the languages let through', { sourceLangAllowlist: ['ja'] }],
+  ])('does not draw it: %s', async (_name, after) => {
+    await pending({}, after, good);
+    expect(inject).not.toHaveBeenCalled();
+  });
+
+  it('puts no error on the line either', async () => {
+    const m = await pending({}, { blacklistUsers: ['eve'] }, { ok: false, error: { code: 'network', message: '' } });
+    expect(m.injectionTarget.querySelector('.kt-error')).toBeNull();
+  });
+
+  it('sends nothing for a line whose language was still being looked up', async () => {
+    let name: (r: unknown) => void = () => undefined;
+    vi.stubGlobal('chrome', { i18n: { detectLanguage: () => new Promise((r) => (name = r)), getMessage: () => '', getUILanguage: () => 'en' } });
+    const p = new TranslationPipeline(settings({}));
+    const done = p.onDomMessage(line('Ele pediu desculpas por estar atrasado', 'eve'));
+    p.updateSettings(settings({ blacklistUsers: ['eve'] }));
+    vi.mocked(markSkipped).mockClear();
+    await flush();
+    name({ isReliable: true, languages: [{ language: 'pt', percentage: 99 }] });
+    await done;
+    await flush();
+    expect(asked()).toBe(0);
+    // Nor does it wipe the reason the line got when it was read again.
+    expect(markSkipped).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing either for a line the model on the device was working on', async () => {
+    localPresent = true;
+    const { localEngine } = await import('./localEngine');
+    let fail: (e: Error) => void = () => undefined;
+    const model = vi.spyOn(localEngine, 'translate').mockImplementationOnce(() => new Promise((_ok, no) => (fail = no)));
+    const p = new TranslationPipeline(settings({ engineMode: 'local-first', localEnabled: true }));
+    const done = p.onDomMessage(line('これはテストメッセージです', 'eve'));
+    await flush();
+    expect(model).toHaveBeenCalled();
+    p.updateSettings(settings({ engineMode: 'local-first', localEnabled: true, blacklistUsers: ['eve'] }));
+    fail(new Error('gone'));
+    await done;
+    await flush();
+    expect(asked()).toBe(0);
+  });
+
+  it.each([
+    ['the glossary', { glossary: ['bonjour -> salut'] }, 'salut à tous'],
+    ['its author, now blocked', { blacklistUsers: ['eve'] }, undefined],
+  ])('still translates a deleted line kept on screen, unless the filter is about it: %s', async (_name, after, expected) => {
+    let land: (r: unknown) => void = () => undefined;
+    sendMock.mockImplementation(() => new Promise((r) => (land = r)));
+    const p = new TranslationPipeline(settings({}));
+    const m = line('hola a todos amigos', 'eve');
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    kept.remember(m.rowElement, m.injectionTarget, m.text, m.username);
+    await p.onDomMessage(m);
+    await flush();
+    kept.keepHere(m.rowElement, m.injectionTarget, 'eve');
+    m.rowElement.querySelector('span[data-a-target]')!.textContent = '';
+    p.updateSettings(settings(after));
+    land({ type: 'translate.result', payload: good });
+    await flush();
+    expect(m.injectionTarget.querySelector('.kt-kept-tr')?.textContent).toBe(expected);
+  });
+
+  it('draws it when only something else changed', async () => {
+    await pending({ blacklistUsers: ['bob'] }, { blacklistUsers: ['bob'], showSourceBadge: false }, good);
+    expect(inject).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a line asked a second time, then read again', () => {
+  it('does not send the second question again', async () => {
+    // The engine hands the line back: the flattened one is asked past every cache.
+    sendMock.mockImplementation(async (m: { payload: { text: string } }) => ({
+      type: 'translate.result',
+      payload: { ok: true, result: { translatedText: m.payload.text, detectedLang: 'es', provider: 'google' } },
+    }));
+    const p = new TranslationPipeline(settings({}));
+    const m = line('muuuuy biennnn amigo');
+    const past = () => sendMock.mock.calls.filter((c) => c[0]?.payload?.noCache).length;
+    await p.onDomMessage(m);
+    await flush();
+    await flush();
+    expect(past()).toBe(1);
+    p.updateSettings(settings({ glossary: ['a -> b'] }));
+    await p.onDomMessage({ ...m });
+    await flush();
+    await flush();
+    expect(past()).toBe(1);
   });
 });
 
@@ -581,5 +742,70 @@ describe('a line the phrase table answers', () => {
     await new TranslationPipeline(settings({ targetLang: 'ja', readLangs: ['fr'] })).onDomMessage(line('salut'));
     await flush();
     expect(inject).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a line armed for hover', () => {
+  const hover = (over: Partial<Settings> = {}) => settings({ displayStyle: 'hover', ...over });
+  const rest = async (m: { injectionTarget: Element }) => {
+    m.injectionTarget.dispatchEvent(new Event('mouseenter'));
+    await new Promise((r) => setTimeout(r, 250));
+  };
+
+  it('asks nothing while translation is off, and is still armed once it is back on', async () => {
+    const p = new TranslationPipeline(hover());
+    const m = line('mañana jugamos otra vez');
+    await p.onDomMessage(m);
+    p.updateSettings(hover({ enabled: false }));
+    await rest(m);
+    expect(asked()).toBe(0);
+    p.updateSettings(hover());
+    await rest(m);
+    expect(asked()).toBe(1);
+  });
+});
+
+describe('a line the site draws again while its answer is on the way', () => {
+  it('gets it, though its first word holds a character nobody sees', async () => {
+    document.body.innerHTML = '<div id="channel-chatroom" class="chat-room__content"></div>';
+    const panel = document.querySelector(CHAT_PANEL_SELECTOR)!;
+    const first = line('ma\u200Bñana jugamos otra vez');
+    panel.append(first.rowElement);
+    let give!: (v: unknown) => void;
+    sendMock.mockReturnValue(new Promise((r) => (give = r)));
+    await new TranslationPipeline(settings({})).onDomMessage({ ...first, text: 'mañana jugamos otra vez' });
+    first.rowElement.remove();
+    const again = line('ma\u200Bñana jugamos otra vez');
+    panel.append(again.rowElement);
+    give({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'demain on rejoue', detectedLang: 'es', provider: 'google' } } });
+    await flush();
+    expect(vi.mocked(inject).mock.calls.map((c) => c[0])).toEqual([pickInjectionTarget(again.rowElement)]);
+  });
+});
+
+describe('the retry button', () => {
+  it('leaves the translation in place when translation was turned off', async () => {
+    const m = line('mañana jugamos otra vez');
+    await new TranslationPipeline(settings({})).onDomMessage(m);
+    await flush();
+    const kept = document.createElement('div');
+    kept.className = 'kt-translation';
+    m.injectionTarget.appendChild(kept);
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: false, error: { code: 'disabled', message: 'Extension disabled' } } });
+    vi.mocked(inject).mock.calls.at(-1)![3]!();
+    await flush();
+    expect(kept.isConnected).toBe(true);
+    expect(m.injectionTarget.querySelector('.kt-error, .kt-loading')).toBeNull();
+  });
+});
+
+describe('a row hidden for a blocked word', () => {
+  it('does not keep the reason of the message it held before', async () => {
+    const m = line('hola a todos');
+    m.injectionTarget.setAttribute('title', 'of the message before');
+    vi.mocked(markSkipped).mockImplementation((el, why) => (why ? el.setAttribute('title', why) : el.removeAttribute('title')));
+    await new TranslationPipeline(settings({ blockedKeywords: ['hola'] })).onDomMessage(m);
+    expect(shown(m)).toBe(false);
+    expect(m.injectionTarget.hasAttribute('title')).toBe(false);
   });
 });

@@ -247,7 +247,7 @@ export const ja: Record<string, string> = {
   '{lang}, downloaded': '{lang}：ダウンロード済み',
   '{lang}, not available': '{lang}：未対応',
   'Spaces and commas also separate names.': 'スペースやカンマでも名前を区切れます。',
-  'Each line is one word or phrase.': '1行に1つの単語かフレーズを書きます。',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "1行に1つの単語かフレーズ、またはカンマで区切って書きます。エモートの名前を書くと、それを含むメッセージが非表示になります。",
   'Update available': '更新があります',
   'Version {current} installed, {latest} available': 'インストール済み：{current}、利用可能：{latest}',
   'Cache cleared': 'キャッシュを削除しました',
@@ -282,4 +282,5 @@ export const ja: Record<string, string> = {
   "Languages I already read": "すでに読める言語",
   "Messages in these languages stay as they are. Everything else is translated.": "この言語のメッセージはそのまま表示します。それ以外はすべて翻訳します。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh や fiiish も対象です。末尾に * を付けると、同じ始まりの単語がすべて対象になります：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "エクスポートされたファイルにはチャンネル名が含まれています。共有する前に確認してください。",
 };

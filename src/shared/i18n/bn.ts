@@ -247,7 +247,7 @@ export const bn: Record<string, string> = {
   '{lang}, downloaded': '{lang}, ডাউনলোড হয়েছে',
   '{lang}, not available': '{lang}, অনুপলব্ধ',
   'Spaces and commas also separate names.': 'স্পেস বা কমা দিয়েও নাম আলাদা করা যায়।',
-  'Each line is one word or phrase.': 'প্রতি লাইনে একটি শব্দ বা বাক্যাংশ।',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "প্রতি লাইনে একটি শব্দ বা বাক্যাংশ, অথবা কমা দিয়ে আলাদা করুন। কোনো ইমোটের নাম লিখলে সেটি থাকা বার্তাগুলো লুকানো হয়।",
   'Update available': 'আপডেট পাওয়া যাচ্ছে',
   'Version {current} installed, {latest} available': 'ভার্সন {current} ইনস্টল করা আছে, {latest} পাওয়া যাচ্ছে',
   'Cache cleared': 'ক্যাশ মোছা হয়েছে',
@@ -282,4 +282,5 @@ export const bn: Record<string, string> = {
   "Languages I already read": "যেসব ভাষা আমি পড়তে পারি",
   "Messages in these languages stay as they are. Everything else is translated.": "এই ভাষাগুলোর মেসেজ যেমন আছে তেমনই থাকে। বাকি সব অনুবাদ হয়।",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ও fiiish-ও ধরা পড়ে। শেষে তারা চিহ্ন দিলে একইভাবে শুরু হওয়া সব শব্দ ধরা পড়ে: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "রপ্তানি করা ফাইলটিতে চ্যানেলের নাম রয়েছে: আপনি এটি ভাগ করার আগে এটি পরীক্ষা করুন৷",
 };

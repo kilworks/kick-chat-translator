@@ -246,7 +246,7 @@
   "{lang}, downloaded",
   "{lang}, not available",
   "Spaces and commas also separate names.",
-  "Each line is one word or phrase.",
+  "One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.",
   "Update available",
   "Version {current} installed, {latest} available",
   "Cache cleared",
@@ -280,5 +280,6 @@
   "Hide messages from blocked users",
   "Languages I already read",
   "Messages in these languages stay as they are. Everything else is translated.",
-  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*"
+  "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*",
+  "The exported file contains channel names: check it before you share it."
 ]

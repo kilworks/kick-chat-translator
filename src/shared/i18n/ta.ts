@@ -247,7 +247,7 @@ export const ta: Record<string, string> = {
   '{lang}, downloaded': '{lang}, பதிவிறக்கப்பட்டது',
   '{lang}, not available': '{lang}, கிடைக்கவில்லை',
   'Spaces and commas also separate names.': 'இடைவெளி அல்லது காற்புள்ளியாலும் பெயர்களைப் பிரிக்கலாம்.',
-  'Each line is one word or phrase.': 'ஒரு வரிக்கு ஒரு சொல் அல்லது சொற்றொடர்.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "ஒரு வரிக்கு ஒரு சொல் அல்லது சொற்றொடர், அல்லது காற்புள்ளியால் பிரிக்கவும். ஒரு எமோட்டின் பெயர் அது உள்ள செய்திகளை மறைக்கும்.",
   'Update available': 'புதுப்பிப்பு உள்ளது',
   'Version {current} installed, {latest} available': 'பதிப்பு {current} நிறுவப்பட்டுள்ளது, {latest} கிடைக்கிறது',
   'Cache cleared': 'கேஷ் அழிக்கப்பட்டது',
@@ -282,4 +282,5 @@ export const ta: Record<string, string> = {
   "Languages I already read": "நான் ஏற்கெனவே படிக்கும் மொழிகள்",
   "Messages in these languages stay as they are. Everything else is translated.": "இந்த மொழிகளில் உள்ள செய்திகள் அப்படியே இருக்கும். மற்ற அனைத்தும் மொழிபெயர்க்கப்படும்.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh, fiiish ஆகியவற்றையும் கண்டறியும். இறுதியில் நட்சத்திரக் குறி இட்டால் அதேபோல் தொடங்கும் எல்லாச் சொற்களையும் கண்டறியும்: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "ஏற்றுமதி செய்யப்பட்ட கோப்பில் சேனல் பெயர்கள் உள்ளன: அதைப் பகிர்வதற்கு முன் அதைச் சரிபார்க்கவும்.",
 };

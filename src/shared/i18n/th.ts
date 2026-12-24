@@ -247,7 +247,7 @@ export const th: Record<string, string> = {
   '{lang}, downloaded': 'ภาษา{lang} ดาวน์โหลดแล้ว',
   '{lang}, not available': 'ภาษา{lang} ใช้ไม่ได้',
   'Spaces and commas also separate names.': 'คั่นชื่อด้วยเว้นวรรคหรือจุลภาคก็ได้',
-  'Each line is one word or phrase.': 'หนึ่งคำหรือวลีต่อบรรทัด',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "หนึ่งคำหรือวลีต่อบรรทัด หรือคั่นด้วยจุลภาค ชื่ออีโมตจะซ่อนข้อความที่มีอีโมตนั้น",
   'Update available': 'มีอัปเดตใหม่',
   'Version {current} installed, {latest} available': 'ติดตั้งเวอร์ชัน {current} อยู่ มีเวอร์ชัน {latest} แล้ว',
   'Cache cleared': 'ล้างแคชแล้ว',
@@ -282,4 +282,5 @@ export const th: Record<string, string> = {
   "Languages I already read": "ภาษาที่ฉันอ่านได้อยู่แล้ว",
   "Messages in these languages stay as they are. Everything else is translated.": "ข้อความในภาษาเหล่านี้จะคงไว้ตามเดิม ส่วนที่เหลือทั้งหมดจะถูกแปล",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "ไฟล์ที่ส่งออกมีชื่อช่อง: ตรวจสอบก่อนแชร์",
 };

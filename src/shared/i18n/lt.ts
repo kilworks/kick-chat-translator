@@ -247,7 +247,7 @@ export const lt: Record<string, string> = {
   '{lang}, downloaded': '{lang} kalba, atsisiųsta',
   '{lang}, not available': '{lang} kalba, nepasiekiama',
   'Spaces and commas also separate names.': 'Vardus taip pat galima atskirti tarpais ir kableliais.',
-  'Each line is one word or phrase.': 'Kiekvienoje eilutėje vienas žodis arba frazė.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Po vieną žodį arba frazę eilutėje arba atskirti kableliais. Jaustuko pavadinimas paslepia žinutes, kuriose jis yra.",
   'Update available': 'Yra naujinys',
   'Version {current} installed, {latest} available': 'Įdiegta versija {current}, yra {latest}',
   'Cache cleared': 'Talpykla išvalyta',
@@ -282,4 +282,5 @@ export const lt: Record<string, string> = {
   "Languages I already read": "Kalbos, kurias jau moku",
   "Messages in these languages stay as they are. Everything else is translated.": "Žinutės šiomis kalbomis lieka tokios, kokios yra. Visa kita verčiama.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Randa ir f1sh bei fiiish. Žvaigždutė gale randa visus taip pat prasidedančius žodžius: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Eksportuotame faile yra kanalų pavadinimai: prieš bendrindami jį patikrinkite.",
 };

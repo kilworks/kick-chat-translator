@@ -247,7 +247,7 @@ export const tl: Record<string, string> = {
   '{lang}, downloaded': '{lang}, na-download na',
   '{lang}, not available': '{lang}, hindi magagamit',
   'Spaces and commas also separate names.': 'Puwede ring paghiwalayin ang mga pangalan gamit ang espasyo o kuwit.',
-  'Each line is one word or phrase.': 'Isang salita o parirala kada linya.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Isang salita o parirala kada linya, o pinaghihiwalay ng kuwit. Itinatago ng pangalan ng emote ang mga mensaheng gumagamit nito.",
   'Update available': 'May bagong update',
   'Version {current} installed, {latest} available': 'Naka-install ang bersyon {current}, may {latest} na',
   'Cache cleared': 'Na-clear ang cache',
@@ -282,4 +282,5 @@ export const tl: Record<string, string> = {
   "Languages I already read": "Mga wikang nababasa ko na",
   "Messages in these languages stay as they are. Everything else is translated.": "Mananatili ang mga mensahe sa mga wikang ito. Isasalin ang lahat ng iba pa.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nahuhuli rin ang f1sh at fiiish. Sa bituin sa dulo, nahuhuli ang lahat ng salitang pareho ang simula: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Ang na-export na file ay naglalaman ng mga pangalan ng channel: suriin ito bago mo ito ibahagi.",
 };

@@ -7,7 +7,7 @@ import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 import { NumberInput } from '../components/NumberInput';
 import { flagClass } from '~/shared/flags';
-import { nameFromAddress } from '~/shared/normalize';
+import { nameFromAddress, splitWords } from '~/shared/normalize';
 import { KICK_BOTS } from '~/shared/bots';
 import { ignoredGlossaryLines } from '~/shared/glossary';
 
@@ -30,8 +30,11 @@ export function toNames(v: string): string[] {
     .filter(Boolean);
 }
 
+/** Blocked words and phrases: one per line, or several with commas between them. */
+const toWords = (v: string): string[] => toLines(v).flatMap(splitWords);
+
 /**
- * Keywords and glossary rules: one per LINE, spaces and case kept. Splitting
+ * Glossary rules, and blocked words before their commas: one per LINE, spaces and case kept. Splitting
  * on spaces too made "good game" two keywords and a glossary rule with a space
  * unwritable, and lowercasing ate the case of every replacement.
  */
@@ -198,9 +201,9 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
             id="kt-blocked-keywords"
             label={t('Hide messages containing')}
             placeholder={t('one keyword per line, e.g. !fish')}
-            help={`${t('Each line is one word or phrase.')} ${t('Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*')}`}
+            help={`${t('One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.')} ${t('Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*')}`}
             value={settings.blockedKeywords}
-            parse={toLines}
+            parse={toWords}
             onCommit={(v) => onPatch({ blockedKeywords: v })}
           />
         </div>

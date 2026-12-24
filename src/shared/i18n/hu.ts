@@ -247,7 +247,7 @@ export const hu: Record<string, string> = {
   '{lang}, downloaded': '{lang}, letöltve',
   '{lang}, not available': '{lang}, nem érhető el',
   'Spaces and commas also separate names.': 'A neveket szóköz és vessző is elválasztja.',
-  'Each line is one word or phrase.': 'Minden sor egy szó vagy kifejezés.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Soronként egy szó vagy kifejezés, vagy vesszővel elválasztva. Egy emote neve elrejti az azt tartalmazó üzeneteket.",
   'Update available': 'Frissítés érhető el',
   'Version {current} installed, {latest} available': '{current} verzió telepítve, {latest} elérhető',
   'Cache cleared': 'Gyorsítótár törölve',
@@ -282,4 +282,5 @@ export const hu: Record<string, string> = {
   "Languages I already read": "Nyelvek, amelyeket már értek",
   "Messages in these languages stay as they are. Everything else is translated.": "Az ezeken a nyelveken írt üzenetek változatlanok maradnak. Minden mást lefordít.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Az exportált fájl csatornaneveket tartalmaz: ellenőrizze, mielőtt megosztja.",
 };

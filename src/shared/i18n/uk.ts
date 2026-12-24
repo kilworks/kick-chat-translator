@@ -247,7 +247,7 @@ export const uk: Record<string, string> = {
   '{lang}, downloaded': '{lang}, завантажено',
   '{lang}, not available': '{lang}, недоступно',
   'Spaces and commas also separate names.': 'Пробіли й коми теж розділяють імена.',
-  'Each line is one word or phrase.': 'У кожному рядку одне слово або фраза.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "По одному слову або фразі в рядку чи через кому. Назва смайла приховує повідомлення, у яких він є.",
   'Update available': 'Доступне оновлення',
   'Version {current} installed, {latest} available': 'Встановлено версію {current}, доступна {latest}',
   'Cache cleared': 'Кеш очищено',
@@ -282,4 +282,5 @@ export const uk: Record<string, string> = {
   "Languages I already read": "Мови, які я вже знаю",
   "Messages in these languages stay as they are. Everything else is translated.": "Повідомлення цими мовами залишаються як є. Усе інше перекладається.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Знаходить і f1sh, і fiiish. Зірочка в кінці знаходить усі слова з таким самим початком: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Експортований файл містить назви каналів: перевірте його, перш ніж надавати доступ до нього.",
 };

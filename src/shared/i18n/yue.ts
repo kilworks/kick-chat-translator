@@ -276,7 +276,7 @@ export const yue: Record<string, string> = {
   '{lang}, downloaded': '{lang}：已下載',
   '{lang}, not available': '{lang}：唔支援',
   'Spaces and commas also separate names.': '空格同逗號都可以分隔名稱。',
-  'Each line is one word or phrase.': '每行一個字詞或者片語。',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "每行一個字詞或者片語，或者用逗號分隔。輸入表情名就會隱藏用咗佢嘅訊息。",
   'Update available': '有可用更新',
   'Version {current} installed, {latest} available': '已安裝版本 {current}，有 {latest} 可以更新',
   'Cache cleared': '快取已清除',
@@ -311,4 +311,5 @@ export const yue: Record<string, string> = {
   "Languages I already read": "我本身識睇嘅語言",
   "Messages in these languages stay as they are. Everything else is translated.": "呢啲語言嘅訊息會保持原樣，其餘全部翻譯。",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
+  "The exported file contains channel names: check it before you share it.": "匯出的檔案包含頻道名稱：分享之前請睇清楚。",
 };

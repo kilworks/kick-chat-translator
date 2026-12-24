@@ -247,7 +247,7 @@ export const fi: Record<string, string> = {
   '{lang}, downloaded': '{lang}, ladattu',
   '{lang}, not available': '{lang}, ei saatavilla',
   'Spaces and commas also separate names.': 'Myös välilyönnit ja pilkut erottavat nimet.',
-  'Each line is one word or phrase.': 'Jokainen rivi on yksi sana tai ilmaus.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Yksi sana tai ilmaus riviä kohden tai pilkuilla erotettuna. Emoten nimi piilottaa viestit, joissa sitä käytetään.",
   'Update available': 'Päivitys saatavilla',
   'Version {current} installed, {latest} available': 'Asennettu versio {current}, saatavilla {latest}',
   'Cache cleared': 'Välimuisti tyhjennetty',
@@ -282,4 +282,5 @@ export const fi: Record<string, string> = {
   "Languages I already read": "Kielet, joita jo luen",
   "Messages in these languages stay as they are. Everything else is translated.": "Näillä kielillä kirjoitetut viestit jätetään ennalleen. Kaikki muu käännetään.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Löytää myös sanat f1sh ja fiiish. Tähti lopussa löytää kaikki samoin alkavat sanat: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Viety tiedosto sisältää kanavien nimiä: tarkista se ennen kuin jaat sen.",
 };

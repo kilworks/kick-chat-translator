@@ -247,7 +247,7 @@ export const lv: Record<string, string> = {
   '{lang}, downloaded': '{lang} valoda, lejupielādēta',
   '{lang}, not available': '{lang} valoda, nav pieejama',
   'Spaces and commas also separate names.': 'Vārdus var atdalīt arī ar atstarpēm un komatiem.',
-  'Each line is one word or phrase.': 'Katra rinda ir viens vārds vai frāze.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Viens vārds vai frāze rindā vai atdalīti ar komatiem. Emocijzīmes nosaukums paslēpj ziņas, kurās tā ir.",
   'Update available': 'Pieejams atjauninājums',
   'Version {current} installed, {latest} available': 'Instalēta versija {current}, pieejama {latest}',
   'Cache cleared': 'Kešatmiņa notīrīta',
@@ -282,4 +282,5 @@ export const lv: Record<string, string> = {
   "Languages I already read": "Valodas, kuras jau saprotu",
   "Messages in these languages stay as they are. Everything else is translated.": "Ziņas šajās valodās paliek, kā ir. Viss pārējais tiek tulkots.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Eksportētajā failā ir kanālu nosaukumi: pārbaudiet to pirms kopīgošanas.",
 };

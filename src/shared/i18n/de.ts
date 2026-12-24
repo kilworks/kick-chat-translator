@@ -247,7 +247,7 @@ export const de: Record<string, string> = {
   '{lang}, downloaded': '{lang}, heruntergeladen',
   '{lang}, not available': '{lang}, nicht verfügbar',
   'Spaces and commas also separate names.': 'Leerzeichen und Kommas trennen Namen ebenfalls.',
-  'Each line is one word or phrase.': 'Ein Wort oder eine Wortgruppe pro Zeile.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Ein Wort oder eine Wortgruppe pro Zeile oder durch Kommas getrennt. Der Name eines Emotes blendet die Nachrichten aus, die es enthalten.",
   'Update available': 'Update verfügbar',
   'Version {current} installed, {latest} available': 'Version {current} installiert, {latest} verfügbar',
   'Cache cleared': 'Cache geleert',
@@ -282,4 +282,5 @@ export const de: Record<string, string> = {
   "Languages I already read": "Sprachen, die ich schon lese",
   "Messages in these languages stay as they are. Everything else is translated.": "Nachrichten in diesen Sprachen bleiben, wie sie sind. Alles andere wird übersetzt.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Erfasst auch f1sh und fiiish. Ein Sternchen am Ende erfasst alle Wörter mit demselben Anfang: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Die exportierte Datei enthält Kanalnamen: Überprüfen Sie sie, bevor Sie sie teilen.",
 };

@@ -247,7 +247,7 @@ export const ko: Record<string, string> = {
   '{lang}, downloaded': '{lang}: 다운로드됨',
   '{lang}, not available': '{lang}: 지원 안 됨',
   'Spaces and commas also separate names.': '공백이나 쉼표로도 이름을 구분할 수 있습니다.',
-  'Each line is one word or phrase.': '한 줄에 단어나 문구를 하나씩 입력합니다.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "한 줄에 단어나 문구를 하나씩 입력하거나 쉼표로 구분합니다. 이모트 이름을 입력하면 그 이모트가 있는 메시지가 숨겨집니다.",
   'Update available': '업데이트 있음',
   'Version {current} installed, {latest} available': '버전 {current} 설치됨, {latest} 사용 가능',
   'Cache cleared': '캐시 삭제됨',
@@ -282,4 +282,5 @@ export const ko: Record<string, string> = {
   "Languages I already read": "이미 읽을 수 있는 언어",
   "Messages in these languages stay as they are. Everything else is translated.": "이 언어로 된 메시지는 그대로 둡니다. 나머지는 모두 번역합니다.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh와 fiiish도 찾습니다. 끝에 별표를 붙이면 똑같이 시작하는 단어를 모두 찾습니다: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "내보낸 파일에는 채널 이름이 포함되어 있습니다. 공유하기 전에 확인하세요.",
 };

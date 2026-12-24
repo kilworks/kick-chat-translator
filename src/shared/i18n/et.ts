@@ -247,7 +247,7 @@ export const et: Record<string, string> = {
   '{lang}, downloaded': '{lang} keel, alla laaditud',
   '{lang}, not available': '{lang} keel, pole saadaval',
   'Spaces and commas also separate names.': 'Nimesid eraldavad ka tühikud ja komad.',
-  'Each line is one word or phrase.': 'Iga rida on üks sõna või fraas.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Üks sõna või fraas rea kohta või komadega eraldatult. Emotikoni nimi peidab sõnumid, milles seda kasutatakse.",
   'Update available': 'Uuendus saadaval',
   'Version {current} installed, {latest} available': 'Paigaldatud versioon {current}, saadaval {latest}',
   'Cache cleared': 'Vahemälu tühjendatud',
@@ -282,4 +282,5 @@ export const et: Record<string, string> = {
   "Languages I already read": "Keeled, mida ma juba loen",
   "Messages in these languages stay as they are. Everything else is translated.": "Nendes keeltes sõnumid jäävad nii, nagu on. Kõik muu tõlgitakse.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Tabab ka f1sh ja fiiish. Tärn lõpus tabab kõik samamoodi algavad sõnad: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "Eksporditud fail sisaldab kanalite nimesid: kontrollige seda enne jagamist.",
 };

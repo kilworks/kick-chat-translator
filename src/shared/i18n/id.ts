@@ -247,7 +247,7 @@ export const id: Record<string, string> = {
   '{lang}, downloaded': '{lang}, sudah diunduh',
   '{lang}, not available': '{lang}, tidak tersedia',
   'Spaces and commas also separate names.': 'Spasi dan koma juga memisahkan nama.',
-  'Each line is one word or phrase.': 'Setiap baris berisi satu kata atau frasa.',
+  'One word or phrase per line, or separated by commas. The name of an emote hides the messages that use it.': "Satu kata atau frasa per baris, atau dipisahkan dengan koma. Nama emote menyembunyikan pesan yang memakainya.",
   'Update available': 'Pembaruan tersedia',
   'Version {current} installed, {latest} available': 'Versi {current} terpasang, {latest} tersedia',
   'Cache cleared': 'Cache dihapus',
@@ -282,4 +282,5 @@ export const id: Record<string, string> = {
   "Languages I already read": "Bahasa yang sudah saya pahami",
   "Messages in these languages stay as they are. Everything else is translated.": "Pesan dalam bahasa ini dibiarkan apa adanya. Yang lainnya diterjemahkan.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Juga menangkap f1sh dan fiiish. Tanda bintang di akhir menangkap semua kata yang awalnya sama: viewbot*",
+  "The exported file contains channel names: check it before you share it.": "File yang diekspor berisi nama saluran: periksa sebelum Anda membagikannya.",
 };
