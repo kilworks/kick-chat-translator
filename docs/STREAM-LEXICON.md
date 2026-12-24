@@ -15,8 +15,8 @@ Chat text is half words, half stream language. What the engine receives today:
 - **Abbreviations**: `abbreviations.ts` spells out English ones (`ngl`, `idc`)
   before translation, and **only English**. The audience is international
   (GA, 28 days: US 18%, then Japan, Türkiye, Poland, Mexico, Russia, Brazil):
-  `vc`, `pq`, `xq` reach the engine as they are. `chatSlang.ts` says about 150
-  others plainly (`tkt`, `la vache`, `foda`), most only as a whole line.
+  `vc`, `pq`, `xq` reach the engine as they are. `chatSlang.ts` says about 115
+  others plainly (`tkt`, `oh la vache`, `que onda`), most only as a whole line.
 - **Letter spam**: `normalizeElongation` (only after a refusal, measured),
   `isKeyboardSmash`, laughter table per language (`laughter.ts`).
 

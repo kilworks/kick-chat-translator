@@ -608,18 +608,18 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     expect(sentText()).toBe('pqp lag');
   });
 
-  // Measured on Google (2026-12-24): "la vache" came back as "the cow", "sem som" as "I'm here", read as Slovak.
+  // Measured on Google (2026-12-24): "oh la vache" came back as "oh the cow", "sem som" as "I'm here", read as Slovak.
   it('says a line of slang plainly, in any language, and tells the engine which', async () => {
     const pipeline = reader('en');
-    for (const line of ['La vache !', 'Sem som']) await pipeline.onDomMessage(lineMsg(line));
+    for (const line of ['Oh la vache !', 'Sem som']) await pipeline.onDomMessage(lineMsg(line));
     await flush();
     const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
     expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([['oh mon Dieu !', 'fr'], ['está sem som', 'pt']]);
   });
 
   it('sends slang as typed to a reader of its language, or beside a link', async () => {
-    await reader('fr').onDomMessage(lineMsg('la vache'));
-    await reader('en').onDomMessage(lineMsg('la vache https://example.com/a'));
+    await reader('fr').onDomMessage(lineMsg('oh la vache'));
+    await reader('en').onDomMessage(lineMsg('oh la vache https://example.com/a'));
     await flush();
     const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string } }).payload.text);
     expect(sent.filter((t) => /Dieu/.test(t))).toEqual([]);
@@ -639,7 +639,7 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'wow', detectedLang: 'pt', provider: 'google', cached: false } } });
     const pipeline = reader('en');
     pipeline.setChannelLang('chan', 'es');
-    await pipeline.onDomMessage(lineMsg('que isso'));
+    await pipeline.onDomMessage(lineMsg('eita'));
     await flush();
     expect(sendMock).toHaveBeenCalledTimes(1);
     expect(inject).toHaveBeenCalledTimes(1);
@@ -647,9 +647,9 @@ describe('TranslationPipeline: English chat abbreviations', () => {
 
   it('leaves slang as typed in a language the reader reads', async () => {
     const pipeline = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'en', readLangs: ['pt'], pauseWhenHidden: false });
-    await pipeline.onDomMessage(lineMsg('foda'));
+    await pipeline.onDomMessage(lineMsg('vlw'));
     await flush();
-    expect(sentText()).toBe('foda');
+    expect(sentText()).toBe('vlw');
   });
 
   it('spells out French shorthand inside a sentence it is sure is French', async () => {

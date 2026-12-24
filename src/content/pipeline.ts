@@ -409,7 +409,7 @@ export class TranslationPipeline {
     const byLang = shouldDropBySourceLang(detected, this.settings);
     if (byLang) return leave(dropReasons()[byLang] ?? byLang, 'skip_rule');
 
-    // A line that is one slang expression ("la vache", "foda") goes out in plain words, its language told.
+    // A line that is one slang expression ("oh la vache", "que onda") goes out in plain words, its language told.
     // Not for a reader of that language or past the allowlist, nor beside a link, which the words alone would lose.
     const slang = saySlangLine(realText, [hint, this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined]);
     const wanted = slang && !isSameLanguageAsTarget(slang.language, this.effTarget) && !isReadLang(slang.language, this.settings) && !this.outside(slang.language);

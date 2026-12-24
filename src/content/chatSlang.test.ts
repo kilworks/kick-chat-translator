@@ -2,18 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { saySlangLine, saySlangWords } from './chatSlang';
 
 describe('a line made of one slang expression', () => {
-  // Google, before: "the cow", "powder" (from Hausa), "what a wave", "Noisu", "lies", "I'm here" (from Slovak).
+  // Google, before: "oh the cow", "what the fuck", "what a wave", "Noisu", "lies", "I'm here" (from Slovak).
   it.each([
-    ['la vache', 'fr', 'oh mon Dieu'],
-    ['foda', 'pt', 'incrível'],
+    ['oh la vache', 'fr', 'oh mon Dieu'],
+    ['que foda', 'pt', 'que incrível'],
     ['que onda?', 'es', 'qué tal?'],
     ['ないす！', 'ja', 'ナイス！'],
-    ['лагает', 'ru', 'трансляция лагает'],
+    ['лагает', 'ru', 'есть лаги'],
     ['Sem som', 'pt', 'está sem som'],
     ["C’est pas terrible...", 'fr', "ce n'est pas très bon..."],
     ['Läuft bei dir', 'de', 'du machst das großartig'],
     ['NOSSAAAA', 'pt', 'meu Deus'],
-    ['YOK ARTIK', 'tr', 'inanılmaz'],
   ])('%s', (line, language, plain) => {
     expect(saySlangLine(line, [undefined, undefined])).toEqual({ text: plain, language });
   });
@@ -23,10 +22,21 @@ describe('a line made of one slang expression', () => {
   });
 
   it('waits for the language when it is a word elsewhere', () => {
-    for (const line of ['boh', 'tg', 'nan', 'dale', '菜', 'a plus', 'oha']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
+    for (const line of ['boh', 'nan', 'dale', 'wey', '乙', 'oha', 'elo']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
     expect(saySlangLine('boh', ['sk', 'it'])).toEqual({ text: 'non lo so', language: 'it' });
-    expect(saySlangLine('tg', ['fr', undefined])).toEqual({ text: 'ta gueule', language: 'fr' });
+    expect(saySlangLine('nan', ['fr', undefined])).toEqual({ text: 'non', language: 'fr' });
     expect(saySlangLine('bora', [undefined, 'pt-BR'])).toEqual({ text: 'vamos', language: 'pt' });
+  });
+
+  it('leaves alone what is as well said of the thing itself', () => {
+    for (const [lang, lines] of Object.entries({
+      fr: ['la vache', "n'importe quoi", "c'est mort", 'la folie', 'ça rame', 'mtn', 'NTM', 'tg', 'A plus'],
+      es: ['que pedo', 'que mamada', 'buenas'],
+      pt: ['foda', 'nossa senhora', 'que isso?', 'é brabo', 'brabo', 'tá voando', 'fala tu', 'jogou muito', 'joga muito', 'tá travando'],
+      de: ['hdf', 'hängt'], it: ['che culo', 'scarso', 'magari'], tr: ['yok artık', 'helal', 'efsane'], id: ['mantul'], ja: ['うますぎ'], zh: ['卡了', '牛', '菜'], ar: ['يعلق'],
+    })) {
+      for (const line of lines) expect(saySlangLine(line, [lang, lang]), line).toBeUndefined();
+    }
   });
 
   it('leaves the same words alone inside a sentence', () => {
@@ -39,7 +49,7 @@ describe('slang words inside a sentence of a known language', () => {
     ['fr', "tkt je suis la demain", "ne t'inquiète pas je suis la demain"],
     ['fr', 'mais tkt pas', "mais ne t'inquiète pas"],
     ['fr', 'Jpp de ce jeu', "je n'en peux plus de ce jeu"],
-    ['pt', 'vlw mano tmj', 'obrigado mano estamos juntos'],
+    ['pt', 'vlw mano boa noite', 'obrigado mano boa noite'],
     ['pt-br', 'mds que jogada', 'meu Deus que jogada'],
     ['de', 'das ist iwie komisch', 'das ist irgendwie komisch'],
     ['it', 'nn ci credo', 'non ci credo'],
@@ -54,7 +64,10 @@ describe('slang words inside a sentence of a known language', () => {
   it('leaves another language, names and longer words alone', () => {
     expect(saySlangWords('tkt je suis la', undefined)).toBe('tkt je suis la');
     expect(saySlangWords('nn ci credo', 'fr')).toBe('nn ci credo');
-    expect(saySlangWords('mein handy hat nur 50 KB frei', 'de')).toBe('mein handy hat nur 50 KB frei');
-    for (const line of ['j ai une box dsl chez moi', 'le forfait MTN', 'merci @frr et #jsp', 'le dsl_club', 'jspa']) expect(saySlangWords(line, 'fr')).toBe(line);
+    for (const [lang, line] of [
+      ['de', 'mein handy hat nur 50 KB frei'], ['de', 'der boss hat noch 50 KP'], ['de', 'das neue lied von Digga'], ['fr', 'la page jsp ne charge pas'],
+      ['es', 'el servidor NTP no responde'], ['pt', 'a BLZ vai lançar outro jogo'], ['pt', 'tenho dor na TMJ'], ['pt', 'moro na SQN 308'],
+    ] as const) expect(saySlangWords(line, lang)).toBe(line);
+    for (const line of ['j ai une box dsl chez moi', 'le forfait MTN', 'merci @frr et #jsp', 'le frr_club', 'jppa']) expect(saySlangWords(line, 'fr')).toBe(line);
   });
 });
