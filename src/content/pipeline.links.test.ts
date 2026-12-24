@@ -298,6 +298,22 @@ describe('TranslationPipeline, names and the game kept as typed', () => {
     expect(shownText()).toBe('bravo Bob_99 bien joué');
   });
 
+  it('knows a name by the capitals the row shows, which the username has lost', async () => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
+    const p = reader({ localEnabled: false });
+    const first = from('bluemoon', 'hello everyone in the chat tonight');
+    const name = document.createElement('button');
+    name.className = 'font-bold';
+    name.setAttribute('data-a-target', 'chat-message-username');
+    name.textContent = 'BlueMoon';
+    first.rowElement.prepend(name);
+    await p.onDomMessage(first);
+    await p.onDomMessage(from('ana', 'gg BlueMoon that was a clean play'));
+    await p.onDomMessage(from('leo', 'i think bluemoon is right about that'));
+    await flush();
+    expect(sent().slice(1)).toEqual(['gg \u27e62\u27e7 that was a clean play', 'i think \u27e62\u27e7 is right about that']);
+  });
+
   it('keeps the name of the game being played', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     const p = reader({ localEnabled: false });

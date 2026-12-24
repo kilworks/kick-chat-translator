@@ -87,3 +87,35 @@ describe('the name of the game being played', () => {
     expect(kept((k) => k.setGame('chat', 'Just Chatting'), 'just chatting today').links).toEqual([]);
   });
 });
+
+describe('a name typed without its capitals', () => {
+  it.each([
+    ['BlueMoon', 'is bluemoon cheating', ['bluemoon']],
+    ['BlueMoon', "that was bluemoon's idea", ['bluemoon']],
+    ['NightMare', 'what a nightmare', []],
+    ['HeadShot', 'nice headshot', []],
+    ['SunDay', 'see you sunday', []],
+    ['bluemoon', 'a bluemoon tonight', []],
+  ])('of %s in "%s"', (name, line, links) => {
+    expect(kept((k) => k.noteAuthor('chat', name), line).links).toEqual(links);
+  });
+
+  it.each([
+    ['Path of Exile', 'path of exile is better than diablo', ['path of exile']],
+    ['Path of Exile 2', 'is path of exile dead', ['path of exile']],
+    ['Path of Exile 2', 'path of exile 2 is out', ['path of exile 2']],
+    ['Dead by Daylight', 'dead by daylight is fun', ['dead by daylight']],
+    ['Call of Duty: Warzone', 'i miss the old Call of Duty', ['Call of Duty']],
+    ['The Legend of Zelda: Tears of the Kingdom', 'i finished tears of the kingdom', ['tears of the kingdom']],
+    ['Overwatch 2', 'they ruined Overwatch again', ['Overwatch']],
+    ['The Last of Us', 'the last of us to leave', []],
+    ['We Were Here', 'we were here before', []],
+    ['Ready or Not', 'ready or not here i come', []],
+    ['The Forest', 'he ran into the forest', []],
+    ['Dress to Impress', 'dress to impress tonight', []],
+    ['Content Warning', 'you need a content warning', []],
+    ['Skyrim: Special Edition', 'a special edition of the show', []],
+  ])('of the game %s in "%s"', (title, line, links) => {
+    expect(kept((k) => k.setGame('chat', title), line).links).toEqual(links);
+  });
+});
