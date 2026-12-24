@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still never sees the name, and names that open a message stay in front.
+- A link no longer comes back glued to the next link or word of the translation, "@name.tv" stays whole, and an emote name held at its end ("kekwWWW") is again left out of the sentence.
 - Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").
 - The invisible character some chat add-ons put at the end of a message no longer sends "KEKW" or laughter to be translated, nor gets the same message translated twice.
 - The writing preview comes back when you type again a text you had just erased.
@@ -32,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - With translation off, resting the pointer on a line asks nothing, and the retry button no longer replaces a good translation with an error.
 - The language button in the message box comes and goes with its setting, without reloading the page.
 - Plurals and more names stay in the sentence ("gamingPCs", "liverpoolFC"), and so do the words of a short line in capitals ("BRO THE MICROWAVE").
+- A word shouted at its end is no longer taken for an emote, in the chat and in the writing preview: "noOOOO way he missed" lost its "noOOOO", and "letsGOOOO" was not translated at all.
 - The writing preview keeps the emoji, the "!" and the capitals you add. After a pause, "hola" then "hola 😂" still offered the translation of "hola", and Tab took the emoji out of your message.
 - Names such as "macOS", "youTube" or "gtaRP" are no longer taken for emotes and dropped from the sentence, in the chat and in the writing preview. A sentence written all in capitals keeps its words too, such as "MICROWAVE" or the Turkish "ERKEK".
 - Messages kept after a moderator deletes them: a word you block afterwards hides them too, their translation is no longer lost when the service mistakes the line for English, and changing the reading or the interface language no longer leaves the old translation or the old "Deleted" label on them (the message stays, without a translation). A line deleted while the tab was hidden is hidden too when you blocked one of its words meanwhile. Blocking a word of a line no longer hides the message kept under it, turning the option on also covers the lines already on screen, and a line the site draws again beside the old one is no longer shown as deleted.
@@ -39,6 +41,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The last lines a paused channel received are no longer translated as if they came from the next channel you open.
 - Reading in Portuguese (Portugal) gives the Portuguese of Portugal with Google: "autocarro" and "casa de banho", no longer the Brazilian "ônibus" and "banheiro". Messages already translated change within three days. On a Portuguese channel, "Channel language" still writes in Brazilian, and now says so: pick Portuguese (Portugal) to write in it.
 - A line, or the preview of what you write, whose translation was still on its way when you changed the language no longer comes back in the old one.
+- English chat slang is translated by what it means: "he is cooked", "no cap", "he got clapped" or "this game is mid" came back as cooked food, a bottle cap, applause and a half. Expressions that can also be meant literally are left as they are.
 - The writing preview leaves links and @names alone when they contain the name of an emote. A link came back broken and a name came back as a bare "@".
 - The writing preview leaves chat commands alone: "/w name message", "/ban name" or "!command text" was translated whole, name and command included, and Tab put that in the message box. Behind "/me", or a "!command" followed by three words or more, only the sentence is translated and the command stays as you typed it. A title or a name behind "!sr", "!songrequest", "!play", "!so" or "!shoutout" is never translated, in the chat either, however long it is.
 - A "!command" followed by a sentence in Japanese, Chinese or Thai is translated, in the chat and in the writing preview: these languages put no space between words, so the whole sentence counted as one word.
@@ -495,7 +498,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   engine reads: sent as placeholders they had Chinese come back blank on 7
   lines out of 36.
 - **Brand and person names are no longer deleted before translation**
-  (iPhone, YouTube, PlayStation, LeBron, McDonald's, xQc): the emote-name
+  (iPhone, YouTube, PlayStation, LeBron, McDonald's): the emote-name
   filter took every mixed-case word. 7TV emote names typed as text are
   still removed.
 - **"Hide messages containing" hides what is already on screen.** A keyword

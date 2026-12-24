@@ -168,3 +168,31 @@ describe('a table answer beside a name or a link', () => {
     expect(answerAround('merci \u27e62\u27e7?', () => 'x')).toBeUndefined();
   });
 });
+
+describe('the space around a link', () => {
+  const same = (t: string) => t;
+  const links = ['x.com/a', 'x.com/b'];
+  it('comes back where the typed line had one', () => {
+    expect(placeLinks('regarde \u27e62\u27e7\u27e63\u27e7', 'watch x.com/a x.com/b', links, same).text).toBe('regarde x.com/a x.com/b');
+    expect(placeLinks('regarde \u27e62\u27e7maintenant', 'watch x.com/a now', ['x.com/a'], same).text).toBe('regarde x.com/a maintenant');
+    expect(placeLinks('regarde\u27e62\u27e7', 'watch x.com/a', ['x.com/a'], same).text).toBe('regarde x.com/a');
+    const { links: masked } = maskLinks('watch x.com/a x.com/b now');
+    expect(unmaskLinks('regarde\u27e61\u27e7\u27e62\u27e7maintenant', masked)).toBe('regarde x.com/a x.com/b maintenant');
+  });
+  it('is not added where the typed line had none, nor before a sign', () => {
+    expect(placeLinks('\u27e62\u27e7を見て', 'x.com/aを見て', ['x.com/a'], same).text).toBe('x.com/aを見て');
+    expect(placeLinks('regarde \u27e62\u27e7!', 'watch x.com/a now!', ['x.com/a'], same).text).toBe('regarde x.com/a!');
+    expect(unmaskLinks('\u27e61\u27e7を見て', maskLinks('x.com/aを見て').links)).toBe('x.com/aを見て');
+  });
+});
+
+describe('a site name typed as an @name', () => {
+  it('is kept whole', () => {
+    expect(maskLinks('hola @stream.tv que tal').text).toBe('hola \u27e61\u27e7 que tal');
+    expect(maskLinks('hola @stream.tv, que tal').links[0]?.link).toBe('@stream.tv');
+  });
+  it('is not found in an address, nor in a name before a sentence', () => {
+    expect(maskLinks('mail jean@stream.tv').links[0]?.link).toBe('jean@stream.tv');
+    expect(maskLinks('thanks @bob.it was great').links).toEqual([]);
+  });
+});

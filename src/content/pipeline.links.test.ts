@@ -199,7 +199,7 @@ describe('TranslationPipeline, what the reader is shown around a link', () => {
 
   it('runs the glossary on words glued to a link', async () => {
     const said = await shownFor('https://www.twitch.tv/ watch the drop', (t) => t.replace(/(\S+) watch the drop/, '$1\u914d\u4fe1\u3092\u898b\u3066'), { targetLang: 'ja', glossary: ['\u914d\u4fe1 -> LIVE'] });
-    expect(said).toBe('https://www.twitch.tv/LIVE\u3092\u898b\u3066');
+    expect(said).toBe('https://www.twitch.tv/ LIVE\u3092\u898b\u3066');
   });
 
   it('never lets a glossary rule about a number touch the place of a link', async () => {
