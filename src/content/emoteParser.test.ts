@@ -135,6 +135,28 @@ describe('names and brands survive, 7TV emote names do not', () => {
     }
   });
 
+  it('keeps a real name typed with a lowercase start', () => {
+    const names = ['macOS', 'watchOS', 'youTube', 'tikTok', 'whatsApp', 'openAI', 'chatGPT', 'appleTV', 'csGO', 'gtaV', 'gtaRP', 'dayZ', 'leBron', 'javaScript', 'zuschauerInnen', 'moderatorInnen'];
+    const lost = names.filter((w) => parseChatContent(`I saw ${w} today`).realText !== `I saw ${w} today`);
+    expect(lost).toEqual([]);
+    expect(parseChatContent("macOS's update, youTube!").realText).toBe("macOS's update, youTube!");
+  });
+
+  it('keeps the words of a sentence shouted whole', () => {
+    for (const line of ['ERKEK ARKADASI GELDI MI', 'ESPERO QUE SEJAM FELIZES', 'WHO PUT IT IN THE MICROWAVE', 'FELUL IN CARE JOACA']) {
+      expect(parseChatContent(line).realText).toBe(line);
+    }
+    expect(parseChatContent('that was RATJAM for real').realText).toBe('that was for real');
+    expect(parseChatContent('THAT WAS OMEGALUL AND CATJAM').realText).toBe('THAT WAS AND');
+    expect(parseChatContent('RATJAM').realText).toBe('');
+  });
+
+  it('still removes an emote name that ends like a product or holds one', () => {
+    for (const w of ['peepoTV', 'catTV', 'monkaOS', 'youTubeJam', 'dayZed', 'forsenPC']) {
+      expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');
+    }
+  });
+
   it('removes emote names typed as text', () => {
     for (const w of ['pepeLaugh', 'catJam', 'monkaS', 'peepoHappy', 'widepeepoHappy', 'modCheck', 'xqcL', 'PogChamp', 'PepeHands', 'FeelsBadMan', 'BibleThump']) {
       expect(parseChatContent(`so funny ${w} really`).realText).toBe('so funny really');

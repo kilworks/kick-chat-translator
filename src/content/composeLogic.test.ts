@@ -367,3 +367,12 @@ describe('overlayCoversPanel', () => {
     expect(covers(1500, 48, 400, 856)).toBe(false);
   });
 });
+
+describe('a real name shaped like an emote name', () => {
+  it('stays in the sentence the engine translates', () => {
+    for (const text of ['I use macOS every day', 'my youTube channel is live', 'we play gtaRP tonight']) {
+      expect(motsPourMoteur(text)).toBe(text);
+    }
+    expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
+  });
+});
