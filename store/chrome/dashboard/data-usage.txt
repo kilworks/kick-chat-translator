@@ -14,8 +14,10 @@ entered on.
 
 Personal communications: Yes. The text of chat messages is sent to the
 translation engine the user selected, for the sole purpose of translating it. It
-is not stored, not logged and not sent anywhere else. In on-device mode nothing
-is sent at all.
+is not stored, not logged and not sent anywhere else. In on-device only mode the chat
+the user reads is translated on their computer, but what they type in the
+compose preview, a line they translate again and a few lines the device cannot
+translate still go to the online engines in their settings.
 
 Website content: Yes, the same chat text described above.
 

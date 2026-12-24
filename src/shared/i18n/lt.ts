@@ -183,7 +183,6 @@ export const lt: Record<string, string> = {
   'Only here': 'Tik čia',
   'Never here': 'Niekada čia',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Rakto dar nėra, todėl DeepL praleidžiamas ir grandinė eina toliau.',
-  'used this month': 'panaudota šį mėnesį',
   'messages translated': 'žinučių išversta',
   'served from cache': 'iš talpyklos',
   'sent to a provider': 'išsiųsta paslaugai',
@@ -283,4 +282,5 @@ export const lt: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Žinutės šiomis kalbomis lieka tokios, kokios yra. Visa kita verčiama.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Randa ir f1sh bei fiiish. Žvaigždutė gale randa visus taip pat prasidedančius žodžius: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Eksportuotame faile yra kanalų pavadinimai: prieš bendrindami jį patikrinkite.",
+  "characters used": "panaudoti simboliai",
 };

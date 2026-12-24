@@ -183,7 +183,6 @@ export const fr: Record<string, string> = {
   'Only here': 'Ici uniquement',
   'Never here': 'Jamais ici',
   'No key yet, so DeepL is skipped and the chain moves on.': 'Pas encore de clé : DeepL est ignoré et on passe au service suivant.',
-  'used this month': 'utilisé ce mois-ci',
   'messages translated': 'messages traduits',
   'served from cache': 'servis par le cache',
   'sent to a provider': 'envoyés à un service',
@@ -283,4 +282,5 @@ export const fr: Record<string, string> = {
   "Messages in these languages stay as they are. Everything else is translated.": "Les messages dans ces langues restent tels quels. Tout le reste est traduit.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prend aussi f1sh et fiiish. Une étoile à la fin prend tous les mots qui commencent pareil : viewbot*",
   "The exported file contains channel names: check it before you share it.": "Le fichier exporté contient des noms de chaînes : vérifiez-le avant de le partager.",
+  "characters used": "caractères utilisés",
 };
