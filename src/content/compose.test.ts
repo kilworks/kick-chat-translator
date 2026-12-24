@@ -16,7 +16,7 @@ const net = vi.hoisted(() => ({ asked: [] as string[], hold: undefined as Promis
 vi.mock('./composeUi', () => ({
   insertIntoComposer: (_el: HTMLElement, text: string) => void ui.inserted.push(text),
   isComposePreviewMounted: () => true,
-  isComposePreviewVisible: () => ui.state === 'ready',
+  isComposePreviewVisible: () => ui.state !== 'hidden',
   isKickSuggestionOpen: () => false,
   mountComposePreview: (_el: HTMLElement, _lang: string, h: { onInsert: () => void }) => void (ui.onInsert = h.onInsert),
   readComposerText: (el: HTMLElement) => {
@@ -26,7 +26,8 @@ vi.mock('./composeUi', () => ({
   setComposeTargetLang: () => undefined,
   setComposeThrottle: () => undefined,
   unmountComposePreview: () => undefined,
-  updateComposePreview: (s: { kind: string }) => void (ui.state = s.kind),
+  // As the panel does: a first translation on its way has nothing to show yet.
+  updateComposePreview: (s: { kind: string }) => void (ui.state = s.kind === 'loading' && ui.state === 'hidden' ? 'hidden' : s.kind),
   setComposeInsertKey: () => undefined,
   noteComposeInserted: () => undefined,
 }));
@@ -124,6 +125,44 @@ describe('accepting the compose preview', () => {
     pressTab(el);
     expect(ui.inserted).toHaveLength(1);
     expect(ui.inserted[0]).toContain('que tal la partida de hoy');
+  });
+});
+
+// The older translation stays up, pulsing, while the one for the newer text is on its way.
+describe('a key pressed while the preview is being refreshed', () => {
+  const refresh = async (from: string, to: string): Promise<() => Promise<void>> => {
+    await previewFor(composer(), from);
+    let answer = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (answer = ok));
+    typeInto(composer(), to);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('loading');
+    return async () => {
+      answer();
+      await vi.advanceTimersByTimeAsync(0);
+    };
+  };
+
+  it('Escape closes it for good: the answer does not bring it back', async () => {
+    const answer = await refresh('gracias a todos por venir', 'gracias a todos por venir hoy');
+    composer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(ui.state).toBe('hidden');
+    await answer();
+    expect(ui.state).toBe('hidden');
+  });
+
+  it('Tab stays in the box, inserts nothing old and asks nothing twice', async () => {
+    const answer = await refresh('hoy empezamos un poco tarde', 'hoy empezamos un poco tarde amigos');
+    const tab = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+    composer().dispatchEvent(tab);
+    composer().dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', bubbles: true }));
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(tab.defaultPrevented).toBe(true);
+    expect(ui.inserted).toEqual([]);
+    expect(net.asked).toHaveLength(2);
+    await answer();
+    pressTab(composer());
+    expect(ui.inserted).toEqual(['EN[hoy empezamos un poco tarde amigos]']);
   });
 });
 
