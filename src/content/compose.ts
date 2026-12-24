@@ -10,7 +10,7 @@
  * input listener is passive and the heavy work is fully off the keystroke path.
  */
 import type { Settings } from '~/shared/settings';
-import { ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
+import { channelWritingLang, ownLangToAsk, resolveTargetLang, withFavorite } from '~/shared/languages';
 import { rootLogger } from '~/shared/logger';
 import { refresh7TV } from './platform';
 import { countUsage } from './usage';
@@ -259,7 +259,8 @@ export class ComposeController {
    * target is 'auto' (the default), this becomes the compose target — so the user
    * writes in whatever language the channel speaks, with zero configuration.
    */
-  setChannelLang(lang: string | undefined): void {
+  setChannelLang(broadcast: string | undefined): void {
+    const lang = channelWritingLang(broadcast);
     if (lang === this.channelLang) return;
     this.channelLang = lang;
     if (this.running && this.settings.composeTargetLang === 'auto') {

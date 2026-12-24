@@ -132,6 +132,15 @@ export function resolveBrowserLang(): string {
 }
 
 /**
+ * The language to write in on a channel that broadcasts in `lang`. The sites say `pt` for
+ * Brazil and Portugal alike, and our `pt` is Portugal: Brazil, by far the larger audience,
+ * is the guess, and the one these channels got while Google answered `pt` in Brazilian.
+ */
+export function channelWritingLang(lang: string | undefined): string | undefined {
+  return lang === 'pt' ? 'pt-br' : lang;
+}
+
+/**
  * Resolve a target-language setting that may be the sentinel 'auto'. For the
  * reading direction 'auto' means the browser language; pass an explicit
  * `autoValue` (e.g. a detected channel language) to override what 'auto' resolves to.

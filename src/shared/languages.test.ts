@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  channelWritingLang,
   getLang,
   isSupportedLang,
   normalizeLang,
@@ -97,5 +98,14 @@ describe('Cantonese', () => {
   it('does not capture the zh-HK browser locale', () => {
     expect(normalizeLang('zh-HK')).toBe('zh-tw');
     expect(normalizeLang('zh-MO')).toBe('zh-tw');
+  });
+});
+
+describe('channelWritingLang', () => {
+  it('writes Brazilian on a channel that only says Portuguese', () => {
+    expect(channelWritingLang('pt')).toBe('pt-br');
+    expect(channelWritingLang('pt-br')).toBe('pt-br');
+    expect(channelWritingLang('es')).toBe('es');
+    expect(channelWritingLang(undefined)).toBeUndefined();
   });
 });
