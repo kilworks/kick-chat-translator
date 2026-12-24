@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - A line whose translation was still on its way when you changed the reading language no longer comes back in the old language.
+- The README, its Spanish, Japanese, Portuguese and Chinese translations, and the user guide no longer promise a free DeepL key with 1,000,000 characters a month: that plan does not exist. The AMO form answers no longer say "no analytics" next to the optional usage statistics the manifest declares.
 
 ### License
 
