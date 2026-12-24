@@ -121,6 +121,23 @@ describe('TranslationPipeline, cloud first', () => {
     expect(msg.injectionTarget.querySelector('.kt-loading')).toBeNull();
   });
 
+  it('leaves the waiting mark of the new request when the old answer lands', async () => {
+    const answers: ((v: unknown) => void)[] = [];
+    sendMock.mockImplementation(() => new Promise((r) => answers.push(r)));
+    const p = reader({ localEnabled: false });
+    const { rowElement, ...rest } = domMsg();
+    const msg = { ...rest, rowElement, injectionTarget: rowElement };
+    await p.onDomMessage(msg);
+    await flush();
+    p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'ar', pauseWhenHidden: false });
+    await p.onDomMessage({ ...msg });
+    await vi.waitFor(() => expect(answers).toHaveLength(2));
+    rowElement.insertAdjacentHTML('beforeend', '<span class="kt-loading"> …</span>');
+    answers[0]!(success);
+    await flush();
+    expect(rowElement.querySelector('.kt-loading')).not.toBeNull();
+  });
+
   it('drops the second answer of a line moved to another row, too', async () => {
     memSet.mockClear();
     const stretched = 'muuuuy biennnn';
