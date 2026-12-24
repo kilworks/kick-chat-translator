@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { type Gone, KEPT_CLASS, KeptLines, noteGone, removeKept, translateKept } from './kept';
+import { type Gone, filterKept, KEPT_CLASS, KeptLines, noteGone, removeKept, translateKept } from './kept';
 
 /** A chat line as any site draws one: the row, the part our translation goes into, the translation. */
 function line(list: Element, text: string, translation?: string): { row: Element; target: Element } {
@@ -85,6 +85,20 @@ describe('a line deleted where it stands', () => {
     (row as HTMLElement).style.display = '';
     expect(k.keepHere(row, target)).toBe(false);
     expect(kept(document.body)).toHaveLength(0);
+  });
+
+  it('stays, with what hangs under it, when the site speaks of it again while a blocked word hides its row', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'spoiler');
+    k.remember(row, target, 'spoiler', 'ana');
+    k.keepHere(row, target);
+    const under = target.appendChild(document.createElement('div'));
+    under.className = KEPT_CLASS;
+    under.setAttribute('data-kt-kept', 'gone');
+    (row as HTMLElement).style.display = 'none';
+    k.keepHere(row, target);
+    expect(kept(target)).toHaveLength(2);
   });
 
   it('takes a translation that comes after the deletion, once, and only its own', () => {
@@ -227,6 +241,84 @@ describe('a line taken off the page', () => {
     expect(kept(document.body)).toHaveLength(0);
   });
 
+  it('is not a deletion when the site drew the same line again right beside the old one', () => {
+    for (const where of ['beforebegin', 'afterend'] as const) {
+      document.body.innerHTML = '';
+      const { k, rows } = chat('uno', 'dos', 'tres');
+      const again = line(document.body, 'dos');
+      rows[1]!.insertAdjacentElement(where, again.row);
+      k.remember(again.row, again.target, 'dos', 'u1');
+      const gone: Gone = new Map();
+      const rec = { removedNodes: [rows[1]!], previousSibling: rows[1]!.previousSibling, nextSibling: rows[1]!.nextSibling };
+      rows[1]!.remove();
+      noteGone(gone, rec as unknown as MutationRecord, isRow);
+      k.keepGone(gone, isRow, targetOf, new Set([again.row]));
+      expect(kept(document.body), where).toHaveLength(0);
+    }
+  });
+
+  it('is not a deletion when the site drew several lines in a row again', () => {
+    const { k, rows } = chat('uno', 'dos', 'tres', 'cuatro');
+    const again = ['dos', 'tres'].map((t) => line(document.body, t));
+    again.forEach((l, n) => {
+      rows[1]!.before(l.row);
+      k.remember(l.row, l.target, ['dos', 'tres'][n]!, `u${n + 1}`);
+    });
+    const gone: Gone = new Map();
+    for (const row of [rows[1]!, rows[2]!]) {
+      const rec = { removedNodes: [row], previousSibling: row.previousSibling, nextSibling: row.nextSibling };
+      row.remove();
+      noteGone(gone, rec as unknown as MutationRecord, isRow);
+    }
+    k.keepGone(gone, isRow, targetOf, new Set(again.map((l) => l.row)));
+    expect(kept(document.body)).toHaveLength(0);
+  });
+
+  it('is kept when its author sends the same words again in that very batch', () => {
+    const { k, rows, targets } = chat('uno', 'dos', 'tres', 'cuatro');
+    const again = line(document.body, 'dos');
+    k.remember(again.row, again.target, 'dos', 'u1');
+    const gone: Gone = new Map();
+    const rec = { removedNodes: [rows[1]], previousSibling: rows[0], nextSibling: rows[2] };
+    rows[1]!.remove();
+    noteGone(gone, rec as unknown as MutationRecord, isRow);
+    k.keepGone(gone, isRow, targetOf, new Set([again.row]));
+    expect(words(targets[0]!)).toEqual(['dos']);
+  });
+
+  it('goes under the next line that can be seen when none above can', () => {
+    const { k, rows, targets } = chat('spoiler', 'dos', 'tres');
+    (rows[0] as HTMLElement).style.display = 'none';
+    batch(k, rows[1]!)();
+    expect(words(targets[2]!)).toEqual(['dos']);
+  });
+
+  it('is kept beside another line of its author that says the same and was already there', () => {
+    const { k, rows, targets } = chat('uno', 'dos', 'tres');
+    k.remember(rows[0]!, targets[0]!, 'dos', 'u1');
+    batch(k, rows[1]!)();
+    expect(words(targets[0]!)).toEqual(['dos']);
+  });
+
+  it('counts at the bottom on a site whose newest line is last, while the line before is there', () => {
+    const newest = (...texts: string[]) => {
+      document.body.innerHTML = '';
+      const k = new KeptLines(true);
+      k.setEnabled(true);
+      const lines = texts.map((t) => line(document.body, t));
+      lines.forEach((l, n) => k.remember(l.row, l.target, texts[n]!, `u${n}`));
+      return { k, rows: lines.map((l) => l.row) };
+    };
+    const one = newest('uno', 'dos', 'tres');
+    batch(one.k, one.rows[2]!)();
+    expect(words(one.rows[1]!)).toEqual(['tres']);
+    for (const pick of [[0], [0, 1], [1, 0], [0, 1, 2], [2, 1, 0]]) {
+      const { k, rows } = newest('uno', 'dos', 'tres');
+      batch(k, ...pick.map((n) => rows[n]!))();
+      expect(kept(document.body), pick.join()).toHaveLength(0);
+    }
+  });
+
   it('goes from a recycled line that now carries another message', () => {
     const { k, rows, targets } = chat('primero', 'hola', 'tercero');
     batch(k, rows[1]!)();
@@ -263,6 +355,38 @@ describe('a line taken off the page', () => {
     expect(kept(before.target)).toHaveLength(1);
     k.remember(before.row, before.target, 'otro', 'eve');
     expect(kept(before.target)).toHaveLength(0);
+  });
+});
+
+describe('a kept line hidden for a blocked word', () => {
+  it('stays hidden when it is drawn again, until the word goes', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'hola amigos');
+    k.remember(row, target, 'hola amigos', 'ana');
+    k.keepHere(row, target);
+    filterKept(document, (text) => text.includes('amigos'));
+    expect(kept(target)[0]!.style.display).toBe('none');
+    // The site draws the row again without our block.
+    kept(target)[0]!.remove();
+    k.keepHere(row, target);
+    expect(kept(target)[0]!.style.display).toBe('none');
+    filterKept(document, () => false);
+    expect(kept(target)[0]!.style.display).toBe('');
+  });
+});
+
+describe('a line read again after a pause', () => {
+  it('is known again, and keeps what hangs under it', () => {
+    const k = new KeptLines();
+    k.setEnabled(true);
+    const { row, target } = line(document.body, 'hola');
+    const under = target.appendChild(document.createElement('div'));
+    under.className = KEPT_CLASS;
+    under.setAttribute('data-kt-kept', 'gone');
+    k.rememberAgain(row, 'hola', 'ana');
+    expect(kept(target)).toEqual([under]);
+    expect(k.keepHere(row, target)).toBe(true);
   });
 });
 
