@@ -34,13 +34,15 @@ export function asRead(text: string): string {
 
 /**
  * The words and phrases of one line of blocked words: "fish, spam" is two. The comma of every script
- * counts, but not the one inside a number: "10,000 viewers" would block every "10".
+ * counts, but not the one inside a number: "10,000 viewers" would block every "10",
+ * nor that of an emoticon: ":,)" would block every ":". Each part has to hold a letter or a number.
  */
 export function splitWords(line: string): string[] {
-  return line
+  const parts = line
     .split(/(?<!\d)[,،，、]|[,،，、](?!\d)/)
     .map((s) => s.trim())
     .filter(Boolean);
+  return parts.every((s) => /[\p{L}\p{N}]/u.test(s)) ? parts : [line.trim()];
 }
 
 /** The address of a channel or of its chat window, on either site, with the path that follows. */

@@ -176,6 +176,15 @@ describe('hiding a message for the name of an emote', () => {
     expect(shown(alone)).toBe(false);
   });
 
+  it('moves the deleted message kept under a line that an emote drawn later hides', () => {
+    const above = line('buenas a todos');
+    const m = withEmote('hola a todos');
+    pickInjectionTarget(m.rowElement).insertAdjacentHTML('beforeend', '<div class="kt-kept" data-kt-kept="gone"><span class="kt-kept-text">adios</span></div>');
+    new TranslationPipeline(on).onWordlessRow(m.rowElement, false);
+    expect(shown(m)).toBe(false);
+    expect(above.rowElement.querySelector('.kt-kept')).not.toBeNull();
+  });
+
   it('hides those on screen when the name is added, and gives them back when it goes', () => {
     const p = new TranslationPipeline(settings({}));
     const rows = [withEmote('hola a todos'), withEmote(''), withEmote('hola', 'peepoKEKW'), line('hola a todos')];
