@@ -1,18 +1,11 @@
 import { SLANG } from '~/shared/glossary';
+import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
 import type { TextToken } from '~/shared/types';
 
 // Kick chat content uses [emote:<id>:<name>] tokens for emotes,
 // @<user> for mentions, and bare URLs for links.
 const EMOTE_RE = /\[emote:(\d+):([^\]]+)\]/g;
 const MENTION_RE = /(^|[\s,.!?])@([a-z0-9_]{2,32})/gi;
-// Bare domains too (`www.nordtvs.com`, `Eldorado.gg`, `discord.gg/xyz`): measured
-// on live chat they reached the engine, which has nothing to translate in them.
-// A short list of TLDs, not any dot: "ok.so" or "e.g." must stay words.
-// With its subdomains: left out, `clips.twitch.tv/x` sent "clips." to be translated.
-// Where the ending is also a word (me, be, gg), only before a path: "hola.amigo.me gusta" is a sentence.
-const URL_RE =
-  /\bhttps?:\/\/[^\s<>"']+|\bwww\.[^\s<>"']+|\b(?:[a-z0-9-]+\.){1,4}[a-z0-9-]{2,}\.(?:(?:com|tv|net|org|pl|br|xyz|app)\b(?:\/[^\s<>"']*)?|(?:gg|io|be|ly|me|link)\/[^\s<>"']+)|\b[a-z0-9-]{2,}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link)\b(?:\/[^\s<>"']*)?/gi;
-
 /**
  * Real names that have the shape of an emote name once typed in chat, a lowercase stem
  * then a capital: "macOS" is written that way, "youTube" is a missed first capital.
@@ -20,8 +13,8 @@ const URL_RE =
  */
 const REAL_NAMES = [
   // Sites, apps and brands
-  'YouTube', 'YouTuber', 'YouTubers', 'TikTok', 'TikToker', 'TikTokers', 'WhatsApp', 'FaceBook', 'FaceTime', 'SnapChat', 'LinkedIn', 'PayPal',
-  'GitHub', 'GitLab', 'OnlyFans', 'SoundCloud', 'StreamElements', 'StreamLabs', 'DoorDash', 'McDonald', 'McDonalds',
+  'YouTube', 'YouTuber', 'TikTok', 'TikToker', 'WhatsApp', 'FaceBook', 'FaceTime', 'SnapChat', 'LinkedIn', 'PayPal',
+  'GitHub', 'GitLab', 'OnlyFans', 'SoundCloud', 'StreamElements', 'StreamLabs', 'DoorDash', 'McDonald',
   'RedBull', 'PlayStation', 'GameBoy', 'GameCube', 'GamePass', 'SteamDeck', 'AirPods', 'MacBook', 'AliExpress', 'BitCoin', 'MasterCard',
   'GeForce', 'NVidia', 'OnePlus', 'PowerPoint', 'PhotoShop', 'AfterEffects', 'DeepSeek', 'DeepMind', 'JavaScript', 'TypeScript',
   'WordPress', 'FreeBSD', 'MySQL', 'DeepL', 'FireFox', 'BlueSky', 'LibreOffice', 'OpenOffice', 'OneDrive', 'DropBox',
@@ -30,10 +23,11 @@ const REAL_NAMES = [
   'HearthStone', 'RimWorld', 'FaceIt', 'SpeedRun', 'SpeedRunner', 'RuneScape', 'EldenRing', 'GeoGuessr', 'BeamNG', 'TrackMania',
   // Products that end with an acronym. Whole names, not "anything ending in PC": donkPC is an emote.
   'macOS', 'iPadOS', 'watchOS', 'tvOS', 'visionOS', 'webOS', 'wearOS', 'steamOS', 'chromeOS', 'hyperOS', 'harmonyOS',
-  'openAI', 'metaAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
+  'openAI', 'metaAI', 'characterAI', 'googleAI', 'geminiAI', 'mistralAI', 'chatGPT', 'autoGPT',
   'appleTV', 'googleTV', 'androidTV', 'fireTV', 'smartTV', 'youTubeTV', 'plutoTV', 'twitchTV', 'kickTV', 'lastFM',
-  'twitchAPI', 'kickAPI', 'youTubeAPI', 'discordAPI', 'steamVR', 'metaVR', 'psVR', 'gtaRP', 'fiveM', 'redM', 'eaFC', 'fifaFC',
-  'touchID', 'faceID', 'appleID', 'steamID', 'userID', 'discordID', 'gamingPC', 'miniPC',
+  'restAPI', 'twitchAPI', 'kickAPI', 'youTubeAPI', 'discordAPI', 'steamVR', 'metaVR', 'psVR', 'gtaRP', 'fiveM', 'redM', 'eaFC', 'fifaFC',
+  'liverpoolFC', 'chelseaFC', 'arsenalFC', 'barcelonaFC', 'bayernFC', 'portoFC',
+  'touchID', 'faceID', 'appleID', 'steamID', 'userID', 'playerID', 'discordID', 'gamingPC', 'miniPC',
   // People
   'LeBron', 'DeBruyne', 'VanDijk', 'DiCaprio', 'McGregor', 'McLaren', 'DeRozan', 'DeNiro',
 ];
@@ -45,7 +39,7 @@ const REAL_NAMES = [
  */
 function notAnEmote(): string {
   const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
-  return String.raw`(?:${REAL_NAMES.map(anyCase).join('|')}|[a-z]{4,}Innen)\b`;
+  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})s?|[a-z]{4,}Innen)\b`;
 }
 
 /**
@@ -62,8 +56,14 @@ export const EMOTE_NAME_RE = new RegExp(
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
   plain: string;
-  /** ONLY the human words — emotes / mentions / urls removed. What we translate. */
+  /** ONLY the human words, emotes / mentions / urls removed. What detection and the filters read. */
   realText: string;
+  /** realText with each link kept in place as a linkMark: what goes to the engine. */
+  linked: string;
+  /** The links, as typed, in the order of their marks. */
+  links: string[];
+  /** The @mentions, as typed, each once. */
+  mentions: string[];
   tokens: TextToken[];
 }
 
@@ -76,6 +76,7 @@ interface Marker {
 
 export function parseChatContent(content: string): ParsedContent {
   const markers: Marker[] = [];
+  const mentions = new Map<string, string>();
 
   for (const match of content.matchAll(EMOTE_RE)) {
     if (match.index === undefined) continue;
@@ -89,13 +90,14 @@ export function parseChatContent(content: string): ParsedContent {
     });
   }
 
-  for (const match of content.matchAll(URL_RE)) {
+  for (const match of content.matchAll(LINK_RE)) {
     if (match.index === undefined) continue;
-    if (overlaps(markers, match.index, match.index + match[0].length)) continue;
+    const href = trimLink(match[0]);
+    if (overlaps(markers, match.index, match.index + href.length)) continue;
     markers.push({
       start: match.index,
-      end: match.index + match[0].length,
-      token: { kind: 'url', href: match[0] },
+      end: match.index + href.length,
+      token: { kind: 'url', href },
       plain: ' [link] ',
     });
   }
@@ -107,6 +109,7 @@ export function parseChatContent(content: string): ParsedContent {
     const absStart = match.index + lead.length;
     const absEnd = absStart + 1 + user.length; // '@' + user
     if (overlaps(markers, absStart, absEnd)) continue;
+    if (!mentions.has(user.toLowerCase())) mentions.set(user.toLowerCase(), `@${user}`);
     markers.push({
       start: absStart,
       end: absEnd,
@@ -149,31 +152,47 @@ export function parseChatContent(content: string): ParsedContent {
   // camelCase/PascalCase with digits, or ALL-CAPS 3+ letter words that aren't real
   // words. We strip them to recover the translatable text underneath.
   const realText = stripInlineEmoteNames(rawReal);
-  return { plain, realText, tokens };
+  const links = tokens.flatMap((t) => (t.kind === 'url' ? [t.href] : []));
+  return { plain, realText, linked: links.length > 0 ? withLinkMarks(tokens, links) : realText, links, mentions: [...mentions.values()], tokens };
+}
+
+/** The words of the line with each link kept as its mark (the same one for a link typed again), emote names stripped as in realText. */
+function withLinkMarks(tokens: TextToken[], links: string[]): string {
+  const joined = tokens
+    // Nothing added around a mark: what touches the link touches it in the translation too.
+    .map((t) => (t.kind === 'text' ? t.value : t.kind === 'url' ? linkMark(links.indexOf(t.href)) : ' '))
+    .join('')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return stripInlineEmoteNames(joined);
 }
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
 /** Emotes of that shape by their stem: never words, so removed from a shouted sentence too. */
 const KNOWN_CAPS_EMOTE_RE =
-  /\b(?:RAT|DUCK|FROG|BEAR|BUNNY|PEPO|POG|KEK|LUL|SAD|DANK|GACHI|GIGA|MEGA|HYPER|EXTREME|TRIPLE|WIDE|VIBE|ALIEN|CHIPI|TOP)(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
+  /\b(?:RAT|DUCK|FROG|PEPO|POG|KEK|LUL|SAD|DANK|GACHI|GIGA|MEGA|HYPER|EXTREME|TRIPLE|WIDE|VIBE|ALIEN|CHIPI|TOP)(?:LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
 
 /** Chat shorthand and cheers: beside an emote they are no sentence ("GG WP", "LETS GO"). */
 const SHOUTS = new Set([
   ...SLANG,
   'lets', 'go', 'goo', 'gooo', 'lfg', 'ggwp', 'gl', 'hf', 'lol', 'omg', 'omfg', 'wtf', 'wth', 'idk', 'idc', 'tbh', 'imo', 'rn', 'irl', 'smh', 'af',
-  'btw', 'pls', 'plz', 'thx', 'ty', 'tysm', 'gn', 'gm', 'wb', 'brb', 'afk', 'nt', 'ns', 'mvp', 'op', 'rip', 'xd', 'bro',
+  'btw', 'pls', 'plz', 'thx', 'ty', 'tysm', 'gn', 'gm', 'wb', 'brb', 'afk', 'nt', 'ns', 'mvp', 'rip', 'xd',
 ]);
+// Slang that is also an ordinary word says there is a sentence.
+for (const w of ['based', 'aware', 'unaware', 'cringe', 'nope', 'yep', 'ratio', 'clap']) SHOUTS.delete(w);
 
 /**
- * A sentence in capitals: no lowercase letter, and two capital words that are neither chat
+ * A sentence in capitals: no lowercase letter, and two different capital words that are neither chat
  * shorthand nor maybe emotes. Capital, not only "no lowercase": Korean or Arabic has neither.
  * Read once the emotes typed with small letters are out: "THE MICROWAVE pepeLaugh" is shouted.
  */
 function isShouted(text: string): boolean {
   if (/\p{Ll}/u.test(text)) return false;
-  const words = text.replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
-  return words.filter((w) => !SHOUTS.has(w.toLowerCase())).length > 1;
+  const words = withoutMarks(text).replace(CAPS_EMOTE_RE, ' ').match(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu) ?? [];
+  const said = new Set(words.map((w) => w.toLowerCase()).filter((w) => !SHOUTS.has(w)));
+  // "YEP CLAP" is two words and still only chat slang: one of them must be a word of a sentence.
+  return said.size > 1 && [...said].some((w) => !SLANG.has(w));
 }
 
 /**
@@ -250,15 +269,7 @@ function stripInlineEmoteNames(text: string): string {
  * with them.
  */
 export function mentionsOf(content: string): string[] {
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const m of content.matchAll(MENTION_RE)) {
-    const user = m[2] ?? '';
-    if (seen.has(user.toLowerCase())) continue;
-    seen.add(user.toLowerCase());
-    out.push(`@${user}`);
-  }
-  return out;
+  return parseChatContent(content).mentions;
 }
 
 function overlaps(markers: Marker[], start: number, end: number): boolean {
