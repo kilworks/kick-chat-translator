@@ -544,7 +544,7 @@ describe('a row with nothing to translate', () => {
       '<div data-index="0"><button class="font-bold">bob</button><img alt="wave"></div>' +
       '<div data-index="1"><button class="font-bold">bob</button><span class="font-normal">hola</span></div>';
     const told: [Element, boolean][] = [];
-    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => told.push([row, deleted]));
+    const obs = new ChatObserver(() => {}, () => false, undefined, (row, deleted) => void told.push([row, deleted]));
     obs.start();
     expect(told).toEqual([[list.children[0], false]]);
     obs.stop();
