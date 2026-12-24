@@ -346,6 +346,21 @@ describe('the mouse menu', () => {
   });
 });
 
+// Kick and Twitch give a Brazilian channel as "pt", and our `pt` is the Portuguese of Portugal.
+describe('writing on a Portuguese channel', () => {
+  it('writes in Brazilian unless the reader picked Portugal', async () => {
+    const el = composer();
+    const pick = (composeTargetLang: string): void => controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, showComposerChip: false, composeTargetLang });
+    pick('auto');
+    controller!.setChannelLang('pt');
+    await previewFor(el, 'le bus est en retard');
+    expect(net.last).toMatchObject({ targetLang: 'pt-br' });
+    pick('pt');
+    await previewFor(el, 'le bus est en retard ce soir');
+    expect(net.last).toMatchObject({ targetLang: 'pt' });
+  });
+});
+
 describe('the ends of what was typed', () => {
   // The caches of the chat read "hola", "hola!" and "hola 😂" as one line. Reading the chat that costs
   // nothing, but here the answer replaces the words in the box: the emoji added last was lost on Tab.

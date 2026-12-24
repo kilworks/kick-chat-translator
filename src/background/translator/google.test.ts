@@ -192,6 +192,22 @@ describe('googleProvider language codes', () => {
     );
     expect(seen.map((x) => x.sl)).toEqual(['yue']);
   });
+
+  // Google's plain `pt` is Brazilian, so a reader in Portugal got "ônibus" and "celular".
+  it('asks for the Portuguese of Portugal, one line or several, and leaves Brazilian and the source alone', async () => {
+    const asked: string[] = [];
+    globalThis.fetch = vi.fn(async (url: unknown) => {
+      const u = new URL(String(url));
+      asked.push(`${u.searchParams.get('sl')}>${u.searchParams.get('tl')}`);
+      return new Response(JSON.stringify(u.pathname.endsWith('/single') ? [[['x']], null, 'fr'] : ['x', 'y']));
+    }) as unknown as typeof fetch;
+    const line = (targetLang: string, sourceLangHint: string) => ({ messageId: '1', text: 'le bus', targetLang, sourceLangHint });
+    await googleProvider.translate(line('pt', 'fr'), ctx);
+    await googleProvider.translateBatch!([line('pt', 'fr'), line('pt', 'fr')], ctx);
+    await googleProvider.translate(line('pt-br', 'fr'), ctx);
+    await googleProvider.translate(line('en', 'pt'), ctx);
+    expect(asked).toEqual(['fr>pt-PT', 'fr>pt-PT', 'fr>pt', 'pt>en']);
+  });
 });
 
 /** Seen live: one HTTP 500 among 57 answers, MyMemory over its daily quota, and four lines in a row failed. */

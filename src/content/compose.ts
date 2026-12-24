@@ -201,9 +201,9 @@ export class ComposeController {
 
   /** Effective output language: the detected channel language in 'auto' mode. */
   private resolveTarget(): string {
-    return this.settings.composeTargetLang === 'auto'
-      ? this.channelLang ?? 'en'
-      : this.settings.composeTargetLang;
+    if (this.settings.composeTargetLang !== 'auto') return this.settings.composeTargetLang;
+    // The site says "pt" for Brazil and Portugal alike, and our `pt` is Portugal's: most of these channels are Brazilian.
+    return this.channelLang === 'pt' ? 'pt-br' : this.channelLang ?? 'en';
   }
 
   // ─── Attach / self-heal ────────────────────────────────────────────────────
