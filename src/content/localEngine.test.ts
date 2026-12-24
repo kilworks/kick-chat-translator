@@ -167,11 +167,13 @@ describe('localEngine under a burst and a stall', () => {
       create: () => {
         const n = ++created;
         return Promise.resolve({
-          translate: (t: string) => (n === 1 ? Promise.reject(new Error('InvalidStateError')) : Promise.resolve(`[${t}]`)),
+          translate: (t: string) => (n === 1 && t !== 'cześć' ? Promise.reject(new Error('InvalidStateError')) : Promise.resolve(`[${t}]`)),
         });
       },
     });
     await localEngine.probe('pl', 'en');
+    expect(await localEngine.translate('pl', 'en', 'cześć')).toBe('[cześć]');
+    await new Promise((r) => setTimeout(r, 5)); // the process dies later, not in the same millisecond
     await expect(localEngine.translate('pl', 'en', 'dzień dobry')).rejects.toThrow('InvalidStateError');
     expect(await localEngine.translate('pl', 'en', 'dobry wieczór')).toBe('[dobry wieczór]');
     expect(await localEngine.translate('pl', 'en', 'dobranoc')).toBe('[dobranoc]');
@@ -196,6 +198,7 @@ describe('localEngine under a burst and a stall', () => {
       await vi.advanceTimersByTimeAsync(25_000);
       expect(await out).toBe('local_timeout');
     }
+    await vi.advanceTimersByTimeAsync(60_000);
     expect(await localEngine.translate('sv', 'en', 'god natt')).toBe('[god natt]');
   });
 
@@ -272,5 +275,23 @@ describe('localEngine under a burst and a stall', () => {
     expect(destroy, 'other lines may still wait on it').not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(25_000);
     expect(destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not load a model again for every line when it never works', async () => {
+    vi.useFakeTimers();
+    let created = 0;
+    vi.stubGlobal('Translator', {
+      availability: () => Promise.resolve('available'),
+      create: () => {
+        created += 1;
+        return Promise.resolve({ translate: () => Promise.reject(new Error('broken')) });
+      },
+    });
+    await localEngine.probe('ro', 'en');
+    for (let i = 0; i < 20; i++) await localEngine.translate('ro', 'en', `linia ${i}`).catch(() => undefined);
+    expect(created).toBe(1);
+    await vi.advanceTimersByTimeAsync(60_000);
+    await localEngine.translate('ro', 'en', 'mai târziu').catch(() => undefined);
+    expect(created).toBe(2);
   });
 });

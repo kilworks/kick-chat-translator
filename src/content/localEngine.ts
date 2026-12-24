@@ -59,12 +59,16 @@ type StateListener = () => void;
 
 /** How long a line waits for the model before it is given up on and falls back. */
 const LOCAL_DEADLINE_MS = 20_000;
+/** How long before loading a model again when the last one never answered a line. */
+const LOCAL_REST_MS = 60_000;
 
 class LocalEngine {
   private state = new Map<string, PairState>();
   private instances = new Map<string, TranslatorInstance>();
   /** When each translator last answered: one that still answers other lines is not dead. */
   private answeredAt = new WeakMap<TranslatorInstance, number>();
+  /** Until when a pair whose new translator failed at once is left alone. */
+  private restUntil = new Map<string, number>();
   private creating = new Map<string, Promise<TranslatorInstance>>();
   private progress = new Map<string, number>();
   // Keyed by the API's tags, valued with the codes the caller used, so a pair
@@ -217,6 +221,8 @@ class LocalEngine {
       const stalled = !(err instanceof Error && err.message === 'local_timeout') || Date.now() - (used.askedAt ?? 0) >= LOCAL_DEADLINE_MS / 2;
       if (inst && stalled && (this.answeredAt.get(inst) ?? 0) < startedAt && this.instances.get(key) === inst) {
         this.instances.delete(key);
+        // New and already failing: a model that never works here must not be loaded again for every line.
+        if (!this.answeredAt.has(inst)) this.restUntil.set(key, Date.now() + LOCAL_REST_MS);
         this.retire(inst);
       }
       if (used.creating && this.creating.get(key) === used.creating) this.creating.delete(key);
@@ -240,7 +246,7 @@ class LocalEngine {
     const key = pairKey(s, t);
     used.inst = this.instances.get(key);
     if (!used.inst) {
-      if (this.state.get(key) !== 'available') throw new Error('not_ready');
+      if (this.state.get(key) !== 'available' || Date.now() < (this.restUntil.get(key) ?? 0)) throw new Error('not_ready');
       // 'available' means create() works without a gesture. One create per pair: the lines of
       // a burst that arrive while it is pending wait for it instead of each loading the model.
       let creating = this.creating.get(key);
