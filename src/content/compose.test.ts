@@ -328,6 +328,48 @@ describe('text that arrives without a key', () => {
 });
 
 // Right click, then Paste or Cut: the editor writes the box itself and only this event reaches us.
+// Chrome names the real key while an input method has it, with the code 229: Tab moves through its
+// suggestions there, Escape drops them, Enter confirms the word.
+describe('a key an input method has', () => {
+  const press = (el: HTMLElement, init: KeyboardEventInit): KeyboardEvent => {
+    const e = new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true });
+    el.dispatchEvent(e);
+    return e;
+  };
+  const KEYS = [{ key: 'Tab', own: 9 }, { key: 'Enter', ctrlKey: true, own: 13 }, { key: 'Escape', own: 27 }];
+
+  it.each(KEYS)('leaves $key to it, and keeps it from the site', async ({ own: _, ...init }) => {
+    const el = composer();
+    await previewFor(el, 'hola amigo como estas');
+    let heard = 0;
+    el.addEventListener('keydown', () => heard++);
+    expect(press(el, { ...init, keyCode: 229, isComposing: true }).defaultPrevented).toBe(false);
+    expect(ui.inserted).toEqual([]);
+    expect(ui.state).toBe('ready');
+    // The site blurs the box on Escape, and Ctrl+Enter sends the line as it is, untranslated.
+    expect(heard).toBe(0);
+  });
+
+  // No suggestions to walk: the last word stays open until the next key, which the method gives back.
+  // On macOS the same press comes twice, held then given back. Inserting on the first one closed the
+  // preview, and the second one, a plain Tab, left the box.
+  describe.each([
+    ['Korean', '오늘 방송 정말 재미있어요 lol'],
+    ['Vietnamese', 'hôm nay chơi hay quá'],
+    ['Vietnamese, a last word without an accent, after Chinese', '你好 hôm nay anh chơi hay'],
+  ])('%s', (_, text) => {
+    it.each(KEYS)('acts once on $key, when it is given back', async ({ own, ...init }) => {
+      const el = composer();
+      await previewFor(el, text);
+      press(el, { ...init, keyCode: 229, isComposing: true });
+      expect(ui.state).toBe('ready');
+      expect(press(el, { ...init, keyCode: own }).defaultPrevented).toBe(true);
+      if (init.key === 'Escape') expect(ui.state).toBe('hidden');
+      else expect(ui.inserted).toEqual([`EN[${text}]`]);
+    });
+  });
+});
+
 describe('the mouse menu', () => {
   it('previews a text pasted without a key', async () => {
     const el = composer();
