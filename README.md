@@ -576,6 +576,8 @@ Unit tests alone missed real integration failures (a truncated fallback chain pa
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (catches dead harness selectors), `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
 - **Runner scaling:** parallel worker pooling cuts wall time from `61.7 s` serial to `16.8 s` on 6 cores (knee exactly at core count; `measure-popup` sets the single-gate floor), running cleanly in `--headless=new` with Playwright `1.62.1` pinned outside the repo via `UX_KIT`.
 
+Once a day, `kick-dom.yml` also opens live Kick channels signed out and runs the real selectors on them (`test/e2e/kick-drift.mjs`), so a Kick redesign turns CI red before a reader reports it.
+
 ### 11.2 Live Production Usage Telemetry (Snapshot & Daily Auto-Updated Chart)
 
 ![Live Production Telemetry Snapshot (2026-12-19): Store Totals, Cache Absorption, and Browsers](figures/fig9_production_telemetry_and_ecosystem.png)
@@ -728,7 +730,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `src/shared/`: shared types, `lid/model.ts` (`LID1` int8 decoder & FNV-1a hasher), `i18n/` (43 UI locales), `tailwind.css` (Tailwind 4 theme).
 - `src/popup/` & `src/options/`: Preact 11 + Tailwind 4 toolbar popup (`164 KB` lazy 1-locale) and 6-tab Options page.
 - `public/lid/st3all-lin.bin`: `3,014,974`-byte int8 language-identification weights (FNV-1a verified, lazy-loaded in SW).
-- `docs/`: [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md).
+- `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [ROADMAP.md](docs/ROADMAP.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `43` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
