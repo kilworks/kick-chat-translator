@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Many more ordinary words are translated when someone of the chat has them for a name: with a "HoneyComb", a "MatchMaking" or a "GateKeeping" in the chat, "honeycomb", "matchmaking" and "gatekeeping" stayed in English. "bluemoon" for "BlueMoon" is still kept as a name.
+- A name that ends with one digit, typed with its capital ("Shadow7"), stays as typed in the translation, as "Bob_99" does. "1v1" is always translated as a word.
+- The name of the game is kept beside such a name: in "i think Kevin7 plays Rust better", "Rust" was translated.
+
 ## [3.10.0] - 2026-12-25
 
 ### Added
