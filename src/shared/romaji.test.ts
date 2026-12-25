@@ -34,7 +34,9 @@ describe('romajiToKana', () => {
 
 describe('readsAsRomaji', () => {
   it.each(['nani kore yabai', 'mada owaranai no', 'hai wakarimashita', 'sono neko wa kawaii', 'tanoshikatta yo', 'arigato', 'arigato lol', 'gomen nasai',
-    'kore yabaiiii', 'arigatō', 'arigato\u0304', 'hontō desu ka', 'kyō wa samui', 'ohayooo', 'meccha kowai', 'kinyoubi desu'])('takes %s', (text) => {
+    'kore yabaiiii', 'arigatō', 'arigato\u0304', 'hontō desu ka', 'kyō wa samui', 'ohayooo', 'meccha kowai', 'kinyoubi desu', 'kawaiiii desu', 'oishiii desu',
+    // Two sure or shared words carry one that no list has.
+    'fujisan wa totemo yabai', 'kono okashi wa nani'])('takes %s', (text) => {
     expect(readsAsRomaji(text)).toBe(true);
   });
 
@@ -46,6 +48,9 @@ describe('readsAsRomaji', () => {
     'arigato amigo', 'arigato mano', 'tadaima amigo',
     // One sure word, and beside it words that are not known Japanese.
     'one more desu', 'mi mano desu', 'mi amo omae', 'one more desu desu', 'nooo yabai',
+    'one more yabai desu', 'mi amo omae desu', 'nanti sore wa aku ya', 'tadi sore wa aku', 'nani wa timu hii',
+    // "no" is the Spanish or English word.
+    'no yabai', 'no onegai',
   ])('leaves %s', (text) => {
     expect(readsAsRomaji(text)).toBe(false);
   });

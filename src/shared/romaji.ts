@@ -43,6 +43,9 @@ const LONG: Record<string, string> = { ā: 'aa', ī: 'ii', ū: 'uu', ē: 'ei', �
  */
 function plain(word: string): string {
   const w = word.normalize('NFC').toLowerCase().replace(/[āīūēōâîûêô]/g, (c) => LONG[c]!);
+  // "kawaiiii" is "kawaii", which has two of its own.
+  const double = w.replace(/([a-z])\1{2,}/g, '$1$1');
+  if (COMMON_WORDS.has(double)) return double;
   const short = w.replace(/([a-z])\1{2,}/g, '$1');
   return PARTICLES.has(short) ? w : short;
 }
@@ -129,9 +132,10 @@ const COMMON_WORDS = new Set(
 );
 
 /**
- * A line of Japanese in Latin letters: every word made of Japanese syllables, laughter aside, and
- * enough of them Japanese for certain: two, or one among words that are all known. The syllables alone prove nothing: "ma dai" and "ano ginagawa
- * niya" have them too.
+ * A line of Japanese in Latin letters: every word made of Japanese syllables, laughter aside, and enough of them
+ * Japanese for certain: one among words that are all known, or two where two words in three are known. The syllables
+ * prove nothing: "ma dai", "one more yabai desu" and the Indonesian "nanti sore wa aku" have them too. No line opens
+ * with the particle "no", a word of Spanish and English.
  */
 export function readsAsRomaji(text: string): boolean {
   const words = (text.match(/\p{L}[\p{L}\p{M}]*/gu) ?? []).filter((w) => !isLaughter(w)).map(plain);
@@ -140,6 +144,8 @@ export function readsAsRomaji(text: string): boolean {
   const enough =
     words.length === 1
       ? GREETINGS.includes(words[0]!)
-      : sure.size >= 2 || (sure.size === 1 && words.every(known)) || new Set(words.filter((w) => SHARED_WORDS.has(w))).size >= 2;
+      : words[0] !== 'no' &&
+        ((sure.size === 1 && words.every(known)) ||
+          ((sure.size >= 2 || new Set(words.filter((w) => SHARED_WORDS.has(w))).size >= 2) && words.filter(known).length * 3 >= words.length * 2));
   return enough && romajiToKana(text) !== undefined;
 }

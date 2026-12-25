@@ -107,6 +107,6 @@ translated. The classifier took 25 of 205 such lines for a sure Italian, Sloveni
 sent by the Google provider only; the other services were not measured.
 
 These romaji figures are those of the first version (2026-12-24), which took any line with one sure word. Since then a
-single sure word needs known Japanese words around it, and drawn-out words, macrons and "cch" are read. The 205 lines
+single sure word needs known Japanese words around it, two need two known words in three, and drawn-out words, macrons and "cch" are read. The 205 lines
 and Google's answers are not in the repository, so none of it was measured again. What was, on 2026-12-25: 0 of the
 10,715 lines in other languages of the repository is taken for romaji.
