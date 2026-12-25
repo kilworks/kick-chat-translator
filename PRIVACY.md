@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-22_
+_Last updated: 2026-12-24_
 
 ## What we collect
 
@@ -43,7 +43,8 @@ sent there.
 ## What gets sent off-device
 
 To translate a chat message, its **text content** (after we strip emotes,
-URLs, and `@mentions`) is sent to the translation provider you configure:
+URLs, and `@mentions`) is sent to the online engines in your settings: when one fails, the next one
+gets the line. These are the engines it can reach:
 
 | Provider | Endpoint | Sends |
 |---|---|---|

@@ -24,7 +24,7 @@ A beállításokban a szövegméret, a sorköz, a betűtípus, a kiemelőszín, 
 
 MI HAGYJA EL A BÖNGÉSZŐDET
 
-A chat szövege csak az általad választott fordítómotorhoz jut el. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és az általad választott motorral kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
+A chat szövege csak a beállításaidban szereplő online fordítómotorokhoz jut el, és ha az egyik hibázik, a következő veszi át. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és a beállításaidban szereplő online fordítómotorokkal kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
 
 INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 

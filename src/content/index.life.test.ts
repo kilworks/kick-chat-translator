@@ -29,6 +29,7 @@ vi.mock('./pipeline', () => ({
   TranslationPipeline: class {
     private readonly copie = nom;
     setChannelLang(): void {}
+    setChannelGame(): void {}
     updateSettings(): void {}
     resetLangBlocked(): void {}
     reapplyBlocked(): void {}

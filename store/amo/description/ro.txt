@@ -24,7 +24,7 @@ Setările mai cuprind mărimea textului, spațierea rândurilor, fontul, culoare
 
 CE IESE DIN BROWSERUL TĂU
 
-Textul din chat ajunge doar la motorul de traducere ales de tine. Cu Google, MyMemory sau Lingva, este textul fiecărui mesaj, fără canal și fără numele celui care l-a scris. Cu DeepL, ultimele rânduri din chat merg drept context, împreună cu numele celor care le-au scris, ca traducerea să se potrivească conversației. La asta se referă rândul "conținutul site-ului" din permisiunile de mai sus. Nu există cont și nici server al meu, iar extensia vorbește doar cu Kick și cu motorul ales de tine. Dacă bifezi opțiunea facultativă "date tehnice și de interacțiune", trimite și către Google Analytics o numărare zilnică anonimă a motoarelor folosite, a erorilor și a vitezei, niciodată mesajele, numele sau canalele tale.
+Textul din chat ajunge doar la motoarele online din setările tale, următorul preluând când unul eșuează. Cu Google, MyMemory sau Lingva, este textul fiecărui mesaj, fără canal și fără numele celui care l-a scris. Cu DeepL, ultimele rânduri din chat merg drept context, împreună cu numele celor care le-au scris, ca traducerea să se potrivească conversației. La asta se referă rândul "conținutul site-ului" din permisiunile de mai sus. Nu există cont și nici server al meu, iar extensia vorbește doar cu Kick și cu motoarele online din setările tale. Dacă bifezi opțiunea facultativă "date tehnice și de interacțiune", trimite și către Google Analytics o numărare zilnică anonimă a motoarelor folosite, a erorilor și a vitezei, niciodată mesajele, numele sau canalele tale.
 
 GRATUIT ȘI CU COD SURSĂ DISPONIBIL
 

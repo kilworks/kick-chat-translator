@@ -24,7 +24,7 @@ V nastaveniach nájdete aj veľkosť textu, riadkovanie, písmo, farbu zvýrazne
 
 ČO OPÚŠŤA VÁŠ PREHLIADAČ
 
-Text z chatu ide len do prekladového enginu, ktorý ste zvolili. Pri Google, MyMemory alebo Lingva je to text každej správy, bez kanála a bez mena autora. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Na to sa vzťahuje riadok „obsah webových stránok“ v povoleniach vyššie. Neexistuje žiadny účet ani môj server a rozšírenie komunikuje len s Kickom a s enginom, ktorý ste zvolili. Ak zaškrtnete voliteľnú položku "technické údaje a údaje o interakcii", posiela navyše do Google Analytics denný anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály.
+Text z chatu ide len do online prekladačov vo vašich nastaveniach, a keď jeden zlyhá, prevezme to ďalší. Pri Google, MyMemory alebo Lingva je to text každej správy, bez kanála a bez mena autora. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Na to sa vzťahuje riadok „obsah webových stránok“ v povoleniach vyššie. Neexistuje žiadny účet ani môj server a rozšírenie komunikuje len s Kickom a s online prekladačmi vo vašich nastaveniach. Ak zaškrtnete voliteľnú položku "technické údaje a údaje o interakcii", posiela navyše do Google Analytics denný anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály.
 
 ZADARMO A S DOSTUPNÝM ZDROJOVÝM KÓDOM
 
