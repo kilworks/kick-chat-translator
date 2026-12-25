@@ -52,8 +52,30 @@ describe('phonetic-english', () => {
     ['imma boutta throw my keyboard out of the window', "I'm about to throw my keyboard out of the window"],
     ['Imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
     ['Imma teaches the new players every week', 'Imma teaches the new players every week'],
+    ['do you think I finna win this round', "do you think I'm going to win this round"],
   ])('%s', async (typed, sent) => {
     expect(await becomes('phonetic-english', typed)).toBe(sent);
+  });
+
+  it.each([
+    'what do I finna do in this round',
+    'what does he finna do in this round',
+    'why do these guys tryna push alone',
+    "they don't boutta win this round",
+    "you can't tryna win alone",
+    'what do imma say to my team',
+  ])('leaves a question or a denial already built on another verb: %s', async (line) => {
+    expect(await becomes('phonetic-english', line)).toBe(line);
+  });
+
+  it.each([
+    'love you so much imma',
+    'we all love imma, she is so kind',
+    'say hello to imma when you see her',
+    'we went to wat rong khun last year',
+    'you should visit wat rong khun next year',
+  ])('leaves a name in small letters: %s', async (line) => {
+    expect(await becomes('phonetic-english', line)).toBe(line);
   });
 
   it('is for a reader of another language, and for English lines only', () => {
@@ -108,6 +130,15 @@ describe('abbreviations', () => {
   });
 
   it.each([
+    ['es', 'quedamos en la esq a las ocho amigo'],
+    ['es', 'vivo en rivadavia esq callao'],
+    ['fr', 'une Mtn Dew et au lit les gars'],
+    ['fr', 'je fais du mtn bike demain'],
+  ])('leaves another word spelled the same (%s: %s)', (lang, line) => {
+    expect(rewritten(`abbreviations-${lang}`, line, lang)).toBe(line);
+  });
+
+  it.each([
     ['no lo sé xq no vi el partido', 'no lo sé porque no vi el partido'],
     ['hola xq no respondes', 'hola xq no respondes'],
     ['hola loco xq no haces directo', 'hola loco xq no haces directo'],
@@ -121,6 +152,19 @@ describe('abbreviations', () => {
     ['xq no juegas con nosotros', 'xq no juegas con nosotros'],
     ['no vienes xq estas malo?', 'no vienes xq estas malo?'],
     ['me voy xq', 'me voy xq'],
+    ['no tengo ni idea xq se fue', 'no tengo ni idea xq se fue'],
+    ['no sé muy bien xq se fue', 'no sé muy bien xq se fue'],
+    ['no se ni xq juego a esto', 'no se ni xq juego a esto'],
+    ['vamos a ver xq no funciona', 'vamos a ver xq no funciona'],
+    ['a mi no me dijo xq se fue', 'a mi no me dijo xq se fue'],
+    ['no le dicen nada xq es nuevo', 'no le dicen nada porque es nuevo'],
+    ['no tienes xq aguantar esto', 'no tienes xq aguantar esto'],
+    ['no me gusta el xq de todo esto', 'no me gusta el xq de todo esto'],
+    ['no te entiendo xq hablas muy bajito', 'no te entiendo xq hablas muy bajito'],
+    ['te pregunto xq me interesa mucho', 'te pregunto xq me interesa mucho'],
+    ['no se entiende xq lo hizo', 'no se entiende xq lo hizo'],
+    ['gana el que más sabe xq estudia', 'gana el que más sabe xq estudia'],
+    ['no puedo ver el directo xq estoy en clase', 'no puedo ver el directo porque estoy en clase'],
   ])('reads "xq" from its sentence: %s', (typed, sent) => {
     expect(rewritten('abbreviations-es', typed, 'es')).toBe(sent);
   });
@@ -142,6 +186,13 @@ describe('abbreviations', () => {
     expect(say('so war es eigentlich. Dann kam er, bzw sie')).toBe('so war es eigentlich. Dann kam er, beziehungsweise sie');
   });
 
+  it.each(['das stimmt eig. Du hast recht', 'ich komme evtl. Morgen wird es knapp', 'das stimmt eig. ⟦1⟧ hat recht'])(
+    'leaves a German dot that a capital or a name follows, a new sentence or a noun: %s',
+    (line) => {
+      expect(rewritten('abbreviations-de', line, 'de')).toBe(line);
+    },
+  );
+
   it('leaves a line the service client would refuse', () => {
     const wall = 'tmb '.repeat(200).trim();
     expect(rewritten('abbreviations-es', wall, 'es')).toBe(wall);
@@ -154,12 +205,24 @@ describe('mixed-capitals', () => {
     ["he said I DON'T CARE ABOUT YOU and left", "he said i don't care about you and left"],
     ['esta partida ES LA MEJOR DE TODAS amigo', 'esta partida es la mejor de todas amigo'],
     ['look at x.com/ABC it is THE BEST CLIP EVER', 'look at ⟦2⟧ it is the best clip ever'],
-  ])('%s', async (typed, sent) => {
-    expect(await becomes('mixed-capitals', typed, 'fr')).toBe(sent);
+    ['mec TU VAS PEUT-ÊTRE GAGNER CETTE FOIS', 'mec tu vas peut-être gagner cette fois', 'es'],
+  ])('%s', async (typed, sent, target = 'fr') => {
+    expect(await becomes('mixed-capitals', typed, target)).toBe(sent);
   });
 
   it('lowers a Turkish line as Turkish', () => {
     expect(rewritten('mixed-capitals', 'abi BU ADAM ÇILGIN YA', 'tr')).toBe('abi bu adam çılgın ya');
+  });
+
+  it.each(['yeni ekran kartım geldi NVIDIA RTX SUPER', 'yeni kartım NVIDIA RTX ÇOK GÜZEL', 'bugün BIR DAHA OYNAMAM dedi ama oynadı'])(
+    'leaves a Turkish run whose I may be the English one: %s',
+    (line) => {
+      expect(rewritten('mixed-capitals', line, 'tr')).toBe(line);
+    },
+  );
+
+  it('leaves one word said over and over, an emote more often than not', () => {
+    for (const line of ['here we go again COPIUM COPIUM COPIUM', 'he lost COPIUM, COPIUM! COPIUM again']) expect(rewritten('mixed-capitals', line, 'en')).toBe(line);
   });
 
   it('leaves two words, short acronyms in a row, and marks', () => {
@@ -207,6 +270,22 @@ describe('stretched-words', () => {
     ['fr', 'nooon il a encore perdu', 'non il a encore perdu'],
   ])('never turns a sentence into its opposite (%s: %s)', (lang, typed, sent) => {
     expect(rewritten('stretched-words', typed, lang)).toBe(sent);
+  });
+
+  it.each([
+    ['en', 'whooo we won'],
+    ['fr', 'il me faut le passs de combat'],
+    ['pt', 'preciso de ammmo agora mesmo'],
+    ['pt', 'fomos ao malll ontem'],
+    ['pt', 'a casa fez booom'],
+    ['es', 'fuimos al malll ayer'],
+    ['es', 'la mallla del traje se rompió'],
+  ])('leaves a word that is another one held (%s: %s)', (lang, line) => {
+    expect(rewritten('stretched-words', line, lang)).toBe(line);
+  });
+
+  it.each(['in goood we trust guys', 'dear goood not again', 'goood why does this keep happening', 'he lost again, goood he is so bad'])('leaves God: %s', (line) => {
+    expect(rewritten('stretched-words', line, 'en')).toBe(line);
   });
 
   it('leaves a word that is not in the list, or that is shorter than the one in it', () => {

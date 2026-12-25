@@ -35,7 +35,6 @@ export const ABBREVIATIONS = {
     // Also "por qué": see `xq` below.
     xq: ['porque', FLUENTU_ES, PREPLY_ES],
     tmb: ['también', FLUENTU_ES, PREPLY_ES],
-    esq: ['es que', 'https://espanolconmaria.com/diccionario-para-chatear-en-espanol/', wiktionary('esq')],
   },
   pt: {
     tbm: ['também', BRAZILIAN_WAYS, SPEAKING_BRAZILIAN],
@@ -101,12 +100,17 @@ const RULES = new Map(Object.entries(ABBREVIATIONS).map(([lang, words]) => [lang
 
 /** What may come before a question in its clause: "y xq no juegas?", "hola loco xq". */
 const OPENING = /^\s*(?:(?:y|e|o|pero|entonces|hola|oye|buenas|bro|hermano|tio|tío|loco|amigo|wey|güey|pana|chat|gente|ay|eh)[\s,]+)*/iu;
-/** "no se xq": the reason is what is not known. In "no lo se xq", something else is. */
-const UNKNOWN = /(?<!\p{L})(?<!(?<!\p{L})l[oa]s?\s+)(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
+/** "no se xq": the reason is what is not known. In "no lo se xq", something else is, and in "te pregunto xq" nothing says. */
+const UNKNOWN = /(?<!\p{L})(?<!(?<!\p{L})(?:l[oa]s?|les?|[mts]e|nos|que|m[aá]s)\s+)(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
+/** Other words a "por qué" may hang from: "ni idea xq", "no sé muy bien xq". "no lo sé" already has what is not known. */
+const MAY_ASK = /(?<!\p{L})(?:(?:idea|duda|raz[oó]n|motivo)(?!\p{L})|(?<!(?<!\p{L})l[oa]s?\s+)(?:sé(?!\p{L})|sab[eéií]|supe|supo|ent[ie]+nd|compren|pregunt|expl[ií][cq]|dime|cu[eé]ntame)|no\s+se\s+(?:\p{L}+\s+){0,2}$)/iu;
+/** And those it follows at once: "a ver xq", "no me dijo xq", "no hay xq", "el xq de todo". */
+const JUST_BEFORE = /(?<!\p{L})(?:el|hay|di[cgj]\p{L}*|ten[eé]\p{L}*|teng\p{L}*|tien\p{L}*|ver|veo|recuerd\p{L}*|acuerd\p{L}*|imagin\p{L}*)\s+$/iu;
 
 /**
  * "xq" is "porque" and "por qué", as every page says. The sentence tells which in three places: an open question, after
- * "no sé", and between two halves of a statement. Anywhere else nothing does, and the word stays as typed.
+ * "no sé", and between two halves of a statement where nothing is asked or known. Anywhere else nothing does, and the
+ * word stays as typed.
  */
 function why(before: string, after: string): string | undefined {
   const clause = before.slice(before.search(/[^.!?¿,;:…\n⟧]*$/u));
@@ -116,7 +120,7 @@ function why(before: string, after: string): string | undefined {
   const said = clause.replace(OPENING, '').match(/\p{L}+/gu)?.length ?? 0;
   if (asked) return said === 0 || !rest.trim() ? 'por qué' : undefined;
   // One word is as often someone called by a nickname.
-  return said > 1 && rest.trim() ? 'porque' : undefined;
+  return said > 1 && rest.trim() && !MAY_ASK.test(clause) && !JUST_BEFORE.test(clause) ? 'porque' : undefined;
 }
 
 /** The extension already says "tkt", and knows "tkt pas" and "ne te tkt pas". What it leaves there stays here too. */
@@ -126,8 +130,12 @@ function asTkt(text: string): string {
   return alone(['tkt']).test(said) ? text : said;
 }
 
-/** The dot of an abbreviation, which would end the sentence once it is a word. After "usw" it can be the sentence's own. */
-const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl|[Bb]zw)\.(?=\s+[\p{L}\p{N}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
+/**
+ * The dot of an abbreviation, which would end the sentence once it is a word. After "usw" it can be the sentence's own.
+ * After "eig" and "evtl" too: before a capital, a new sentence or a noun, the abbreviation stays with its dot.
+ */
+const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl)\.(?=\s+[\p{Ll}\p{N}])|[Bb]zw\.(?=\s+[\p{L}\p{N}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
+const NEW_SENTENCE = /^\.\s+[\p{Lu}⟦]/u;
 
 export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
   const words: Record<string, Entry> = ABBREVIATIONS[lang];
@@ -139,7 +147,11 @@ export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
       // "MTN" is a phone company, "TMB" the buses of Barcelona. A line all in capitals was lowered before this.
       if (typed === typed.toLocaleUpperCase(lang)) return typed;
       const word = typed.toLocaleLowerCase(lang);
-      if (word === 'xq') return why(plain.slice(0, at), plain.slice(at + typed.length)) ?? typed;
+      const after = plain.slice(at + typed.length);
+      if (word === 'xq') return why(plain.slice(0, at), after) ?? typed;
+      if ((word === 'eig' || word === 'evtl') && NEW_SENTENCE.test(after)) return typed;
+      // Mountain Dew, a mountain bike.
+      if (word === 'mtn' && /^\s+(?:dew|bik)/iu.test(after)) return typed;
       return word === 'tqt' ? typed : (words[word]?.[0] ?? typed);
     });
     return text === q.text || text.length > MAX_TEXT_LENGTH ? q : { ...q, text };

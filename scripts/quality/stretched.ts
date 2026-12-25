@@ -3,25 +3,26 @@
  * letter to one gives "god". A closed list per language, and any other word stays as typed.
  *
  * Not in the lists, for having a twin when held: loose and lose, of and off, to and too, "pero" and "perro", "caro" and "carro",
- * Mann and man, schön typed "schon". Nor what is only a noise, such as "aaah".
+ * "mal" and mall, "mala" and "malla", "pas" and pass, "amo" and ammo, "bom" and boom, who and whoo, Mann and man, schön
+ * typed "schon". Nor what is only a noise, such as "aaah".
  */
 import type { Question } from './variants';
 
 const list = (words: string): string[] => words.trim().split(/\s+/);
 
 export const STRETCHED: Record<string, string[]> = {
-  en: list(`so good no yes yeah way very really what why who how wow hey hello hi bye please bro man dude guys chat
+  en: list(`so good no yes yeah way very really what why how wow hey hello hi bye please bro man dude guys chat
     let lets go stop wait come love hate nice bad sad mad cool sweet great best big huge long crazy insane clean free fun cute
     damn thanks sorry never ever always help look win hard fast bruh okay noob poor right now more much`),
-  es: list(`no sí si muy bueno buena buenas buen bien malo mala mal hola adiós adios vamos dale gracias mucho mucha todo nada
+  es: list(`no sí si muy bueno buena buenas buen bien malo hola adiós adios vamos dale gracias mucho mucha todo nada
     grande gol golazo que qué hermoso hermosa lindo linda amigo hermano amor vida loco loca corre espera ayuda por favor
     siempre nunca ya ahora hoy así asi eso genial increíble increible peor mejor verdad rico feliz jefe crack tarde noches dios`),
-  pt: list(`não nao sim muito muita bom boa oi olá ola gol golaço vamos vai que mano cara lindo linda show top demais gente
-    obrigado obrigada amo amor tchau valeu nossa feio ruim mal nunca sempre tudo nada agora calma meu deus sério serio bora
+  pt: list(`não nao sim muito muita boa oi olá ola gol golaço vamos vai que mano cara lindo linda show top demais gente
+    obrigado obrigada amor tchau valeu nossa feio ruim nunca sempre tudo nada agora calma meu deus sério serio bora
     hoje parabéns parabens saudade saudades incrível incrivel perfeito melhor pior feliz louco doido verdade também tambem`),
   fr: list(`non oui trop bien bon bonne merci salut bonjour bonsoir super allez quoi beau belle grave jamais toujours encore
     fou génial genial magnifique énorme enorme vite stop mort nul but gagné perdu pitié vraiment tellement mec frère frere
-    gars chaud propre parfait dommage bravo coucou très tres pas là ça lourd dingue beaucoup attends regarde arrête arrete aide`),
+    gars chaud propre parfait dommage bravo coucou très tres là ça lourd dingue beaucoup attends regarde arrête arrete aide`),
   de: list(`ja nein so sehr gut gute guten bitte danke hallo nice geil geile schön super toll wow komm los was warum nie immer heute
     krass gott hey tschüss endlich weiter lange viel bruder digga klar genau leider schade scheiße stark bester liebe morgen
     abend nicht echt wirklich richtig verloren gewonnen hilfe lecker süß wild schnell voll ganz`),
@@ -38,7 +39,9 @@ const INDEX = new Map(Object.entries(STRETCHED).map(([lang, words]) => [lang, ne
 const runs = (word: string): number[] => (word.match(/(\p{L})\1*/gu) ?? []).map((run) => run.length);
 const HELD_WORD = /(?<![\p{L}\p{N}\p{M}@#_'’./-])(?=\p{L}*(\p{L})\1{2})\p{L}+(?![\p{L}\p{N}\p{M}_'’/-]|\.\p{L})/giu;
 /** "oh my goood", "thank goood", "goood bless": God, whom "good" would replace. */
-const GOD = /(?<!\p{L})(?:my|thank|thanks|to|for|of|oh)\s+$/iu;
+const GOD = /(?<!\p{L})(?:my|thank|thanks|to|for|of|oh|in|dear)\s+$/iu;
+/** "goood why does this happen", or "goood game": where a sentence starts, nothing tells which. */
+const STARTS = /(?:^|[^\p{L}\p{N}\s])\s*$/u;
 const GODLY = /^\s*(?:bless|damn|dammit|lord|almighty|knows|forbid|help|save|willing)(?!\p{L})/iu;
 /**
  * "nooo se me ha cortado el wifi" is "no, it went down". At its right length, "no se me ha cortado" says it did not, and
@@ -53,8 +56,11 @@ export function unstretch(q: Question): Question {
   const text = q.text.replace(HELD_WORD, (typed, _letter: string, at: number, all: string) => {
     const held = typed.toLocaleLowerCase(lang);
     const word = known.get(skeleton(held));
-    if (!word || (word === 'good' && (GOD.test(all.slice(0, at)) || GODLY.test(all.slice(at + typed.length))))) return typed;
-    if (TURNS_THE_SENTENCE[lang]?.includes(word) && !/^\s*(?:$|[.,!?;:…])/u.test(all.slice(at + typed.length))) return typed;
+    if (!word) return typed;
+    const before = all.slice(0, at);
+    const after = all.slice(at + typed.length);
+    if (word === 'good' && (GOD.test(before) || GODLY.test(after) || (STARTS.test(before) && /\p{L}/u.test(after)))) return typed;
+    if (TURNS_THE_SENTENCE[lang]?.includes(word) && !/^\s*(?:$|[.,!?;:…])/u.test(after)) return typed;
     // Typed with fewer letters than the word has, it is another word: "alllez" is "allez", "aleeez" is not.
     const real = runs(word);
     if (runs(held).some((n, i) => n < real[i]!)) return typed;

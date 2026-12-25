@@ -14,20 +14,25 @@ const GOING_TO = 'be|go|need|get|do|take|let|try|have|just|say|tell|start|stop|m
 
 /**
  * Each with what must not stand around it. `Imma` is a first name and `wat` a temple or a stew: with a word that says
- * so next to them, they stay. Left out: `dat` (its lines read as Dutch), `dis` (to disrespect) and `ion` (a particle).
+ * so next to them, they stay, and so does `imma` with no word after it. Left out: `dat` (its lines read as Dutch),
+ * `dis` (to disrespect) and `ion` (a particle).
+ *
+ * "what do I finna do" has its verb already, which "going to" would not follow: it stays as typed.
  */
-const NOT_ASKED = String.raw`(?<!(?<!\p{L})(?:am|was)\s+)`;
+const HELPER = String.raw`(?<!\p{L})(?:do|does|did|can|could|should|would|will|must)(?:n?['’]?t)?\s+`;
+const NOT_ASKED = String.raw`(?<!${HELPER}|(?<!\p{L})(?:am|was)\s+)`;
+const NO_HELPER = String.raw`(?<!${HELPER}(?:[^\s.,!?]+\s+){0,2})`;
 const PHONETIC: readonly (readonly [RegExp, string])[] = ([
   // "I finna go" drops the verb too.
   [String.raw`${NOT_ASKED}(?:I|imma)\s+finna`, "I'm going to"],
   [String.raw`${NOT_ASKED}(?:I|imma)\s+boutta`, "I'm about to"],
   [String.raw`${NOT_ASKED}(?:I|imma)\s+tryna`, "I'm trying to"],
-  ['finna', 'going to'],
-  ['boutta', 'about to'],
-  ['tryna', 'trying to'],
-  [String.raw`imma(?!\s+(?:is|was|has|had|and|or|said|says|in|on|at)(?!\p{L}))`, "I'm going to"],
+  [`${NO_HELPER}finna`, 'going to'],
+  [`${NO_HELPER}boutta`, 'about to'],
+  [`${NO_HELPER}tryna`, 'trying to'],
+  [String.raw`${NOT_ASKED}(?<!(?<!\p{L})to\s+)imma(?=\s+[\p{L}\p{N}])(?!\s+(?:is|was|has|had|and|or|said|says|in|on|at)(?!\p{L}))`, "I'm going to"],
   ['prolly', 'probably'],
-  [String.raw`(?<!(?<!\p{L})(?:a|the|this|that|some|doro|angkor|beef|chicken|lentil|spicy|buddhist|thai|old|ethiopian)\s+)wat(?!\s+(?:pho|arun|phra|po|saket|is|was|temple|stew|and|or|with)(?!\p{L}))`, 'what'],
+  [String.raw`(?<!(?<!\p{L})(?:a|the|this|that|some|doro|angkor|beef|chicken|lentil|spicy|buddhist|thai|old|ethiopian|visit|went\s+to)\s+)wat(?!\s+(?:pho|arun|phra|po|saket|is|was|temple|stew|and|or|with)(?!\p{L}))`, 'what'],
 ] as const).map(([word, plain]) => [new RegExp(free(word), 'giu'), plain]);
 
 /** The same lines as the abbreviations of the extension: English, for a reader of another language. */
@@ -45,18 +50,25 @@ export function sayPhonetic(q: Question, { target }: Around): Question {
   return text === q.text || text.length > MAX_TEXT_LENGTH ? q : { ...q, text };
 }
 
-const CAPITALS = String.raw`(?<![\p{L}\p{N}\p{M}@#_/.-])\p{Lu}[\p{Lu}\p{M}]*(?:['’]\p{Lu}+)*(?![\p{L}\p{N}\p{M}_/-]|\.\p{L})`;
+const CAPITALS = String.raw`(?<![\p{L}\p{N}\p{M}@#_/.-])\p{Lu}[\p{Lu}\p{M}]*(?:['’-]\p{Lu}+)*(?![\p{L}\p{N}\p{M}_/-]|\.\p{L})`;
 /** Three words or more, with at most a comma, a "!" or a "?" between two: a name, a link or a number ends the run. */
 const SHOUTED_RUN = new RegExp(String.raw`${CAPITALS}(?:[\s,!?]+${CAPITALS}){2,}`, 'gu');
 
+const TURKISH = /[ÇĞİÖŞÜƏ]/u;
+
 /**
  * The extension lowers a line typed wholly in capitals. This is the shouted part of any other line: "bro LOOK AT THIS GUY".
- * One word at least must be longer than an acronym usually is, so "GTA RP NYC" stays.
+ * One word at least must be longer than an acronym usually is, so "GTA RP NYC" stays. So does one word said over and
+ * over: "COPIUM COPIUM COPIUM" is an emote.
  */
 export function lowerRuns(q: Question): Question {
   const text = q.text.replace(SHOUTED_RUN, (run) => {
     if (!/\p{Lu}{4}/u.test(run)) return run;
-    return q.sourceLang === 'tr' || q.sourceLang === 'az' ? run.toLocaleLowerCase(q.sourceLang) : foldCase(run);
+    const said = run.split(/[\s,!?]+/u);
+    if (new Set(said).size === 1) return run;
+    if (q.sourceLang !== 'tr' && q.sourceLang !== 'az') return foldCase(run);
+    // An "I" is "ı" there, but "i" in "NVIDIA" and in "BIR", typed without its dot. Only another Turkish letter of the word tells.
+    return said.some((word) => word.includes('I') && !TURKISH.test(word)) ? run : run.toLocaleLowerCase(q.sourceLang);
   });
   return text === q.text ? q : { ...q, text };
 }

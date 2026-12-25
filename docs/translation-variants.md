@@ -5,10 +5,10 @@ the extension. The hypotheses are in [translation-research.md](translation-resea
 
 | Variant | Touches | Leaves as typed |
 | --- | --- | --- |
-| `phonetic-english` | `finna`, `boutta`, `tryna`, `imma`, `prolly`, `wat`, in English lines | Imma the first name, the temple and the stew called wat, `dat`, `dis`, `ion` |
-| `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, a word in capitals ("MTN" is a phone company), any other language |
-| `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link |
-| `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, "oh my goood", and in Spanish and Portuguese a held "no" or "si" that the sentence goes on after |
+| `phonetic-english` | `finna`, `boutta`, `tryna`, `imma`, `prolly`, `wat`, in English lines | Imma the first name, and `imma` with no word after it, the temple and the stew called wat, a question or a denial that has its verb ("what do I finna do"), `dat`, `dis`, `ion` |
+| `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, a word in capitals ("MTN" is a phone company), "mtn dew" and "mtn bike", any other language |
+| `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link, one word said over and over ("COPIUM COPIUM COPIUM"), and in Turkish and Azerbaijani a run with an "I" that may be the English one |
+| `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, one that is another word held ("whooo", "malll", "passs"), "oh my goood", "goood" where a sentence starts, and in Spanish and Portuguese a held "no" or "si" that the sentence goes on after |
 
 ## What was checked
 
@@ -22,9 +22,11 @@ the extension. The hypotheses are in [translation-research.md](translation-resea
 ## Known limits
 
 - `mixed-capitals` lowers three acronyms in a row when one is long: "NASA GTA RP".
+- In Turkish it reads "I" as "ı" only in a word that has another letter of that alphabet, such as "ÇILGIN". "HAVA ÇOK SICAK" stays.
 - `xq` is both "porque" and "por qué", as its pages say. It is spelled out only where the sentence tells which: an open question, after
-  "no sé", or between two halves of a statement. Elsewhere it stays.
+  "no sé", or between two halves of a statement where nothing is asked or known. Elsewhere it stays: "ni idea xq se fue", "te pregunto xq".
 - `slc` is spelled "você é louco", as the extension does its twin `slk`, and `tqt` follows the rules of its twin `tkt`.
+- German `eig.` and `evtl.` before a capital stay with their dot: a sentence may end there, or a noun follow.
 - German `evtl`, `bzw` and `usw` are ordinary written abbreviations. The engine may well know them already: the bench will say.
 
 ## Words kept
@@ -34,7 +36,7 @@ reading tool, not by eye.
 
 | Language | Words |
 | --- | --- |
-| es | `xq` porque, `tmb` también, `esq` es que |
+| es | `xq` porque, `tmb` también |
 | pt | `tbm` também, `mto` muito, `vdd` verdade, `msg` mensagem, `qnd` quando, `hj` hoje, `agr` agora, `qm` quem, `oq` o que, `dnv` de novo, `slc` você é louco |
 | fr | `bcp` beaucoup, `mtn` maintenant, `msg` message, `dcp` du coup, `trkl` tranquille, `stv` si tu veux, `tqt` ne t'inquiète pas |
 | pl | `nwm` nie wiem |
@@ -48,6 +50,7 @@ reading tool, not by eye.
 | Language | Word | Why |
 | --- | --- | --- |
 | es | `fua` | An interjection, no full form found |
+| es | `esq` | "es que", and "esquina" in an address |
 | es | `porq` | One page found (Wiktionary) |
 | pt | `fds` | "fim de semana" and "foda-se": two pages warn about it |
 | pt | `vei` | "véi" (dude), and "veio" (came) cut short |
