@@ -9,6 +9,7 @@ import { prepare } from './prepare';
 import { printed, score } from './score';
 import { translate } from './translate';
 import { VARIANTS } from './variants';
+import { countWords, printedWords } from './words';
 
 const say = (text: string): void => console.info(text);
 
@@ -79,6 +80,18 @@ async function main(): Promise<void> {
       for (const s of all) say(`${s.variant}: ${s.leftByBoth} asked by neither, ${s.sentTheSame} asked the same, ${s.different} asked differently, ${s.kept} kept`);
       return;
     }
+    case 'words': {
+      const target = normalizeLang(need('target'));
+      if (!isSupportedLang(target)) throw new BenchError(`--target ${target} is not a language of the extension`);
+      const { lines, words } = await countWords({
+        input: need('input'),
+        target,
+        set: oneOf('set', need('set'), ['tune', 'test']),
+        langIs: oneOf('lang-is', values['lang-is'], ['channel', 'line']),
+      });
+      say(printedWords(lines, words));
+      return;
+    }
     case 'translate': {
       const t = await translate({ runs: runsIn(values.run ?? []), cache: need('cache'), delay: whole('delay', 0), batch: whole('batch', 1, BATCH_MAX_ITEMS), endpoint: values.endpoint }, say);
       for (const r of t.runs) say(`${r.dir}: ${r.lines} lines translated`);
@@ -102,7 +115,7 @@ async function main(): Promise<void> {
       return;
     }
     default:
-      throw new BenchError('usage: cli.ts variants | prepare | translate | judge-items | score (docs/translation-quality.md)');
+      throw new BenchError('usage: cli.ts variants | words | prepare | translate | judge-items | score (docs/translation-quality.md)');
   }
 }
 

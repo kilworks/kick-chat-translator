@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -8,9 +8,10 @@ import './page';
 import { nearest, outside, runFiles, runsIn, writeJson, allRows, writeRows, type ChatLine } from './files';
 import { judgeItems, type Item, type Key } from './judge';
 import { askedBy, prepare, setOf, type PreparedLine, type PrepareOptions, type SetName } from './prepare';
-import { score as scoreAny } from './score';
+import { printed, score as scoreAny } from './score';
 import { Refused, translate, type TranslatedLine, type TranslateOptions } from './translate';
 import { VARIANTS } from './variants';
+import { countWords, printedWords } from './words';
 
 // Every line here is made up.
 let dir: string;
@@ -38,7 +39,50 @@ const prepared = async (variant?: string, more: Partial<PrepareOptions> = {}) =>
   return { summary: summary!, lines: rowsOf<PreparedLine>(runFiles(runOf(variant)).prepared) };
 };
 
+describe('words', () => {
+  it('says what became of each word, and shows no line', async () => {
+    const test = channels('test', 1)[0];
+    chat([
+      { text: 'a mi hermano tmb le gusta mucho este juego' },
+      { text: 'a mi hermano tmb le gusta mucho tmb este otro' },
+      { text: 'gg tmb' },
+      { text: 'mi hermano xq no juega hoy con nosotros' },
+      { text: 'we are waiting for the tmb with my brother' },
+      { text: 'el TMB de barcelona llega tarde otra vez' },
+      { text: 'A MI HERMANO TMB LE GUSTA MUCHO ESTE JUEGO' },
+      { text: 'o ne dIyo' },
+      { text: 'a mi hermano tmb le gusta mucho', cluster: test },
+    ]);
+    const { lines, words } = await countWords({ input, target: 'fr', set: 'tune', langIs: 'line' });
+    expect(lines).toBe(8);
+    const none = { notSent: 0, spelledOut: 0, leftAsTyped: 0, unnamed: 0, otherLanguage: 0 };
+    expect(words.filter((w) => w.lines > 0)).toEqual([
+      { ...none, lang: 'es', word: 'xq', lines: 1, leftAsTyped: 1 },
+      { ...none, lang: 'es', word: 'tmb', lines: 5, spelledOut: 3, unnamed: 1, otherLanguage: 1 },
+      { ...none, lang: 'tr', word: 'diyo', lines: 1, leftAsTyped: 1 },
+    ]);
+    const table = printedWords(lines, words);
+    expect(table.split('\n')).toHaveLength(5);
+    expect(table).not.toContain('hermano');
+    // Read in Spanish, nothing of it goes out.
+    const es = await countWords({ input, target: 'es', set: 'tune', langIs: 'line' });
+    expect(es.words.find((w) => w.word === 'xq')).toMatchObject({ lines: 1, notSent: 1 });
+    // The one shouted in capitals counts too, though the extension never got to put it in small letters.
+    expect(es.words.find((w) => w.word === 'tmb')).toMatchObject({ lines: 5, otherLanguage: 1 });
+  });
+});
+
 describe('prepare', () => {
+  it.each([
+    ['--lang-is line', { lang: 'en' }, { lang: 'es' }],
+    ['no language code', { lang: 'Spanish' }, { lang: 'Spanish' }],
+    ['the id 1', { id: '1' }, { id: '1' }],
+  ])('refuses the same input as the count of words: %s', async (message, first, second) => {
+    chat([{ text: 'gg tmb', ...first }, { text: 'gg tmb', ...second }]);
+    await expect(prepare(options())).rejects.toThrow(message);
+    await expect(countWords({ input, target: 'fr', set: 'tune', langIs: 'channel' })).rejects.toThrow(message);
+  });
+
   it("sends a line through the extension's own preparation", async () => {
     chat([
       { text: 'ngl that was soooo clean' },
@@ -146,11 +190,10 @@ describe('prepare', () => {
     chat([{ text: 'that was soooo clean' }]);
     mkdirSync(join(dir, 'clone/.git'), { recursive: true });
     mkdirSync(runOf());
-    const kept = join(dir, 'clone/kept.jsonl');
-    writeFileSync(kept, '');
-    symlinkSync(kept, runFiles(runOf()).prepared);
+    // To a folder: Windows lets anyone make a junction, and only an administrator a link to a file.
+    symlinkSync(join(dir, 'clone'), runFiles(runOf()).prepared, 'junction');
     await expect(prepare(options())).rejects.toThrow('git');
-    expect(readFileSync(kept, 'utf8')).toBe('');
+    expect(readdirSync(join(dir, 'clone'))).toEqual(['.git']);
   });
 
   it('refuses a channel language that is no code, which would be announced as it is', async () => {
@@ -587,7 +630,29 @@ describe('score', () => {
     // (3 x -5 + 1 + 0) / 5 lines, and one line in ten of the chat asked differently.
     expect(report.runs[0]!.difference.mean).toBeCloseTo(-2.8, 10);
     expect(report.runs[0]!.overTheWholeChat).toBeCloseTo(-0.28, 10);
+    // One line in ten is 100 of 1,000, at 2.8 points each.
+    const { asked, saved, low, high } = report.runs[0]!.perThousand!;
+    expect([asked, saved]).toEqual([expect.closeTo(100, 10), expect.closeTo(280, 8)]);
+    expect(low).toBeLessThanOrEqual(saved);
+    expect(high).toBeGreaterThanOrEqual(saved);
+    expect(low).toBeCloseTo(-100 * report.runs[0]!.difference.high, 8);
     expect(report.runs[0]!.byLang).toEqual({ en: { better: 60, worse: 20, unchanged: 20 }, es: { better: 60, worse: 20, unchanged: 20 } });
+  });
+
+  it('ranks variants by what a whole chat gains, not by the lines they change', async () => {
+    const [r] = (await score({ runs: [await judged('run', 'tune', 40, good)], seed: '1' })).report.runs;
+    const of = (variant: string, saved: number) => ({ ...r!, variant, perThousand: { asked: 1, saved, low: saved - 1, high: saved + 1 } });
+    const small = { ...r!, variant: 'too-small', perThousand: undefined };
+    const text = printed({ readOn: '2026-12-25', runs: [small, of('rare', 0.5), of('spoils', -2), of('wide', 30)] });
+    expect(text.split('\n').slice(-5)).toEqual([
+      'Points saved per 1,000 lines read, most first',
+      expect.stringMatching(/^ {2}wide \(\w+\) +30\.00 points saved, 95 % between 29\.00 and 31\.00$/),
+      expect.stringMatching(/^ {2}rare /),
+      expect.stringMatching(/^ {2}spoils \(\w+\) +-2\.00 /),
+      expect.stringMatching(/^ {2}too-small \(\w+\) +no figure$/),
+    ]);
+    // One variant alone has nothing to be ranked with.
+    expect(printed({ readOn: '2026-12-25', runs: [of('wide', 30)] })).not.toContain('most first');
   });
 
   it('refuses a gain that spoils more than one line for three made better', async () => {

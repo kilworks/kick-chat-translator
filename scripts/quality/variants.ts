@@ -1,4 +1,7 @@
 import { isSameLanguageAsTarget, normalizeElongation } from '~/content/filters';
+import { ABBREVIATIONS, spellOut, spellOutByChannel, spellOutByOwnWord, type AbbreviationLang } from './abbreviations';
+import { lowerRuns, sayPhonetic } from './rewrites';
+import { unstretch } from './stretched';
 import { maskLinks } from '~/shared/links';
 import { readsAsRomaji } from '~/shared/romaji';
 
@@ -54,4 +57,16 @@ export const VARIANTS: Record<string, Variant> = {
     about: 'no source language is ever announced on the first question: what announcing one is worth',
     ask: (q) => (goesOutInKana(q.text) ? q : { text: q.text }),
   },
+  // The hypotheses 1 to 4 of docs/translation-research.md. What each may touch: docs/translation-variants.md.
+  'phonetic-english': { about: 'English typed as it sounds, spelled out ("finna" as "going to")', ask: sayPhonetic },
+  ...Object.fromEntries(
+    (Object.keys(ABBREVIATIONS) as AbbreviationLang[]).map((lang): [string, Variant] => [
+      `abbreviations-${lang}`,
+      { about: `abbreviations spelled out in lines sure to be "${lang}": ${Object.keys(ABBREVIATIONS[lang]).join(', ')}`, ask: spellOut(lang) },
+    ]),
+  ),
+  'abbreviations-own-word': { about: 'the same in a line of no sure language, when it holds a word only one language has ("bcp", "nwm")', ask: spellOutByOwnWord },
+  'abbreviations-channel-word': { about: 'the same in a line of no sure language, for "tmb" and other shared words, in the language the channel declares', ask: spellOutByChannel },
+  'mixed-capitals': { about: 'three words or more in capitals inside another line, in small letters ("bro LOOK AT THIS GUY")', ask: lowerRuns },
+  'stretched-words': { about: 'a closed list of held words at their right length ("goood" as "good"), in en, es, pt, fr, de and tr', ask: unstretch },
 };
