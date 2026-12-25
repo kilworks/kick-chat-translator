@@ -57,6 +57,7 @@ export const ABBREVIATIONS = {
     msg: ['message', LOUVAIN, 'https://www.frenchtoday.com/?p=359'],
     dcp: ['du coup', LINGOPIE_FR, VERSAILLES],
     trkl: ['tranquille', VIKIDIA, LOUVAIN],
+    stv: ['si tu veux', LOUVAIN, 'https://www.paysansdelaloire.fr/articles/decoder-ce-que-disent-les-jeunes-88480/'],
     // Under the rules of its twin: see `asTkt`.
     tqt: ["ne t'inquiète pas", VERSAILLES, 'https://www.connexionfrance.com/magazine/jsp-jtm-how-many-of-these-french-text-shorteners-can-you-work-out/144946'],
   },

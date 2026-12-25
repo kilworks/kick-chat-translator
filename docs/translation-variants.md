@@ -36,7 +36,7 @@ reading tool, not by eye.
 | --- | --- |
 | es | `xq` porque, `tmb` también, `esq` es que |
 | pt | `tbm` também, `mto` muito, `vdd` verdade, `msg` mensagem, `qnd` quando, `hj` hoje, `agr` agora, `qm` quem, `oq` o que, `dnv` de novo, `slc` você é louco |
-| fr | `bcp` beaucoup, `mtn` maintenant, `msg` message, `dcp` du coup, `trkl` tranquille, `tqt` ne t'inquiète pas |
+| fr | `bcp` beaucoup, `mtn` maintenant, `msg` message, `dcp` du coup, `trkl` tranquille, `stv` si tu veux, `tqt` ne t'inquiète pas |
 | pl | `nwm` nie wiem |
 | tr | `knk` kanka, `amk` amına koyayım, `bişi` bir şey, `geliyo` geliyor, `diyo` diyor, `oluyo` oluyor |
 | nl | `gwn` gewoon, `sws` sowieso, `idd` inderdaad, `vgm` volgens mij, `wrm` waarom, `waggie` auto |
@@ -55,7 +55,7 @@ reading tool, not by eye.
 | pt | `nois` | No page could be read |
 | pt | `aq`, `krl`, `crl`, `carai` | One page found each (Wiktionary) |
 | fr | `fdp` | "fils de pute", and "frais de port" in a sale |
-| fr | `vrm`, `stv`, `cmb`, `jsuis`, `jpense` | One page found each |
+| fr | `vrm`, `cmb`, `jsuis`, `jpense` | One page found each |
 | fr | `jvais`, `jcrois`, `jveux`, `jme` | No page found that spells them out |
 | pl | `okok` | "ok ok", nothing to spell out |
 | pl | `hejo` | A greeting, not an abbreviation |
