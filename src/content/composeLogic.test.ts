@@ -31,7 +31,7 @@ describe('emotes in your own message', () => {
   it('sends the engine the words only, lines kept', () => {
     expect(motsPourMoteur(`${P}  bonjour ${K} tout le monde`)).toBe('bonjour tout le monde');
     expect(motsPourMoteur(`ligne un ${P}\n${K} ligne deux`)).toBe('ligne un\nligne deux');
-    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦0⟧');
+    expect(maskProtected(motsPourMoteur(`${P} salut @Pseudo`)).masked).toBe('salut ⟦2⟧'); // numbered as in the chat, 1 is FACEIT's
   });
 
   it('puts the emotes back: before stays before, after stays after', () => {
@@ -197,21 +197,23 @@ describe('decideComposeAction', () => {
 
 describe('maskProtected / unmaskProtected', () => {
   it('shields @handles and URLs, then restores them', () => {
-    const { masked, tokens } = maskProtected('hey @cool.user check https://kick.com/x nice');
+    const typed = 'hey @cool.user check https://kick.com/x nice';
+    const { masked, tokens } = maskProtected(typed);
     expect(masked).not.toContain('@cool.user');
     expect(masked).not.toContain('https://');
     expect(tokens).toEqual(['@cool.user', 'https://kick.com/x']);
     // A translator that keeps the placeholders → handles/links come back intact.
     const translated = masked.replace('hey', 'salut').replace('check', 'regarde').replace('nice', 'sympa');
-    const restored = unmaskProtected(translated, tokens);
+    const restored = unmaskProtected(translated, tokens, typed);
     expect(restored).toContain('@cool.user');
     expect(restored).toContain('https://kick.com/x');
   });
   it('shields a link typed without https too', () => {
-    const { masked, tokens } = maskProtected('rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user');
+    const typed = 'rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user';
+    const { masked, tokens } = maskProtected(typed);
     expect(masked).not.toMatch(/discord|example|cool/);
     expect(tokens).toEqual(['discord.gg/abcXYZ', 'www.example.com/chemin', '@cool.user']);
-    expect(unmaskProtected(masked, tokens)).toBe('rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user');
+    expect(unmaskProtected(masked, tokens, typed)).toBe(typed);
   });
   it('takes a link with https to the next space, without the punctuation of the sentence', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
@@ -219,13 +221,38 @@ describe('maskProtected / unmaskProtected', () => {
   });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {
-    expect(unmaskProtected('⟦ 0 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'])).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+    expect(unmaskProtected('⟦ 2 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'], '@el.toro haha')).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
+  });
+  /** `typed` sent, then back from an engine that said `answer`, given the places it was sent. */
+  const through = (typed: string, answer: (...places: string[]) => string): string => {
+    const { masked, tokens } = maskProtected(typed);
+    return unmaskProtected(answer(...(masked.match(/⟦\d+⟧/g) ?? [])), tokens, typed);
+  };
+
+  it('puts a name the engine dropped in front, a link at the end, each once', () => {
+    expect(through('mira https://example.com/abc @some_user ahora', () => 'look now')).toBe('@some_user look now https://example.com/abc');
+    expect(through('hola @some_user, gracias @some_user', (a) => `hello ${a}, thanks`)).toBe('hello @some_user, thanks');
+    expect(through('hola @some_user. que tal', () => 'hello. how are you')).toBe('@some_user hello. how are you');
+  });
+  it('leaves no piece of a placeholder pulled apart, nor a hole where it was', () => {
+    expect(through('hola @some_user que tal', (a) => `hello ⟧ how are you ${a.slice(0, -1)}`)).toBe('@some_user hello how are you');
+  });
+  it('puts a space back between a place and the word it was glued to, and leaves lines apart', () => {
+    expect(through('mira https://example.com/abc ahora', (a) => `look${a}now`)).toBe('look https://example.com/abc now');
+    expect(through('mira a @some_user y @other_user', (a, b) => `look at ${a}${b}`)).toBe('look at @some_user @other_user');
+    expect(through('hola @some_user\nmira x.com/abc', (a, b) => `hello ${a}\nlook ${b}`)).toBe('hello @some_user\nlook x.com/abc');
+  });
+  // A place there would come back as "friend @s".
+  it('takes an at sign inside a word for a letter of it', () => {
+    expect(maskProtected('hola amig@s, c@sino').masked).toBe('hola amig@s, c@sino');
+    expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');
+    expect(maskProtected('ありがとう@some_user (@other_user)').tokens).toEqual(['@some_user', '@other_user']);
   });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');
     expect(masked).toBe('bonjour tout le monde');
     expect(tokens).toEqual([]);
-    expect(unmaskProtected('hello everyone', tokens)).toBe('hello everyone');
+    expect(unmaskProtected('hello everyone', tokens, 'bonjour tout le monde')).toBe('hello everyone');
   });
 });
 

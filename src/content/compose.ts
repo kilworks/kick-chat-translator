@@ -558,7 +558,7 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens), body);
+        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, body), body);
         setComposeThrottle(false);
         if (settled) {
           if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);

@@ -277,6 +277,21 @@ describe('what an engine must not touch', () => {
     expect(await inserted(typed, (asked) => asked.replace('rejoins', 'join').replace('pour jouer avec nous', 'to play with us'))).toBe(wanted);
     expect(net.asked.at(-1)).not.toMatch(/discord|abc|XYZ/);
   });
+
+  // MyMemory, which answers when Google does not, pulls a placeholder apart, drops it or glues it to a word.
+  const number = (asked: string): string => /\d+/.exec(asked)![0];
+  it.each([
+    ['@some_user no vas a ganar hoy', (n: string) => `⟧ you won't win today ⟦${n}`, "@some_user you won't win today"],
+    ['@some_user no vas a ganar mañana', () => "you won't win tomorrow", "@some_user you won't win tomorrow"],
+    ['mira https://example.com/abc ahora mismo', (n: string) => `look ⟦${n}⟧right now`, 'look https://example.com/abc right now'],
+  ])('puts back what the engine did with the place of "%s"', async (typed, answer, wanted) => {
+    expect(await inserted(typed, (asked) => answer(number(asked)))).toBe(wanted);
+  });
+
+  it('adds the link of a line that has brackets of its own, which goes without it', async () => {
+    expect(await inserted('mira ⟦esto⟧ https://example.com/abc amigos', (asked) => asked.replace('mira ⟦esto⟧', 'look at ⟦this⟧').replace('amigos', 'friends'))).toBe('look at ⟦this⟧ friends https://example.com/abc');
+    expect(net.asked.at(-1)).toMatch(/^mira ⟦esto⟧ +amigos$/);
+  });
 });
 
 describe('changing the output language while a preview is on its way', () => {

@@ -8,7 +8,7 @@
 import { COMMAND, isBareCommand } from './botCommand';
 import { isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
-import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
+import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 
@@ -35,7 +35,8 @@ export type ComposeAction =
 // without https is one where the chat reads one (LINK_RE). With it, it runs to the next space, as it
 // always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
 const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'giu');
-const NAME_RE = /@[\w.]+/g;
+// A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one.
+const NAME_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@\w+(?:\.\w+)*/gu;
 
 /**
  * The links of a message, then the @names outside them, each swapped for a mark that no rule here
@@ -44,7 +45,11 @@ const NAME_RE = /@[\w.]+/g;
  */
 function markKept(text: string): { marked: string; kept: string[] } {
   const kept: string[] = [];
-  const mark = (typed: string): string => linkMark(kept.push(typed) - 1);
+  // The same name typed twice is one entry: an engine that drops one of its places has not lost it.
+  const mark = (typed: string): string => {
+    if (!kept.includes(typed)) kept.push(typed);
+    return linkMark(kept.indexOf(typed));
+  };
   let marked = '';
   let from = 0;
   for (const m of text.matchAll(TYPED_LINK_RE)) {
@@ -56,8 +61,8 @@ function markKept(text: string): { marked: string; kept: string[] } {
   return { marked: marked + text.slice(from).replace(NAME_RE, mark), kept };
 }
 
-/** Each mark of `marked` swapped for its entry in `by`. */
-const unmark = (marked: string, by: string[]): string => by.reduce((text, put, i) => text.replaceAll(linkMark(i), () => put), marked);
+/** The text of `marked` as typed again. */
+const unmark = (marked: string, kept: string[]): string => kept.reduce((text, typed, i) => text.replaceAll(linkMark(i), () => typed), marked);
 
 /** True when the text is nothing but links and/or @mentions — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {
@@ -174,20 +179,24 @@ export function sansEmotes(text: string): string {
 /**
  * Replace @mentions and URLs with inert placeholders so the translation engine
  * doesn't mangle a username or link in the message you're composing. Restore them
- * after translation with {@link unmaskProtected}.
+ * after translation with {@link unmaskProtected}. They are the chat's, numbers included.
  */
 export function maskProtected(text: string): { masked: string; tokens: string[] } {
   const { marked, kept } = markKept(text);
-  return { masked: unmark(marked, kept.map((_, i) => `⟦${i}⟧`)), tokens: kept };
+  // No placeholder can be told from brackets typed in the message: it goes without its links and names.
+  return { masked: hasBrackets(text) ? withoutMarks(marked) : placeholders(marked), tokens: kept };
 }
 
-export function unmaskProtected(text: string, tokens: string[]): string {
+/**
+ * The links and @names of `typed` back in its translation, by the rules of the chat (placeLinks).
+ * MyMemory pulls a placeholder apart, glues it to the next word or drops it: what lost its place goes
+ * in front (a name) or at the end (a link), never missing from what you send. Google's free endpoint
+ * kept it intact in 124 of 126 answers (three messages into 42 languages) and padded it with spaces in
+ * the two others, in Cantonese.
+ */
+export function unmaskProtected(text: string, tokens: string[], typed: string): string {
   if (tokens.length === 0) return text;
-  // Spaces tolerated inside the brackets. Measured on the free Google endpoint
-  // with three messages into all 42 other languages: 124 of 126 kept the
-  // placeholder intact, and the two that did not were Cantonese, which came back
-  // as "⟦ 0 ⟧" and left the reader's @mention and link out of the message.
-  return text.replace(/⟦\s*(\d+)\s*⟧/g, (whole, n: string) => tokens[Number(n)] ?? whole);
+  return placeLinks(text, typed, tokens, (said) => said).text.replace(/ {2,}/g, ' ').trim();
 }
 
 /**
