@@ -14,7 +14,7 @@ So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=Kg1bu-LjDp
 
 ENGINES UND EINSTELLUNGEN
 
-43 Sprachen, wobei Arabisch, Hebräisch und Persisch von rechts nach links dargestellt werden und regionale Varianten wie brasilianisches Portugiesisch und traditionelles Chinesisch getrennt bleiben. Google Translate funktioniert ohne Schlüssel. Wenn du einen DeepL-API-Schlüssel hast, kommt DeepL mit europäischen Sprachen besser zurecht und bekommt die letzten Chatzeilen als Kontext, damit die Formulierung zum Gespräch passt. Fällt eine Engine aus, übernimmt MyMemory oder Lingva, in der Reihenfolge, die du festlegst.
+43 Sprachen, wobei Arabisch, Hebräisch und Persisch von rechts nach links dargestellt werden und regionale Varianten wie brasilianisches Portugiesisch und traditionelles Chinesisch getrennt bleiben. Google Translate funktioniert ohne Schlüssel. Wenn du einen DeepL-API-Schlüssel hast, kommt DeepL mit europäischen Sprachen besser zurecht. Fällt eine Engine aus, übernimmt MyMemory oder Lingva, in der Reihenfolge, die du festlegst.
 
 Es gibt vier Anzeigearten: unter der Nachricht, in derselben Zeile, kleiner und kursiv dahinter oder nur beim Darüberfahren. Im Hover-Modus wird erst übersetzt, wenn du auf eine Nachricht zeigst, was in einem schnellen Chat viele Anfragen spart.
 
@@ -24,7 +24,7 @@ In den Einstellungen findest du außerdem Textgröße, Zeilenabstand, Schriftart
 
 WAS DEINEN BROWSER VERLÄSST
 
-Der Chattext geht nur an die Online-Engines in deinen Einstellungen, wobei die nächste einspringt, wenn eine ausfällt. Bei Google, MyMemory oder Lingva ist das der Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Bei DeepL gehen die letzten Chatzeilen als Kontext mit, samt den Namen der Schreibenden, damit die Übersetzung zum Gespräch passt. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir, und die Erweiterung spricht nur mit Kick und mit den Online-Engines in deinen Einstellungen. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
+Der Chattext geht nur an die Online-Engines in deinen Einstellungen, wobei die nächste einspringt, wenn eine ausfällt. Sie bekommen den Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir, und die Erweiterung spricht nur mit Kick und mit den Online-Engines in deinen Einstellungen. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
 KOSTENLOS, QUELLCODE EINSEHBAR
 

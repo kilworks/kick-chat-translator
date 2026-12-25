@@ -14,7 +14,7 @@ Vezi-l în acțiune pe un chat real: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
 MOTOARE ȘI SETĂRI
 
-43 de limbi, cu araba, ebraica și persana afișate de la dreapta la stânga și cu variantele regionale păstrate separat, precum portugheza braziliană și chineza tradițională. Google Translate funcționează fără cheie. Dacă ai o cheie API DeepL, DeepL se descurcă mai bine cu limbile europene și primește ultimele rânduri din chat drept context, ca formularea să se potrivească conversației. Dacă un motor cedează, preia MyMemory sau Lingva, în ordinea pe care ai stabilit-o.
+43 de limbi, cu araba, ebraica și persana afișate de la dreapta la stânga și cu variantele regionale păstrate separat, precum portugheza braziliană și chineza tradițională. Google Translate funcționează fără cheie. Dacă ai o cheie API DeepL, DeepL se descurcă mai bine cu limbile europene. Dacă un motor cedează, preia MyMemory sau Lingva, în ordinea pe care ai stabilit-o.
 
 Există patru stiluri de afișare: sub mesaj, pe același rând, cu litere italice mici după el sau doar când treci mouse-ul peste el. În modul la trecerea mouse-ului nu se traduce nimic până nu arăți spre un mesaj, ceea ce economisește multe cereri pe un chat rapid.
 
@@ -24,7 +24,7 @@ Setările mai cuprind mărimea textului, spațierea rândurilor, fontul, culoare
 
 CE IESE DIN BROWSERUL TĂU
 
-Textul din chat ajunge doar la motoarele online din setările tale, următorul preluând când unul eșuează. Cu Google, MyMemory sau Lingva, este textul fiecărui mesaj, fără canal și fără numele celui care l-a scris. Cu DeepL, ultimele rânduri din chat merg drept context, împreună cu numele celor care le-au scris, ca traducerea să se potrivească conversației. La asta se referă rândul "conținutul site-ului" din permisiunile de mai sus. Nu există cont și nici server al meu, iar extensia vorbește doar cu Kick și cu motoarele online din setările tale. Dacă bifezi opțiunea facultativă "date tehnice și de interacțiune", trimite și către Google Analytics o numărare zilnică anonimă a motoarelor folosite, a erorilor și a vitezei, niciodată mesajele, numele sau canalele tale.
+Textul din chat ajunge doar la motoarele online din setările tale, următorul preluând când unul eșuează. Ele primesc textul fiecărui mesaj, fără canal și fără numele celui care l-a scris. La asta se referă rândul "conținutul site-ului" din permisiunile de mai sus. Nu există cont și nici server al meu, iar extensia vorbește doar cu Kick și cu motoarele online din setările tale. Dacă bifezi opțiunea facultativă "date tehnice și de interacțiune", trimite și către Google Analytics o numărare zilnică anonimă a motoarelor folosite, a erorilor și a vitezei, niciodată mesajele, numele sau canalele tale.
 
 GRATUIT ȘI CU COD SURSĂ DISPONIBIL
 

@@ -14,7 +14,7 @@ Xem tiện ích chạy trên một khung chat thật: https://www.youtube.com/wa
 
 CÔNG CỤ DỊCH VÀ CÀI ĐẶT
 
-43 ngôn ngữ; tiếng Ả Rập, Do Thái và Ba Tư hiển thị từ phải sang trái, còn các biến thể vùng được tách riêng, ví dụ tiếng Bồ Đào Nha của Brazil và tiếng Trung phồn thể. Google Translate chạy không cần key. Nếu bạn có API key DeepL, DeepL dịch các ngôn ngữ châu Âu tốt hơn và nhận vài dòng chat gần nhất làm ngữ cảnh, nên cách dùng từ khớp với cuộc trò chuyện. Nếu một công cụ dịch lỗi, MyMemory hoặc Lingva sẽ tiếp quản, theo thứ tự bạn đặt.
+43 ngôn ngữ; tiếng Ả Rập, Do Thái và Ba Tư hiển thị từ phải sang trái, còn các biến thể vùng được tách riêng, ví dụ tiếng Bồ Đào Nha của Brazil và tiếng Trung phồn thể. Google Translate chạy không cần key. Nếu bạn có API key DeepL, DeepL dịch các ngôn ngữ châu Âu tốt hơn. Nếu một công cụ dịch lỗi, MyMemory hoặc Lingva sẽ tiếp quản, theo thứ tự bạn đặt.
 
 Có bốn kiểu hiển thị: bên dưới tin nhắn, cùng một dòng, chữ nghiêng nhỏ sau tin nhắn, hoặc chỉ khi bạn rê chuột vào. Ở chế độ rê chuột, không có gì được dịch cho đến khi bạn trỏ vào một tin nhắn, nên số yêu cầu giảm đáng kể trên một khung chat chạy nhanh.
 
@@ -24,7 +24,7 @@ Phần cài đặt còn có cỡ chữ, khoảng cách dòng, phông chữ, màu
 
 NHỮNG GÌ RỜI KHỎI TRÌNH DUYỆT CỦA BẠN
 
-Nội dung chat chỉ được gửi đến các công cụ dịch trực tuyến trong phần cài đặt của bạn, công cụ kế tiếp sẽ thay khi một công cụ gặp lỗi. Với Google, MyMemory hoặc Lingva, đó là nội dung của từng tin nhắn, không kèm kênh và không kèm tên người viết. Với DeepL, vài dòng chat gần nhất được gửi kèm làm ngữ cảnh, cùng tên người viết, để bản dịch khớp với cuộc trò chuyện. Đó chính là điều mà dòng "nội dung trang web" trong phần quyền ở trên nói đến. Không có tài khoản và không có máy chủ của tôi, tiện ích chỉ nói chuyện với Kick và với các công cụ dịch trực tuyến trong phần cài đặt của bạn. Nếu bạn đánh dấu lựa chọn tùy chọn "dữ liệu kỹ thuật và tương tác", tiện ích cũng gửi cho Google Analytics số liệu ẩn danh mỗi ngày về công cụ đã dùng, lỗi và tốc độ, không bao giờ có tin nhắn, tên hay kênh của bạn.
+Nội dung chat chỉ được gửi đến các công cụ dịch trực tuyến trong phần cài đặt của bạn, công cụ kế tiếp sẽ thay khi một công cụ gặp lỗi. Chúng nhận nội dung của từng tin nhắn, không kèm kênh và không kèm tên người viết. Đó chính là điều mà dòng "nội dung trang web" trong phần quyền ở trên nói đến. Không có tài khoản và không có máy chủ của tôi, tiện ích chỉ nói chuyện với Kick và với các công cụ dịch trực tuyến trong phần cài đặt của bạn. Nếu bạn đánh dấu lựa chọn tùy chọn "dữ liệu kỹ thuật và tương tác", tiện ích cũng gửi cho Google Analytics số liệu ẩn danh mỗi ngày về công cụ đã dùng, lỗi và tốc độ, không bao giờ có tin nhắn, tên hay kênh của bạn.
 
 MIỄN PHÍ VÀ CÓ SẴN MÃ NGUỒN
 

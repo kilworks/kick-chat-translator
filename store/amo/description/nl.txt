@@ -14,7 +14,7 @@ Zie het draaien in een echte chat: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
 ENGINES EN INSTELLINGEN
 
-43 talen, waarbij Arabisch, Hebreeuws en Perzisch van rechts naar links worden getoond en regionale varianten zoals Braziliaans Portugees en Traditioneel Chinees apart blijven. Google Translate werkt zonder sleutel. Heb je een DeepL API-sleutel, dan is DeepL beter in Europese talen en krijgt het de laatste chatregels als context, zodat de formulering bij het gesprek past. Valt een engine uit, dan neemt MyMemory of Lingva het over, in de volgorde die jij instelt.
+43 talen, waarbij Arabisch, Hebreeuws en Perzisch van rechts naar links worden getoond en regionale varianten zoals Braziliaans Portugees en Traditioneel Chinees apart blijven. Google Translate werkt zonder sleutel. Heb je een DeepL API-sleutel, dan is DeepL beter in Europese talen. Valt een engine uit, dan neemt MyMemory of Lingva het over, in de volgorde die jij instelt.
 
 Er zijn vier weergavestijlen: onder het bericht, op dezelfde regel, in kleine cursieve letters erachter, of alleen als je erover heen beweegt. In de hovermodus wordt pas vertaald als je naar een bericht wijst, wat in een snelle chat veel verzoeken scheelt.
 
@@ -24,7 +24,7 @@ In de instellingen vind je verder tekstgrootte, regelafstand, lettertype, accent
 
 WAT JE BROWSER VERLAAT
 
-De chattekst gaat alleen naar de online vertaalengines in je instellingen, waarbij de volgende het overneemt als er een faalt. Bij Google, MyMemory of Lingva is dat de tekst van elk bericht, zonder het kanaal en zonder de naam van wie het schreef. Bij DeepL gaan de laatste chatregels mee als context, met de namen van wie ze schreef, zodat de vertaling bij het gesprek past. Daar verwijst de regel "website-inhoud" in de rechten hierboven naar. Er is geen account en geen server van mij, en de extensie praat alleen met Kick en met de online vertaalengines in je instellingen. Als je de optionele keuze "technische en interactiegegevens" aanvinkt, stuurt ze ook dagelijks een anonieme telling van gebruikte engines, fouten en snelheid naar Google Analytics, nooit je berichten, namen of kanalen.
+De chattekst gaat alleen naar de online vertaalengines in je instellingen, waarbij de volgende het overneemt als er een faalt. Ze krijgen de tekst van elk bericht, zonder het kanaal en zonder de naam van wie het schreef. Daar verwijst de regel "website-inhoud" in de rechten hierboven naar. Er is geen account en geen server van mij, en de extensie praat alleen met Kick en met de online vertaalengines in je instellingen. Als je de optionele keuze "technische en interactiegegevens" aanvinkt, stuurt ze ook dagelijks een anonieme telling van gebruikte engines, fouten en snelheid naar Google Analytics, nooit je berichten, namen of kanalen.
 
 GRATIS, BRONCODE BESCHIKBAAR
 

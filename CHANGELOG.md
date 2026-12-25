@@ -28,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The name of someone who already wrote in the chat, typed without its "@", and the game being played stay as typed in the translation. A game stays in small letters too: "path of exile is better than diablo" no longer talks about "le chemin de l'exil". A name or a title that is also an ordinary word or sentence ("Lucky", "among us", "football manager") is still translated.
+- The order of the online engines can be changed in on-device only mode too: what you type and the lines you translate again still use it.
+- The store pages no longer say that DeepL gets the last chat lines and the names of who wrote them: it gets the text of each message, like the other engines.
 - An @name inside a sentence stays in its place in the translation. "merci à @a et @b pour le raid" came back as "@a @b thanks to and for the raid". The translation service still never sees the name, and names that open a message stay in front.
 - A link no longer comes back glued to the next link or word of the translation, "@name.tv" stays whole, and an emote name held at its end ("kekwWWW") is again left out of the sentence.
 - Options, Filters: a blocked word is also found when its capitals are other letters ("scheiße" hides "SCHEISSE", the Turkish "sıkıcı" hides "SIKICI") and when it is written in bold or wide letters ("𝗖𝗮𝘀𝗶𝗻𝗼").

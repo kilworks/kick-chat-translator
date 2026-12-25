@@ -14,7 +14,7 @@ Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v
 
 MOTOROK ÉS BEÁLLÍTÁSOK
 
-43 nyelv, köztük az arab, a héber és a perzsa, amelyek jobbról balra jelennek meg, a regionális változatok, például a brazil portugál és a hagyományos kínai pedig külön szerepelnek. A Google Translate kulcs nélkül működik. Ha van DeepL API-kulcsod, a DeepL jobban boldogul az európai nyelvekkel, és kontextusként megkapja az utolsó néhány chatsort, hogy a megfogalmazás illjen a beszélgetéshez. Ha az egyik motor kiesik, a MyMemory vagy a Lingva veszi át a helyét, az általad beállított sorrendben.
+43 nyelv, köztük az arab, a héber és a perzsa, amelyek jobbról balra jelennek meg, a regionális változatok, például a brazil portugál és a hagyományos kínai pedig külön szerepelnek. A Google Translate kulcs nélkül működik. Ha van DeepL API-kulcsod, a DeepL jobban boldogul az európai nyelvekkel. Ha az egyik motor kiesik, a MyMemory vagy a Lingva veszi át a helyét, az általad beállított sorrendben.
 
 Négy megjelenítési stílus van: az üzenet alatt, ugyanabban a sorban, apró dőlt betűvel utána, vagy csak ha föléje viszed az egeret. Egérrel működő módban addig nem fordít semmit, amíg egy üzenetre nem mutatsz, ami gyors chaten sok kérést megspórol.
 
@@ -24,7 +24,7 @@ A beállításokban a szövegméret, a sorköz, a betűtípus, a kiemelőszín, 
 
 MI HAGYJA EL A BÖNGÉSZŐDET
 
-A chat szövege csak a beállításaidban szereplő online fordítómotorokhoz jut el, és ha az egyik hibázik, a következő veszi át. Google, MyMemory vagy Lingva esetén ez minden üzenet szövege, a csatorna és az író neve nélkül. DeepL esetén az utolsó néhány chatsor is megy kontextusként, az íróik nevével együtt, hogy a fordítás illjen a beszélgetéshez. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és a beállításaidban szereplő online fordítómotorokkal kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
+A chat szövege csak a beállításaidban szereplő online fordítómotorokhoz jut el, és ha az egyik hibázik, a következő veszi át. Ezek minden üzenet szövegét kapják meg, a csatorna és az író neve nélkül. Erre utal fent az engedélyek között a "weboldal tartalma" sor. Nincs fiók és nincs saját szerverem, a bővítmény csak a Kickkel és a beállításaidban szereplő online fordítómotorokkal kommunikál. Ha bejelölöd az opcionális "technikai és interakciós adatok" választást, naponta névtelen számlálót küld a Google Analyticsnek a használt motorokról, a hibákról és a sebességről, soha nem az üzeneteidet, neveidet vagy csatornáidat.
 
 INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
