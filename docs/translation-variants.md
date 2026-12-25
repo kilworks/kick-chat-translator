@@ -6,9 +6,9 @@ the extension. The hypotheses are in `docs/translation-research.md`. All example
 | Variant | Touches | Leaves as typed |
 | --- | --- | --- |
 | `phonetic-english` | `finna`, `boutta`, `tryna`, `imma`, `prolly`, `wat`, in English lines | Imma the first name, the temple and the stew called wat, `dat`, `dis`, `ion` |
-| `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, any other language |
+| `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, a word in capitals ("MTN" is a phone company), any other language |
 | `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link |
-| `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, "oh my goood", and in Spanish and Portuguese a held "no" or "si" before another word |
+| `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, "oh my goood", and in Spanish and Portuguese a held "no" or "si" that the sentence goes on after |
 
 ## What was checked
 

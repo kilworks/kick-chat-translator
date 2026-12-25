@@ -9,15 +9,19 @@ import type { Around, Question } from './variants';
 const words = (text: string): string => text.replace(/⟦\d+⟧/g, ' ').trim();
 const free = (word: string): string => String.raw`(?<![\p{L}\p{N}@#_'’./-])${word}(?![\p{L}\p{N}_’'/-]|\.[\p{L}\p{N}])`;
 
+/** What follows "Imma" at the start of a line, where a phone puts the capital itself. Before anything else it may be the name. */
+const GOING_TO = 'be|go|need|get|do|take|let|try|have|just|say|tell|start|stop|make|play|see|watch|head|keep|give|buy|leave|finna|boutta|tryna';
+
 /**
  * Each with what must not stand around it. `Imma` is a first name and `wat` a temple or a stew: with a word that says
  * so next to them, they stay. Left out: `dat` (its lines read as Dutch), `dis` (to disrespect) and `ion` (a particle).
  */
+const NOT_ASKED = String.raw`(?<!(?<!\p{L})(?:am|was)\s+)`;
 const PHONETIC: readonly (readonly [RegExp, string])[] = ([
   // "I finna go" drops the verb too.
-  [String.raw`I\s+finna`, "I'm going to"],
-  [String.raw`I\s+boutta`, "I'm about to"],
-  [String.raw`I\s+tryna`, "I'm trying to"],
+  [String.raw`${NOT_ASKED}(?:I|imma)\s+finna`, "I'm going to"],
+  [String.raw`${NOT_ASKED}(?:I|imma)\s+boutta`, "I'm about to"],
+  [String.raw`${NOT_ASKED}(?:I|imma)\s+tryna`, "I'm trying to"],
   ['finna', 'going to'],
   ['boutta', 'about to'],
   ['tryna', 'trying to'],
@@ -31,8 +35,13 @@ export function sayPhonetic(q: Question, { target }: Around): Question {
   const line = words(q.text);
   if (target === 'en' || detectLanguage(line) !== 'en' || hasNonEnglishLetter(line)) return q;
   let { text } = q;
-  // A name in the middle of a sentence has its capital: "I love Imma", "we saw Wat Pho".
-  for (const [re, plain] of PHONETIC) text = text.replace(re, (typed, at: number, all: string) => (/^[A-Z][a-z]+$/.test(typed) && /[\p{L},]\s*$/u.test(all.slice(0, at)) ? typed : plain));
+  for (const [re, plain] of PHONETIC) {
+    text = text.replace(re, (typed, at: number, all: string) => {
+      // A name in the middle of a sentence has its capital: "I love Imma", "we saw Wat Pho".
+      if (/^[A-Z][a-z]+$/.test(typed) && /[\p{L},]\s*$/u.test(all.slice(0, at))) return typed;
+      return typed === 'Imma' && !new RegExp(String.raw`^\s+(?:${GOING_TO})(?!\p{L})`, 'iu').test(all.slice(at + typed.length)) ? typed : plain;
+    });
+  }
   return text === q.text || text.length > MAX_TEXT_LENGTH ? q : { ...q, text };
 }
 

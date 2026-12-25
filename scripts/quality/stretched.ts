@@ -2,7 +2,7 @@
  * Words typed with a letter held, and how long that letter really is: "goood" is "good", where cutting every held
  * letter to one gives "god". A closed list per language, and any other word stays as typed.
  *
- * Not in the lists, for having a twin when held: loose and lose, of and off, "pero" and "perro", "caro" and "carro",
+ * Not in the lists, for having a twin when held: loose and lose, of and off, to and too, "pero" and "perro", "caro" and "carro",
  * Mann and man, schön typed "schon". Nor what is only a noise, such as "aaah".
  */
 import type { Question } from './variants';
@@ -10,7 +10,7 @@ import type { Question } from './variants';
 const list = (words: string): string[] => words.trim().split(/\s+/);
 
 export const STRETCHED: Record<string, string[]> = {
-  en: list(`so good no yes yeah way too very really what why who how wow hey hello hi bye please bro man dude guys chat
+  en: list(`so good no yes yeah way very really what why who how wow hey hello hi bye please bro man dude guys chat
     let lets go stop wait come love hate nice bad sad mad cool sweet great best big huge long crazy insane clean free fun cute
     damn thanks sorry never ever always help look win hard fast bruh okay noob poor right now more much`),
   es: list(`no sí si muy bueno buena buenas buen bien malo mala mal hola adiós adios vamos dale gracias mucho mucha todo nada
@@ -37,11 +37,12 @@ const INDEX = new Map(Object.entries(STRETCHED).map(([lang, words]) => [lang, ne
 
 const runs = (word: string): number[] => (word.match(/(\p{L})\1*/gu) ?? []).map((run) => run.length);
 const HELD_WORD = /(?<![\p{L}\p{N}\p{M}@#_'’./-])(?=\p{L}*(\p{L})\1{2})\p{L}+(?![\p{L}\p{N}\p{M}_'’/-]|\.\p{L})/giu;
-/** "oh my goood", "thank goood": God, whom "good" would replace. */
+/** "oh my goood", "thank goood", "goood bless": God, whom "good" would replace. */
 const GOD = /(?<!\p{L})(?:my|thank|thanks|to|for|of|oh)\s+$/iu;
+const GODLY = /^\s*(?:bless|damn|dammit|lord|almighty|knows|forbid|help|save|willing)(?!\p{L})/iu;
 /**
  * "nooo se me ha cortado el wifi" is "no, it went down". At its right length, "no se me ha cortado" says it did not, and
- * "si" is "if". Before another word, the held letters are what tells: such a line stays as typed.
+ * "si" is "if". The held letters are what tells: only at the end, or before a comma or a stop, does the word lose nothing.
  */
 const TURNS_THE_SENTENCE: Record<string, string[]> = { es: ['no', 'si'], pt: ['não', 'nao'] };
 
@@ -52,8 +53,8 @@ export function unstretch(q: Question): Question {
   const text = q.text.replace(HELD_WORD, (typed, _letter: string, at: number, all: string) => {
     const held = typed.toLocaleLowerCase(lang);
     const word = known.get(skeleton(held));
-    if (!word || (word === 'good' && GOD.test(all.slice(0, at)))) return typed;
-    if (TURNS_THE_SENTENCE[lang]?.includes(word) && /^\s+\p{L}/u.test(all.slice(at + typed.length))) return typed;
+    if (!word || (word === 'good' && (GOD.test(all.slice(0, at)) || GODLY.test(all.slice(at + typed.length))))) return typed;
+    if (TURNS_THE_SENTENCE[lang]?.includes(word) && !/^\s*(?:$|[.,!?;:…])/u.test(all.slice(at + typed.length))) return typed;
     // Typed with fewer letters than the word has, it is another word: "alllez" is "allez", "aleeez" is not.
     const real = runs(word);
     if (runs(held).some((n, i) => n < real[i]!)) return typed;

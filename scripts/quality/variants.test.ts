@@ -48,6 +48,10 @@ describe('phonetic-english', () => {
     ['imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
     ['he will prolly win the next round', 'he will probably win the next round'],
     ['wat are you doing with that sword', 'what are you doing with that sword'],
+    ['why am i boutta cry right now', 'why am i about to cry right now'],
+    ['imma boutta throw my keyboard out of the window', "I'm about to throw my keyboard out of the window"],
+    ['Imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
+    ['Imma teaches the new players every week', 'Imma teaches the new players every week'],
   ])('%s', async (typed, sent) => {
     expect(await becomes('phonetic-english', typed)).toBe(sent);
   });
@@ -70,11 +74,11 @@ describe('abbreviations', () => {
     }
   });
 
-  it('says each word in full, whatever its capitals, and only in its language', () => {
+  it('says each word in full, with or without a first capital, and only in its language', () => {
     for (const [lang, word, [full]] of entries) {
       // Two halves of a statement, which "xq" needs.
-      const said = (w: string): string => `aaa ${w} bbb`;
-      for (const typed of [word, word.toLocaleUpperCase(lang)]) expect(rewritten(`abbreviations-${lang}`, said(typed), lang), typed).toBe(said(full));
+      const said = (w: string): string => `aaa aaa ${w} bbb`;
+      for (const typed of [word, word[0]!.toLocaleUpperCase(lang) + word.slice(1)]) expect(rewritten(`abbreviations-${lang}`, said(typed), lang), typed).toBe(said(full));
       expect(rewritten(`abbreviations-${lang}`, said(word), lang === 'es' ? 'pt' : 'es')).toBe(said(word));
     }
   });
@@ -96,6 +100,17 @@ describe('abbreviations', () => {
   });
 
   it.each([
+    ['fr', 'mon forfait MTN ne marche pas ce soir'],
+    ['es', 'el TMB de barcelona llega tarde otra vez'],
+    ['nl', 'deze VGM is echt heel mooi vandaag'],
+  ])('leaves a name in capitals (%s: %s)', (lang, line) => {
+    expect(rewritten(`abbreviations-${lang}`, line, lang)).toBe(line);
+  });
+
+  it.each([
+    ['no lo sé xq no vi el partido', 'no lo sé porque no vi el partido'],
+    ['hola xq no respondes', 'hola xq no respondes'],
+    ['hola loco xq no haces directo', 'hola loco xq no haces directo'],
     ['xq no juegas con nosotros?', 'por qué no juegas con nosotros?'],
     ['¿xq no juegas con nosotros?', '¿por qué no juegas con nosotros?'],
     ['pero bro, xq no juegas?', 'pero bro, por qué no juegas?'],
@@ -123,6 +138,7 @@ describe('abbreviations', () => {
     expect(say('morgen bzw. Freitag, evtl. auch später')).toBe('morgen beziehungsweise Freitag, eventuell auch später');
     expect(say('Tränke, Waffen usw. Dann geht es los')).toBe('Tränke, Waffen und so weiter. Dann geht es los');
     expect(say('Tränke, Waffen usw. und dann los')).toBe('Tränke, Waffen und so weiter und dann los');
+    expect(say('ich komme evtl. 5 Minuten später')).toBe('ich komme eventuell 5 Minuten später');
     expect(say('so war es eigentlich. Dann kam er, bzw sie')).toBe('so war es eigentlich. Dann kam er, beziehungsweise sie');
   });
 
@@ -183,6 +199,8 @@ describe('stretched-words', () => {
 
   it.each([
     ['es', 'nooo se me ha cortado el wifi', 'nooo se me ha cortado el wifi'],
+    ['es', 'nooo ⟦2⟧ se ha ido del equipo', 'nooo ⟦2⟧ se ha ido del equipo'],
+    ['es', 'nooo 😭 se me ha cortado el wifi', 'nooo 😭 se me ha cortado el wifi'],
     ['es', 'siiii vamos a ganar', 'siiii vamos a ganar'],
     ['pt', 'nãooo caiu a minha internet', 'nãooo caiu a minha internet'],
     ['es', 'nooo, se me ha cortado el wifi', 'no, se me ha cortado el wifi'],
@@ -192,7 +210,7 @@ describe('stretched-words', () => {
   });
 
   it('leaves a word that is not in the list, or that is shorter than the one in it', () => {
-    for (const line of ['do not looose the round', 'he is a goddd at this', 'aaaah that hurts', 'say hi to @soooo and #goood']) {
+    for (const line of ['do not looose the round', 'he is a goddd at this', 'goood bless you all', 'he is going tooo the store', 'aaaah that hurts', 'say hi to @soooo and #goood']) {
       expect(rewritten('stretched-words', line, 'en')).toBe(line);
     }
     expect(rewritten('stretched-words', 'sooo gut', 'nl')).toBe('sooo gut');

@@ -31,7 +31,7 @@ export const ORDINARY: Record<string, string[]> = {
     can you turn the music down a little please
     there is a problem with the sound of the stream
     I bought the same keyboard last year and it still works
-    the second boss is harder than the third one
+    Imma teaches the new players every single week
     thank you for the stream and have a good night
     my favorite part was the jump over the bridge`),
   'abbreviations-es': lines(`
@@ -42,7 +42,7 @@ export const ORDINARY: Record<string, string[]> = {
     mañana vamos a la playa con mis hermanos
     el equipo azul ganó la partida en el último minuto
     esa espada es mejor que la que tenías antes
-    ayer vi el partido con mi padre en casa
+    el autobús de TMB llega siempre tarde a la playa
     cuando termines la misión vuelve a la ciudad
     me duele la cabeza desde esta mañana
     la esquina del mapa está llena de enemigos
@@ -121,7 +121,7 @@ export const ORDINARY: Record<string, string[]> = {
     l'équipe bleue a pris une belle avance ce soir
     remets la chanson que tu as passée hier
     il a acheté une nouvelle manette pour jouer
-    mon père regarde le match dans le salon
+    mon forfait MTN ne marche plus depuis ce soir
     la montagne est magnifique avec cette lumière
     le train de ce matin avait une heure de retard
     va voir la page @bcp et le mot clé #mtn si tu veux
@@ -212,7 +212,7 @@ export const ORDINARY: Record<string, string[]> = {
     het blauwe team staat vandaag ver voor
     speel dat liedje van gisteren nog een keer
     ik moet een nieuw toetsenbord kopen voor mijn werk
-    mijn moeder heeft vandaag een taart gebakken
+    de VGM van dit spel is echt heel mooi gemaakt
     we hebben verloren door de laatste ronde
     die film duurde langer dan ik had verwacht
     het water is veel te warm om in te zwemmen
@@ -319,7 +319,7 @@ export const ORDINARY: Record<string, string[]> = {
     oh my goood that was a terrible idea
     thank goood you are finally here with us
     look at www.good.com before you buy anything
-    el perro corre por la calle con mi hermano
+    nooo se me ha cortado el wifi otra vez esta noche
     pero nadie quiere jugar con nosotros esta noche
     la llave está en la mesa de la cocina
     ese carro es muy caro para nosotros dos

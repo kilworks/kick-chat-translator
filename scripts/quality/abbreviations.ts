@@ -97,15 +97,12 @@ export type AbbreviationLang = keyof typeof ABBREVIATIONS;
 /** Not in a name, a hashtag or a link. */
 const alone = (words: readonly string[]): RegExp => new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])(?:${words.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu');
 
-/** In capitals too: no flag pairs the Turkish "BİŞİ" with "bişi". */
-const RULES = new Map(
-  Object.entries(ABBREVIATIONS).map(([lang, words]) => [lang, alone(Object.keys(words).flatMap((word) => [word, word.toLocaleUpperCase(lang)]))]),
-);
+const RULES = new Map(Object.entries(ABBREVIATIONS).map(([lang, words]) => [lang, alone(Object.keys(words))]));
 
-/** What may come before a question in its clause: "y xq no juegas?", "bro xq". */
-const BEFORE_WHY = /^\s*(?:(?:y|e|o|pero|entonces|bro|hermano|tio|tío|amigo|wey|pana|chat|ay|eh)[\s,]+)*$/iu;
-/** "no se xq": the reason is what is not known. */
-const UNKNOWN = /(?<!\p{L})(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
+/** What may come before a question in its clause: "y xq no juegas?", "hola loco xq". */
+const OPENING = /^\s*(?:(?:y|e|o|pero|entonces|hola|oye|buenas|bro|hermano|tio|tío|loco|amigo|wey|güey|pana|chat|gente|ay|eh)[\s,]+)*/iu;
+/** "no se xq": the reason is what is not known. In "no lo se xq", something else is. */
+const UNKNOWN = /(?<!\p{L})(?<!(?<!\p{L})l[oa]s?\s+)(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
 
 /**
  * "xq" is "porque" and "por qué", as every page says. The sentence tells which in three places: an open question, after
@@ -116,9 +113,10 @@ function why(before: string, after: string): string | undefined {
   const rest = /^[^.!?…\n]*/u.exec(after)![0];
   if (UNKNOWN.test(clause)) return 'por qué';
   const asked = after[rest.length] === '?' || /¿[^?]*$/u.test(before);
-  const opens = BEFORE_WHY.test(clause);
-  if (asked) return opens || !rest.trim() ? 'por qué' : undefined;
-  return !opens && rest.trim() ? 'porque' : undefined;
+  const said = clause.replace(OPENING, '').match(/\p{L}+/gu)?.length ?? 0;
+  if (asked) return said === 0 || !rest.trim() ? 'por qué' : undefined;
+  // One word is as often someone called by a nickname.
+  return said > 1 && rest.trim() ? 'porque' : undefined;
 }
 
 /** The extension already says "tkt", and knows "tkt pas" and "ne te tkt pas". What it leaves there stays here too. */
@@ -129,7 +127,7 @@ function asTkt(text: string): string {
 }
 
 /** The dot of an abbreviation, which would end the sentence once it is a word. After "usw" it can be the sentence's own. */
-const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl|[Bb]zw)\.(?=\s+[\p{L}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
+const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl|[Bb]zw)\.(?=\s+[\p{L}\p{N}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
 
 export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
   const words: Record<string, Entry> = ABBREVIATIONS[lang];
@@ -138,6 +136,8 @@ export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
     if (q.sourceLang?.toLowerCase().split('-')[0] !== lang) return q;
     const plain = lang === 'de' ? q.text.replace(GERMAN_DOT, (word) => word.slice(0, -1)) : lang === 'fr' ? asTkt(q.text) : q.text;
     const text = plain.replace(rule, (typed, at: number) => {
+      // "MTN" is a phone company, "TMB" the buses of Barcelona. A line all in capitals was lowered before this.
+      if (typed === typed.toLocaleUpperCase(lang)) return typed;
       const word = typed.toLocaleLowerCase(lang);
       if (word === 'xq') return why(plain.slice(0, at), plain.slice(at + typed.length)) ?? typed;
       return word === 'tqt' ? typed : (words[word]?.[0] ?? typed);
