@@ -45,8 +45,8 @@ export interface Reading {
   question?: Question;
   /** What the reader sees under the line, null when it is left as typed. */
   shown: string | null;
-  /** What this line needs and nobody answered yet: `shown` is not final. */
-  missing: Wanted[];
+  /** What the service is asked for this line. While one has no answer, `shown` is not final. */
+  wanted: Wanted[];
 }
 
 /** What a channel's earlier lines taught the extension, as numbers. */
@@ -61,7 +61,7 @@ interface Line {
   /** The language announced for the question being answered. */
   hint?: string;
   sent: Sent;
-  missing: Map<string, Wanted>;
+  wanted: Map<string, Wanted>;
 }
 
 /** The line being read. One at a time: the pipeline and the client share this process. */
@@ -78,12 +78,12 @@ globalThis.fetch = (input, init) => {
   const key = JSON.stringify([sourceLang, q.get('tl'), text]);
   const line = current!;
   if (line.sent.to === 'nobody') line.sent = { to: 'service', text, sourceLang };
-  const answer = line.channel.answers(key);
-  if (answer) return Promise.resolve(new Response(JSON.stringify([[[answer.translatedText, text]], null, answer.detectedLang])));
   // The client announces Japanese by itself when it turned Latin letters into kana.
   const hint = sourceLang === 'auto' ? undefined : (line.hint ?? sourceLang);
-  line.missing.set(key, { key, text, targetLang: line.channel.target, ...(hint ? { sourceLangHint: hint } : {}) });
-  return Promise.reject(new Error('no answer yet'));
+  line.wanted.set(key, { key, text, targetLang: line.channel.target, ...(hint ? { sourceLangHint: hint } : {}) });
+  const answer = line.channel.answers(key);
+  if (!answer) return Promise.reject(new Error('no answer yet'));
+  return Promise.resolve(new Response(JSON.stringify([[[answer.translatedText, text]], null, answer.detectedLang])));
 };
 
 /**
@@ -184,12 +184,12 @@ export class Channel {
     target.append(words);
     row.append(target);
     document.body.append(row);
-    const line: Line = { channel: this, variant, typed, asked: 0, sent: { to: 'nobody' }, missing: new Map() };
+    const line: Line = { channel: this, variant, typed, asked: 0, sent: { to: 'nobody' }, wanted: new Map() };
     current = line;
     try {
       const text = extractMessageText(row);
       // The page never hands an empty line to the pipeline.
-      if (!text) return { sent: line.sent, shown: null, missing: [] };
+      if (!text) return { sent: line.sent, shown: null, wanted: [] };
       await this.pipeline.onDomMessage({ rowElement: row, injectionTarget: target, id: 'line', text, channel: CHANNEL, username: '', isBot: false });
       // The pipeline does not wait for its own answer: a translation, a reason or an error says it is done.
       for (let turns = 0; !target.title && !target.querySelector(`${TRANSLATION}, .kt-error`); turns++) {
@@ -197,7 +197,7 @@ export class Channel {
         await turn();
       }
       const shown = target.querySelector(`:is(${TRANSLATION}) > span`)?.textContent ?? null;
-      return { sent: line.sent, ...(line.question ? { question: line.question } : {}), shown, missing: [...line.missing.values()] };
+      return { sent: line.sent, ...(line.question ? { question: line.question } : {}), shown, wanted: [...line.wanted.values()] };
     } finally {
       row.remove();
       // The extension keeps answers in the page; here one version would read the other's.

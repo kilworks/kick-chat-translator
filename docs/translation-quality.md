@@ -69,7 +69,8 @@ $Q score       --run ~/bench/tune-1
 ```
 
 `--variant` can be given several times, or once as `all`. The chat is read once for all of them, and each gets its folder in
-`--out`. For the other steps, `--run` is that whole folder, or the folder of one variant.
+`--out`. For the other steps, `--run` is that whole folder, or the folder of one variant. A variant that changed too few
+lines to be judged stays in the score, not adopted: dropping it once seen would make the others look better than they are.
 
 **prepare** sends every line through the extension's own code, twice, and asks no service. That is the real
 `TranslationPipeline` and the real service client, not a copy: abbreviations, slang, capitals, names and links kept,

@@ -2,7 +2,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } fro
 import { dirname } from 'node:path';
 import { realFetch } from './page';
 import { askTogether, Channel, type Answer, type Reading, type Wanted } from './replay';
-import { allRows, BenchError, outside, readJson, runFiles, writeRows, type ChatLine } from './files';
+import { allRows, BenchError, outside, readJson, refuseIfJudged, runFiles, writeRows, type ChatLine } from './files';
 import { declared, sameSent, variantNamed, type PreparedLine, type Summary } from './prepare';
 import { VARIANTS } from './variants';
 
@@ -36,7 +36,7 @@ export interface TranslateReport {
   requests: number;
 }
 
-/** Requests in a row without an answer before the service is taken for down, or for refusing without saying so. */
+/** Requests in a row without an answer before asking whether it is the lines, or a service that is down or refuses without saying so. */
 const FAILURES_MAX = 3;
 const TIMEOUT_MS = 20_000;
 const AGAIN = 'Nothing more was asked. Wait, then run the same command again: it goes on from here.';
@@ -146,6 +146,7 @@ export async function translate(options: TranslateOptions, log: (text: string) =
   const runs: Run[] = [];
   for (const path of options.runs) {
     const dir = outside(path);
+    refuseIfJudged(dir);
     const files = runFiles(dir);
     runs.push({ dir, summary: readJson<Summary>(files.summary), prepared: await allRows<PreparedLine>(files.prepared) });
   }
@@ -153,6 +154,12 @@ export async function translate(options: TranslateOptions, log: (text: string) =
   const failed = new Set<string>();
   let requests = 0;
   let inARow = 0;
+  /** A line the service did answer once. */
+  let known: Wanted | undefined;
+  const request = async (group: Wanted[]): Promise<Answer[] | undefined> => {
+    if (requests++ > 0) await wait(options.delay);
+    return ask(group, options.endpoint);
+  };
   // Which second question a line needs is known once the first is answered: read, ask, and read again until nothing is missing.
   for (;;) {
     const missing = new Map<string, Wanted>();
@@ -161,10 +168,12 @@ export async function translate(options: TranslateOptions, log: (text: string) =
       const lines: TranslatedLine[] = [];
       for (const line of run.prepared) {
         const [a, b] = await readBoth(run, line, answers);
-        const wanted = [...a.missing, ...b.missing];
-        for (const w of wanted) if (!failed.has(w.key)) missing.set(w.key, w);
+        const wanted = [...a.wanted, ...b.wanted];
+        const unanswered = wanted.filter((w) => !answers.get(w.key));
+        known ??= wanted.find((w) => answers.get(w.key));
+        for (const w of unanswered) if (!failed.has(w.key)) missing.set(w.key, w);
         const { id, cluster, lang, text } = line;
-        if (wanted.length === 0) lines.push({ id, cluster, lang, text, a: a.shown, b: b.shown });
+        if (unanswered.length === 0) lines.push({ id, cluster, lang, text, a: a.shown, b: b.shown });
       }
       done.push(lines);
     }
@@ -175,13 +184,18 @@ export async function translate(options: TranslateOptions, log: (text: string) =
     const queue = grouped(missing.values(), options.batch);
     log(`${missing.size} lines to ask in ${queue.length} requests, about ${Math.ceil((queue.length * options.delay) / 60_000)} min`);
     for (let group = queue.shift(); group; group = queue.shift()) {
-      if (requests++ > 0) await wait(options.delay);
-      const said = await ask(group, options.endpoint);
+      const said = await request(group);
       const answered = group.flatMap(({ key }, i) => (said?.[i]?.translatedText.trim() ? [{ key, answer: said[i] }] : []));
       if (answered.length > 0) {
         answers.add(answered);
+        known ??= group.find(({ key }) => answers.get(key));
         inARow = 0;
-      } else if (++inARow >= FAILURES_MAX) throw new Refused(`${FAILURES_MAX} requests in a row without an answer. ${AGAIN}`);
+      } else if (++inARow >= FAILURES_MAX) {
+        // Some lines never get an answer. A line that had one tells them from a service that stopped answering.
+        const alive = known && (await request([known]))?.[0]?.translatedText.trim();
+        if (!alive) throw new Refused(`${FAILURES_MAX} requests in a row without an answer. ${AGAIN}`);
+        inARow = 0;
+      }
       // One line can sink the others with it: they are asked again in smaller groups, down to that line alone.
       const left = group.filter(({ key }) => !answers.get(key));
       if (left.length === 0) continue;

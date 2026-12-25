@@ -90,7 +90,8 @@ async function main(): Promise<void> {
     case 'judge-items': {
       for (const run of runsIn(values.run ?? [])) {
         const j = await judgeItems({ run, seed: values.seed });
-        say(`${run}: ${j.pairs} pairs to judge, ${j.shownTheSame} lines shown the same by both, ${j.controls} controls of each kind`);
+        if (j.tooFew) say(`${run}: ${j.pairs} pairs, too few to judge. It stays in the score, not adopted.`);
+        else say(`${run}: ${j.pairs} pairs to judge, ${j.shownTheSame} lines shown the same by both, ${j.controls} controls of each kind`);
       }
       return;
     }

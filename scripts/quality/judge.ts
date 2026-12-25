@@ -1,5 +1,5 @@
 import { readsTheSame } from '~/content/filters';
-import { BenchError, allRows, digest, outside, readJson, refuseIfJudged, runFiles, writeJson, writeRows } from './files';
+import { allRows, digest, outside, readJson, refuseIfJudged, runFiles, writeJson, writeRows } from './files';
 import type { Summary } from './prepare';
 import { seeded, shuffled } from './stats';
 import type { TranslatedLine } from './translate';
@@ -22,6 +22,8 @@ export type KeyEntry =
 export interface Key {
   /** Of the translations the items were made from. */
   translations: string;
+  /** Too few lines to hide controls among: nobody can judge this run. */
+  tooFew?: true;
   items: Record<string, KeyEntry>;
 }
 
@@ -41,17 +43,17 @@ const DAMAGES: ((line: Shown, other: Shown) => string | undefined)[] = [
   (line) => line.text,
 ];
 
-function damage(line: Shown, others: readonly Shown[], kind: number, random: () => number): string {
+function damage(line: Shown, others: readonly Shown[], kind: number, random: () => number): string | undefined {
   for (let i = 0; i < 200; i++) {
     const other = others[Math.floor(random() * others.length)]!;
     // The kind it was given first, then another line's translation, which any line can take.
     const spoiled = DAMAGES[i === 0 ? kind % DAMAGES.length : 0]!(line, other);
     if (spoiled && !readsTheSame(spoiled, line.a) && (i === 0 || !readsTheSame(other.text, line.text))) return spoiled;
   }
-  throw new BenchError('the translations are too alike to make controls: prepare more lines');
+  return undefined;
 }
 
-export async function judgeItems(options: { run: string; seed: string }): Promise<{ pairs: number; shownTheSame: number; controls: number }> {
+export async function judgeItems(options: { run: string; seed: string }): Promise<{ pairs: number; shownTheSame: number; controls: number; tooFew: boolean }> {
   const files = runFiles(outside(options.run));
   refuseIfJudged(outside(options.run));
   const { target } = readJson<Summary>(files.summary);
@@ -72,11 +74,16 @@ export async function judgeItems(options: { run: string; seed: string }): Promis
     const shown = lines.filter((l): l is Shown => l.a !== null);
     // Lines the judge does not see elsewhere come first.
     const pool = [...shuffled(shown.filter((l) => l.a === l.b), random), ...shuffled(shown.filter((l) => l.a !== l.b), random)];
-    if (pool.length < 2) throw new BenchError('not enough translated lines to make controls: prepare more lines');
     for (let i = 0; i < controls; i++) {
-      const spoiled = pool[(2 * i) % pool.length]!;
+      const spoiled = pool[(2 * i) % pool.length];
+      const spoilt = spoiled && damage(spoiled, pool, i, random);
+      if (!spoilt) {
+        writeRows(files.items, []);
+        writeJson(files.key, { translations: digest(files.translated), tooFew: true, items: {} } satisfies Key);
+        return { pairs: pairs.length, shownTheSame: lines.length - pairs.length, controls: 0, tooFew: true };
+      }
       const damaged = side();
-      add(spoiled, damaged, damage(spoiled, pool, i, random), spoiled.a, { kind: 'damaged', damaged });
+      add(spoiled, damaged, spoilt, spoiled.a, { kind: 'damaged', damaged });
       const twin = pool[(2 * i + 1) % pool.length]!;
       add(twin, 'x', twin.a, twin.a, { kind: 'same' });
     }
@@ -90,5 +97,5 @@ export async function judgeItems(options: { run: string; seed: string }): Promis
   });
   writeRows(files.items, items);
   writeJson(files.key, key);
-  return { pairs: pairs.length, shownTheSame: lines.length - pairs.length, controls };
+  return { pairs: pairs.length, shownTheSame: lines.length - pairs.length, controls, tooFew: false };
 }

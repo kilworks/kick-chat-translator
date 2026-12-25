@@ -88,19 +88,22 @@ function controls(judge: Map<string, Sides>, key: Key['items']): { damagedCaught
 }
 
 interface Read {
-  dir: string;
   summary: Summary;
   rows: (Difference & { lang: string })[];
   judges: RunReport['judges'];
   agreement?: Agreement;
+  unanswered: number;
+  tooFew: boolean;
 }
 
 async function readRun(dir: string): Promise<Read> {
   const files = runFiles(dir);
   const summary = readJson<Summary>(files.summary);
   const lines = await allRows<TranslatedLine>(files.translated);
-  const { translations, items: key } = readJson<Key>(files.key);
+  const { translations, tooFew = false, items: key } = readJson<Key>(files.key);
   if (digest(files.translated) !== translations) throw new BenchError(`${dir}: the translations changed since judge-items. Run it again in a new folder, and judge again.`);
+  const unanswered = summary.kept - lines.length;
+  if (tooFew) return { summary, rows: [], judges: [], unanswered, tooFew };
   const pairs = Object.entries(key).flatMap(([item, k]) => (k.kind === 'pair' ? [{ item, id: k.id, a: k.a }] : []));
   const judged = new Set(pairs.map((p) => p.id));
   const paths = judgmentsOf(dir);
@@ -129,7 +132,7 @@ async function readRun(dir: string): Promise<Read> {
     delta: judged.has(id) ? deltas.reduce((s, d) => s + d.get(id)!, 0) / deltas.length : 0,
   }));
   const of = (d: Map<string, number>): number[] => pairs.map((p) => d.get(p.id)!);
-  return { dir, summary, rows, judges, ...(deltas.length >= 2 ? { agreement: agreement(of(deltas[0]!), of(deltas[1]!)) } : {}) };
+  return { summary, rows, judges, unanswered, tooFew, ...(deltas.length >= 2 ? { agreement: agreement(of(deltas[0]!), of(deltas[1]!)) } : {}) };
 }
 
 function count(rows: readonly { delta: number }[]): Counts {
@@ -168,22 +171,19 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
   // Every check of every run comes before the first number.
   const read: Read[] = [];
   for (const dir of dirs) read.push(await readRun(dir));
-  const channelsOf = (r: Read): number => new Set(r.rows.map((l) => l.cluster)).size;
-  const short = set === 'test' ? read.find((r) => channelsOf(r) < CHANNELS_MIN) : undefined;
-  if (short) throw new BenchError(`${short.dir}: ${channelsOf(short)} channels, ${CHANNELS_MIN} needed. The test set was not read.`);
-
-  const unanswered = (r: Read): number => r.summary.kept - r.rows.length;
-  // The lines an engine fails on may be the ones a variant spoils.
-  const holed = set === 'test' ? read.find((r) => unanswered(r) > r.summary.kept * UNANSWERED_MAX) : undefined;
-  if (holed) throw new BenchError(`${holed.dir}: ${unanswered(holed)} of ${holed.summary.kept} lines have no answer, ${percent(UNANSWERED_MAX)} at most. The test set was not read: run translate again.`);
+  // One run too small stays in, not adopted: left out once seen, it would weaken Holm's correction for the others.
+  const widest = Math.max(...read.map((r) => new Set(r.rows.map((l) => l.cluster)).size));
+  if (set === 'test' && widest < CHANNELS_MIN) throw new BenchError(`${widest} channels at most, ${CHANNELS_MIN} needed. The test set was not read.`);
 
   const intervals = read.map((r) => clusterBootstrap(r.rows, `score ${options.seed}`, options.draws));
   const corrected = holm(intervals.map((i) => i.p));
-  const runs = read.map((r, i): RunReport => {
-    const { summary, rows, judges, agreement: agreed } = r;
+  const runs = read.map(({ summary, rows, judges, agreement: agreed, unanswered, tooFew }, i): RunReport => {
     const difference = intervals[i]!;
     const counts = count(rows);
     const because = [
+      ...(tooFew ? ['too few lines to judge'] : []),
+      // The lines an engine fails on may be the ones a variant spoils.
+      ...(unanswered <= summary.kept * UNANSWERED_MAX ? [] : [`${unanswered} of ${summary.kept} lines have no answer`]),
       ...(difference.high < 0 ? [] : ['the interval is not wholly below zero']),
       ...(counts.worse <= counts.better * WORSE_PER_BETTER ? [] : ['more than one line made worse for three made better']),
       ...(corrected[i]! < 0.05 ? [] : ["not significant after Holm's correction"]),
@@ -195,7 +195,7 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
       variant: summary.variant,
       target: summary.target,
       set,
-      unanswered: unanswered(r),
+      unanswered,
       ...counts,
       difference,
       overTheWholeChat: summary.lines === 0 ? 0 : (difference.mean * summary.different) / summary.lines,

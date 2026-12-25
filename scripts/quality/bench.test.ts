@@ -324,6 +324,28 @@ describe('translate', () => {
     expect(await go({ batch: 20 })).toEqual({ lines: 10, incomplete: 0, requests: 2 });
   });
 
+  it('gets past lines that never have an answer, on the first run and on the next', async () => {
+    chat(Array.from({ length: 30 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
+    await prepare(options());
+    reply = (q) => (/so clean number [3-7]$/.test(q) ? '' : `[fr] ${q}`);
+    expect(await go({ batch: 20 })).toMatchObject({ lines: 25, incomplete: 5 });
+    asked = [];
+    expect(await go({ batch: 20 })).toMatchObject({ lines: 25, incomplete: 5 });
+    // Together, in halves, alone, and a line known to answer now and then: never the same one for ever.
+    expect(asked.length).toBeLessThan(16);
+    // The service gone silent for good is still told apart.
+    reply = () => '';
+    await expect(go({ batch: 20 })).rejects.toThrow('3 requests in a row');
+  });
+
+  it('never changes translations already judged', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    await prepare(options());
+    writeRows(join(runFiles(runOf()).judgments, 'one.jsonl'), [{}]);
+    await expect(go()).rejects.toThrow('holds judgments');
+    expect(asked).toEqual([]);
+  });
+
   it('runs several variants at once, and asks a line they share only once', async () => {
     chat([{ text: 'that was soooo clean' }, { text: 'abi naber hermano' }]);
     const variants = ['flatten-stretched', 'no-source-language', 'same'];
@@ -398,7 +420,7 @@ function translated(name: string, set: SetName, n: number, per: number, variant 
 describe('judge-items', () => {
   it('hides which side is which, and what is a control', async () => {
     const run = translated('run', 'tune', 40, 4);
-    expect(await judgeItems({ run, seed: '1' })).toEqual({ pairs: 120, shownTheSame: 40, controls: 12 });
+    expect(await judgeItems({ run, seed: '1' })).toEqual({ pairs: 120, shownTheSame: 40, controls: 12, tooFew: false });
     const items = rowsOf<Item>(runFiles(run).items);
     const key = (JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key).items;
     expect(items).toHaveLength(144);
@@ -520,15 +542,24 @@ describe('score', () => {
     await expect(score({ runs: [run], seed: '1' })).rejects.toThrow('changed since judge-items');
   });
 
-  it('says how many lines have no answer, and does not read a test set with more than one in a hundred', async () => {
-    for (const set of ['tune', 'test'] as const) {
-      const run = await judged(set, set, 40, good);
-      const summary = JSON.parse(readFileSync(runFiles(run).summary, 'utf8')) as object;
-      writeJson(runFiles(run).summary, { ...summary, kept: 203 });
-      if (set === 'tune') expect((await score({ runs: [run], seed: '1' })).report.runs[0]).toMatchObject({ unanswered: 3 });
-      else await expect(score({ runs: [run], seed: '1' })).rejects.toThrow('3 of 203 lines have no answer');
-    }
-    expect(existsSync(readings())).toBe(false);
+  it('adopts nothing when more than one line in a hundred has no answer', async () => {
+    const run = await judged('run', 'test', 40, good);
+    const summary = JSON.parse(readFileSync(runFiles(run).summary, 'utf8')) as object;
+    writeJson(runFiles(run).summary, { ...summary, kept: 203 });
+    expect((await score({ runs: [run], seed: '1' })).report.runs[0]).toMatchObject({ unanswered: 3, adopt: false, because: ['3 of 203 lines have no answer'] });
+  });
+
+  it('keeps a variant too small to judge in the count, and still judges the others', async () => {
+    const run = await judged('run', 'test', 40, good);
+    const narrow = await judged('narrow', 'test', 12, good, 'channel-language');
+    const tiny = translated('tiny', 'test', 1, 2, 'no-source-language');
+    writeRows(runFiles(tiny).translated, rowsOf<TranslatedLine>(runFiles(tiny).translated).slice(0, 1));
+    expect(await judgeItems({ run: tiny, seed: '1' })).toMatchObject({ pairs: 1, tooFew: true });
+    const { report } = await score({ runs: [run, narrow, tiny], seed: '1' });
+    expect(report.runs.map((r) => r.adopt)).toEqual([true, false, false]);
+    expect(report.runs[0]!.pHolm).toBeCloseTo(3 * report.runs[0]!.difference.p, 10);
+    expect(report.runs[1]!.because).toEqual(['12 channels, 30 needed']);
+    expect(report.runs[2]!.because).toContain('too few lines to judge');
   });
 
   it("does not read a judge who fails the controls, nor spend the test set on them", async () => {
@@ -540,7 +571,7 @@ describe('score', () => {
 
   it('asks for two judges and 30 channels before the test set is read', async () => {
     const few = await judged('few', 'test', 29, good);
-    await expect(score({ runs: [few], seed: '1' })).rejects.toThrow('29 channels, 30 needed');
+    await expect(score({ runs: [few], seed: '1' })).rejects.toThrow('29 channels at most, 30 needed');
     const alone = await judged('alone', 'test', 40, good);
     rmSync(join(runFiles(alone).judgments, 'two.jsonl'));
     await expect(score({ runs: [alone], seed: '1' })).rejects.toThrow('2 judge file(s) needed, 1 found');
