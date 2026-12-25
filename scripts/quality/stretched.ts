@@ -40,8 +40,9 @@ const runs = (word: string): number[] => (word.match(/(\p{L})\1*/gu) ?? []).map(
 const HELD_WORD = /(?<![\p{L}\p{N}\p{M}@#_'’./-])(?=\p{L}*(\p{L})\1{2})\p{L}+(?![\p{L}\p{N}\p{M}_'’/-]|\.\p{L})/giu;
 /** "oh my goood", "thank goood", "goood bless": God, whom "good" would replace. */
 const GOD = /(?<!\p{L})(?:my|thank|thanks|to|for|of|oh|in|dear)\s+$/iu;
-/** "goood why does this happen", or "goood game": where a sentence starts, nothing tells which. */
+/** "goood why does this happen": where a sentence starts, or after a stop or a name, only a wish or praise tells it is "good". */
 const STARTS = /(?:^|[^\p{L}\p{N}\s])\s*$/u;
+const WISHED = /^\s+(?:morning|night|evening|luck|job|game|play|stuff)(?!\p{L}|\s+(?:is|was)(?!\p{L}))/iu;
 const GODLY = /^\s*(?:bless|damn|dammit|lord|almighty|knows|forbid|help|save|willing)(?!\p{L})/iu;
 /**
  * "nooo se me ha cortado el wifi" is "no, it went down". At its right length, "no se me ha cortado" says it did not, and
@@ -59,7 +60,7 @@ export function unstretch(q: Question): Question {
     if (!word) return typed;
     const before = all.slice(0, at);
     const after = all.slice(at + typed.length);
-    if (word === 'good' && (GOD.test(before) || GODLY.test(after) || (STARTS.test(before) && /\p{L}/u.test(after)))) return typed;
+    if (word === 'good' && (GOD.test(before) || GODLY.test(after) || (STARTS.test(before) && /\p{L}/u.test(after) && !WISHED.test(after)))) return typed;
     if (TURNS_THE_SENTENCE[lang]?.includes(word) && !/^\s*(?:$|[.,!?;:…])/u.test(after)) return typed;
     // Typed with fewer letters than the word has, it is another word: "alllez" is "allez", "aleeez" is not.
     const real = runs(word);

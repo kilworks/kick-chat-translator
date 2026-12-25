@@ -53,6 +53,10 @@ describe('phonetic-english', () => {
     ['Imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
     ['Imma teaches the new players every week', 'Imma teaches the new players every week'],
     ['do you think I finna win this round', "do you think I'm going to win this round"],
+    // The helper belongs to the words before, or to "be".
+    ["I don't think he finna win this game", "I don't think he going to win this game"],
+    ['all I can do is tryna survive this round', 'all I can do is trying to survive this round'],
+    ['he might be tryna win this round', 'he might be trying to win this round'],
   ])('%s', async (typed, sent) => {
     expect(await becomes('phonetic-english', typed)).toBe(sent);
   });
@@ -64,6 +68,13 @@ describe('phonetic-english', () => {
     "they don't boutta win this round",
     "you can't tryna win alone",
     'what do imma say to my team',
+    "he won't tryna fight that guy",
+    "he won't finna lose this game",
+    'you might tryna push this guy',
+    'you cannot tryna win alone',
+    // The word itself is what is talked about.
+    'why do you say finna all the time',
+    "I don't know what finna means in this chat",
   ])('leaves a question or a denial already built on another verb: %s', async (line) => {
     expect(await becomes('phonetic-english', line)).toBe(line);
   });
@@ -165,6 +176,24 @@ describe('abbreviations', () => {
     ['no se entiende xq lo hizo', 'no se entiende xq lo hizo'],
     ['gana el que más sabe xq estudia', 'gana el que más sabe xq estudia'],
     ['no puedo ver el directo xq estoy en clase', 'no puedo ver el directo porque estoy en clase'],
+    // "no tener por qué", in any tense: the verb after it has no person.
+    ['no tenía xq hacerlo de esa forma', 'no tenía xq hacerlo de esa forma'],
+    ['no tuvo xq irse tan pronto', 'no tuvo xq irse tan pronto'],
+    ['no tendrías xq pagar por eso', 'no tendrías xq pagar por eso'],
+    ['no había xq decírselo así', 'no había xq decírselo así'],
+    ['no tenía xq no hacerlo', 'no tenía xq no hacerlo'],
+    ['siempre hay un xq para todo', 'siempre hay un xq para todo'],
+    ['no jugué nada xq ayer estaba malo', 'no jugué nada porque ayer estaba malo'],
+    ['estoy feliz xq carlos ganó la partida', 'estoy feliz porque carlos ganó la partida'],
+    // "se" of the verb after it, not "sé".
+    ['no se oye nada xq tiene el micro apagado', 'no se oye nada porque tiene el micro apagado'],
+    ['no se ve bien xq el stream va mal', 'no se ve bien porque el stream va mal'],
+    ['no se puede jugar xq hay lag', 'no se puede jugar porque hay lag'],
+    ['no se muy bien xq se fue', 'no se muy bien xq se fue'],
+    ['no se bro xq se fue', 'no se bro xq se fue'],
+    ['no se la verdad xq se fue', 'no se la verdad xq se fue'],
+    ['no se como ni xq lo hizo', 'no se como ni xq lo hizo'],
+    ['no se me ocurre xq lo hizo', 'no se me ocurre xq lo hizo'],
   ])('reads "xq" from its sentence: %s', (typed, sent) => {
     expect(rewritten('abbreviations-es', typed, 'es')).toBe(sent);
   });
@@ -256,6 +285,9 @@ describe('stretched-words', () => {
     ['Noooo he lost the last round again', 'No he lost the last round again'],
     ['la partida estuvo muuuy bueeena esta noche', 'la partida estuvo muy buena esta noche'],
     ['ce match était trooop bieeen ce soir', 'ce match était trop bien ce soir'],
+    ['goood morning everyone in the chat', 'good morning everyone in the chat'],
+    ['nice, goood game bro', 'nice, good game bro'],
+    ['Goood luck in the finals tonight', 'Good luck in the finals tonight'],
   ])('%s', async (typed, sent) => {
     expect(await becomes('stretched-words', typed, 'ja')).toBe(sent);
   });
@@ -284,7 +316,7 @@ describe('stretched-words', () => {
     expect(rewritten('stretched-words', line, lang)).toBe(line);
   });
 
-  it.each(['in goood we trust guys', 'dear goood not again', 'goood why does this keep happening', 'he lost again, goood he is so bad'])('leaves God: %s', (line) => {
+  it.each(['in goood we trust guys', 'dear goood not again', 'goood why does this keep happening', 'he lost again, goood he is so bad', 'goood game is so laggy today', 'goood one day I will win'])('leaves God: %s', (line) => {
     expect(rewritten('stretched-words', line, 'en')).toBe(line);
   });
 

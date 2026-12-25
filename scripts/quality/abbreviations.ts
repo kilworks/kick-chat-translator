@@ -98,14 +98,20 @@ const alone = (words: readonly string[]): RegExp => new RegExp(String.raw`(?<![\
 
 const RULES = new Map(Object.entries(ABBREVIATIONS).map(([lang, words]) => [lang, alone(Object.keys(words))]));
 
+/** Whom a line speaks to. */
+const FRIEND = 'bro|hermano|tio|tío|loco|amigo|wey|güey|pana|chat|gente';
 /** What may come before a question in its clause: "y xq no juegas?", "hola loco xq". */
-const OPENING = /^\s*(?:(?:y|e|o|pero|entonces|hola|oye|buenas|bro|hermano|tio|tío|loco|amigo|wey|güey|pana|chat|gente|ay|eh)[\s,]+)*/iu;
+const OPENING = new RegExp(String.raw`^\s*(?:(?:y|e|o|pero|entonces|hola|oye|buenas|${FRIEND}|ay|eh)[\s,]+)*`, 'iu');
 /** "no se xq": the reason is what is not known. In "no lo se xq", something else is, and in "te pregunto xq" nothing says. */
 const UNKNOWN = /(?<!\p{L})(?<!(?<!\p{L})(?:l[oa]s?|les?|[mts]e|nos|que|m[aá]s)\s+)(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
 /** Other words a "por qué" may hang from: "ni idea xq", "no sé muy bien xq". "no lo sé" already has what is not known. */
-const MAY_ASK = /(?<!\p{L})(?:(?:idea|duda|raz[oó]n|motivo)(?!\p{L})|(?<!(?<!\p{L})l[oa]s?\s+)(?:sé(?!\p{L})|sab[eéií]|supe|supo|ent[ie]+nd|compren|pregunt|expl[ií][cq]|dime|cu[eé]ntame)|no\s+se\s+(?:\p{L}+\s+){0,2}$)/iu;
+const MAY_ASK = /(?<!\p{L})(?:(?:idea|duda|raz[oó]n|motivo)(?!\p{L})|(?<!(?<!\p{L})l[oa]s?\s+)(?:sé(?!\p{L})|sab[eéií]|supe|supo|ent[ie]+nd|compren|pregunt|expl[ií][cq]|dime|cu[eé]ntame))/iu;
+/** "no se muy bien xq", "no se como ni xq": "sé" with no accent. With a verb after it, as in "no se oye xq", it is another "se". */
+const NOT_KNOWN = new RegExp(String.raw`(?<!\p{L})no\s+se\s+(?:(?:(?:muy|bien|\p{L}+mente|yo|nada|tampoco|todav[ií]a|a[uú]n|la\s+verdad|me\s+ocurre|${FRIEND})\s+)*|(?:\p{L}+\s+)?(?:ni|y|o)\s+)$`, 'iu');
 /** And those it follows at once: "a ver xq", "no me dijo xq", "no hay xq", "el xq de todo". */
-const JUST_BEFORE = /(?<!\p{L})(?:el|hay|di[cgj]\p{L}*|ten[eé]\p{L}*|teng\p{L}*|tien\p{L}*|ver|veo|recuerd\p{L}*|acuerd\p{L}*|imagin\p{L}*)\s+$/iu;
+const JUST_BEFORE = /(?<!\p{L})(?:el|un|hay|di[cgj]\p{L}*|ten[eé]\p{L}*|teng\p{L}*|tien\p{L}*|ver|veo|recuerd\p{L}*|acuerd\p{L}*|imagin\p{L}*)\s+$/iu;
+/** "no tenía xq hacerlo", "no hubo xq irse": before a verb with no person it is "por qué" in any tense, or nothing tells. */
+const INFINITIVE = /^\s+(?:no\s+)?(?!(?:ayer|mujer|cualquier|primer|tercer|super|parte|suerte|muerte|fuerte|carlos)(?!\p{L}))\p{L}*[aeiáéí]r(?:(?:[mts]e|nos|os)?(?:l[aoe]s?)?)(?!\p{L})/iu;
 
 /**
  * "xq" is "porque" and "por qué", as every page says. The sentence tells which in three places: an open question, after
@@ -120,7 +126,8 @@ function why(before: string, after: string): string | undefined {
   const said = clause.replace(OPENING, '').match(/\p{L}+/gu)?.length ?? 0;
   if (asked) return said === 0 || !rest.trim() ? 'por qué' : undefined;
   // One word is as often someone called by a nickname.
-  return said > 1 && rest.trim() && !MAY_ASK.test(clause) && !JUST_BEFORE.test(clause) ? 'porque' : undefined;
+  const unsure = MAY_ASK.test(clause) || NOT_KNOWN.test(clause) || JUST_BEFORE.test(clause) || INFINITIVE.test(rest);
+  return said > 1 && rest.trim() && !unsure ? 'porque' : undefined;
 }
 
 /** The extension already says "tkt", and knows "tkt pas" and "ne te tkt pas". What it leaves there stays here too. */

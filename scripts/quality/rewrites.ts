@@ -17,11 +17,13 @@ const GOING_TO = 'be|go|need|get|do|take|let|try|have|just|say|tell|start|stop|m
  * so next to them, they stay, and so does `imma` with no word after it. Left out: `dat` (its lines read as Dutch),
  * `dis` (to disrespect) and `ion` (a particle).
  *
- * "what do I finna do" has its verb already, which "going to" would not follow: it stays as typed.
+ * "what do I finna do" has its verb already, which "going to" would not follow: it stays as typed. Not so when that verb
+ * is "be", or has its own words: "all I can do is tryna", "I don't think he finna".
  */
-const HELPER = String.raw`(?<!\p{L})(?:do|does|did|can|could|should|would|will|must)(?:n?['’]?t)?\s+`;
+const HELPER = String.raw`(?<!\p{L})(?:do|does|did|can|cannot|could|should|would|will|wo|must|may|might|shall)(?:n?['’]?t)?\s+`;
 const NOT_ASKED = String.raw`(?<!${HELPER}|(?<!\p{L})(?:am|was)\s+)`;
-const NO_HELPER = String.raw`(?<!${HELPER}(?:[^\s.,!?]+\s+){0,2})`;
+const NEW_CLAUSE = String.raw`(?:be|is|are)\s|(?:think|know|say|see|hope|guess)\s+(?:he|she|it|we|you|they)\s`;
+const NO_HELPER = String.raw`(?<!${HELPER}(?:(?!${NEW_CLAUSE})[^\s.,!?]+\s+){0,2})`;
 const PHONETIC: readonly (readonly [RegExp, string])[] = ([
   // "I finna go" drops the verb too.
   [String.raw`${NOT_ASKED}(?:I|imma)\s+finna`, "I'm going to"],
