@@ -6,7 +6,7 @@
  * ordering, and rate limiting — are deterministic and unit-testable in isolation.
  */
 import { COMMAND, isBareCommand } from './botCommand';
-import { isNoise, isSameLanguageAsTarget } from './filters';
+import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
 import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
@@ -223,7 +223,8 @@ export function decideComposeAction(
   // Gates judge the words: an emote-only message has nothing to translate.
   const t = sansEmotes(split.body);
   if (t.length === 0) return 'skip-empty';
-  if (t.length < minLen) return 'skip-short';
+  // As the chat counts it: "好" and "네" are whole words. Laughter in one character is noise, below.
+  if (chatLength(t) < minLen) return 'skip-short';
   if (t.length > COMPOSE_MAX_LEN) return 'skip-long';
   // Don't translate when *you* type pure streaming slang/emotes or only handles/links.
   if (isNoise(t) || isLinkOrMentionOnly(t) || isSlangOnly(t)) return 'skip-noise';

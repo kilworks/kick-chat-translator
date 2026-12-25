@@ -156,6 +156,14 @@ describe('decideComposeAction', () => {
     expect(decideComposeAction('a', undefined, undefined, 'en', 2)).toBe('skip-short');
   });
 
+  // Counted as two, like the chat's (chatLength): "yes" and "right" are one character there.
+  it.each(['好', '对', '네'])('translates the one-character word "%s"', (word) => {
+    expect(decideComposeAction(word, undefined, undefined, 'en')).toBe('translate');
+  });
+  it.each(['草', '哈', 'ㅋ', 'ㅠ', 'é', '?'])('still skips "%s", which is no word', (sign) => {
+    expect(decideComposeAction(sign, undefined, undefined, 'en')).toMatch(/^skip-(?:noise|short)$/);
+  });
+
   it('skips chat noise (laughter / emoji spam)', () => {
     expect(decideComposeAction('wwww', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('jajaja', undefined, undefined, 'en')).toBe('skip-noise');

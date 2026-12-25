@@ -355,6 +355,21 @@ describe('a stop while the composer is being looked for', () => {
   });
 });
 
+describe('a message of one character', () => {
+  it.each(['好', '对', '네'])('is previewed when it is a word: %s', async (word) => {
+    await previewFor(composer(), word);
+    pressTab(composer());
+    expect(ui.inserted).toEqual([`EN[${word}]`]);
+  });
+
+  it.each(['草', '哈', 'a'])('asks nothing for %s', async (sign) => {
+    typeInto(composer(), sign);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+    expect(net.asked).toEqual([]);
+  });
+});
+
 // Dictation, or a tool that types for you: a whole sentence in one go fires no key and no `input`.
 describe('text that arrives without a key', () => {
   it('is previewed', async () => {
