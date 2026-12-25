@@ -1,9 +1,5 @@
-Report a wrong translation from the chat: point at a line and press the flag. The text is copied and the right Discord channel opens.
+Ordinary words are no longer mistaken for the name of a chatter. With someone called "HoneyComb" or "MatchMaking" in the chat, "honeycomb" and "matchmaking" stayed in English. Out of about 7,900 English words made of two shorter ones, 1,995 can still be mistaken for a name, 5,159 before.
 
-New filters: languages you already read, messages from blocked users, and messages deleted by a moderator kept readable (the last two are off by default). "fish, spam" on one line now blocks both words, and "fish" also finds "f1sh".
+A name that ends with a digit, like "Shadow7", now stays as typed in the translation, and so does the name of the game beside it.
 
-Names, games, links and @names stay as typed, in their place in the sentence. About 110 slang expressions in 12 languages are translated by what they mean. A foreign laugh no longer hides the language of a line: 196 of 225 such lines read right, 161 before. Japanese typed in Latin letters is translated.
-
-The writing preview follows pasted and dictated text, and leaves links, commands and @names alone.
-
-More than 50 other fixes.
+"1v1" is always read as a word.

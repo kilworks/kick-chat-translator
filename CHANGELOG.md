@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.10.1] - 2026-12-25
+
 ### Fixed
 
 - Many more ordinary words are translated when someone of the chat has them for a name: with a "HoneyComb", a "MatchMaking" or a "GateKeeping" in the chat, "honeycomb", "matchmaking" and "gatekeeping" stayed in English. "bluemoon" for "BlueMoon" is still kept as a name.

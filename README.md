@@ -95,7 +95,7 @@ Live daily chart auto-updated from `origin/stats` (store totals count every inst
 6. [Translation Engines, MQM Quality Evaluations, and Provider Failure Modes](#6-translation-engines-mqm-quality-evaluations-and-provider-failure-modes)
 7. [Live Chat Linguistics: Brevity, Transliteration, Laughter, Keyboard Smash, and Emote Noise](#7-live-chat-linguistics-brevity-transliteration-laughter-keyboard-smash-and-emote-noise)
 8. [Runtime Performance, Heap Stability, and Kick's December 2026 Virtual Chat Overhaul](#8-runtime-performance-heap-stability-and-kicks-december-2026-virtual-chat-overhaul)
-9. [Bundle Engineering, Release Chronology (v2.0.0 to v3.10.0), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v200-to-v3100-and-the-6-platform-sister-family)
+9. [Bundle Engineering, Release Chronology (v2.0.0 to v3.10.1), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v200-to-v3101-and-the-6-platform-sister-family)
 10. [Privacy, Security Surface, Secret Isolation, and Supply-Chain Provenance](#10-privacy-security-surface-secret-isolation-and-supply-chain-provenance)
 11. [Verification Engineering: 2,550 Unit Tests, 44 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-2550-unit-tests-44-offline-browser-gates-and-live-usage-telemetry)
 12. [Complete Catalog of Rejected Hypotheses, Dead Ends, and Bugs Caught by Witnesses](#12-complete-catalog-of-rejected-hypotheses-dead-ends-and-bugs-caught-by-witnesses)
@@ -139,7 +139,7 @@ Rather than bolting a monolithic library onto a naive `MutationObserver`, Kick C
 
 ### Production Status and Honest Caveats
 
-`Kick Chat Translator v3.10.0` is live on both the Chrome Web Store and Mozilla Add-ons (`380` total store users on 2026-12-19, `252.4k` opt-in chat lines translated over 7 days). To keep claims strictly falsifiable, six known limits are stated upfront:
+`Kick Chat Translator v3.10.1` is live on both the Chrome Web Store and Mozilla Add-ons (`380` total store users on 2026-12-19, `252.4k` opt-in chat lines translated over 7 days). To keep claims strictly falsifiable, six known limits are stated upfront:
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` lines + `963` lines + `5,248` lines) are stratified by declared stream language (`>=30` lines/language where available). They prove per-language behavior and error cost, not the natural global traffic distribution of Kick.
 2. **Model-only judges and annotators.** All MQM translation scores and chat-language labels were produced by pairs of independent blind LLM judges/annotators (inter-annotator kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human speakers. Declared streamer channel languages themselves disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
@@ -500,7 +500,7 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 ---
 
-## 9. Bundle Engineering, Release Chronology (v2.0.0 to v3.10.0), and the 6-Platform Sister Family
+## 9. Bundle Engineering, Release Chronology (v2.0.0 to v3.10.1), and the 6-Platform Sister Family
 
 ![Bundle Weight Trajectory and Verification Growth (KCT v2.0.0 to v3.9.2)](figures/fig7_bundle_and_engineering_evolution.png)
 *Figure 7: (a) Three structural weight reductions cut `content.js` from `364.6 KB -> 161.0 KB` (`-55.8%`) and `popup.js` from `1,006.2 KB -> 164.3 KB` (`-84.0%`). (b) Passing Vitest unit tests grew 45x from `57` (`11` files) in `v2.0.0` to `2,550` (`143` files) in `v3.9.2`, alongside `43` offline Playwright browser gates and `43` full UI locales.*
@@ -511,17 +511,18 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *(this repo)* | Kick (`kick.com`) | **3.10.0** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | Live & VOD replays; TanStack Virtual `keepAtBottom` + `2 s` guard; 7TV emotes; `Alt+T` / `Alt+W`; `all_frames: false`; Firefox `>= 121`; opt-in GA4. |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *(this repo)* | Kick (`kick.com`) | **3.10.1** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | Live & VOD replays; TanStack Virtual `keepAtBottom` + `2 s` guard; 7TV emotes; `Alt+T` / `Alt+W`; `all_frames: false`; Firefox `>= 121`; opt-in GA4. |
 | **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 surfaces (`all_frames: true`); `gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` APIs w/ 429 cache fallback; mod deletion sync; Tab defers to 7TV/BTTV; `Alt+Shift+T`; Firefox `>= 121`; opt-in GA4. |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin (`live.douyin.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO review | Virtual list (`~20` rows); avoids hashed classes; skips gift/follow notices; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili (`live.bilibili.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO review | Plain `#chat-items` list (`300`-row cap); skips `.gift-item`/`.chat-emoticon`; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP (`play.sooplive.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO review | `#chat_area` (`200`-row cap); Korean default room lang; `followBottom.ts` counters `>60 px` cutoff; ignores SOOP native translator; no telemetry; Firefox `>= 128`. |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube (`youtube.com/live_chat*`) | **1.0.0** | Manual zip release | Polymer light DOM (`yt-live-chat-text-message-renderer` & Super Chats); `#chatframe` + popout (`all_frames: true`); `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 
-### 9.2 Release Chronology (`v2.0.0` to `v3.10.0`: 1,403 Commits, 41 Releases)
+### 9.2 Release Chronology (`v2.0.0` to `v3.10.1`: 1,411 Commits, 42 Releases)
 
 | Version (Date) | Headline Architectural Changes & Exact Measured Gains |
 |---|---|
+| **3.10.1** (`2026-12-25`) | A chatter's name in two words no longer blocks the ordinary word: `honeycomb`, `matchmaking` (compound words still mistaken for a name: `5,159` to `1,995` of `7,928`); names ending with a digit (`Shadow7`) and the game beside them kept as typed; `1v1` read as a word. |
 | **3.10.0** (`2026-12-25`) | Report a wrong translation from the chat (flag, then Discord); filters for languages already read, blocked users' messages and messages deleted by a moderator; blocked words found in disguise (`f1sh`), on both sides of a comma and as emotes; names, games, links and `@names` kept as typed in their place; about `110` slang expressions in `12` languages; `196` of `225` lines ending in a foreign laugh read right (`161` before); romaji sent to Google in kana; MIT license. |
 | **3.9.3** (`2026-12-22`) | Fixes from a full review of `v3.6.3` to `v3.9.2`: the shared ceiling (`800` lines/min by default) is charged after each channel's own budget, so refused lines of one chat no longer starve the others; repeated lines in flight are free again; Google rests `1.5 s` to `10 s` when it refuses lines asked one by one; channel languages outside the `43` of the interface are remembered; popup says "Not started on this channel" under manual start. |
 | **3.9.2** (`2026-12-19`) | Emergency repair for Kick's Dec 2026 TanStack Virtual overhaul: `keepAtBottom` + `2 s` wheel guard (off-bottom **40.5% -> 2.7%** Chrome, **25.8% -> 9.7%** FF, **0/317** pullbacks) + `1,000 ms` `"..."` delay (**516 -> 45**, `-91%`). |
