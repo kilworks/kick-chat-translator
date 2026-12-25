@@ -1,4 +1,4 @@
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -146,11 +146,10 @@ describe('prepare', () => {
     chat([{ text: 'that was soooo clean' }]);
     mkdirSync(join(dir, 'clone/.git'), { recursive: true });
     mkdirSync(runOf());
-    const kept = join(dir, 'clone/kept.jsonl');
-    writeFileSync(kept, '');
-    symlinkSync(kept, runFiles(runOf()).prepared);
+    // To a folder: Windows lets anyone make a junction, and only an administrator a link to a file.
+    symlinkSync(join(dir, 'clone'), runFiles(runOf()).prepared, 'junction');
     await expect(prepare(options())).rejects.toThrow('git');
-    expect(readFileSync(kept, 'utf8')).toBe('');
+    expect(readdirSync(join(dir, 'clone'))).toEqual(['.git']);
   });
 
   it('refuses a channel language that is no code, which would be announced as it is', async () => {
