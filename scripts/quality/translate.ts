@@ -38,6 +38,8 @@ export interface TranslateReport {
 
 /** Requests in a row without an answer before asking whether it is the lines, or a service that is down or refuses without saying so. */
 const FAILURES_MAX = 3;
+/** No chat line, and never kept. */
+const EASY = { key: '', text: 'good morning everyone' };
 const TIMEOUT_MS = 20_000;
 const AGAIN = 'Nothing more was asked. Wait, then run the same command again: it goes on from here.';
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
@@ -154,8 +156,6 @@ export async function translate(options: TranslateOptions, log: (text: string) =
   const failed = new Set<string>();
   let requests = 0;
   let inARow = 0;
-  /** A line the service did answer once. */
-  let known: Wanted | undefined;
   const request = async (group: Wanted[]): Promise<Answer[] | undefined> => {
     if (requests++ > 0) await wait(options.delay);
     return ask(group, options.endpoint);
@@ -170,7 +170,6 @@ export async function translate(options: TranslateOptions, log: (text: string) =
         const [a, b] = await readBoth(run, line, answers);
         const wanted = [...a.wanted, ...b.wanted];
         const unanswered = wanted.filter((w) => !answers.get(w.key));
-        known ??= wanted.find((w) => answers.get(w.key));
         for (const w of unanswered) if (!failed.has(w.key)) missing.set(w.key, w);
         const { id, cluster, lang, text } = line;
         if (unanswered.length === 0) lines.push({ id, cluster, lang, text, a: a.shown, b: b.shown });
@@ -188,11 +187,10 @@ export async function translate(options: TranslateOptions, log: (text: string) =
       const answered = group.flatMap(({ key }, i) => (said?.[i]?.translatedText.trim() ? [{ key, answer: said[i] }] : []));
       if (answered.length > 0) {
         answers.add(answered);
-        known ??= group.find(({ key }) => answers.get(key));
         inARow = 0;
       } else if (++inARow >= FAILURES_MAX) {
-        // Some lines never get an answer. A line that had one tells them from a service that stopped answering.
-        const alive = known && (await request([known]))?.[0]?.translatedText.trim();
+        // Some lines never get an answer. One that always does tells them from a service that stopped answering.
+        const alive = (await request([{ ...EASY, targetLang: group[0]!.targetLang }]))?.[0]?.translatedText.trim();
         if (!alive) throw new Refused(`${FAILURES_MAX} requests in a row without an answer. ${AGAIN}`);
         inARow = 0;
       }
