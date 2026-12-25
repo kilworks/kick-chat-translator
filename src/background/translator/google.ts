@@ -97,6 +97,14 @@ function inKana(req: TranslationRequest): TranslationRequest {
   return { ...req, text: romajiToKana(req.text) ?? req.text, sourceLangHint: 'ja' };
 }
 
+const lettersOf = (text: string): string => text.replace(/\P{L}+/gu, '');
+
+/** Kana handed back untranslated are not what the chatter typed: the line comes back as it was, like any other Google leaves. */
+function asTyped(req: TranslationRequest, res: ProviderResult): ProviderResult {
+  const sent = inKana(req).text;
+  return sent !== req.text && lettersOf(res.translatedText) === lettersOf(sent) ? { ...res, translatedText: req.text } : res;
+}
+
 // Smart client rotation: on rate-limit, immediately retry with the alternate
 // client instead of failing the whole request. Doubles effective free capacity.
 async function call(req: TranslationRequest, ctx: ProviderContext): Promise<ProviderResult> {
@@ -265,6 +273,6 @@ export const googleProvider: TranslationProvider = {
   requiresKey: false,
   supportsBatch: true,
   isConfigured: () => true,
-  translate: (req, ctx) => call(inKana(req), ctx),
-  translateBatch: (reqs, ctx) => batchCall(reqs.map(inKana), ctx),
+  translate: async (req, ctx) => asTyped(req, await call(inKana(req), ctx)),
+  translateBatch: async (reqs, ctx) => (await batchCall(reqs.map(inKana), ctx)).map((res, i) => asTyped(reqs[i]!, res)),
 };

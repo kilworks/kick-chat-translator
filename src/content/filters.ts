@@ -354,7 +354,7 @@ const EMOJI_OR_SYMBOL =
  * (wwww, kkkk, jajaja, 草草草, lololol), single repeated character, digits/punct only.
  * Cheap to skip and avoids garbage translations like "WWWW" -> "wwww".
  */
-import { isLaughter } from '~/shared/laughter';
+import { isAmount, isLaughter } from '~/shared/laughter';
 
 /**
  * Une promenade sur une rangee du clavier, pas un mot.
@@ -527,7 +527,7 @@ export function normalizeElongation(text: string): string {
   return text
     .split(/(\s+)/)
     .map((tok) =>
-      isLaughter(tok.replace(/^\p{P}+|\p{P}+$/gu, '')) || LIEN.test(tok)
+      isLaughter(tok) || LIEN.test(tok)
         ? tok
         : tok
             // Three or more of the same letter is not a word in any language we target.
@@ -583,7 +583,7 @@ function trimEdgeNoise(t: string): string {
     const core = w.replace(/^\p{P}+|\p{P}+$/gu, '');
     // No isKeyboardSmash here: it calls "equipo" a smash (every letter on the
     // top row), and at the edge of a sentence that deletes a real word.
-    return core.length >= 2 && (isLaughter(core.toLowerCase()) || EMOJI_ONLY.test(core));
+    return core.length >= 2 && ((isLaughter(core) && !isAmount(core, t)) || EMOJI_ONLY.test(core));
   };
   let a = 0;
   let b = toks.length - 1;

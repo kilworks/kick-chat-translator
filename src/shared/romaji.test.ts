@@ -13,6 +13,12 @@ describe('romajiToKana', () => {
     ['Tōkyō ni iku', 'とうきょうにいく'],
     ['sugoiiii ne!!', 'すごいね!!'],
     ['si tu hu zi sya', 'しつふじしゃ'],
+    ['konya kinyoubi', 'こんやきんようび'],
+    ['konnyaku nyanko gyuunyuu', 'こんにゃくにゃんこぎゅうにゅう'],
+    ['meccha kocchi socchi hacchi', 'めっちゃこっちそっちはっち'],
+    // A particle is one as typed: drawn out, the letter is a cry.
+    ['eee nani kore', 'えええなにこれ'],
+    ['ooo yabai', 'おおおやばい'],
   ])('writes %s as %s', (romaji, kana) => {
     expect(romajiToKana(romaji)).toBe(kana);
   });
@@ -27,7 +33,8 @@ describe('romajiToKana', () => {
 });
 
 describe('readsAsRomaji', () => {
-  it.each(['nani kore yabai', 'mada owaranai no', 'hai wakarimashita', 'sono neko wa kawaii', 'tanoshikatta yo', 'arigato', 'arigato lol', 'gomen nasai'])('takes %s', (text) => {
+  it.each(['nani kore yabai', 'mada owaranai no', 'hai wakarimashita', 'sono neko wa kawaii', 'tanoshikatta yo', 'arigato', 'arigato lol', 'gomen nasai',
+    'kore yabaiiii', 'arigatō', 'arigato\u0304', 'hontō desu ka', 'kyō wa samui', 'ohayooo', 'meccha kowai', 'kinyoubi desu'])('takes %s', (text) => {
     expect(readsAsRomaji(text)).toBe(true);
   });
 
@@ -37,6 +44,8 @@ describe('readsAsRomaji', () => {
     'bu ne suru', 'naruto uzumaki', 'nani', 'no motto',
     'na boku', 'wa doe je', 'meri nani', 'gomen amigo', 'minta no wa', 'nani lol', 'NANI hahaha', 'yabai lol',
     'arigato amigo', 'arigato mano', 'tadaima amigo',
+    // One sure word, and beside it words that are not known Japanese.
+    'one more desu', 'mi mano desu', 'mi amo omae', 'one more desu desu', 'nooo yabai',
   ])('leaves %s', (text) => {
     expect(readsAsRomaji(text)).toBe(false);
   });

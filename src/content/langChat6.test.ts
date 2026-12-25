@@ -55,7 +55,8 @@ describe('le corpus 6, aveugle', () => {
     // avant : 7 / 9 / 9
     // 9 / 16 / 0 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
     // 11 / 14 / 0 before the laugh stopped naming the line (2026-12-24)
-    expect(plain(runMatrix(confidentLanguage, LANG_CHAT6_LAUGH).total)).toEqual({ right: 19, silent: 6, wrong: 0 });
+    // 19 / 6 / 0 before 555 became an amount outside Thai and Chinese (2026-12-25)
+    expect(plain(runMatrix(confidentLanguage, LANG_CHAT6_LAUGH).total)).toEqual({ right: 18, silent: 7, wrong: 0 });
   });
 
   it('mesure le chemin brut en totaux', () => {
@@ -67,7 +68,8 @@ describe('le corpus 6, aveugle', () => {
     // avant : 7 / 9 / 9
     // 9 / 9 / 7 avant les mots partages retires (vse, iz, mia, давай) et le lexique ajoute (2026-11-04)
     // 11 / 7 / 7 before the laugh stopped naming the line (2026-12-24)
-    expect(plain(runMatrix(detectLanguage, LANG_CHAT6_LAUGH).total)).toEqual({ right: 19, silent: 5, wrong: 1 });
+    // 19 / 5 / 1 before 555 became an amount outside Thai and Chinese (2026-12-25)
+    expect(plain(runMatrix(detectLanguage, LANG_CHAT6_LAUGH).total)).toEqual({ right: 18, silent: 6, wrong: 1 });
   });
 
   it('n est lu par aucun autre fichier', () => {

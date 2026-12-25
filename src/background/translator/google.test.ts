@@ -193,6 +193,18 @@ describe('googleProvider and Japanese in Latin letters', () => {
     expect(out[0]!.detectedLang).toBe('ja');
   });
 
+  it('gives the line back as typed when the kana come back untranslated', async () => {
+    globalThis.fetch = vi.fn(async (url: unknown) =>
+      String(url).includes('translate_a/t')
+        ? Response.json([['なにこれ やばい。', 'ja'], ['hola', 'en']])
+        : Response.json([[['これは かてる']], null, 'ja']),
+    ) as unknown as typeof fetch;
+    const alone = await googleProvider.translate(req('1', 'kore wa kateru'), ctx);
+    expect(alone).toMatchObject({ translatedText: 'kore wa kateru', detectedLang: 'ja' });
+    const out = await googleProvider.translateBatch!([req('1', 'nani kore yabai'), req('2', 'hello')], ctx);
+    expect(out.map((r) => r.translatedText)).toEqual(['nani kore yabai', 'hola']);
+  });
+
   it('keeps a line as typed when a word is not Japanese, or when another source is asked for', async () => {
     const seen: Seen[] = [];
     fakeGoogle(seen);

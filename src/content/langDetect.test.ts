@@ -426,13 +426,25 @@ describe('a line that ends in a laugh of another language', () => {
     expect(confidentLanguage(line)).toBeUndefined();
   });
 
-  it.each(['mano 😂 kkkkk', 'kkkk mano 😂', 'mano kkkkkkkkkkkkkkkkkkkkkkk'])('does not guess on the one word of %s', (line) => {
+  it.each(['mano 😂 kkkkk', 'kkkk mano 😂', 'mano kkkkkkkkkkkkkkkkkkkkkkk', 'mano kkkkk!', '(kkkkk) mano', 'mano kkkkk😂'])('does not guess on the one word of %s', (line) => {
     expect(confidentLanguage(line)).toBeUndefined();
   });
 
   it('leaves a line in English or Spanish that borrows a Japanese word', () => {
     expect(detectLanguage('arigato for the stream')).toBe('en');
     expect(detectLanguage('arigato por el stream')).toBe('es');
+  });
+
+  // Beside Latin words, 555 and 2333 are amounts.
+  it.each(['donated 555', 'gold 555', 'donated 2333'])('reads %s as it reads another number', (line) => {
+    const other = line.replace(/\d+/, '100');
+    expect(detectLanguage(other)).toBe('en');
+    expect(detectLanguage(line)).toBe('en');
+    expect(confidentLanguage(line)).toBe(confidentLanguage(other));
+  });
+
+  it('does not take the script of a punctuated laugh for the one of the line', () => {
+    expect(detectLanguage('que golazo ㅋㅋㅋ!')).not.toBe('ko');
   });
 
   it('keeps the laugh as the only clue beside a single word', () => {

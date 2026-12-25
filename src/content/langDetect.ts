@@ -1,6 +1,6 @@
 import { hasJaOnlyForm } from './hanJaForms';
 import { isSupportedLang, normalizeLang } from '~/shared/languages';
-import { isLaughter, laughterLanguage } from '~/shared/laughter';
+import { isAmount, isLaughter, laughterLanguage } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
 import { send } from '~/shared/messages';
@@ -2740,7 +2740,7 @@ function detectPreModel(trimmed: string): string | undefined {
 
 /** The words of a line without the laughter that marks a language, which people of every language type. */
 const wordsOf = (trimmed: string): string[] =>
-  memo(WORDS_MEMO, trimmed, (t) => t.split(/\s+/).filter((w) => !laughterLanguage(w)).join(' '))!.split(' ').filter(Boolean);
+  memo(WORDS_MEMO, trimmed, (t) => t.split(/\s+/).filter((w) => !laughterLanguage(w) || isAmount(w, t)).join(' '))!.split(' ').filter(Boolean);
 
 /** One word beside a laugh is too little for the classifier: "kkkk mano 😂" came out Lithuanian. */
 function loneWordByLaugh(trimmed: string): boolean {
