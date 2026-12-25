@@ -38,10 +38,10 @@ describe('the name of someone seen in this chat, without its @', () => {
   });
 
   it('is no word spelled with digits, as in texting or Arabic in Latin letters', () => {
-    for (const name of ['gr8', 'GR8', 'l8r', 'any1', '4ever', '7abibi', '3arabi', 'Mar7aba', 'sa7', 'a77a', 'ma3lesh']) {
+    for (const name of ['gr8', 'GR8', 'l8r', 'any1', '1v1', '4ever', '7abibi', '3arabi', 'Mar7aba', 'sa7', 'a77a', 'ma3lesh', 'raye7', 'arba3', 'no1', '4life', 'season2', 'level9']) {
       expect(kept((k) => k.noteAuthor('chat', name), `yo ${name} my friend`).links, name).toEqual([]);
     }
-    for (const name of ['Zer0', 'bob99', 'darknight12345', 'gr8_bob', 'McGr8']) {
+    for (const name of ['Zer0', 'Shadow7', 'Pixel1', 'bob99', 'darknight12345', 'gr8_bob', 'McGr8']) {
       expect(kept((k) => k.noteAuthor('chat', name), `yo ${name} my friend`).links, name).toEqual([name]);
     }
   });
@@ -121,28 +121,29 @@ describe('the name of the game being played', () => {
   });
 });
 
+describe('a name with its number at the end', () => {
+  it('says nothing of the capitals of its sentence', () => {
+    for (const name of ['Kevin7', 'Leo7']) {
+      const out = kept((k) => { k.setGame('chat', 'Rust'); k.noteAuthor('chat', name); }, `i think ${name} plays Rust better`);
+      expect(out.links, name).toContain('Rust');
+    }
+  });
+});
+
 describe('a name typed without its capitals', () => {
+  // Whatever its two halves: no list holds every word made of two.
   it.each([
-    ['BlueMoon', 'is bluemoon cheating', ['bluemoon']],
-    ['BlueMoon', "that was bluemoon's idea", ['bluemoon']],
-    ['NightMare', 'what a nightmare', []],
-    ['HeadShot', 'nice headshot', []],
-    ['SunDay', 'see you sunday', []],
-    ['bluemoon', 'a bluemoon tonight', []],
-    ['NoThing', 'there is nothing to do', []],
-    ['HowEver', 'however you want', []],
-    ['BeAuTiFuL', 'so beautiful', []],
-    ['BonJour', 'bonjour tout le monde', []],
-    ['PinkFlower', 'pinkflower told me that', ['pinkflower']],
-    ['WildCard', 'the wildcard is here', []],
-    ['MemberShip', 'buy a membership', []],
-    ['WareHouse', 'in the warehouse', []],
-    ['LeaderShip', 'bad leadership', []],
-    ['OverPower', 'they overpower us', []],
-    ['EveryThing', 'everything is fine', []],
-    ['MoonLight', 'in the moonlight', []],
-  ])('of %s in "%s"', (name, line, links) => {
-    expect(kept((k) => k.noteAuthor('chat', name), line).links).toEqual(links);
+    ['HoneyComb', 'i love honeycomb cereal'],
+    ['MatchMaking', 'the matchmaking is broken'],
+    ['GateKeeping', 'stop gatekeeping please'],
+    ['WildCard', 'the wildcard is here'],
+    ['MemberShip', 'buy a membership'],
+    ['NightMare', 'what a nightmare'],
+    ['NoThing', 'there is nothing to do'],
+    ['BonJour', 'bonjour tout le monde'],
+    ['BlueMoon', 'once in a bluemoon'],
+  ])('of %s is translated in "%s"', (name, line) => {
+    expect(kept((k) => k.noteAuthor('chat', name), line).links).toEqual([]);
   });
 });
 

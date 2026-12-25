@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- An ordinary word is translated again when someone of the chat has it for a name: with a "HoneyComb" in the chat, "honeycomb" stayed in English.
+- A name that ends with one digit, typed with its capital ("Shadow7"), stays as typed in the translation, as "Bob_99" does.
+
 ## [3.10.0] - 2026-12-25
 
 ### Added

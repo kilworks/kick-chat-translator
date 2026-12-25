@@ -3,7 +3,6 @@ import {
   findChatPanel,
   extractEmoteNames,
   extractMessageText,
-  extractDisplayName,
   extractUsername,
   findAllRows,
   findChatContainer,
@@ -300,14 +299,5 @@ describe('extractEmoteNames', () => {
     expect(extractEmoteNames(row)).toEqual(['KEKW']);
     document.body.innerHTML = `<div data-index="7"><span class="whitespace-pre-line">hola ${emote('KEKW')}</span><img alt="sticker" src="gift.webp"></div>`;
     expect(extractEmoteNames(document.querySelector('div[data-index]')!)).toEqual(['KEKW']);
-  });
-});
-
-describe('extractDisplayName', () => {
-  it('reads the author with their capitals', () => {
-    const row = document.createElement('div');
-    row.innerHTML = '<button class="inline font-bold" style="color:red">BlueMoon</button><span class="font-normal">hola</span>';
-    expect(extractDisplayName(row)).toBe('BlueMoon');
-    expect(extractUsername(row)).toBe('bluemoon');
   });
 });

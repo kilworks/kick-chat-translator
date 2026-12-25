@@ -15,7 +15,7 @@ import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
-import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
+import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
@@ -413,9 +413,7 @@ export class TranslationPipeline {
       return out;
     });
     const kept = { text: content.linked, links: content.links };
-    // Its capitals are only in the name shown, and say which name is two words: `BlueMoon` typed "bluemoon".
-    const shown = extractDisplayName(meta.rowElement);
-    this.keptWords.noteAuthor(meta.channel, shown?.toLowerCase() === meta.username.toLowerCase() ? shown : meta.username);
+    this.keptWords.noteAuthor(meta.channel, meta.username);
     const parsed = content.realText;
     if (isBareCommand(parsed)) return leave(localised('skipCommand', 'it is a command for a chat bot'), 'skip_filter');
     const realText = trimForEngine(parsed);
