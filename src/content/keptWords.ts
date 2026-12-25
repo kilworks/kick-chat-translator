@@ -15,8 +15,9 @@ import { GLUED, linkMark } from '~/shared/links';
  * Chinese, Korean or Thai, the change of script is the edge of the word.
  *
  * Typed small, what is left is what Google breaks (2026-12-24): "path of exile" came back as "le chemin
- * de l'exil", while the same title with its capitals came back whole. So a title that is no sentence is
- * kept typed small too. Not a name: "wildcard" and "honeycomb" are words, whoever is called `WildCard`.
+ * de l'exil", "bluemoon" as "luna azul", while the same names with their capitals came back whole. So a
+ * title that is no sentence ("path of exile"), and a long name in two words (`BlueMoon`) that make no
+ * word together, are kept typed small too.
  */
 
 /**
@@ -53,12 +54,118 @@ const looksLikeName = (word: string): boolean =>
  */
 const DIGITS_AS_LETTERS = /^(?:\p{L}|(?<!\d)(?:[2-9]|1$)(?!\d)|(?<=\p{L})([2-9])\1+(?=\p{L}))+$/u;
 
-/** A name with its number, typed with its capital: `Shadow7`. Not "season2" nor "raye7", which are words typed so. */
+/**
+ * A name with its number, that its owner and the line both write with a capital: `Shadow7`. Not "season2" nor "raye7",
+ * words typed so, that open a sentence as "Season2".
+ */
 const NUMBERED_NAME = /^\p{Lu}\p{Ll}{3,}\d$/u;
 
-/** Whether the name of an author, as typed, is no word: read without the digits that stand for letters. */
-const looksLikeAuthor = (word: string): boolean =>
-  !/^\dv\d$/i.test(word) && looksLikeName(DIGITS_AS_LETTERS.test(word) && !NUMBERED_NAME.test(word) ? word.replace(/\d/g, '') : word);
+/** Whether the name of an author, as typed, is no word: read without the digits that stand for letters. `shown` is as they write it. */
+const looksLikeAuthor = (word: string, shown: string): boolean => {
+  if (/^\dv\d$/i.test(word)) return false;
+  if (NUMBERED_NAME.test(word) && NUMBERED_NAME.test(shown)) return true;
+  return looksLikeName(DIGITS_AS_LETTERS.test(word) ? word.replace(/\d/g, '') : word);
+};
+
+/** English words made of two: what NightMare or HeadShot wrote with a capital inside, typed small, is the word. */
+const COMPOUND_WORDS = new Set(
+  (
+    'adulthood afterlife aftermath afternoon afterward airplane alongside antibodies antibody antitrust anything anywhere archbishop autograph automobile ' +
+    'backbone backdrop background backgrounds backpack backstage backward backyard ballpark ballroom bandwidth barefoot baseball baseline basketball ' +
+    'bathroom bathrooms battlefield beforehand benchmark bestseller billboard billboards birthday birthdays birthplace blackberry blackjack blacklist ' +
+    'blackmail blackout blackpool blackwell bloodshed blueberry blueprint bluetooth bodyguard bookstore borderline boyfriend breakdown breakfast ' +
+    'breakthrough broadband broadcast brokerage brotherhood bulldogs bullshit buttercup butterflies butterfly buzzfeed campbell campfire campuses cardboard ' +
+    'careless cartridge casualties ceasefire cellphone checklist checkout checkpoint cheerleader cheeseburger cheesecake childbirth childcare childhood ' +
+    'chinatown christmas classroom classrooms clubhouse clueless coastline cocktail comeback comedies commonplace cookbook cooldown copyright cornerstone ' +
+    'corporal countdown counterpart counterparts countless countryside courthouse courtroom courtyard crackdown crossbow crosshair crossover crossroads ' +
+    'daredevil darkness dashboard database databases daydream daylight deadline deadlines demographic developmental disclose discover dishwasher doorbell ' +
+    'doorstep downfall downgrade downhill download downloaded downloads downright downside downstairs downstream downtown downward dragonfly earthquake ' +
+    'eastwood electoral elsewhere evergreen everybody everyone everything everytime everywhere extraordinary facebook fairfield farewell farmhouse farmland ' +
+    'fearless feedback filmmaker fingerprint fingerprints firearms firefighter fireplace firewall firework fireworks flashback flashbacks flashlight ' +
+    'football footprint footprints footstep footsteps footwear fortnight fourteen framework frameworks freelance freestyle freshwater friedrich friendship ' +
+    'frontline furthermore gameplay gentleman girlfriend girlfriends giveaway goalkeeper goodnight goodwill grandchildren granddaughter grandfather ' +
+    'grandmother grandparents grassroots graveyard greenhouse greenwood groundwater guidelines hairstyle halftime hallmark handbook handheld handmade ' +
+    'handshake handsome handwritten hangover happiness hardcore hardcover hardware hardwood harmless headache headlights headline headlines headphone ' +
+    'headphones headshot healthcare heartbeat heartbreak heartbroken heartfelt heartless heavyweight helpless highland highlands highlight highlights ' +
+    'highschool highways hillside homecoming homeland homeless homemade homepage hometown homework honeymoon hopeless horseback horsepower hostages ' +
+    'household households housekeeper housewife housewives interchange intercourse interface interfaces international internet interpersonal interview ' +
+    'interviewed interviews junkyard keyboard keystone knockout landfill landlord landlords landmark landmarks landscape landslide leaderboard leaflets ' +
+    'leftover lifelong lifespan lifestyle lifestyles lifetime lighthouse lightning lightweight likewise livestock livestream lockdown longtime lunchtime ' +
+    'magician mainland mainstream makeover marketplace massacre mastermind masterpiece meaningless meantime meanwhile meltdown messages microphone ' +
+    'microscope microwave midnight milestone milestones moonlight moonshine moreover motherhood motorcycle motorcycles mousepad multicultural multimedia ' +
+    'multinational multiplayer mushroom nationwide needless neighborhood newsletter newspaper nickname nicknamed nightclub nightfall nightmare nightmares ' +
+    'nineteen nonsense northeast northeastern northwest northwestern notebook noteworthy nutshell otherwise outbreak overboard overcome overdose overflow ' +
+    'overhead overheard overload overlook overlooked overnight overrated override overseas oversees oversight overtake overthrow overtime overturned ' +
+    'overview overwatch overweight packaged packages pancakes paperback paperwork paramount parenthood passages passport passports password passwords ' +
+    'pastoral pathways percentages phillies photograph photographic pineapple pipeline pipelines playback playbook playground playlist playwright pleasure ' +
+    'pointless portrays postcard postseason powerhouse powerless priceless priesthood properties quarterback railroad railroads railways raincoat rainfall ' +
+    'rainforest raspberry rattlesnake rebellion regardless restless restroom riverside roadside rockstar roommate roundabout royalties ruthless safeguard ' +
+    'safeguards sandstone sandstorm sandwich scarecrow screenplay screenshot screenshots selfless semifinals senseless seventeen shameless shareholder ' +
+    'shoreline shortages showcase showdown showtime shutdown sideline sidelines sidewalk sidewalks sideways silverware sincerely skateboard skincare ' +
+    'skyscraper smartphone smartphones snapshot snowball snowboard snowfall snowflake softball software somebody something sometime sometimes somewhat ' +
+    'somewhere songwriter soulmate soundtrack southeast southeastern southwestern spacecraft spaceship specialties speedrun spotlight spreadsheet ' +
+    'standalone standpoint starfish starlight statewide stopwatch storyline straightforward strawberry streamer stronghold submarine suitcase sunflower ' +
+    'sunglasses sunlight sunshine superhero superheroes superman supermarket supermarkets supernatural superstar superstars sweetheart takeaway takeover ' +
+    'teammate teammates teamwork textbook textbooks thereafter thousand threesome thunderstorm thunderstorms timeless timeline tomorrow toothbrush ' +
+    'touchdown touchdowns trademark trademarks transform transformed transformer transforms transparent transplant transport transports trashcan ' +
+    'troublesome trustworthy turnaround turnbull turnover typewriter ultrasound uncertainties undercover underdog undergone underground undermine ' +
+    'underrated understand understands understood undertake undertaken undertaker undertook underwater underwear underwent underworld username videogame ' +
+    'viewpoint voicemail volleyball wakefield wallpaper wastewater waterfall waterfront watermelon waterproof watershed waterways wavelength weekends ' +
+    'werewolf westward westwood whatever wheelchair whenever whichever whitehall wholesale wholesome widespread wildcats wildfire wildlife windmill ' +
+    'windshield wireless witchcraft withdraw withdrawn withdrew withheld withstand wonderland woodland workforce workload workplace workshop workshops ' +
+    'worldwide worthless worthwhile yearbook yourself'
+  ).split(' '),
+);
+
+/** Halves that make everyday words with nearly any other one. Not those people take for a name (`Fire`, `Moon`, `Storm`, `Hunter`). */
+const FIRST_HALF = new RegExp(
+  '^(?:after|anti|auto|back|bene|cardio|comm|comp|cons|counter|cross|deter|down|every|foot|fore|grand|hair|hand|hard|head|here|home|hyper|hypo|inter|kilo|main|mega|' +
+    'meta|micro|mono|motor|multi|news|over|para|peri|photo|poly|post|rein|school|semi|shoe|short|side|some|step|stock|super|table|there|tooth|' +
+    'trans|tres|turn|ultra|under|where|with|work)$',
+  'i',
+);
+/** The same at the end, in the singular or the plural. */
+const LAST_HALF = new RegExp(
+  '^(?:ache|age|back|backed|bag|ball|band|belt|bird|board|boat|book|bound|box|bread|break|brush|burger|cake|card|case|cast|cloth|coat|comb|craft|down|' +
+    'fall|field|fight|fish|fold|front|fucker|gate|gram|graph|ground|hand|handed|head|headed|hearted|hip|hold|holder|hole|hood|house|keeper|lace|land|less|life|' +
+    'light|like|line|list|load|lock|maid|maker|mark|master|mate|member|meter|metre|nail|neck|note|out|over|owner|pack|paper|person|piece|pipe|place|play|player|point|' +
+    'port|post|pot|print|proof|room|school|self|selves|sheet|shield|ship|shop|shot|side|some|stand|stick|stone|storm|stream|style|sucker|suit|thing|tick|time|tone|top|town|' +
+    'track|trip|type|walk|walker|ward|ware|watch|water|wave|way|wear|weight|where|wind|wise|wood|word|work|worker|works|worm|writer|yard)(?:e?s)?$',
+  'i',
+);
+/**
+ * A second half with the ending of a verb, an adverb, an adjective or an abstract noun: `MatchMaking`, `GateKeeping`,
+ * `HopeFully`, `KindNess`. Any first half takes one, so no list of words holds them.
+ */
+const WORD_ENDING = /(?:ings?|ally|fully|ness|able|ability|ations?|ated|ment|mental|ical|^ants?|^ties)$/i;
+/** A first half that ends as `Blue`, `Fire` or `Pirate`, not as the verbs of "speaking" or "viewing". */
+const SILENT_E = '(?:ue|[aeiou][^aeiou]e)';
+/**
+ * Whole nouns that only look like such an ending, where the letters before them make no verb: `DarkKing`, `LionKing`,
+ * `SilverKing` and `DarkNation`, not `ThinKing`, `NetworKing` nor `DestiNation`.
+ */
+const NOUN_LIKE_ENDING = new RegExp(
+  '(?:[^aeiouclnrs](?:King|Sting|String)|' +
+    `(?:${SILENT_E}|[aeiou]{2}[lnrs]|[aeiouy][^aeiouy]+(?:e|er|en|on|[aeiouy][^aeiouycnr]+))King|` +
+    `[^aeiours]Ring|(?:[^aeiou]|${SILENT_E})Wing|Viking|Spring|(?:[^aeiougmr]|${SILENT_E})Nation|[^aeiou]Station|[^aeiours]Sally|Wally)s?$`,
+);
+const makesWords = (shown: string): boolean => {
+  const [first = '', last = ''] = shown.split(/(?<=[a-z])(?=[A-Z])/);
+  return FIRST_HALF.test(first) || LAST_HALF.test(last) || (WORD_ENDING.test(last) && !NOUN_LIKE_ENDING.test(shown));
+};
+
+/**
+ * A name typed without its capitals that still cannot be a word: "bluemoon" for `BlueMoon`, not "nightmare" for
+ * `NightMare`, nor "xqc". Two halves of four letters at least: `NoThing`, `HowEver` and `BonJour` are words cut anywhere.
+ * Nor one whose half makes everyday words, more than a list can hold: `WildCard`, `HoneyComb`, `MatchMaking`, `OverPower`.
+ */
+const isNameTypedSmall = (word: string, shown: string): boolean =>
+  /^[a-z]+$/.test(word) &&
+  /^[A-Z]?[a-z]{3,}[A-Z][a-z]{3,}$/.test(shown) &&
+  shown.length >= 8 &&
+  !COMPOUND_WORDS.has(word) &&
+  !COMPOUND_WORDS.has(word.replace(/s$/, '')) &&
+  !makesWords(shown);
 
 /** Words that make a title a sentence of its own: "it takes two", "among us", "7 days to die". */
 const SENTENCE_WORD =
@@ -121,7 +228,10 @@ export class KeptWords {
     this.gameWords.clear();
   }
 
-  /** Someone wrote in `chat`. The chat rows give the name in small letters: its shape is judged as typed in a line. */
+  /**
+   * Someone wrote in `chat`: `name` with its capitals, which a login has lost. Typed with capitals in a line, its
+   * shape is judged there; typed small, on `name`.
+   */
   noteAuthor(chat: string, name: string): void {
     this.on(chat);
     const key = name.toLowerCase();
@@ -179,7 +289,8 @@ export class KeptWords {
       // The letters of a mark, and a word glued to a mark, are not words of the sentence.
       if (/[\uE000\uE001]/.test(whole[at - 1] ?? '') || whole[at + word.length] === '\uE001') return word;
       // As typed it must not be a word either: "xqc" in small letters may be anything.
-      if (this.authors.has(word.toLowerCase()) && looksLikeAuthor(word)) return mark(word);
+      const shown = this.authors.get(word.toLowerCase());
+      if (shown !== undefined && (looksLikeAuthor(word, shown) || isNameTypedSmall(word, shown))) return mark(word);
       if (plainGame && this.gameWords.has(word) && inSentence(whole.slice(0, at))) return mark(word);
       return word;
     });
@@ -191,7 +302,9 @@ export class KeptWords {
     for (const m of text.matchAll(WORD)) {
       const word = m[0];
       if (this.gameWords.has(word) || !/^\p{Lu}\p{Ll}/u.test(word)) continue;
-      if (this.authors.has(word.toLowerCase()) && looksLikeName(word)) continue;
+      const shown = this.authors.get(word.toLowerCase());
+      // `Leo7` is too short to be kept, yet its capital is its owner's, not the sentence's.
+      if (shown !== undefined && (looksLikeAuthor(word, shown) || (/^\p{Lu}\p{Ll}/u.test(shown) && looksLikeName(word)))) continue;
       if (/[\uE000\uE001]/.test(text[m.index - 1] ?? '')) continue;
       if (inSentence(text.slice(0, m.index))) return true;
     }
