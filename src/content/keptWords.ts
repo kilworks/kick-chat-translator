@@ -64,7 +64,9 @@ const PHRASES = new Set([
   'content warning', 'party animals', 'days gone', 'dead space', 'dead island', 'heavy rain', 'house party', 'good company', 'black out', 'night shift',
   'fast food', 'dead line', 'last stop', 'high on life', 'back in time', 'risk of rain', 'state of decay', 'road trip', 'just dance', 'second life',
   'escape room', 'good job', 'sleeping dogs', 'ghost town', 'free fire', 'card games', 'first person', 'point of view', 'lost in random', 'fall flat',
-  'medal of honor', 'world war 3',
+  'medal of honor', 'world war 3', 'gone home', 'a way out', 'hello neighbor', 'chained together', 'alone in the dark', 'watch dogs', 'moving out',
+  'only up!', 'big ambitions', 'out of sight', 'above and beyond', 'friday the 13th', 'a short hike', 'until dawn', 'home sweet home', 'world at war',
+  'state of emergency', 'point blank', 'heads up', 'sudden attack',
 ]);
 
 /** Whether a title typed small can hardly be anything else: two words of its own at least, and no sentence. */
