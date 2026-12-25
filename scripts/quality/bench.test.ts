@@ -1,11 +1,11 @@
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join, resolve, win32 } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import './page';
-import { runFiles, runsIn, writeJson, writeRows, type ChatLine } from './files';
+import { nearest, outside, runFiles, runsIn, writeJson, allRows, writeRows, type ChatLine } from './files';
 import { judgeItems, type Item, type Key } from './judge';
 import { askedBy, prepare, setOf, type PreparedLine, type PrepareOptions, type SetName } from './prepare';
 import { score as scoreAny } from './score';
@@ -117,6 +117,58 @@ describe('prepare', () => {
     await expect(prepare(options({ out: here }))).rejects.toThrow('public');
     await expect(prepare(options({ input: resolve(import.meta.dirname, '../../package.json') }))).rejects.toThrow('public');
     expect(existsSync(here)).toBe(false);
+  });
+
+  it('refuses a folder of the repository whose name starts with two dots', () => {
+    expect(() => outside(resolve(import.meta.dirname, '../../..bench/chat.jsonl'))).toThrow('public');
+    // Beside the repository, the same name is nobody's.
+    expect(outside(join(dir, '..bench/chat.jsonl'))).toBe(join(dir, '..bench/chat.jsonl'));
+  });
+
+  it('refuses any other checkout, be it a clone or a worktree', () => {
+    // A clone holds a .git folder, a worktree a .git file.
+    mkdirSync(join(dir, 'clone/.git'), { recursive: true });
+    mkdirSync(join(dir, 'worktree'));
+    writeFileSync(join(dir, 'worktree/.git'), 'gitdir: elsewhere');
+    symlinkSync(join(dir, 'clone'), join(dir, 'link'), 'junction');
+    for (const path of ['clone', 'clone/a/b.jsonl', 'worktree', 'worktree/deep/er/b.jsonl', 'link/b.jsonl']) {
+      expect(() => outside(join(dir, path)), path).toThrow('git');
+    }
+    expect(outside(join(dir, 'free/b.jsonl'))).toBe(join(dir, 'free/b.jsonl'));
+  });
+
+  it('refuses a link that leads nowhere, which writing would follow', () => {
+    symlinkSync(resolve(import.meta.dirname, 'not-there'), join(dir, 'link'), 'junction');
+    expect(() => outside(join(dir, 'link/b.jsonl'))).toThrow('leads nowhere');
+  });
+
+  it('says so when the drive does not exist, instead of looking for ever', () => {
+    let looks = 0;
+    const absent = (): boolean => {
+      if (++looks > 100) throw new Error('still looking');
+      return false;
+    };
+    expect(() => nearest('Z:\\bench\\chat.jsonl', absent, win32.dirname)).toThrow('Z:\\ does not exist');
+  });
+
+  it('cuts the file at line ends only, not at the other separators a chat line may hold', async () => {
+    const texts = ['that was soooo clean\u2028really', 'this is sooo bad\u2029yes', 'it is soooo good\u0085ok'];
+    writeFileSync(input, texts.map((text, i) => JSON.stringify({ id: `${i}`, cluster: HERE, lang: 'en', text })).join('\r\n'));
+    const { summary, lines } = await prepared();
+    expect(summary).toMatchObject({ lines: 3, different: 3 });
+    expect(lines.map((l) => l.text)).toEqual(texts);
+    // Read back by the next steps, which write these characters as they are.
+    expect(await allRows(runFiles(runOf()).prepared)).toEqual(lines);
+  });
+
+  it('leaves Japanese in Latin letters to the client, whatever a variant says of the language', async () => {
+    const around = { target: 'fr', channelLang: 'es' };
+    const { a, b } = await askedBy(VARIANTS['channel-language']!, 'kore wa kateru', around);
+    expect(a).toMatchObject({ to: 'service', sourceLang: 'ja' });
+    expect(b).toEqual(a);
+    // The other way round: a language taken away must not start that conversion either.
+    const question = { text: 'kore wa kateru', sourceLang: 'es' };
+    expect(VARIANTS['no-source-language']!.ask!(question, { typed: question.text, ...around })).toEqual(question);
   });
 });
 
@@ -400,6 +452,13 @@ describe('several variants', () => {
     expect(runsIn([runOf('same'), dir])).toEqual([runOf('same'), runOf('flatten-stretched')]);
     expect(() => runsIn([join(dir, 'nothing')])).toThrow('holds no run');
   });
+
+  it('left from an earlier preparation of the folder are not taken with the new ones', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    await prepare(options({ variants: ['flatten-stretched', 'same', 'channel-language'] }));
+    await prepare(options({ variants: ['same'] }));
+    expect(runsIn([dir])).toEqual([runOf('same')]);
+  });
 });
 
 /** A run already translated: `per` lines in each of `n` channels, `better` of them improved by B. */
@@ -413,6 +472,7 @@ function translated(name: string, set: SetName, n: number, per: number, variant 
     }),
   );
   writeRows(runFiles(run).translated, lines);
+  writeRows(runFiles(run).prepared, lines);
   writeJson(runFiles(run).summary, { ...options({ set }), variant, lines: lines.length * 10, different: lines.length, kept: lines.length });
   return run;
 }
@@ -438,6 +498,18 @@ describe('judge-items', () => {
       if (k.kind === 'pair') expect(item[k.a]).toContain('version one');
       else if (k.kind === 'same') expect(item.x).toBe(item.y);
       else expect(item[k.damaged]).not.toBe(item[k.damaged === 'x' ? 'y' : 'x']);
+    }
+  });
+
+  it('finds its controls on either side when today leaves every line as typed', async () => {
+    const run = translated('run', 'tune', 40, 2);
+    writeRows(runFiles(run).translated, rowsOf<TranslatedLine>(runFiles(run).translated).map((l) => ({ ...l, a: null })));
+    expect(await judgeItems({ run, seed: '1' })).toEqual({ pairs: 80, shownTheSame: 0, controls: 10, tooFew: false });
+    const key = (JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key).items;
+    for (const item of rowsOf<Item>(runFiles(run).items)) {
+      const k = key[item.item]!;
+      if (k.kind === 'pair') expect(item[k.a]).toBeNull();
+      else expect([item.x, item.y]).not.toContain(null);
     }
   });
 
@@ -529,10 +601,32 @@ describe('score', () => {
     const fresh = translated('fresh', 'test', 40, 5);
     const lines = rowsOf<TranslatedLine>(runFiles(fresh).translated).map((l) => ({ ...l, cluster: `new ${l.cluster}` }));
     writeRows(runFiles(fresh).translated, lines);
+    writeRows(runFiles(fresh).prepared, lines);
     await judgeItems({ run: fresh, seed: '1' });
     judge(fresh, 'one', () => ({}));
     judge(fresh, 'two', () => ({}));
     expect(await score({ runs: [fresh], seed: '1' })).toMatchObject({ readBefore: false, report: { runs: [{ better: 0 }] } });
+  });
+
+  it('counts as read the channels of a variant nobody could judge or answer', async () => {
+    const run = await judged('run', 'test', 40, good);
+    const extra = channels('test', 42).slice(40);
+    const tiny = translated('tiny', 'test', 1, 1, 'channel-language');
+    const mute = translated('mute', 'test', 1, 1, 'no-source-language');
+    for (const [i, dirOf] of [tiny, mute].entries()) {
+      const line = { ...rowsOf<TranslatedLine>(runFiles(dirOf).prepared)[0]!, cluster: extra[i]!, b: 'said otherwise' };
+      writeRows(runFiles(dirOf).prepared, [line]);
+      writeRows(runFiles(dirOf).translated, dirOf === tiny ? [line] : []);
+      await judgeItems({ run: dirOf, seed: '1' });
+    }
+    const first = await score({ runs: [run, tiny, mute], seed: '1' });
+    for (const cluster of extra) {
+      const later = await judged(`later ${cluster}`, 'test', 40, good);
+      for (const file of [runFiles(later).prepared, runFiles(later).translated]) {
+        writeRows(file, rowsOf<TranslatedLine>(file).map((l) => ({ ...l, cluster: l.cluster === channels('test', 1)[0] ? cluster : `new ${l.cluster}` })));
+      }
+      expect(await score({ runs: [later], seed: '1' })).toEqual({ report: first.report, readBefore: true });
+    }
   });
 
   it('refuses translations that changed after they were judged', async () => {

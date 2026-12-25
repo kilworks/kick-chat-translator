@@ -55,7 +55,8 @@ One JSON object per line, in a file **outside the repository**:
 Lines of a channel stay in the order they were written: the extension learns from them which language a channel writes.
 
 Chat lines belong to other people. The repository is public: no real line, name or channel goes in it, in a test, in
-a pull request or in an example. The tool refuses to read or write inside the repository.
+a pull request or in an example. The tool refuses to read or write inside this repository, or in any
+other folder under git.
 
 ## The steps
 
@@ -69,7 +70,8 @@ $Q score       --run ~/bench/tune-1
 ```
 
 `--variant` can be given several times, or once as `all`. The chat is read once for all of them, and each gets its folder in
-`--out`. For the other steps, `--run` is that whole folder, or the folder of one variant. A variant that changed too few
+`--out`. Preparing again in the same folder replaces the list: the other steps follow the last one
+(`variants.json`). For them, `--run` is that whole folder, or the folder of one variant. A variant that changed too few
 lines to be judged stays in the score, not adopted: dropping it once seen would make the others look better than they are.
 
 **prepare** sends every line through the extension's own code, twice, and asks no service. That is the real

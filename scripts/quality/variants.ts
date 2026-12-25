@@ -2,6 +2,8 @@ import { isSameLanguageAsTarget, normalizeElongation } from '~/content/filters';
 import { ABBREVIATIONS, spellOut, type AbbreviationLang } from './abbreviations';
 import { lowerRuns, sayPhonetic } from './rewrites';
 import { unstretch } from './stretched';
+import { maskLinks } from '~/shared/links';
+import { readsAsRomaji } from '~/shared/romaji';
 
 /** The first question the extension asks about a line, before the service client writes the request. */
 export interface Question {
@@ -10,6 +12,12 @@ export interface Question {
   /** Left out, the service guesses the language. */
   sourceLang?: string;
 }
+
+/**
+ * Japanese in Latin letters, which the service client puts in kana unless another language is announced
+ * (translator/google.ts). A variant about the language leaves it alone, or it would change two things at once.
+ */
+const goesOutInKana = (text: string): boolean => readsAsRomaji(maskLinks(text).text);
 
 export interface Around {
   /** The line as typed in the chat. */
@@ -43,11 +51,11 @@ export const VARIANTS: Record<string, Variant> = {
   'channel-language': {
     about: "a line whose language nobody could name is announced in the channel's own",
     ask: (q, { target, channelLang }) =>
-      q.sourceLang || !channelLang || isSameLanguageAsTarget(channelLang, target) ? q : { ...q, sourceLang: channelLang },
+      q.sourceLang || !channelLang || goesOutInKana(q.text) || isSameLanguageAsTarget(channelLang, target) ? q : { ...q, sourceLang: channelLang },
   },
   'no-source-language': {
     about: 'no source language is ever announced on the first question: what announcing one is worth',
-    ask: ({ text }) => ({ text }),
+    ask: (q) => (goesOutInKana(q.text) ? q : { text: q.text }),
   },
   // The hypotheses 1 to 4 of docs/translation-research.md. What each may touch: docs/translation-variants.md.
   'phonetic-english': { about: 'English typed as it sounds, spelled out ("finna" as "going to")', ask: sayPhonetic },

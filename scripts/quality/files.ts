@@ -1,28 +1,58 @@
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
-import { createInterface } from 'node:readline';
+import { createReadStream, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /** Something the person running the bench can fix. Never quotes a chat line. */
 export class BenchError extends Error {}
 
 const REPOSITORY = realpathSync(resolve(import.meta.dirname, '../..'));
 
-/** `path`, unless it is inside the repository, which is public: chat lines belong to other people. */
+/** `path` or the closest folder above it that is there. */
+export function nearest(path: string, present: (path: string) => boolean = existsSync, up: (path: string) => string = dirname): string {
+  let known = path;
+  while (!present(known)) {
+    const above = up(known);
+    // The top of a drive is above itself.
+    if (above === known) throw new BenchError(`${known} does not exist`);
+    known = above;
+  }
+  return known;
+}
+
+/**
+ * `path`, unless it is inside a git checkout: this repository, which is public, one of its worktrees or any
+ * other. Chat lines belong to other people, and what sits in a checkout ends up committed one day.
+ */
 export function outside(path: string): string {
   const full = resolve(path);
-  let known = full;
-  while (!existsSync(known)) known = dirname(known);
+  // Links count as there, and are followed: what matters is where the bytes go.
+  const known = nearest(full, (p) => lstatSync(p, { throwIfNoEntry: false }) !== undefined);
+  if (!existsSync(known)) throw new BenchError(`${known} is a link that leads nowhere`);
   const real = join(realpathSync(known), relative(known, full));
   const from = relative(REPOSITORY, real);
-  if (from === '' || !(from.startsWith('..') || resolve(from) === from)) throw new BenchError(`${path} is inside the repository, which is public: keep the bench files elsewhere`);
-  return full;
+  const beside = from === '..' || from.startsWith(`..${sep}`) || isAbsolute(from);
+  if (!beside) throw new BenchError(`${path} is inside the repository, which is public: keep the bench files elsewhere`);
+  for (let folder = real; ; folder = dirname(folder)) {
+    if (existsSync(join(folder, '.git'))) throw new BenchError(`${path} is inside a git checkout (${folder}): keep the bench files elsewhere`);
+    if (folder === dirname(folder)) return full;
+  }
+}
+
+/** The lines of a file, cut at line feeds alone: Node's own reader also cuts at U+2028 and U+2029, which JSON leaves as they are. */
+async function* linesOf(path: string): AsyncGenerator<string> {
+  let rest = '';
+  for await (const chunk of createReadStream(path, 'utf8')) {
+    const lines = (rest + (chunk as string)).split('\n');
+    rest = lines.pop()!;
+    yield* lines;
+  }
+  yield rest;
 }
 
 export async function* readRows(path: string): AsyncGenerator<{ row: unknown; at: number }> {
   if (!existsSync(path)) throw new BenchError(`${path} does not exist`);
   let at = 0;
-  for await (const text of createInterface({ input: createReadStream(path, 'utf8'), crlfDelay: Infinity })) {
+  for await (const text of linesOf(path)) {
     at++;
     if (!text.trim()) continue;
     let row: unknown;
@@ -97,14 +127,16 @@ export function refuseIfJudged(dir: string): void {
   if (judgmentsOf(dir).length > 0) throw new BenchError(`${runFiles(dir).judgments} holds judgments of the items there now: use another folder, or move them away`);
 }
 
-/** The runs of `paths`: a run's own folder, or the one `prepare` was given, for every variant in it. */
+/** The variants `prepare` last wrote in a folder. Older ones may still have theirs beside them. */
+export const variantsFile = (out: string): string => join(out, 'variants.json');
+
+/** The runs of `paths`: a run's own folder, or the one `prepare` was given, for every variant it prepared last. */
 export function runsIn(paths: readonly string[]): string[] {
   const runs = paths.flatMap((path) => {
     const dir = outside(path);
     if (existsSync(runFiles(dir).summary)) return [dir];
-    const inside = existsSync(dir) ? readdirSync(dir).sort().map((name) => join(dir, name)).filter((d) => existsSync(runFiles(d).summary)) : [];
-    if (inside.length === 0) throw new BenchError(`${path} holds no run: run prepare first`);
-    return inside;
+    if (!existsSync(variantsFile(dir))) throw new BenchError(`${path} holds no run: run prepare first`);
+    return readJson<string[]>(variantsFile(dir)).map((name) => join(dir, name));
   });
   if (runs.length === 0) throw new BenchError('--run is missing');
   return [...new Set(runs)];

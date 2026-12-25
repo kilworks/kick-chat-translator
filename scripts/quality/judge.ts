@@ -31,13 +31,14 @@ export interface Key {
 const ITEMS_PER_CONTROL = 10;
 const CONTROLS_MIN = 10;
 
-type Shown = TranslatedLine & { a: string };
+/** A line with a translation to make a control of: today's, or the variant's where today leaves the line as typed. */
+type Shown = TranslatedLine & { said: string };
 
 /** The translation spoiled in a way nobody can miss, or undefined where this way does not apply. */
 const DAMAGES: ((line: Shown, other: Shown) => string | undefined)[] = [
-  (_line, other) => other.a,
+  (_line, other) => other.said,
   (line) => {
-    const words = line.a.split(/\s+/);
+    const words = line.said.split(/\s+/);
     return words.length >= 6 ? words.slice(0, Math.floor(words.length / 2)).join(' ') : undefined;
   },
   (line) => line.text,
@@ -48,7 +49,7 @@ function damage(line: Shown, others: readonly Shown[], kind: number, random: () 
     const other = others[Math.floor(random() * others.length)]!;
     // The kind it was given first, then another line's translation, which any line can take.
     const spoiled = DAMAGES[i === 0 ? kind % DAMAGES.length : 0]!(line, other);
-    if (spoiled && !readsTheSame(spoiled, line.a) && (i === 0 || !readsTheSame(other.text, line.text))) return spoiled;
+    if (spoiled && !readsTheSame(spoiled, line.said) && (i === 0 || !readsTheSame(other.text, line.text))) return spoiled;
   }
   return undefined;
 }
@@ -71,7 +72,7 @@ export async function judgeItems(options: { run: string; seed: string }): Promis
   }
   const controls = pairs.length === 0 ? 0 : Math.max(CONTROLS_MIN, Math.ceil(pairs.length / ITEMS_PER_CONTROL));
   if (controls > 0) {
-    const shown = lines.filter((l): l is Shown => l.a !== null);
+    const shown = lines.flatMap((l): Shown[] => (l.a ?? l.b) === null ? [] : [{ ...l, said: (l.a ?? l.b)! }]);
     // Lines the judge does not see elsewhere come first.
     const pool = [...shuffled(shown.filter((l) => l.a === l.b), random), ...shuffled(shown.filter((l) => l.a !== l.b), random)];
     for (let i = 0; i < controls; i++) {
@@ -83,9 +84,9 @@ export async function judgeItems(options: { run: string; seed: string }): Promis
         return { pairs: pairs.length, shownTheSame: lines.length - pairs.length, controls: 0, tooFew: true };
       }
       const damaged = side();
-      add(spoiled, damaged, spoilt, spoiled.a, { kind: 'damaged', damaged });
+      add(spoiled, damaged, spoilt, spoiled.said, { kind: 'damaged', damaged });
       const twin = pool[(2 * i + 1) % pool.length]!;
-      add(twin, 'x', twin.a, twin.a, { kind: 'same' });
+      add(twin, 'x', twin.said, twin.said, { kind: 'same' });
     }
   }
   const items: Item[] = [];
