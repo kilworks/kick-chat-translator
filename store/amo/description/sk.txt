@@ -14,7 +14,7 @@ Pozrite si ho v akcii na skutočnom chate: https://www.youtube.com/watch?v=Kg1bu
 
 ENGINY A NASTAVENIA
 
-43 jazykov, z toho arabčina, hebrejčina a perzština sa zobrazujú sprava doľava a regionálne varianty, napríklad brazílska portugalčina a tradičná čínština, sa vedú osobitne. Google Translate funguje bez kľúča. Ak máte API kľúč DeepL, DeepL si s európskymi jazykmi poradí lepšie a ako kontext dostane posledných niekoľko riadkov chatu, aby formulácie zapadli do konverzácie. Keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva, v poradí, ktoré nastavíte.
+43 jazykov, z toho arabčina, hebrejčina a perzština sa zobrazujú sprava doľava a regionálne varianty, napríklad brazílska portugalčina a tradičná čínština, sa vedú osobitne. Google Translate funguje bez kľúča. Ak máte API kľúč DeepL, DeepL si s európskymi jazykmi poradí lepšie. Keď jeden engine zlyhá, prevezme to MyMemory alebo Lingva, v poradí, ktoré nastavíte.
 
 Preklad sa dá zobraziť štyrmi spôsobmi: pod správou, na tom istom riadku, za ňou menšou kurzívou alebo len po nabehnutí myšou. V režime nabehnutia myšou sa nepreloží nič, kým na správu neukážete, čo v rýchlom chate ušetrí veľa požiadaviek.
 
@@ -24,7 +24,7 @@ V nastaveniach nájdete aj veľkosť textu, riadkovanie, písmo, farbu zvýrazne
 
 ČO OPÚŠŤA VÁŠ PREHLIADAČ
 
-Text z chatu ide len do online prekladačov vo vašich nastaveniach, a keď jeden zlyhá, prevezme to ďalší. Pri Google, MyMemory alebo Lingva je to text každej správy, bez kanála a bez mena autora. Pri DeepL ide ako kontext aj niekoľko posledných riadkov chatu s menami tých, ktorí ich napísali, aby preklad zapadol do konverzácie. Na to sa vzťahuje riadok „obsah webových stránok“ v povoleniach vyššie. Neexistuje žiadny účet ani môj server a rozšírenie komunikuje len s Kickom a s online prekladačmi vo vašich nastaveniach. Ak zaškrtnete voliteľnú položku "technické údaje a údaje o interakcii", posiela navyše do Google Analytics denný anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály.
+Text z chatu ide len do online prekladačov vo vašich nastaveniach, a keď jeden zlyhá, prevezme to ďalší. Dostávajú text každej správy, bez kanála a bez mena autora. Na to sa vzťahuje riadok „obsah webových stránok“ v povoleniach vyššie. Neexistuje žiadny účet ani môj server a rozšírenie komunikuje len s Kickom a s online prekladačmi vo vašich nastaveniach. Ak zaškrtnete voliteľnú položku "technické údaje a údaje o interakcii", posiela navyše do Google Analytics denný anonymný počet použitých enginov, chýb a rýchlosti, nikdy vaše správy, mená ani kanály.
 
 ZADARMO A S DOSTUPNÝM ZDROJOVÝM KÓDOM
 

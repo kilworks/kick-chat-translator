@@ -14,7 +14,7 @@ Mírala funcionar en un chat real: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
 MOTORES Y AJUSTES
 
-43 idiomas, con el árabe, el hebreo y el persa mostrados de derecha a izquierda y con las variantes regionales separadas, como el portugués de Brasil y el chino tradicional. Google Translate funciona sin clave. Si tienes una clave de API de DeepL, DeepL maneja mejor los idiomas europeos y recibe las últimas líneas del chat como contexto, para que la redacción encaje con la conversación. Si un motor falla, MyMemory o Lingva toman el relevo, en el orden que hayas fijado.
+43 idiomas, con el árabe, el hebreo y el persa mostrados de derecha a izquierda y con las variantes regionales separadas, como el portugués de Brasil y el chino tradicional. Google Translate funciona sin clave. Si tienes una clave de API de DeepL, DeepL maneja mejor los idiomas europeos. Si un motor falla, MyMemory o Lingva toman el relevo, en el orden que hayas fijado.
 
 Hay cuatro estilos de presentación: debajo del mensaje, en la misma línea, en cursiva pequeña a continuación, o solo al pasar el ratón. En el modo al pasar el ratón no se traduce nada hasta que apuntas a un mensaje, lo que ahorra muchas peticiones en un chat rápido.
 
@@ -24,7 +24,7 @@ Los ajustes incluyen también el tamaño del texto, el interlineado, la tipograf
 
 QUÉ SALE DE TU NAVEGADOR
 
-El texto del chat va solo a los motores en línea de tu configuración, y el siguiente toma el relevo cuando uno falla. Con Google, MyMemory o Lingva, es el texto de cada mensaje, sin el canal ni el nombre de quien lo escribió. Con DeepL, las últimas líneas del chat van como contexto, con los nombres de quienes las escribieron, para que la traducción encaje con la conversación. A eso se refiere la línea «contenido del sitio» en los permisos de arriba. No hay cuenta ni servidor mío, y la extensión solo habla con Kick y con los motores en línea de tu configuración. Si marcas la opción opcional "datos técnicos y de interacción", también envía a Google Analytics un recuento diario anónimo de motores usados, errores y velocidad, nunca tus mensajes, nombres ni canales.
+El texto del chat va solo a los motores en línea de tu configuración, y el siguiente toma el relevo cuando uno falla. Reciben el texto de cada mensaje, sin el canal ni el nombre de quien lo escribió. A eso se refiere la línea «contenido del sitio» en los permisos de arriba. No hay cuenta ni servidor mío, y la extensión solo habla con Kick y con los motores en línea de tu configuración. Si marcas la opción opcional "datos técnicos y de interacción", también envía a Google Analytics un recuento diario anónimo de motores usados, errores y velocidad, nunca tus mensajes, nombres ni canales.
 
 GRATIS Y CON EL CÓDIGO DISPONIBLE
 

@@ -14,7 +14,7 @@ Gerçek bir sohbette çalışırken izle: https://www.youtube.com/watch?v=Kg1bu-
 
 MOTORLAR VE AYARLAR
 
-43 dil var; Arapça, İbranice ve Farsça sağdan sola gösterilir, bölgesel varyantlar ayrı tutulur, örneğin Brezilya Portekizcesi ve Geleneksel Çince. Google Translate anahtar istemeden çalışır. Bir DeepL API anahtarın varsa DeepL Avrupa dillerini daha iyi çevirir ve sohbetin son birkaç satırını bağlam olarak alır, böylece ifade konuşmaya oturur. Bir motor başarısız olursa MyMemory ya da Lingva, belirlediğin sırayla devralır.
+43 dil var; Arapça, İbranice ve Farsça sağdan sola gösterilir, bölgesel varyantlar ayrı tutulur, örneğin Brezilya Portekizcesi ve Geleneksel Çince. Google Translate anahtar istemeden çalışır. Bir DeepL API anahtarın varsa DeepL Avrupa dillerini daha iyi çevirir. Bir motor başarısız olursa MyMemory ya da Lingva, belirlediğin sırayla devralır.
 
 Dört görünüm var: mesajın altında, aynı satırda, mesajdan sonra küçük italikle ya da yalnızca üzerine gelince. Üzerine gelme modunda sen bir mesajı işaret edene kadar hiçbir şey çevrilmez, bu da hızlı bir sohbette çok sayıda isteği önler.
 
@@ -24,7 +24,7 @@ Ayarlar ayrıca yazı boyutunu, satır aralığını, yazı tipini, vurgu rengin
 
 TARAYICINDAN NE ÇIKIYOR
 
-Sohbet metni yalnızca ayarlarındaki çevrimiçi çeviri motorlarına gider (biri başarısız olursa sıradaki devralır). Google, MyMemory ya da Lingva ile giden, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnidir. DeepL ile son birkaç sohbet satırı, onları yazanların adlarıyla birlikte bağlam olarak gider, böylece çeviri konuşmaya oturur. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve ayarlarındaki çevrimiçi çeviri motorlarıyla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
+Sohbet metni yalnızca ayarlarındaki çevrimiçi çeviri motorlarına gider (biri başarısız olursa sıradaki devralır). Bu motorlar, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnini alır. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve ayarlarındaki çevrimiçi çeviri motorlarıyla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
 
 ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 
