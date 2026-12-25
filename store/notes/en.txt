@@ -1,9 +1,9 @@
-Fixes only.
+Report a wrong translation from the chat: point at a line and press the flag. The text is copied and the right Discord channel opens.
 
-If you chose to start each channel yourself, the popup said "Paused on this channel" about a channel you had not started. It now says "Not started on this channel", with a Start button, in all 43 languages.
+New filters: languages you already read, messages from blocked users, and messages deleted by a moderator kept readable (the last two are off by default). "fish, spam" on one line now blocks both words, and "fish" also finds "f1sh".
 
-What you write on a channel that is offline goes out in its language again when the extension does not list that language, such as Croatian, Serbian or Urdu. It went out in English.
+Names, games, links and @names stay as typed, in their place in the sentence. About 110 slang expressions in 12 languages are translated by what they mean. A foreign laugh no longer hides the language of a line: 196 of 225 such lines read right, 161 before. Japanese typed in Latin letters is translated.
 
-One very busy chat no longer uses up the requests of your other open channels (800 lines a minute for all of them by default), and a repeated message still waiting for its answer no longer counts against the channel.
+The writing preview follows pasted and dictated text, and leaves links, commands and @names alone.
 
-When Google starts refusing messages one by one, it is left alone for 1.5 to 10 seconds instead of being asked again at once, and the other services take over.
+More than 50 other fixes.
