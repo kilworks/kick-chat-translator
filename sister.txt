@@ -241,6 +241,8 @@ src/shared/metrics.test.ts
 src/shared/metrics.ts
 src/shared/normalize.test.ts
 src/shared/normalize.ts
+src/shared/romaji.test.ts
+src/shared/romaji.ts
 src/shared/romanised.test.ts
 src/shared/romanised.ts
 src/shared/settings.test.ts
