@@ -40,7 +40,7 @@ import {
   pickFirst,
   pickInjectionTarget,
 } from './selectors';
-import { extractChannelSlug, fetchChannelLangIso } from './kickApi';
+import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso, isReplayPath } from './kickApi';
 import { FILTER_KEYS, LANG_BLOCKED_ASK, settingsDiffer, START_ASK, START_SET } from './filters';
 import { localEngine } from './localEngine';
 import { logPlatform, refresh7TV } from './platform';
@@ -447,6 +447,35 @@ async function main(): Promise<void> {
     }, 12_000);
   }
 
+  let gameRefresh: ReturnType<typeof setTimeout> | undefined;
+
+  /**
+   * The game of the broadcast, whose name its chat keeps as typed. Asked again while the channel is
+   * shown, since a streamer changes game; a hidden tab waits for the next turn without a request.
+   */
+  function askChannelGame(slug: string): void {
+    clearTimeout(gameRefresh);
+    // Off, paused or not started here: nothing is asked, and turning it on asks again (attachForRoute).
+    if (!vueLocale().enabled) return;
+    // A replay: Kick names only the live game, which is not the video's, so none.
+    if (isReplayPath(location.pathname)) {
+      pipeline.setChannelGame(slug, undefined);
+      return;
+    }
+    const again = (): void => {
+      gameRefresh = setTimeout(() => {
+        if (estOrphelin() || slug !== currentSlug || !vueLocale().enabled) return;
+        if (document.hidden) again();
+        else askChannelGame(slug);
+      }, CHANNEL_LANG_RETRY_MS);
+    };
+    void fetchChannelGame(slug).then((game) => {
+      if (estOrphelin() || slug !== currentSlug) return;
+      pipeline.setChannelGame(slug, game);
+      again();
+    });
+  }
+
   let langRetry: ReturnType<typeof setTimeout> | undefined;
 
   /**
@@ -473,6 +502,7 @@ async function main(): Promise<void> {
       pipeline.setChannelLang(slug, lang);
       if (!lang) again();
     });
+    askChannelGame(slug);
   }
 
   /**

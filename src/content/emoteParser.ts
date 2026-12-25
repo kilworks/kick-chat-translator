@@ -76,7 +76,13 @@ interface Marker {
   plain: string;
 }
 
-export function parseChatContent(content: string): ParsedContent {
+/**
+ * Words of the line to keep as typed (keptWords.ts), marked like links. It runs before the emote
+ * names are stripped: "gg bobTheBuilder" lost the name it was meant to keep.
+ */
+export type KeepWords = (text: string, links: readonly string[]) => { text: string; links: string[] };
+
+export function parseChatContent(content: string, keep?: KeepWords): ParsedContent {
   const markers: Marker[] = [];
 
   for (const match of content.matchAll(EMOTE_RE)) {
@@ -170,7 +176,10 @@ export function parseChatContent(content: string): ParsedContent {
     // Nothing added around a mark: what touches the link touches it in the translation too.
     return linkMark(links.indexOf(as));
   });
-  return { plain, realText, linked: links.length > 0 ? stripInlineEmoteNames(words.join('').replace(/\s+/g, ' ').trim()) : realText, links, mentions: [...mentions.values()], tokens };
+  const joined = words.join('').replace(/\s+/g, ' ').trim();
+  const kept = keep?.(joined, links);
+  if (kept && kept.links.length > links.length) return { plain, realText, linked: stripInlineEmoteNames(kept.text), links: kept.links, mentions: [...mentions.values()], tokens };
+  return { plain, realText, linked: links.length > 0 ? stripInlineEmoteNames(joined) : realText, links, mentions: [...mentions.values()], tokens };
 }
 
 const CAPS_EMOTE_RE = /\b[A-Z0-9]{2,}(LUL|KEK|JAM|HUG|LOVE|WAVE|DAB)\d*\b/g;
