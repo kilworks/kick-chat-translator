@@ -30,6 +30,18 @@ describe('the name of someone seen in this chat, without its @', () => {
     for (const name of ['3rd', '100k', '10min']) expect(kept((k) => k.noteAuthor('chat', name), `the ${name} one`).links, name).toEqual([]);
   });
 
+  it('is remembered whatever the case it was read in, and judged as typed in the line', () => {
+    // The chat rows give the author in small letters: the shape is the one typed in the line.
+    expect(kept((k) => k.noteAuthor('chat', 'bobthebuilder'), 'gg BobTheBuilder that was clean').links).toEqual(['BobTheBuilder']);
+    expect(kept((k) => k.noteAuthor('chat', 'bobthebuilder'), 'gg bobthebuilder that was clean').links).toEqual([]);
+    for (const name of ['3rd', '100k']) expect(kept((k) => k.noteAuthor('chat', name), `the ${name} one`).links, name).toEqual([]);
+  });
+
+  it('is kept glued to Japanese, Chinese, Korean or Thai', () => {
+    expect(kept((k) => k.noteAuthor('chat', 'bob_99'), 'bob_99さんこんにちは').links).toEqual(['bob_99']);
+    expect(kept((k) => k.noteAuthor('chat', 'bob_99'), '안녕bob_99').links).toEqual(['bob_99']);
+  });
+
   it('is someone of this chat only', () => {
     const k = new KeptWords();
     k.noteAuthor('one', 'Bob_99');
@@ -83,8 +95,20 @@ describe('the name of the game being played', () => {
     expect(kept(game, 'Rust is hard').links).toEqual([]);
   });
 
+  it('is kept glued to Japanese, Chinese, Korean or Thai', () => {
+    expect(kept((k) => k.setGame('chat', 'Among Us'), '今日はAmong Usをやる').links).toEqual(['Among Us']);
+    expect(kept((k) => k.setGame('chat', 'Control'), '今日はControlをやる').links).toEqual(['Control']);
+  });
+
+  it('is no plain word in a line of capitals, nor in a line where other nouns have theirs', () => {
+    expect(kept((k) => k.setGame('chat', 'UNO'), 'NO ME QUEDA NI UNO').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', 'Control'), 'ich hab heute Control mit Freunden gespielt').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', 'UNO'), 'who wants UNO later').links).toEqual(['UNO']);
+  });
+
   it('is no game for a category of words', () => {
     expect(kept((k) => k.setGame('chat', 'Just Chatting'), 'just chatting today').links).toEqual([]);
+    expect(kept((k) => k.setGame('chat', 'DJs'), 'the djs tonight are great').links).toEqual([]);
   });
 });
 

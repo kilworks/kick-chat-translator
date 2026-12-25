@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso } from './kickApi';
+import { extractChannelSlug, fetchChannelGame, fetchChannelLangIso, isReplayPath } from './kickApi';
 
 const mockFetch = (body: unknown, status = 200): void => {
   globalThis.fetch = vi.fn(async () => new Response(JSON.stringify(body), { status })) as unknown as typeof fetch;
@@ -170,9 +170,36 @@ describe('fetchChannelGame', () => {
   });
 
   it('names the game of the live broadcast, and nothing offline', async () => {
-    mockFetch({ livestream: { lang_iso: 'en', categories: [{ id: 1, name: 'Among Us' }] } });
+    mockFetch({ slug: 'kt-test-game', livestream: { lang_iso: 'en', categories: [{ id: 1, name: 'Among Us' }] } });
     expect(await fetchChannelGame('kt-test-game')).toBe('Among Us');
-    mockFetch({ livestream: null });
+    mockFetch({ slug: 'kt-test-game-off', livestream: null });
     expect(await fetchChannelGame('kt-test-game-off')).toBeUndefined();
+  });
+
+  it('keeps the last game through an answer that is not the channel', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      mockFetch({ slug: 'kt-test-game-keep', livestream: { lang_iso: 'en', categories: [{ id: 1, name: 'Among Us' }] } });
+      expect(await fetchChannelGame('kt-test-game-keep')).toBe('Among Us');
+      for (const answer of [{}, { message: 'Not found' }, null]) {
+        vi.setSystemTime(Date.now() + 6 * 60_000);
+        mockFetch(answer);
+        expect(await fetchChannelGame('kt-test-game-keep'), JSON.stringify(answer)).toBe('Among Us');
+      }
+      vi.setSystemTime(Date.now() + 6 * 60_000);
+      mockFetch({ slug: 'kt-test-game-keep', livestream: null });
+      expect(await fetchChannelGame('kt-test-game-keep')).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
+
+describe('isReplayPath', () => {
+  it('tells a replay from the channel and its other pages', () => {
+    expect(isReplayPath('/kt-test/videos/0a1b2c3d')).toBe(true);
+    expect(isReplayPath('/kt-test')).toBe(false);
+    expect(isReplayPath('/kt-test/clips')).toBe(false);
+    expect(isReplayPath('/popout/kt-test/chat')).toBe(false);
   });
 });

@@ -413,7 +413,7 @@ export class TranslationPipeline {
       return out;
     });
     const kept = { text: content.linked, links: content.links };
-    // Its capitals are only in the name shown: the username is lowercased, so `xQc` was never known.
+    // Its capitals are only in the name shown, and say which name is two words: `BlueMoon` typed "bluemoon".
     const shown = extractDisplayName(meta.rowElement);
     this.keptWords.noteAuthor(meta.channel, shown?.toLowerCase() === meta.username.toLowerCase() ? shown : meta.username);
     const parsed = content.realText;

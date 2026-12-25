@@ -47,6 +47,11 @@ export function extractChannelSlug(pathname: string): string | undefined {
   return first.toLowerCase();
 }
 
+/** A replay page (/<slug>/videos/<id>): the channel's live game, if any, is not the video's. */
+export function isReplayPath(pathname: string): boolean {
+  return pathname.split('/').filter(Boolean)[1]?.toLowerCase() === 'videos';
+}
+
 export interface ChannelMeta {
   /** The channel's broadcast language as a supported ISO-2 code, when live. */
   langIso?: string;
@@ -85,11 +90,13 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       });
       // Cloudflare/anti-bot can return 403/503 — never throw, just serve what we have.
       if (!res.ok) return cached ?? {};
-      const data = (await res.json()) as ChannelResponse;
+      const data = ((await res.json()) ?? {}) as ChannelResponse;
       const rawLang = data.livestream?.lang_iso;
+      // Only an answer about the channel says it plays nothing: any other body keeps the last game.
+      const answered = typeof data.slug === 'string';
       const meta: CachedMeta = {
         langIso: rawLang ? langOfTag(rawLang) : cached?.langIso,
-        game: data.livestream?.categories?.[0]?.name || undefined,
+        game: answered ? data.livestream?.categories?.[0]?.name || undefined : cached?.game,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
