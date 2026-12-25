@@ -228,6 +228,11 @@ describe('maskProtected / unmaskProtected', () => {
     const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
     expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
   });
+  it('leaves the question mark of an Arabic sentence to the engine', () => {
+    const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
+    expect(tokens).toEqual(['discord.gg/abc']);
+    expect(masked).toMatch(/⟧؟$/);
+  });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {
     expect(unmaskProtected('⟦ 2 ⟧ 哈哈，我朋友，呢個動作真係好好', ['@el.toro'], '@el.toro haha')).toBe('@el.toro 哈哈，我朋友，呢個動作真係好好');
@@ -271,6 +276,8 @@ describe('maskProtected / unmaskProtected', () => {
   });
   it('still keeps a name typed against a word when it can be nothing else, or against another name', () => {
     expect(maskProtected('gracias@some_user, hola@viewer23, gracias@someUser').tokens).toEqual(['@some_user', '@viewer23', '@someUser']);
+    // A capital, then small letters: a name, never the letter of a word.
+    expect(maskProtected('merci@Rose pour le raid, hola 1v1@Bob, -@Carlos').tokens).toEqual(['@Rose', '@Bob', '@Carlos']);
     expect(maskProtected('gracias @some_user@bob').tokens).toEqual(['@some_user', '@bob']);
     expect(through('gracias@some_user por venir', (a) => `thanks${a} for coming`)).toBe('thanks @some_user for coming');
     expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');

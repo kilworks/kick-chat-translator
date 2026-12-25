@@ -41,7 +41,7 @@ const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'gi
 const IN_WORD = String.raw`[\p{Script=Latin}\p{M}\p{N}_+%-]`;
 const NAME_RE = new RegExp(
   [
-    String.raw`(?:(?<!${IN_WORD})|(?=@[\dA-Z_]*[a-z]\w*[\dA-Z_])|(?<=@[\w.]+))@\w+(?:\.\w+)*`,
+    String.raw`(?:(?<!${IN_WORD})|(?=@(?:[A-Z]\w*[a-z]|[\dA-Z_]*[a-z]\w*[\dA-Z_]))|(?<=@[\w.]+))@\w+(?:\.\w+)*`,
     String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?!\w)`,
   ].join('|'),
   'gu',
