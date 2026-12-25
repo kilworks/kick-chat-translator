@@ -7,6 +7,8 @@ the extension. The hypotheses are in [translation-research.md](translation-resea
 | --- | --- | --- |
 | `phonetic-english` | `finna`, `boutta`, `tryna`, `imma`, `prolly`, `wat`, in English lines | Imma the first name, and `imma` with no word after it, the temple and the stew called wat, a question or a denial that has its verb ("what do I finna do"), `dat`, `dis`, `ion` |
 | `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, a word in capitals ("MTN" is a phone company), "mtn dew" and "mtn bike", any other language |
+| `abbreviations-own-word` | The same, in a line whose language nobody could name, when it holds a word that only one language of the extension has: pt `dnv`, fr `bcp` `tqt`, pl `nwm`, tr `knk` `bişi`, nl `gwn`, de `evtl` `bzw`, hu `sztem` | A line already named, words of two languages in one line, `usw` (also a server region), `slc` and `agr` (also English shorthand), `geliyo` `diyo` `oluyo` (no page says they are only Turkish) |
+| `abbreviations-channel-word` | The same kind of line, with a word several languages share: es `xq` `tmb`, pt `tbm` `mto` `vdd` `qnd`, tr `amk`, when the channel declares that language | A line already named, a channel that declares nothing or another language |
 | `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link, one word said over and over ("COPIUM COPIUM COPIUM"), and in Turkish and Azerbaijani a run with an "I" that may be the English one |
 | `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, one that is another word held ("whooo", "malll", "passs"), "oh my goood", "goood" at the start of a sentence, after a stop or after a name unless a wish or praise follows ("goood morning", "goood game"), and in Spanish and Portuguese a held "no" or "si" that the sentence goes on after |
 
@@ -18,6 +20,23 @@ the extension. The hypotheses are in [translation-research.md](translation-resea
   5,680 chat lines, 18 change: 16 by `stretched-words`, 2 by `abbreviations-pt`. An earlier version also turned "nooo se me ha cortado"
   into "no se me ha cortado", the opposite. That line now stays as typed.
 - Whether a translation gets better is **not** checked here. That is what the bench is for.
+
+## The two variants for lines without a language
+
+Neither announces the language it found: spelling out and announcing are two changes, and the bench measures one at a time.
+
+- `tmb` is Spanish, Portuguese and Catalan, `xq` Spanish and Catalan: neither can be a proof by itself. That is why they have their own variant.
+- None of the 390 ordinary sentences changes, in any language. 62 of them have no sure language, so both variants could have acted.
+- None of the 10,709 different lines of the language tests changes. 1,256 of them have no sure language.
+- The worst case, each word put by hand into the ordinary sentences of other languages:
+
+| Rewritten though the sentence is in another language | Up to 4 words | 5 words or more |
+| --- | --- | --- |
+| `abbreviations-own-word` | 500 of 523 | 22 of 2,801 |
+| `abbreviations-channel-word` | 341 of 410 | 12 of 2,040 |
+
+A line of five words or more is safe because its own language is recognized. A shorter one relies on the word alone, so everything rests on
+the word belonging to one language. Then only that word changes, not the rest of the line.
 
 ## Known limits
 

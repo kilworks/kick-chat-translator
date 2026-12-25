@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import './page';
-import { ABBREVIATIONS, type AbbreviationLang } from './abbreviations';
+import { ABBREVIATIONS, OWN, SHARED, type AbbreviationLang } from './abbreviations';
 import { ORDINARY } from './ordinary';
 import { askedBy } from './prepare';
 import { skeleton, STRETCHED } from './stretched';
@@ -30,9 +30,15 @@ describe('ordinary sentences', () => {
       // A reader of a language the line is not in, or it would not be sent at all.
       const outcomes = await askedBy(VARIANTS[name]!, line, { target: 'ja' });
       expect(outcomes.b).toEqual(outcomes.a);
+      if (name === 'abbreviations-channel-word') {
+        for (const channelLang of Object.keys(SHARED)) {
+          const { a, b } = await askedBy(VARIANTS[name]!, line, { target: 'ja', channelLang });
+          expect(b, channelLang).toEqual(a);
+        }
+      }
       // Or it proves nothing: the variant has to have been asked, on a line it could have changed.
       expect(outcomes.a).toMatchObject({ to: 'service' });
-      const lang = /^abbreviations-(\w+)$/.exec(name)?.[1] ?? (name === 'phonetic-english' ? 'en' : undefined);
+      const lang = /^abbreviations-(\w+)$/.exec(name)?.[1] ?? (/^abbreviations-.*-word$/.test(name) ? 'auto' : undefined) ?? (name === 'phonetic-english' ? 'en' : undefined);
       if (lang) expect(outcomes.a).toMatchObject({ sourceLang: lang });
       if (name === 'stretched-words') expect(Object.keys(STRETCHED)).toContain((outcomes.a as { sourceLang: string }).sourceLang);
     });
@@ -52,6 +58,9 @@ describe('phonetic-english', () => {
     ['imma boutta throw my keyboard out of the window', "I'm about to throw my keyboard out of the window"],
     ['Imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
     ['Imma teaches the new players every week', 'Imma teaches the new players every week'],
+    ['he and I finna win this one tonight', 'he and I going to win this one tonight'],
+    ["I'm so tired and I finna go to bed", "I'm so tired and I'm going to go to bed"],
+    ['my brother and I boutta win this round', 'my brother and I about to win this round'],
     ['do you think I finna win this round', "do you think I'm going to win this round"],
     // The helper belongs to the words before, or to "be".
     ["I don't think he finna win this game", "I don't think he going to win this game"],
@@ -81,6 +90,9 @@ describe('phonetic-english', () => {
 
   it.each([
     'love you so much imma',
+    'can you ask imma to play with us',
+    'I played with imma last night and won',
+    'there is a beautiful wat near the river',
     'we all love imma, she is so kind',
     'say hello to imma when you see her',
     'we went to wat rong khun last year',
@@ -110,7 +122,7 @@ describe('abbreviations', () => {
   it('says each word in full, with or without a first capital, and only in its language', () => {
     for (const [lang, word, [full]] of entries) {
       // Two halves of a statement, which "xq" needs.
-      const said = (w: string): string => `aaa aaa ${w} bbb`;
+      const said = (w: string): string => `me voy ${w} bbb`;
       for (const typed of [word, word[0]!.toLocaleUpperCase(lang) + word.slice(1)]) expect(rewritten(`abbreviations-${lang}`, said(typed), lang), typed).toBe(said(full));
       expect(rewritten(`abbreviations-${lang}`, said(word), lang === 'es' ? 'pt' : 'es')).toBe(said(word));
     }
@@ -145,6 +157,10 @@ describe('abbreviations', () => {
     ['es', 'vivo en rivadavia esq callao'],
     ['fr', 'une Mtn Dew et au lit les gars'],
     ['fr', 'je fais du mtn bike demain'],
+    // Many of them, and the full form is of one.
+    ['fr', 'les msg de mon frère sont trop bien ce soir'],
+    ['fr', 'il y a plein de msg dans ce chat'],
+    ['pt', 'recebi muitas msg do meu irmão hoje'],
   ])('leaves another word spelled the same (%s: %s)', (lang, line) => {
     expect(rewritten(`abbreviations-${lang}`, line, lang)).toBe(line);
   });
@@ -164,6 +180,9 @@ describe('abbreviations', () => {
     ['no vienes xq estas malo?', 'no vienes xq estas malo?'],
     ['me voy xq', 'me voy xq'],
     ['no tengo ni idea xq se fue', 'no tengo ni idea xq se fue'],
+    ['no tengo ni idea xq se fue tan temprano', 'no tengo ni idea xq se fue tan temprano'],
+    ['no recuerdo xq dejaron de jugar', 'no recuerdo xq dejaron de jugar'],
+    ['tu hermano xq no juega hoy', 'tu hermano xq no juega hoy'],
     ['no sé muy bien xq se fue', 'no sé muy bien xq se fue'],
     ['no se ni xq juego a esto', 'no se ni xq juego a esto'],
     ['vamos a ver xq no funciona', 'vamos a ver xq no funciona'],
@@ -221,6 +240,48 @@ describe('abbreviations', () => {
       expect(rewritten('abbreviations-de', line, 'de')).toBe(line);
     },
   );
+
+  it.each([
+    ['tmb', 'es', 'grande bro tmb te sigo', 'grande bro también te sigo'],
+    ['tbm', 'pt-BR', 'gg tbm', 'gg também'],
+  ])('lets the channel say whose "%s" it is', async (_word, channelLang, typed, sent) => {
+    const asked = (lang?: string) => askedBy(VARIANTS['abbreviations-channel-word']!, typed, { target: 'en', ...(lang ? { channelLang: lang } : {}) });
+    const { a, b } = await asked(channelLang);
+    expect(a).toEqual({ to: 'service', text: typed, sourceLang: 'auto' });
+    expect(b).toEqual({ to: 'service', text: sent, sourceLang: 'auto' });
+    for (const lang of [undefined, 'fr', 'en']) {
+      const other = await asked(lang);
+      expect(other.b, lang).toEqual(other.a);
+    }
+  });
+
+  it('takes a word of one language alone as the proof of it', () => {
+    const say = (text: string, sourceLang?: string): string => VARIANTS['abbreviations-own-word']!.ask!({ text, ...(sourceLang ? { sourceLang } : {}) }, { typed: text, target: 'en' }).text;
+    expect(say('gg bcp')).toBe('gg beaucoup');
+    // The word proves the language for the others of the line too.
+    expect(say('gwn wrm')).toBe('gewoon waarom');
+    // A line somebody named is the business of the variant of its language.
+    expect(say('gg bcp', 'fr')).toBe('gg bcp');
+    expect(say('gg bcp', 'en')).toBe('gg bcp');
+    // Two languages in one line prove neither, and a word of two languages proves nothing.
+    expect(say('bcp knk')).toBe('bcp knk');
+    expect(say('gg tmb')).toBe('gg tmb');
+    // Catalan types "xq" too.
+    expect(say('no jugo xq plou')).toBe('no jugo xq plou');
+    expect(say('BCP plan')).toBe('BCP plan');
+  });
+
+  it('claims no word twice, and leaves each variant its own lines', () => {
+    const own = Object.values(OWN).flat();
+    const shared = Object.values(SHARED).flat();
+    expect(new Set([...own, ...shared]).size).toBe(own.length + shared.length);
+    // No other list of this page has a word said to be of one language.
+    for (const [lang, words] of Object.entries(OWN)) {
+      for (const [other, list] of Object.entries(ABBREVIATIONS)) if (other !== lang) for (const word of words) expect(Object.keys(list)).not.toContain(word);
+    }
+    const line = { text: 'tmb bcp' };
+    expect(VARIANTS['abbreviations-channel-word']!.ask!(line, { typed: line.text, target: 'en', channelLang: 'es' })).toEqual(line);
+  });
 
   it('leaves a line the service client would refuse', () => {
     const wall = 'tmb '.repeat(200).trim();
@@ -294,6 +355,8 @@ describe('stretched-words', () => {
 
   it.each([
     ['es', 'nooo se me ha cortado el wifi', 'nooo se me ha cortado el wifi'],
+    ['en', 'nooo one more round please bro', 'nooo one more round please bro'],
+    ['en', 'nooo stop the game right now', 'nooo stop the game right now'],
     ['es', 'nooo ⟦2⟧ se ha ido del equipo', 'nooo ⟦2⟧ se ha ido del equipo'],
     ['es', 'nooo 😭 se me ha cortado el wifi', 'nooo 😭 se me ha cortado el wifi'],
     ['es', 'siiii vamos a ganar', 'siiii vamos a ganar'],

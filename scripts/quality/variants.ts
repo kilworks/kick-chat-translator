@@ -1,5 +1,5 @@
 import { isSameLanguageAsTarget, normalizeElongation } from '~/content/filters';
-import { ABBREVIATIONS, spellOut, type AbbreviationLang } from './abbreviations';
+import { ABBREVIATIONS, spellOut, spellOutByChannel, spellOutByOwnWord, type AbbreviationLang } from './abbreviations';
 import { lowerRuns, sayPhonetic } from './rewrites';
 import { unstretch } from './stretched';
 import { maskLinks } from '~/shared/links';
@@ -65,6 +65,8 @@ export const VARIANTS: Record<string, Variant> = {
       { about: `abbreviations spelled out in lines sure to be "${lang}": ${Object.keys(ABBREVIATIONS[lang]).join(', ')}`, ask: spellOut(lang) },
     ]),
   ),
+  'abbreviations-own-word': { about: 'the same in a line of no sure language, when it holds a word only one language has ("bcp", "nwm")', ask: spellOutByOwnWord },
+  'abbreviations-channel-word': { about: 'the same in a line of no sure language, for "tmb" and other shared words, in the language the channel declares', ask: spellOutByChannel },
   'mixed-capitals': { about: 'three words or more in capitals inside another line, in small letters ("bro LOOK AT THIS GUY")', ask: lowerRuns },
   'stretched-words': { about: 'a closed list of held words at their right length ("goood" as "good"), in en, es, pt, fr, de and tr', ask: unstretch },
 };

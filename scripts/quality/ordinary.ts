@@ -282,6 +282,70 @@ export const ORDINARY: Record<string, string[]> = {
     nézd meg még ma a @sztem oldalt és a #sztem szót
     tegnap este óta nem tudom megnyitni az sztem.hu oldalt
     a bolt ma korábban zár az ünnep miatt`),
+  // Lines too short for anybody to name their language: the only ones it looks at.
+  'abbreviations-own-word': lines(`
+    NWM radar
+    BCP plan ok
+    GWN hockey
+    KNK motor
+    DNV report
+    gwen main
+    gwen top
+    nwn server
+    bcc me
+    usw 2024
+    usw server
+    bwz cup
+    #bcp top frag
+    gg #bcp
+    gwn.com link
+    nwm-900 jet
+    bcp_ gg
+    full combo
+    top frag
+    mega combo
+    fps drop
+    solo queue
+    dnd stream
+    dmg meta
+    akm spray
+    no lag
+    afk bot
+    usb mic
+    slc combo
+    main acc`),
+  // Lines too short for anybody to name their language: the only ones it looks at.
+  'abbreviations-channel-word': lines(`
+    TMB bus
+    TBM jet
+    AMK bus
+    tmb.com bus
+    #tmb gg
+    tbm-900 jet
+    qnd_ gg
+    tmnt combo
+    qna stream
+    mts pls
+    tbh gg
+    tbd gg
+    vdo clip
+    akm meta
+    atm lol
+    amp combo
+    gl hf
+    sus lobby
+    obs lag
+    cam lag
+    dlc pack
+    rtx on
+    elo boost
+    smurf acc
+    360 no scope
+    one tap
+    perma ban
+    loot box
+    mini boss
+    hype train`),
   'mixed-capitals': lines(`
     the new GTA is better than the last one
     he works for NASA and lives near the river

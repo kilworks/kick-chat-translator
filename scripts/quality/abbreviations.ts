@@ -4,7 +4,7 @@
  */
 import { saySlangWords } from '~/content/chatSlang';
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
-import type { Question } from './variants';
+import type { Around, Question } from './variants';
 
 /** The word in full, then the two pages. */
 type Entry = readonly [full: string, source: string, source: string];
@@ -112,6 +112,8 @@ const NOT_KNOWN = new RegExp(String.raw`(?<!\p{L})no\s+se\s+(?:(?:(?:muy|bien|\p
 const JUST_BEFORE = /(?<!\p{L})(?:el|un|hay|di[cgj]\p{L}*|ten[eé]\p{L}*|teng\p{L}*|tien\p{L}*|ver|veo|recuerd\p{L}*|acuerd\p{L}*|imagin\p{L}*)\s+$/iu;
 /** "no tenía xq hacerlo", "no hubo xq irse": before a verb with no person it is "por qué" in any tense, or nothing tells. */
 const INFINITIVE = /^\s+(?:no\s+)?(?!(?:ayer|mujer|cualquier|primer|tercer|super|parte|suerte|muerte|fuerte|carlos)(?!\p{L}))\p{L}*[aeiáéí]r(?:(?:[mts]e|nos|os)?(?:l[aoe]s?)?)(?!\p{L})/iu;
+/** A verb is there for sure: a common one, or the "no" or the pronoun one follows. "tu hermano xq no juega" has none before "xq". */
+const STATES = /(?<!\p{L})(?:no|me|te|se|le|les|lo|nos|voy|va|vamos|fui|fue|puedo|puede|podemos|es|está|están|estoy|estamos|estaba|era|soy|somos|son|juego|juega|jugamos|ganó|gané|ganamos|perdí|perdió|perdimos|murió|quiero|prefiero|necesito|tengo|salgo|salió|quedó|llegué|llegó|cayó|sigo)\s+(?!$)|(?<!\p{L})(?:voy|va|fui|fue|puedo|puede|está|están|estoy|gustan?|encantan?|duele|juego|juega|jugamos|ganó|gané|ganamos|perdí|perdió|perdimos|murió|salió|quedó|llegué|llegó|cayó|quiero|sigo)\s+$/iu;
 
 /**
  * "xq" is "porque" and "por qué", as every page says. The sentence tells which in three places: an open question, after
@@ -127,12 +129,13 @@ function why(before: string, after: string): string | undefined {
   if (asked) return said === 0 || !rest.trim() ? 'por qué' : undefined;
   // One word is as often someone called by a nickname.
   const unsure = MAY_ASK.test(clause) || NOT_KNOWN.test(clause) || JUST_BEFORE.test(clause) || INFINITIVE.test(rest);
-  return said > 1 && rest.trim() && !unsure ? 'porque' : undefined;
+  return said > 1 && rest.trim() && !unsure && STATES.test(clause) ? 'porque' : undefined;
 }
 
 /** The extension already says "tkt", and knows "tkt pas" and "ne te tkt pas". What it leaves there stays here too. */
 const TQT = alone(['tqt']);
 function asTkt(text: string): string {
+  if (text.search(TQT) < 0) return text;
   const said = saySlangWords(text.replace(TQT, 'tkt'), 'fr');
   return alone(['tkt']).test(said) ? text : said;
 }
@@ -142,13 +145,14 @@ function asTkt(text: string): string {
  * After "eig" and "evtl" too: before a capital, a new sentence or a noun, the abbreviation stays with its dot.
  */
 const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl)\.(?=\s+[\p{Ll}\p{N}])|[Bb]zw\.(?=\s+[\p{L}\p{N}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
+/** "les msg", "muitas msg": the plural, which the full form is not. */
+const MANY = /(?<!\p{L})(?:les|des|mes|tes|ses|nos|vos|ces|leurs|de|d|plusieurs|as|umas|essas|estas|minhas|suas|tuas|das|nas|muitas|tantas|todas|várias|varias|duas|mil|\d+)\s+$/iu;
 const NEW_SENTENCE = /^\.\s+[\p{Lu}⟦]/u;
 
-export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
+function inFull(lang: AbbreviationLang): (q: Question) => Question {
   const words: Record<string, Entry> = ABBREVIATIONS[lang];
   const rule = RULES.get(lang)!;
   return (q) => {
-    if (q.sourceLang?.toLowerCase().split('-')[0] !== lang) return q;
     const plain = lang === 'de' ? q.text.replace(GERMAN_DOT, (word) => word.slice(0, -1)) : lang === 'fr' ? asTkt(q.text) : q.text;
     const text = plain.replace(rule, (typed, at: number) => {
       // "MTN" is a phone company, "TMB" the buses of Barcelona. A line all in capitals was lowered before this.
@@ -156,6 +160,7 @@ export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
       const word = typed.toLocaleLowerCase(lang);
       const after = plain.slice(at + typed.length);
       if (word === 'xq') return why(plain.slice(0, at), after) ?? typed;
+      if (word === 'msg' && MANY.test(plain.slice(0, at))) return typed;
       if ((word === 'eig' || word === 'evtl') && NEW_SENTENCE.test(after)) return typed;
       // Mountain Dew, a mountain bike.
       if (word === 'mtn' && /^\s+(?:dew|bik)/iu.test(after)) return typed;
@@ -163,4 +168,66 @@ export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
     });
     return text === q.text || text.length > MAX_TEXT_LENGTH ? q : { ...q, text };
   };
+}
+
+const IN_FULL = new Map((Object.keys(ABBREVIATIONS) as AbbreviationLang[]).map((lang) => [lang, inFull(lang)]));
+
+/** In lines the extension is sure are in that language. */
+export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
+  return (q) => (q.sourceLang?.toLowerCase().split('-')[0] === lang ? IN_FULL.get(lang)!(q) : q);
+}
+
+/** Words no other language of the extension has. Those left out, and why: docs/translation-variants.md. */
+export const OWN = {
+  pt: ['dnv'],
+  fr: ['bcp', 'tqt'],
+  pl: ['nwm'],
+  tr: ['knk', 'bişi'],
+  nl: ['gwn'],
+  de: ['evtl', 'bzw'],
+  hu: ['sztem'],
+} as const satisfies { [L in AbbreviationLang]?: readonly (keyof (typeof ABBREVIATIONS)[L])[] };
+
+/** Each listed word standing alone in a line, unless in capitals: what `cli.ts words` counts. */
+export function wordsIn(lang: AbbreviationLang, text: string): string[] {
+  const found = (text.match(RULES.get(lang)!) ?? []).filter((typed) => typed !== typed.toLocaleUpperCase(lang));
+  // "dIyo" is "dıyo" in small Turkish letters: the plain ones find it in the list.
+  return Object.keys(ABBREVIATIONS[lang]).filter((word) => found.some((typed) => typed.toLocaleLowerCase(lang) === word || typed.toLowerCase() === word));
+}
+
+/** Words two languages or more share, none of them English. The channel says which. */
+export const SHARED = {
+  // Catalan has both: "perquè", "també".
+  es: ['xq', 'tmb'],
+  pt: ['tbm', 'mto', 'vdd', 'qnd'],
+  tr: ['amk'],
+} as const satisfies { [L in AbbreviationLang]?: readonly (keyof (typeof ABBREVIATIONS)[L])[] };
+
+const finding = (lists: Partial<Record<AbbreviationLang, readonly string[]>>): [AbbreviationLang, RegExp][] =>
+  Object.entries(lists).map(([lang, words]) => [lang as AbbreviationLang, new RegExp(alone(words).source, 'iu')]);
+const FINDS_OWN = finding(OWN);
+const FINDS_SHARED = new Map(finding(SHARED));
+
+/** In capitals it is a name, as in `inFull`. */
+const holds = (re: RegExp, text: string): boolean => {
+  const word = re.exec(text)?.[0];
+  return word !== undefined && word !== word.toUpperCase();
+};
+
+/**
+ * A line nobody could name, where one word belongs to a single language: the word is the proof. The language is still not
+ * announced, or two things would change at once. Words of two languages prove nothing.
+ */
+export function spellOutByOwnWord(q: Question): Question {
+  if (q.sourceLang) return q;
+  const langs = FINDS_OWN.filter(([, re]) => holds(re, q.text));
+  return langs.length === 1 ? IN_FULL.get(langs[0]![0])!(q) : q;
+}
+
+/** A line nobody could name, with a word several languages share: the language the channel declares decides. */
+export function spellOutByChannel(q: Question, { channelLang }: Around): Question {
+  const lang = channelLang?.toLowerCase().split('-')[0] as AbbreviationLang | undefined;
+  const re = lang && FINDS_SHARED.get(lang);
+  if (q.sourceLang || !re || !holds(re, q.text) || FINDS_OWN.some(([, own]) => holds(own, q.text))) return q;
+  return IN_FULL.get(lang)!(q);
 }

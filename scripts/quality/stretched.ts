@@ -49,6 +49,8 @@ const GODLY = /^\s*(?:bless|damn|dammit|lord|almighty|knows|forbid|help|save|wil
  * "si" is "if". The held letters are what tells: only at the end, or before a comma or a stop, does the word lose nothing.
  */
 const TURNS_THE_SENTENCE: Record<string, string[]> = { es: ['no', 'si'], pt: ['não', 'nao'] };
+/** "nooo one more round", "nooo stop": the same in English, where any other word after "no" is safe. */
+const NO_ONE = /^\s+(?:one|more|other|another|stop)(?!\p{L})/iu;
 
 export function unstretch(q: Question): Question {
   const lang = q.sourceLang?.toLowerCase().split('-')[0] ?? '';
@@ -62,6 +64,7 @@ export function unstretch(q: Question): Question {
     const after = all.slice(at + typed.length);
     if (word === 'good' && (GOD.test(before) || GODLY.test(after) || (STARTS.test(before) && /\p{L}/u.test(after) && !WISHED.test(after)))) return typed;
     if (TURNS_THE_SENTENCE[lang]?.includes(word) && !/^\s*(?:$|[.,!?;:…])/u.test(after)) return typed;
+    if (lang === 'en' && word === 'no' && NO_ONE.test(after)) return typed;
     // Typed with fewer letters than the word has, it is another word: "alllez" is "allez", "aleeez" is not.
     const real = runs(word);
     if (runs(held).some((n, i) => n < real[i]!)) return typed;

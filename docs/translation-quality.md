@@ -63,6 +63,7 @@ other folder under git.
 ```bash
 Q="node scripts/quality/bench.mjs"
 $Q variants
+$Q words       --input ~/bench/chat.jsonl --target en --set tune
 $Q prepare     --input ~/bench/chat.jsonl --out ~/bench/tune-1 --variant flatten-stretched --variant channel-language --target fr --set tune --max-lines 2000 --seed 1
 $Q translate   --run ~/bench/tune-1 --cache ~/bench/google.jsonl --delay 4000 --batch 20
 $Q judge-items --run ~/bench/tune-1 --seed 1
@@ -73,6 +74,9 @@ $Q score       --run ~/bench/tune-1
 `--out`. Preparing again in the same folder replaces the list: the other steps follow the last one
 (`variants.json`). For them, `--run` is that whole folder, or the folder of one variant. A variant that changed too few
 lines to be judged stays in the score, not adopted: dropping it once seen would make the others look better than they are.
+
+**words** is optional. For each abbreviation of `scripts/quality/abbreviations.ts`, it counts the lines that hold it, and how many were
+spelled out, left as typed, sent with no language, sent as another language, or not sent. It prints counts only, never a line.
 
 **prepare** sends every line through the extension's own code, twice, and asks no service. That is the real
 `TranslationPipeline` and the real service client, not a copy: abbreviations, slang, capitals, names and links kept,
@@ -132,6 +136,9 @@ never count in the result.
 - **Interval**: 95 %, by bootstrap over **channels**, 10,000 draws. The lines of one channel look alike, so drawing
   lines one by one would take one channel's luck for a gain.
 - **Over the whole chat**: the same difference spread over every line the extension read, changed or not.
+- **Per 1,000 read**: the same, turned around so that above zero is better: how many lines of 1,000 are asked differently, and how many
+  penalty points that saves. With several runs, the report ends with the variants in that order. A great effect on ten lines comes after
+  a small one on thousands. It ranks what to try next and is not part of the rule.
 - **Better, worse, unchanged**: how many lines, in all and for each language.
 - **Agreement**: how often both judges prefer the same side, and Cohen's kappa, which takes chance out. Reported,
   not part of the rule.
