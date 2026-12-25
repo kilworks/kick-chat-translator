@@ -142,6 +142,25 @@ describe('prepare', () => {
     expect(() => outside(join(dir, 'link/b.jsonl'))).toThrow('leads nowhere');
   });
 
+  it('refuses to write through a link on one of its own files', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    mkdirSync(join(dir, 'clone/.git'), { recursive: true });
+    mkdirSync(runOf());
+    const kept = join(dir, 'clone/kept.jsonl');
+    writeFileSync(kept, '');
+    symlinkSync(kept, runFiles(runOf()).prepared);
+    await expect(prepare(options())).rejects.toThrow('git');
+    expect(readFileSync(kept, 'utf8')).toBe('');
+  });
+
+  it('refuses a channel language that is no code, which would be announced as it is', async () => {
+    chat([{ text: 'que buena jugada', lang: 'Spanish' }]);
+    await expect(prepare(options())).rejects.toThrow('is no language code');
+    expect((await prepared(undefined, { langIs: 'line' })).summary.lines).toBe(1);
+    chat([{ text: 'que buena jugada', lang: '' }]);
+    expect((await prepared()).summary.lines).toBe(1);
+  });
+
   it('says so when the drive does not exist, instead of looking for ever', () => {
     let looks = 0;
     const absent = (): boolean => {
@@ -388,6 +407,14 @@ describe('translate', () => {
     // The service gone silent for good is still told apart.
     reply = () => '';
     await expect(go({ batch: 20 })).rejects.toThrow('3 requests in a row');
+  });
+
+  it.each([1, 20])('gets past lines that sink the very first requests, %i in each', async (batch) => {
+    chat(Array.from({ length: 10 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
+    await prepare(options());
+    // The first lines asked for, and one in each half of a group.
+    reply = (q) => (/o clean number [016]$/.test(q) ? { status: 500, body: '' } : `[fr] ${q}`);
+    expect(await go({ batch })).toMatchObject({ lines: 7, incomplete: 3 });
   });
 
   it('never changes translations already judged', async () => {

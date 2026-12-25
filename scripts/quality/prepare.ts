@@ -55,6 +55,8 @@ export function variantNamed(name: string): Variant {
 
 export const declared = (lang: string, langIs: Common['langIs']): string | undefined => (langIs === 'channel' ? langOfTag(lang) : undefined);
 
+const LANGUAGE_CODE = /^[a-z]{2,3}(?:[-_][a-z0-9]+)*$/i;
+
 const alike = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 export const sameSent = (a: Sent, b: Sent): boolean => alike(a, b);
 
@@ -105,6 +107,8 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
     }
     if (ids.has(line.id)) throw new BenchError(`two lines have the id ${line.id}`);
     ids.add(line.id);
+    // The extension announces what it is given, known to it or not. A name such as "Spanish" would reach the service.
+    if (common.langIs === 'channel' && line.lang && !LANGUAGE_CODE.test(line.lang)) throw new BenchError(`line ${line.id}: "lang" is no language code, such as "es"`);
     let known = channels.get(line.cluster);
     if (!known) channels.set(line.cluster, (known = { lang: line.lang, channel: new Channel(common.target, declared(line.lang, common.langIs), () => undefined) }));
     if (common.langIs === 'channel' && known.lang !== line.lang) {

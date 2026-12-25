@@ -76,14 +76,19 @@ export function readJson<T>(path: string): T {
   return JSON.parse(readFileSync(path, 'utf8')) as T;
 }
 
-export function writeJson(path: string, value: unknown): void {
+/** Asked again of the file itself: its folder may be fine and the file a link into a checkout. */
+function write(path: string, text: string): void {
+  outside(path);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
+  writeFileSync(path, text);
+}
+
+export function writeJson(path: string, value: unknown): void {
+  write(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
 export function writeRows(path: string, rows: readonly unknown[]): void {
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
+  write(path, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
 }
 
 export const digest = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
