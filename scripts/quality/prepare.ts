@@ -87,22 +87,20 @@ interface Kept {
 /** The `max` lines with the lowest draw. */
 const lowest = (kept: Kept[], max: number): Kept[] => kept.sort((x, y) => x.draw - y.draw || x.at - y.at).slice(0, max);
 
-export async function prepare(options: PrepareOptions): Promise<Summary[]> {
-  const { out, variants, ...common } = { ...options, input: outside(options.input), out: outside(options.out) };
-  if (variants.length === 0) throw new BenchError('no variant to prepare');
-  const runs = [...new Set(variants)].map((name) => {
-    const variant = variantNamed(name);
-    const dir = outside(join(out, name));
-    refuseIfJudged(dir);
-    const summary: Summary = { ...common, variant: name, lines: 0, channels: 0, leftByBoth: 0, sentTheSame: 0, different: 0, kept: 0, otherSet: 0 };
-    return { dir, variant, summary, kept: [] as Kept[] };
-  });
+/** What `linesOf` met on its way. */
+export interface Met {
+  lines: number;
+  channels: number;
+  otherSet: number;
+}
+
+/** The lines of one set, each with its channel, as it was before the line. Refuses an input that says two things at once. */
+export async function* linesOf(common: Pick<Common, 'input' | 'target' | 'set' | 'langIs'>, met: Met): AsyncGenerator<{ line: ChatLine; channel: Channel }> {
   const channels = new Map<string, { lang: string; channel: Channel }>();
   const ids = new Set<string>();
-  let otherSet = 0;
   for await (const line of chatLines(common.input)) {
     if (setOf(line.cluster) !== common.set) {
-      otherSet++;
+      met.otherSet++;
       continue;
     }
     if (ids.has(line.id)) throw new BenchError(`two lines have the id ${line.id}`);
@@ -114,7 +112,24 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
     if (common.langIs === 'channel' && known.lang !== line.lang) {
       throw new BenchError(`channel ${line.cluster} has lines in ${known.lang} and ${line.lang}: if "lang" is the language of each line, pass --lang-is line`);
     }
-    const { channel } = known;
+    met.lines = ids.size;
+    met.channels = channels.size;
+    yield { line, channel: known.channel };
+  }
+}
+
+export async function prepare(options: PrepareOptions): Promise<Summary[]> {
+  const { out, variants, ...common } = { ...options, input: outside(options.input), out: outside(options.out) };
+  if (variants.length === 0) throw new BenchError('no variant to prepare');
+  const runs = [...new Set(variants)].map((name) => {
+    const variant = variantNamed(name);
+    const dir = outside(join(out, name));
+    refuseIfJudged(dir);
+    const summary: Summary = { ...common, variant: name, lines: 0, channels: 0, leftByBoth: 0, sentTheSame: 0, different: 0, kept: 0, otherSet: 0 };
+    return { dir, variant, summary, kept: [] as Kept[] };
+  });
+  const met: Met = { lines: 0, channels: 0, otherSet: 0 };
+  for await (const { line, channel } of linesOf(common, met)) {
     const learnt = channel.learnt();
     const a = await channel.read(line.text, VARIANTS.same!);
     for (const run of runs) {
@@ -125,7 +140,7 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
         continue;
       }
       run.summary.different++;
-      run.kept.push({ at: ids.size, draw: hash(`sample ${common.seed} ${line.id}`), line: { ...line, a: a.sent, b, learnt } });
+      run.kept.push({ at: met.lines, draw: hash(`sample ${common.seed} ${line.id}`), line: { ...line, a: a.sent, b, learnt } });
       if (run.kept.length >= 2 * common.maxLines + 1000) run.kept = lowest(run.kept, common.maxLines);
     }
   }
@@ -136,7 +151,7 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
     const lines = lowest(kept, common.maxLines).sort((x, y) => x.at - y.at).map((k) => k.line);
     // What the later steps made of another preparation must not pass for this one's.
     for (const old of [files.translated, files.items, files.key, files.report]) rmSync(old, { force: true });
-    const full: Summary = { ...summary, lines: ids.size, channels: channels.size, otherSet, kept: lines.length };
+    const full: Summary = { ...summary, ...met, kept: lines.length };
     writeRows(files.prepared, lines);
     writeJson(files.summary, full);
     return full;

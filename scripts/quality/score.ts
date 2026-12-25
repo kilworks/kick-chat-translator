@@ -30,6 +30,11 @@ export interface RunReport extends Counts {
   difference: Interval;
   /** The same, spread over every line the extension read. */
   overTheWholeChat: number;
+  /**
+   * For 1,000 lines the extension read: how many are asked differently, and the points saved, above zero when B is
+   * better. Absent when the run was too small to judge, and from a report written before this was.
+   */
+  perThousand?: { asked: number; saved: number; low: number; high: number };
   /** After Holm's correction for the runs scored together. */
   pHolm: number;
   byLang: Record<string, Counts>;
@@ -143,6 +148,12 @@ function count(rows: readonly { delta: number }[]): Counts {
   };
 }
 
+function perThousand({ mean, low, high }: Interval, { different, lines }: Summary): NonNullable<RunReport['perThousand']> {
+  const asked = (1000 * different) / lines;
+  // Subtracted from zero, or no gain at all would be minus zero.
+  return { asked, saved: 0 - mean * asked, low: 0 - high * asked, high: 0 - low * asked };
+}
+
 /** One reading of a test set. Its channels are spent, whatever file they come from next. */
 interface TestReading {
   channels: string[];
@@ -200,6 +211,7 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
       ...counts,
       difference,
       overTheWholeChat: summary.lines === 0 ? 0 : (difference.mean * summary.different) / summary.lines,
+      ...(tooFew || summary.lines === 0 ? {} : { perThousand: perThousand(difference, summary) }),
       pHolm: corrected[i]!,
       byLang: Object.fromEntries(langs.map((lang) => [lang, count(rows.filter((l) => l.lang === lang))])),
       judges,
@@ -217,13 +229,14 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
 const percent = (share: number): string => `${(share * 100).toFixed(0)} %`;
 
 export function printed({ readOn, runs }: Report): string {
-  return runs
+  const each = runs
     .map((r) => {
       const d = r.difference;
       return [
         `${r.variant}, into ${r.target}, ${r.set} set, read on ${readOn.slice(0, 10)}`,
         `  difference B - A   ${d.mean.toFixed(3)} points a line, 95 % between ${d.low.toFixed(3)} and ${d.high.toFixed(3)} (p ${d.p.toFixed(4)}, Holm ${r.pHolm.toFixed(4)})`,
         `  over the whole chat ${r.overTheWholeChat.toFixed(4)} points a line`,
+        ...(r.perThousand ? [`  per 1,000 read     ${r.perThousand.asked.toFixed(2)} asked differently, ${saved(r.perThousand)}`] : []),
         `  lines              ${d.lines} from ${d.clusters} channels: ${r.better} better, ${r.worse} worse, ${r.unchanged} unchanged${r.unanswered > 0 ? `, ${r.unanswered} left out without an answer` : ''}`,
         ...Object.entries(r.byLang).map(([lang, c]) => `    ${lang.padEnd(6)} ${c.better} better, ${c.worse} worse, ${c.unchanged} unchanged`),
         ...r.judges.map((j) => `  judge ${j.name}: ${percent(j.damagedCaught)} of the damaged caught, ${percent(j.sameLeftAlone)} of the same left alone`),
@@ -232,4 +245,17 @@ export function printed({ readOn, runs }: Report): string {
       ].join('\n');
     })
     .join('\n\n');
+  return runs.length > 1 ? `${each}\n\n${ranked(runs)}` : each;
+}
+
+const saved = ({ saved: mean, low, high }: NonNullable<RunReport['perThousand']>): string =>
+  `${mean.toFixed(2)} points saved, 95 % between ${low.toFixed(2)} and ${high.toFixed(2)}`;
+
+/** By what each gives the reader of a whole chat, where a great effect on ten lines counts for little. It decides nothing. */
+function ranked(runs: readonly RunReport[]): string {
+  const rows = [...runs].sort((x, y) => (y.perThousand?.saved ?? -Infinity) - (x.perThousand?.saved ?? -Infinity));
+  return [
+    'Points saved per 1,000 lines read, most first',
+    ...rows.map((r) => `  ${`${r.variant} (${r.target})`.padEnd(34)} ${r.perThousand ? saved(r.perThousand) : 'no figure'}${r.adopt ? ', ADOPT' : ''}`),
+  ].join('\n');
 }
