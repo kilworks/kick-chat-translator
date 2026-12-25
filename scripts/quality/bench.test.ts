@@ -67,6 +67,8 @@ describe('words', () => {
     // Read in Spanish, nothing of it goes out.
     const es = await countWords({ input, target: 'es', set: 'tune', langIs: 'line' });
     expect(es.words.find((w) => w.word === 'xq')).toMatchObject({ lines: 1, notSent: 1 });
+    // The one shouted in capitals counts too, though the extension never got to put it in small letters.
+    expect(es.words.find((w) => w.word === 'tmb')).toMatchObject({ lines: 5, otherLanguage: 1 });
   });
 });
 
@@ -647,7 +649,7 @@ describe('score', () => {
       expect.stringMatching(/^ {2}wide \(\w+\) +30\.00 points saved, 95 % between 29\.00 and 31\.00$/),
       expect.stringMatching(/^ {2}rare /),
       expect.stringMatching(/^ {2}spoils \(\w+\) +-2\.00 /),
-      expect.stringMatching(/^ {2}too-small \(\w+\) +not judged$/),
+      expect.stringMatching(/^ {2}too-small \(\w+\) +no figure$/),
     ]);
     // One variant alone has nothing to be ranked with.
     expect(printed({ readOn: '2026-12-25', runs: [of('wide', 30)] })).not.toContain('most first');

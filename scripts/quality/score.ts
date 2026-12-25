@@ -256,6 +256,6 @@ function ranked(runs: readonly RunReport[]): string {
   const rows = [...runs].sort((x, y) => (y.perThousand?.saved ?? -Infinity) - (x.perThousand?.saved ?? -Infinity));
   return [
     'Points saved per 1,000 lines read, most first',
-    ...rows.map((r) => `  ${`${r.variant} (${r.target})`.padEnd(34)} ${r.perThousand ? saved(r.perThousand) : 'not judged'}${r.adopt ? ', ADOPT' : ''}`),
+    ...rows.map((r) => `  ${`${r.variant} (${r.target})`.padEnd(34)} ${r.perThousand ? saved(r.perThousand) : 'no figure'}${r.adopt ? ', ADOPT' : ''}`),
   ].join('\n');
 }

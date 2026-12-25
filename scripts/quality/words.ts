@@ -3,6 +3,7 @@ import { ABBREVIATIONS, spellOut, wordsIn, type AbbreviationLang } from './abbre
 import { outside } from './files';
 import { linesOf, type Met, type PrepareOptions } from './prepare';
 import { VARIANTS } from './variants';
+import { lowerShouted } from '~/shared/normalize';
 
 export interface WordCount {
   lang: AbbreviationLang;
@@ -32,9 +33,9 @@ export async function countWords(options: Pick<PrepareOptions, 'input' | 'target
   for await (const { line, channel } of linesOf({ ...options, input: outside(options.input) }, met)) {
     // Every line, with a word or not: the ones before teach the extension the language of the channel.
     const { sent, question } = await channel.read(line.text, VARIANTS.same!);
-    // As the variant gets it: a line shouted whole is in small letters by then.
+    // As the variant gets it, or would have: a line shouted whole is in small letters by then.
     for (const lang of LANGS) {
-      for (const word of wordsIn(lang, question?.text ?? line.text)) {
+      for (const word of wordsIn(lang, question?.text ?? lowerShouted(line.text))) {
         const count = counts.get(`${lang} ${word}`)!;
         count.lines++;
         if (sent.to !== 'service' || !question) count.notSent++;
