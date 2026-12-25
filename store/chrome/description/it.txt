@@ -12,7 +12,7 @@ La lingua del canale viene letta da Kick stesso, e puoi cambiare entrambe le lin
 
 MOTORI E IMPOSTAZIONI
 
-43 lingue, con arabo, ebraico e persiano mostrati da destra a sinistra e con le varianti regionali tenute separate, come il portoghese brasiliano e il cinese tradizionale. Google Translate funziona senza chiave. Se hai una chiave API DeepL, DeepL gestisce meglio le lingue europee. Chrome ed Edge 138 e successivi possono tradurre sul tuo computer quando lo supporta: la traduzione funziona allora offline e senza limiti. Se un motore fallisce, subentra MyMemory o Lingva, nell'ordine che hai impostato.
+43 lingue, con arabo, ebraico e persiano mostrati da destra a sinistra e con le varianti regionali tenute separate, come il portoghese brasiliano e il cinese tradizionale. Google Translate funziona senza chiave. Se hai una chiave API DeepL, la traduzione delle lingue europee è migliore. Chrome ed Edge 138 e successivi possono tradurre sul tuo computer quando lo supporta: la traduzione funziona allora offline e senza limiti. Se un motore fallisce, subentra MyMemory o Lingva, nell'ordine che hai impostato.
 
 Gli stili di visualizzazione sono quattro: sotto il messaggio, sulla stessa riga, in piccolo corsivo dopo di esso, oppure solo al passaggio del mouse. Nella modalità al passaggio non si traduce nulla finché non punti un messaggio, il che fa risparmiare molte richieste su una chat veloce.
 
