@@ -1,0 +1,138 @@
+# How a change to translations is judged
+
+Written before any measurement. This page says what counts as better, on which lines, and when a change is
+adopted. The tool is in `scripts/quality/`. It runs by hand, outside the extension, and nothing of it reaches `dist/`.
+
+No result is on this page yet.
+
+## The rule
+
+Two versions of the same line are compared: **A**, what the extension does today, and **B**, the same with one named
+change (`scripts/quality/variants.ts`). B is adopted only if, on the test set, **all** of this is true:
+
+1. The whole 95 % interval of the difference B minus A, in penalty points per line, is below zero.
+2. The lines made worse are at most one third of the lines made better.
+3. When several variants were read on the same test set, the p-value is still below 0.05 after Holm's correction for
+   all of them, the ones that failed included.
+4. The judges passed their controls (below), and the lines come from at least 30 channels.
+
+Anything else is "not adopted". There is no "almost".
+
+**This rule does not change once a test set has been read.** Not the penalties, not the thresholds, not the list of
+variants, not the lines left out. A reason to change it, found while reading results, is written here for the next
+test set, made of channels nobody has read, and never applied to the one that gave the idea. A rule of the extension
+that fails here is narrowed, never removed.
+
+## Two sets of channels
+
+Channels are split in two by a hash of their name, fixed in the code, so nobody picks which goes where and adding
+channels later moves none.
+
+- **tune**: read as often as needed. Variants are written, compared and dropped here. A good result here is a reason
+  to go on, never a reason to adopt.
+- **test**: channels that `tune` does not contain. Read **once**, with the list of variants decided before. The tool
+  keeps the report of the first reading and shows that one again if asked twice.
+
+A test set that was read is spent: the next question needs channels captured since.
+
+## What goes in
+
+One JSON object per line, in a file **outside the repository**:
+
+```json
+{"id": "1", "cluster": "c017", "lang": "es", "text": "que buena jugada"}
+```
+
+- `id`: unique in the file.
+- `cluster`: the channel, under a name that says nothing about it.
+- `lang`: the language the channel declares, as the site gives it to the extension. If it is instead the language
+  someone found for that line, pass `--lang-is line`: the extension would not know it, so the bench keeps it out.
+- `text`: the message as typed. Kick's own `[emote:1:name]` tokens may stay.
+
+Lines of a channel stay in the order they were written: the extension learns from them which language a channel writes.
+
+Chat lines belong to other people. The repository is public: no real line, name or channel goes in it, in a test, in
+a pull request or in an example. The tool refuses to read or write inside the repository.
+
+## The steps
+
+```bash
+Q="npx tsx scripts/quality/cli.ts"
+$Q variants
+$Q prepare     --input ~/bench/chat.jsonl --out ~/bench/flat-tune --variant flatten-stretched --target fr --set tune --max-lines 2000 --seed 1
+$Q translate   --input ~/bench/chat.jsonl --run ~/bench/flat-tune --cache ~/bench/google.jsonl --delay 4000
+$Q judge-items --run ~/bench/flat-tune --seed 1
+$Q score       --run ~/bench/flat-tune
+```
+
+**prepare** sends every line through the extension's own code, twice, and asks no service. That is the real
+`TranslationPipeline` and the real service client, not a copy: abbreviations, slang, capitals, names and links kept,
+romaji, source language. A line is kept when A and B would ask for a different text or a different source language.
+All the others are counted, because a line asked the same way gets the same answer. Past `--max-lines`, the kept
+lines are drawn at random, with the seed.
+
+**translate** asks Google for the kept lines, one request at a time, waiting `--delay` milliseconds between two. Every
+answer goes to the cache file at once, so a run that stops goes on where it was. It stops dead at the first refusal
+(429, or the page Google shows instead of an answer) without a second try. The extension's second questions, such as
+a stretched word asked again flat, are asked too: what is compared is what the reader would see.
+
+**judge-items** writes `items.jsonl` for the judges and `key.json`, which says which side is which. Judges never get
+the key.
+
+**score** reads every file of `judgments/`, one per judge, and writes the report.
+
+## Judging
+
+Each item shows the original, then two versions, `x` and `y`, in an order drawn at random with a seed. `null` means
+the reader sees the original alone. The judge does not know which one is today's, what the variant is, or that some
+items are controls. Every error is written down with its weight, after MQM:
+
+| Severity | Points | Meaning |
+| --- | --- | --- |
+| minor | 1 | reads oddly, the meaning is there |
+| major | 5 | part of the meaning is lost or wrong, or the line needed a translation and has none |
+| critical | 10 | says something else, the opposite, or something offensive that was not said |
+
+A judge writes one line per item, zeros left out:
+
+```json
+{"item": "i0001", "x": {"major": 1}, "y": {"minor": 2}}
+```
+
+Two judges work apart, on the same items. The difference of a line is the mean of theirs.
+
+### The controls
+
+Hidden among the items, one for ten real ones of each kind and never fewer than 10:
+
+- **damaged**: the same translation on both sides, one of them spoiled on purpose (another line's translation, half of
+  the words cut, or left in the original language). The judge must give the spoiled side more points.
+- **same**: the same text on both sides. The judge must give both the same points.
+
+A judge who misses more than one control in ten, of either kind, is not read, and the run has no verdict. The controls
+never count in the result.
+
+## The numbers
+
+- **Difference**: penalty of B minus penalty of A, per line asked differently. Below zero, B is better. A line shown
+  the same by both counts as zero.
+- **Interval**: 95 %, by bootstrap over **channels**, 10,000 draws. The lines of one channel look alike, so drawing
+  lines one by one would take one channel's luck for a gain.
+- **Over the whole chat**: the same difference spread over every line the extension read, changed or not.
+- **Better, worse, unchanged**: how many lines, in all and for each language.
+- **Agreement**: how often both judges prefer the same side, and Cohen's kappa, which takes chance out. Reported,
+  not part of the rule.
+
+The arithmetic is proved by simulation in `scripts/quality/stats.test.ts`: with no real effect, a false gain comes out
+in about 5 % of runs at most; a known effect is found, at its size; and drawing lines instead of channels is shown to
+fail on the same data. Below 30 channels the interval is too narrow (at 10, up to 8.5 % false gains), hence the
+minimum.
+
+## What the bench does not see
+
+- **Who writes.** The input has no author, so a chatter's name typed without its `@`, and the game being played, are
+  not kept as typed here. Neither are repeats by one author skipped.
+- **The browser's own language detector.** Chrome and Firefox have one, Node and Brave do not. The bench reads like Brave.
+- **The model on the device, and the other services.** Only Google is asked.
+- **Grouped requests.** On a fast chat the extension sends several lines in one request, and announces their source
+  language only when they share it. Here each line is asked alone.
