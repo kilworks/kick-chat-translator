@@ -24,7 +24,7 @@ Asetuksista löytyvät lisäksi tekstin koko, riviväli, kirjasin, korostusväri
 
 MITÄ SELAIMESTASI LÄHTEE
 
-Chatin teksti menee vain valitsemallesi käännösmoottorille. Googlen, MyMemoryn tai Lingvan kanssa se on jokaisen viestin teksti ilman kanavaa ja ilman kirjoittajan nimeä. DeepLin kanssa viimeiset chat-rivit lähtevät mukana asiayhteytenä kirjoittajien nimineen, jotta käännös sopii keskusteluun. Tähän viittaa yllä olevien käyttöoikeuksien rivi "verkkosivuston sisältö". Tiliä ei ole, eikä minulla ole palvelinta, ja laajennus keskustelee vain Kickin ja valitsemasi moottorin kanssa. Jos valitset vapaaehtoisen kohdan "tekniset ja vuorovaikutustiedot", laajennus lähettää myös Google Analyticsiin päivittäisen nimettömän laskennan käytetyistä moottoreista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia.
+Chatin teksti menee vain asetustesi verkkokäännösmoottoreille, ja seuraava ottaa vuoron, kun yksi epäonnistuu. Googlen, MyMemoryn tai Lingvan kanssa se on jokaisen viestin teksti ilman kanavaa ja ilman kirjoittajan nimeä. DeepLin kanssa viimeiset chat-rivit lähtevät mukana asiayhteytenä kirjoittajien nimineen, jotta käännös sopii keskusteluun. Tähän viittaa yllä olevien käyttöoikeuksien rivi "verkkosivuston sisältö". Tiliä ei ole, eikä minulla ole palvelinta, ja laajennus keskustelee vain Kickin ja asetustesi verkkokäännösmoottoreiden kanssa. Jos valitset vapaaehtoisen kohdan "tekniset ja vuorovaikutustiedot", laajennus lähettää myös Google Analyticsiin päivittäisen nimettömän laskennan käytetyistä moottoreista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia.
 
 ILMAINEN JA LÄHDEKOODI SAATAVILLA
 

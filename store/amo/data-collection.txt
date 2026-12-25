@@ -3,7 +3,8 @@ data_collection_permissions required: websiteContent, optional:
 technicalAndInteraction. In the submission form:
 
 Website content: yes. The text of a chat message, and only that, is sent to the
-translation engine the user selected, to be translated. Not the username, not
+online engines in the user's settings, the next one stepping in when one fails,
+to be translated. Not the username, not
 the channel, not who said what. It is not stored, not logged and not sent
 anywhere else.
 
