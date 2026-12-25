@@ -166,7 +166,7 @@ All research measurements backing this extension follow five non-negotiable rule
 
 1. **Install the extension** from the Chrome Web Store or Mozilla Add-ons and open any Kick stream (`kick.com`). A green status bar at the top of the chat confirms it is active.
 2. **Read in your language.** Every incoming message receives its translation underneath in your browser's language, on both live streams and VOD replays.
-3. **Reply in the channel's language.** Type a draft in your own language. A live preview appears above the chat input showing the translation into the channel's broadcast language (read directly from Kick). Press **Tab** or click the preview to swap it into the input box.
+3. **Reply in the channel's language.** Type a draft in your own language. A live preview appears above the chat input showing the translation into the channel's broadcast language (read directly from Kick). Press **Tab** or click the preview to swap it into the input box. The emotes, links and `@names` of your draft stay as you typed them, whichever engine answers.
 
 Both reading and writing languages can be overridden at any time, and a reading language is remembered per channel (up to 50 channels).
 
