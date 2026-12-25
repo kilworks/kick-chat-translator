@@ -7,7 +7,7 @@ interface ChannelResponse {
   user?: { username?: string };
   // Present only while the channel is live. `lang_iso` is a clean ISO-639-1 code
   // (e.g. "en", "es", "ja") set by the streamer — the language the channel chats in.
-  livestream?: { lang_iso?: string; language?: string } | null;
+  livestream?: { lang_iso?: string; language?: string; categories?: { name?: string }[] } | null;
 }
 
 // Known non-channel routes. Module level: this runs for every chat line.
@@ -47,9 +47,16 @@ export function extractChannelSlug(pathname: string): string | undefined {
   return first.toLowerCase();
 }
 
+/** A replay page (/<slug>/videos/<id>): the channel's live game, if any, is not the video's. */
+export function isReplayPath(pathname: string): boolean {
+  return pathname.split('/').filter(Boolean)[1]?.toLowerCase() === 'videos';
+}
+
 export interface ChannelMeta {
   /** The channel's broadcast language as a supported ISO-2 code, when live. */
   langIso?: string;
+  /** The game or category of the live broadcast, as Kick names it. */
+  game?: string;
 }
 
 interface CachedMeta extends ChannelMeta {
@@ -83,10 +90,13 @@ async function fetchChannelMeta(slug: string): Promise<ChannelMeta> {
       });
       // Cloudflare/anti-bot can return 403/503 — never throw, just serve what we have.
       if (!res.ok) return cached ?? {};
-      const data = (await res.json()) as ChannelResponse;
+      const data = ((await res.json()) ?? {}) as ChannelResponse;
       const rawLang = data.livestream?.lang_iso;
+      // Only an answer about the channel says it plays nothing: any other body keeps the last game.
+      const answered = typeof data.slug === 'string';
       const meta: CachedMeta = {
         langIso: rawLang ? langOfTag(rawLang) : cached?.langIso,
+        game: answered ? data.livestream?.categories?.[0]?.name || undefined : cached?.game,
         at: Date.now(),
       };
       metaCache.set(slug, meta);
@@ -115,4 +125,9 @@ export async function fetchChannelLangIso(slug: string): Promise<string | undefi
   // Older versions stored a bare `pt` for every Portuguese channel.
   const last = await readLastLang(slug);
   return last && langOfTag(last);
+}
+
+/** The game of the live broadcast, whose name its chat keeps as typed; nothing when offline or unknown. */
+export async function fetchChannelGame(slug: string): Promise<string | undefined> {
+  return (await fetchChannelMeta(slug)).game;
 }
