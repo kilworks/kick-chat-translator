@@ -37,12 +37,6 @@ describe('the name of someone seen in this chat, without its @', () => {
     for (const name of ['3rd', '100k']) expect(kept((k) => k.noteAuthor('chat', name), `the ${name} one`).links, name).toEqual([]);
   });
 
-  it('is no word made of two, whatever the capitals of the name', () => {
-    for (const name of ['WildCard', 'MemberShip', 'WareHouse', 'LeaderShip', 'BlueMoon']) {
-      expect(kept((k) => k.noteAuthor('chat', name), `the ${name.toLowerCase()} is here`).links, name).toEqual([]);
-    }
-  });
-
   it('is no word spelled with digits, as in texting or Arabic in Latin letters', () => {
     for (const name of ['gr8', 'GR8', 'l8r', 'any1', '4ever', '7abibi', '3arabi', 'Mar7aba', 'sa7', 'a77a', 'ma3lesh']) {
       expect(kept((k) => k.noteAuthor('chat', name), `yo ${name} my friend`).links, name).toEqual([]);
@@ -124,6 +118,31 @@ describe('the name of the game being played', () => {
   it('is no game for a category of words', () => {
     expect(kept((k) => k.setGame('chat', 'Just Chatting'), 'just chatting today').links).toEqual([]);
     expect(kept((k) => k.setGame('chat', 'DJs'), 'the djs tonight are great').links).toEqual([]);
+  });
+});
+
+describe('a name typed without its capitals', () => {
+  it.each([
+    ['BlueMoon', 'is bluemoon cheating', ['bluemoon']],
+    ['BlueMoon', "that was bluemoon's idea", ['bluemoon']],
+    ['NightMare', 'what a nightmare', []],
+    ['HeadShot', 'nice headshot', []],
+    ['SunDay', 'see you sunday', []],
+    ['bluemoon', 'a bluemoon tonight', []],
+    ['NoThing', 'there is nothing to do', []],
+    ['HowEver', 'however you want', []],
+    ['BeAuTiFuL', 'so beautiful', []],
+    ['BonJour', 'bonjour tout le monde', []],
+    ['PinkFlower', 'pinkflower told me that', ['pinkflower']],
+    ['WildCard', 'the wildcard is here', []],
+    ['MemberShip', 'buy a membership', []],
+    ['WareHouse', 'in the warehouse', []],
+    ['LeaderShip', 'bad leadership', []],
+    ['OverPower', 'they overpower us', []],
+    ['EveryThing', 'everything is fine', []],
+    ['MoonLight', 'in the moonlight', []],
+  ])('of %s in "%s"', (name, line, links) => {
+    expect(kept((k) => k.noteAuthor('chat', name), line).links).toEqual(links);
   });
 });
 
