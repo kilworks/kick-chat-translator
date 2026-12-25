@@ -14,7 +14,8 @@ change (`scripts/quality/variants.ts`). B is adopted only if, on the test set, *
 2. The lines made worse are at most one third of the lines made better.
 3. When several variants were read on the same test set, the p-value is still below 0.05 after Holm's correction for
    all of them, the ones that failed included.
-4. The judges passed their controls (below), and the lines come from at least 30 channels.
+4. The judges passed their controls (below), the lines come from at least 30 channels, and at most one line in a
+   hundred was left out for want of an answer.
 
 Anything else is "not adopted". There is no "almost".
 
@@ -31,7 +32,8 @@ channels later moves none.
 - **tune**: read as often as needed. Variants are written, compared and dropped here. A good result here is a reason
   to go on, never a reason to adopt.
 - **test**: channels that `tune` does not contain. Read **once**, with the list of variants decided before. The tool
-  keeps the report of the first reading and shows that one again if asked twice.
+  keeps the channels and the report of every reading in `~/.kct-quality/test-readings.json`. A run that holds one
+  of those channels again, from any file, gets the old report back.
 
 A test set that was read is spent: the next question needs channels captured since.
 
@@ -44,7 +46,8 @@ One JSON object per line, in a file **outside the repository**:
 ```
 
 - `id`: unique in the file.
-- `cluster`: the channel, under a name that says nothing about it.
+- `cluster`: the channel, under a name that says nothing about it. The same channel keeps its name from one capture to
+  the next, and no other channel takes it.
 - `lang`: the language the channel declares, as the site gives it to the extension. If it is instead the language
   someone found for that line, pass `--lang-is line`: the extension would not know it, so the bench keeps it out.
 - `text`: the message as typed. Kick's own `[emote:1:name]` tokens may stay.
@@ -94,7 +97,8 @@ items are controls. Every error is written down with its weight, after MQM:
 | major | 5 | part of the meaning is lost or wrong, or the line needed a translation and has none |
 | critical | 10 | says something else, the opposite, or something offensive that was not said |
 
-A judge writes one line per item, zeros left out:
+A judge writes one line per item, zeros left out, in a file of the run's `judgments/` folder, such as
+`judgments/one.jsonl`:
 
 ```json
 {"item": "i0001", "x": {"major": 1}, "y": {"minor": 2}}

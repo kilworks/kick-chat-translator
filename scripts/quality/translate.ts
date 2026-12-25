@@ -40,7 +40,11 @@ const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(
 class AnswerFile {
   private readonly answers = new Map<string, string>();
 
-  constructor(private readonly path: string) {
+  /** `from`: the service that answers, when it is not Google. A rehearsal's answers must never pass for Google's. */
+  constructor(
+    private readonly path: string,
+    private readonly from = '',
+  ) {
     if (!existsSync(path)) {
       mkdirSync(dirname(path), { recursive: true });
       return;
@@ -48,19 +52,25 @@ class AnswerFile {
     const text = readFileSync(path, 'utf8');
     // A run killed while writing leaves half a line, which the next answer would be glued to.
     const whole = text.slice(0, text.lastIndexOf('\n') + 1);
-    if (whole.length < text.length) truncateSync(path, Buffer.byteLength(whole));
+    const tail = text.slice(whole.length);
+    const start = '{"key":';
+    let ours = tail.startsWith(start) || start.startsWith(tail);
     for (const row of whole.split('\n')) {
       if (!row) continue;
-      const { key, body } = JSON.parse(row) as { key: string; body: string };
-      this.answers.set(key, body);
+      const { key, body } = row.startsWith(start) ? (JSON.parse(row) as { key: unknown; body: unknown }) : {};
+      if (typeof key === 'string' && typeof body === 'string') this.answers.set(key, body);
+      else ours = false;
     }
+    // Before anything is cut: a wrong path here may be the chat itself.
+    if (!ours) throw new BenchError(`${path} is not a file of answers: give --cache a file of its own`);
+    if (tail) truncateSync(path, Buffer.byteLength(whole));
   }
 
-  readonly get = (key: string): string | undefined => this.answers.get(key);
+  readonly get = (key: string): string | undefined => this.answers.get(this.from + key);
 
   add(key: string, body: string): void {
-    appendFileSync(this.path, `${JSON.stringify({ key, body })}\n`);
-    this.answers.set(key, body);
+    appendFileSync(this.path, `${JSON.stringify({ key: this.from + key, body })}\n`);
+    this.answers.set(this.from + key, body);
   }
 }
 
@@ -94,7 +104,7 @@ async function ask(url: string, endpoint?: string): Promise<string | undefined> 
 export async function translate(options: TranslateOptions, log: (text: string) => void = () => undefined): Promise<TranslateReport> {
   const files = runFiles(outside(options.run));
   const input = outside(options.input);
-  const answers = new AnswerFile(outside(options.cache));
+  const answers = new AnswerFile(outside(options.cache), options.endpoint);
   const summary = readJson<Summary>(files.summary);
   const prepared = new Map((await allRows<PreparedLine>(files.prepared)).map((l) => [l.id, l]));
   const wanted = new Map<string, number>();

@@ -8,7 +8,7 @@ import './page';
 import { runFiles, writeJson, writeRows, type ChatLine } from './files';
 import { judgeItems, type Item, type Key } from './judge';
 import { prepare, setOf, type PreparedLine, type PrepareOptions, type SetName } from './prepare';
-import { readingOf, score } from './score';
+import { score as scoreAny } from './score';
 import { Refused, translate, type TranslatedLine } from './translate';
 
 // Every line here is made up.
@@ -118,6 +118,21 @@ describe('prepare', () => {
   });
 });
 
+describe('prepare, again in the same folder', () => {
+  it('leaves nothing of the run before, and never touches judgments', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    const run = join(dir, 'run');
+    const { translated: old, items, key, judgments } = runFiles(run);
+    await prepare(options());
+    for (const file of [old, items, key]) writeRows(file, [{ id: '0' }]);
+    await prepare(options({ variant: 'no-source-language' }));
+    expect([old, items, key].filter((f) => existsSync(f))).toEqual([]);
+    writeRows(join(judgments, 'one.jsonl'), [{}]);
+    await expect(prepare(options())).rejects.toThrow('holds judgments');
+    await expect(judgeItems({ run, seed: '1' })).rejects.toThrow('holds judgments');
+  });
+});
+
 describe('translate', () => {
   let server: Server;
   let endpoint: string;
@@ -217,6 +232,25 @@ describe('translate', () => {
     expect(rowsOf(cache())).toHaveLength(4);
   });
 
+  it('leaves alone a file that is not its own, down to an unfinished last line', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    await prepare(options());
+    for (const content of ['{"id":"1","text":"a"}\n{"id":"2","text":"b"}', '{"id":"2","text":"b"}', '{"id":"1"}\n']) {
+      writeFileSync(cache(), content);
+      await expect(go()).rejects.toThrow('not a file of answers');
+      expect(readFileSync(cache(), 'utf8')).toBe(content);
+    }
+    expect(asked).toEqual([]);
+  });
+
+  it("never takes a rehearsal's answers for another service's", async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    await prepare(options());
+    await go();
+    const other = endpoint.replace('/single', '/other');
+    expect(await translate({ input, run: join(dir, 'run'), cache: cache(), delay: 0, endpoint: other })).toMatchObject({ requests: 2 });
+  });
+
   it('leaves out a line without an answer, and stops when nothing answers', async () => {
     chat([{ text: 'that was soooo clean' }, { text: 'this is sooo bad' }]);
     await prepare(options());
@@ -248,7 +282,7 @@ function translated(name: string, set: SetName, n: number, per: number, variant 
     }),
   );
   writeRows(runFiles(run).translated, lines);
-  writeJson(runFiles(run).summary, { ...options({ variant, set }), lines: lines.length * 10, different: lines.length });
+  writeJson(runFiles(run).summary, { ...options({ variant, set }), lines: lines.length * 10, different: lines.length, kept: lines.length });
   return run;
 }
 
@@ -257,7 +291,7 @@ describe('judge-items', () => {
     const run = translated('run', 'tune', 40, 4);
     expect(await judgeItems({ run, seed: '1' })).toEqual({ pairs: 120, shownTheSame: 40, controls: 12 });
     const items = rowsOf<Item>(runFiles(run).items);
-    const key = JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key;
+    const key = (JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key).items;
     expect(items).toHaveLength(144);
     for (const item of items) expect(Object.keys(item)).toEqual(['item', 'lang', 'target', 'source', 'x', 'y']);
     const kinds = Object.values(key).map((k) => k.kind);
@@ -289,10 +323,12 @@ describe('judge-items', () => {
 });
 
 describe('score', () => {
+  const readings = (): string => join(dir, 'readings.json');
+  const score = (o: { runs: string[]; seed: string }) => scoreAny({ ...o, readings: readings() });
   type Verdict = (id: string) => { a?: object; b?: object };
   /** A judge who knows the answers, and says of the pairs what it is told. */
   function judge(run: string, name: string, verdict: Verdict, careless = false): void {
-    const key = JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key;
+    const key = (JSON.parse(readFileSync(runFiles(run).key, 'utf8')) as Key).items;
     const rows = Object.entries(key).map(([item, k]) => {
       if (k.kind === 'same' || careless) return { item, x: {}, y: {} };
       if (k.kind === 'damaged') return { item, x: {}, y: {}, [k.damaged]: { critical: 1 } };
@@ -340,7 +376,7 @@ describe('score', () => {
     const run = await judged('run', 'tune', 40, good);
     const [r] = (await score({ runs: [run], seed: '1' })).report.runs;
     expect(r).toMatchObject({ adopt: false, because: ['this is the tuning set: only the test set decides'] });
-    expect(existsSync(readingOf(input))).toBe(false);
+    expect(existsSync(readings())).toBe(false);
   });
 
   it('reads a test set once, whatever is scored next', async () => {
@@ -352,11 +388,45 @@ describe('score', () => {
     for (const runs of [[run], [other]]) expect(await score({ runs, seed: '2' })).toEqual({ report: first.report, readBefore: true });
   });
 
+  it('knows the channels of a test set again in another file, and takes new ones', async () => {
+    const run = await judged('run', 'test', 40, good);
+    const first = await score({ runs: [run], seed: '1' });
+    const copy = await judged('copy', 'test', 40, () => ({}));
+    const summary = JSON.parse(readFileSync(runFiles(copy).summary, 'utf8')) as object;
+    writeJson(runFiles(copy).summary, { ...summary, input: join(dir, 'copy.jsonl') });
+    expect(await score({ runs: [copy], seed: '1' })).toEqual({ report: first.report, readBefore: true });
+    const fresh = translated('fresh', 'test', 40, 5);
+    const lines = rowsOf<TranslatedLine>(runFiles(fresh).translated).map((l) => ({ ...l, cluster: `new ${l.cluster}` }));
+    writeRows(runFiles(fresh).translated, lines);
+    await judgeItems({ run: fresh, seed: '1' });
+    judge(fresh, 'one', () => ({}));
+    judge(fresh, 'two', () => ({}));
+    expect(await score({ runs: [fresh], seed: '1' })).toMatchObject({ readBefore: false, report: { runs: [{ better: 0 }] } });
+  });
+
+  it('refuses translations that changed after they were judged', async () => {
+    const run = await judged('run', 'tune', 40, good);
+    const file = runFiles(run).translated;
+    writeRows(file, rowsOf<TranslatedLine>(file).map((l, i) => (i === 0 ? { ...l, b: 'said otherwise' } : l)));
+    await expect(score({ runs: [run], seed: '1' })).rejects.toThrow('changed since judge-items');
+  });
+
+  it('says how many lines have no answer, and does not read a test set with more than one in a hundred', async () => {
+    for (const set of ['tune', 'test'] as const) {
+      const run = await judged(set, set, 40, good);
+      const summary = JSON.parse(readFileSync(runFiles(run).summary, 'utf8')) as object;
+      writeJson(runFiles(run).summary, { ...summary, kept: 203 });
+      if (set === 'tune') expect((await score({ runs: [run], seed: '1' })).report.runs[0]).toMatchObject({ unanswered: 3 });
+      else await expect(score({ runs: [run], seed: '1' })).rejects.toThrow('3 of 203 lines have no answer');
+    }
+    expect(existsSync(readings())).toBe(false);
+  });
+
   it("does not read a judge who fails the controls, nor spend the test set on them", async () => {
     const run = await judged('run', 'test', 40, good);
     judge(run, 'two', good, true);
     await expect(score({ runs: [run], seed: '1' })).rejects.toThrow('two.jsonl failed its controls (damaged caught 0 %');
-    expect(existsSync(readingOf(input))).toBe(false);
+    expect(existsSync(readings())).toBe(false);
   });
 
   it('asks for two judges and 30 channels before the test set is read', async () => {
@@ -365,7 +435,7 @@ describe('score', () => {
     const alone = await judged('alone', 'test', 40, good);
     rmSync(join(runFiles(alone).judgments, 'two.jsonl'));
     await expect(score({ runs: [alone], seed: '1' })).rejects.toThrow('2 judge file(s) needed, 1 found');
-    expect(existsSync(readingOf(input))).toBe(false);
+    expect(existsSync(readings())).toBe(false);
   });
 
   it('refuses judgments that do not fit the items', async () => {

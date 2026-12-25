@@ -1,7 +1,7 @@
 /** The translation bench, step by step. How to use it, and the rule it applies: docs/translation-quality.md. */
 import { parseArgs } from 'node:util';
 import './page';
-import { isSupportedLang } from '~/shared/languages';
+import { isSupportedLang, normalizeLang } from '~/shared/languages';
 import { BenchError } from './files';
 import { judgeItems } from './judge';
 import { prepare } from './prepare';
@@ -59,7 +59,7 @@ async function main(): Promise<void> {
       for (const [name, v] of Object.entries(VARIANTS)) say(`${name.padEnd(20)} ${v.about}`);
       return;
     case 'prepare': {
-      const target = need('target');
+      const target = normalizeLang(need('target'));
       if (!isSupportedLang(target)) throw new BenchError(`--target ${target} is not a language of the extension`);
       const s = await prepare({
         input: need('input'),
@@ -88,7 +88,7 @@ async function main(): Promise<void> {
     }
     case 'score': {
       const { report, readBefore } = await score({ runs: values.run ?? [], seed: values.seed });
-      if (readBefore) say('This test set was read before. This is that reading; nothing was computed again.\n');
+      if (readBefore) say('Channels of this test set were read before. This is that reading; nothing was computed again.\n');
       say(printed(report));
       return;
     }

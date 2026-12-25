@@ -1,5 +1,5 @@
 import { readsTheSame } from '~/content/filters';
-import { BenchError, allRows, outside, readJson, runFiles, writeJson, writeRows } from './files';
+import { BenchError, allRows, digest, outside, readJson, refuseIfJudged, runFiles, writeJson, writeRows } from './files';
 import type { Summary } from './prepare';
 import { seeded, shuffled } from './stats';
 import type { TranslatedLine } from './translate';
@@ -19,7 +19,11 @@ export type KeyEntry =
   | { kind: 'pair'; id: string; a: 'x' | 'y' }
   | { kind: 'damaged'; damaged: 'x' | 'y' }
   | { kind: 'same' };
-export type Key = Record<string, KeyEntry>;
+export interface Key {
+  /** Of the translations the items were made from. */
+  translations: string;
+  items: Record<string, KeyEntry>;
+}
 
 /** One control of each kind for this many real items, and never fewer than the minimum. */
 const ITEMS_PER_CONTROL = 10;
@@ -49,6 +53,7 @@ function damage(line: Shown, others: readonly Shown[], kind: number, random: () 
 
 export async function judgeItems(options: { run: string; seed: string }): Promise<{ pairs: number; shownTheSame: number; controls: number }> {
   const files = runFiles(outside(options.run));
+  refuseIfJudged(outside(options.run));
   const { target } = readJson<Summary>(files.summary);
   const lines = await allRows<TranslatedLine>(files.translated);
   const random = seeded(`judge ${options.seed}`);
@@ -77,11 +82,11 @@ export async function judgeItems(options: { run: string; seed: string }): Promis
     }
   }
   const items: Item[] = [];
-  const key: Key = {};
+  const key: Key = { translations: digest(files.translated), items: {} };
   shuffled(made, random).forEach((m, i) => {
     const item = `i${String(i + 1).padStart(5, '0')}`;
     items.push({ item, ...m.item });
-    key[item] = m.key;
+    key.items[item] = m.key;
   });
   writeRows(files.items, items);
   writeJson(files.key, key);

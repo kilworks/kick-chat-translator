@@ -1,4 +1,5 @@
-import { createReadStream, existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
@@ -55,6 +56,8 @@ export function writeRows(path: string, rows: readonly unknown[]): void {
   writeFileSync(path, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
 }
 
+export const digest = (path: string): string => createHash('sha256').update(readFileSync(path)).digest('hex');
+
 export interface ChatLine {
   id: string;
   cluster: string;
@@ -82,3 +85,14 @@ export const runFiles = (dir: string) => ({
   judgments: join(dir, 'judgments'),
   report: join(dir, 'report.json'),
 });
+
+/** The judges' files of a run, in order. */
+export function judgmentsOf(dir: string): string[] {
+  const { judgments } = runFiles(dir);
+  return existsSync(judgments) ? readdirSync(judgments).filter((f) => f.endsWith('.jsonl')).sort().map((f) => join(judgments, f)) : [];
+}
+
+/** Before a step rewrites what the judges read: their answers would be scored against something they never saw. */
+export function refuseIfJudged(dir: string): void {
+  if (judgmentsOf(dir).length > 0) throw new BenchError(`${runFiles(dir).judgments} holds judgments of the items there now: use another folder, or move them away`);
+}

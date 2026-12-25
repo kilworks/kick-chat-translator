@@ -1,6 +1,7 @@
+import { rmSync } from 'node:fs';
 import { Arm, type Sent } from './replay';
 import { langOfTag } from '~/shared/languages';
-import { BenchError, chatLines, outside, runFiles, writeJson, writeRows, type ChatLine } from './files';
+import { BenchError, chatLines, outside, refuseIfJudged, runFiles, writeJson, writeRows, type ChatLine } from './files';
 import { hash, seeded } from './stats';
 import { VARIANTS, type Variant } from './variants';
 
@@ -55,6 +56,7 @@ export const sameSent = (a: Sent, b: Sent): boolean => JSON.stringify(a) === JSO
 export async function prepare(options: PrepareOptions): Promise<Summary> {
   const o = { ...options, input: outside(options.input), out: outside(options.out) };
   variantNamed(o.variant);
+  refuseIfJudged(o.out);
   const summary: Summary = { ...o, lines: 0, channels: 0, leftByBoth: 0, sentTheSame: 0, different: 0, kept: 0, otherSet: 0 };
   const channels = new Map<string, { lang: string; arms: [Arm, Arm] }>();
   const ids = new Set<string>();
@@ -91,6 +93,8 @@ export async function prepare(options: PrepareOptions): Promise<Summary> {
   summary.channels = channels.size;
   summary.kept = kept.length;
   const files = runFiles(o.out);
+  // What the later steps made of another preparation must not pass for this one's.
+  for (const old of [files.translated, files.items, files.key, files.report]) rmSync(old, { force: true });
   writeRows(files.prepared, kept.sort((x, y) => x.order - y.order).map((k) => k.line));
   writeJson(files.summary, summary);
   return summary;
