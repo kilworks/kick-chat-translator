@@ -7,17 +7,15 @@ import { GLUED, linkMark } from '~/shared/links';
  * reader as somebody else, nor "Among Us" as "Parmi nous".
  *
  * In doubt, the word is translated: a damaged sentence costs more than a name translated. A
- * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`, not `3rd` nor `100k`), a game
+ * name is kept only when it cannot be a word (`Bob_99`, `xQc`, `Zer0`, not `3rd`, `100k`, `gr8` nor `7abibi`), a game
  * in any case when its title holds such a word (`Counter-Strike 2`), otherwise only typed with its
  * capitals: several words as named ("Among Us", not "among us"; "Don't Starve", not "don't starve"),
  * one word inside its sentence ("I love Rust", not "rust", "Rust is" nor "nice. Rust is"), and never in a line
  * where capitals say nothing (all in capitals, or German, where every noun has one). Glued to Japanese,
  * Chinese, Korean or Thai, the change of script is the edge of the word.
  *
- * Typed small, what is left is what Google breaks (2026-12-24): "path of exile" came back as "le chemin
- * de l'exil", "bluemoon" as "luna azul", while the same names with their capitals came back whole. So a
- * title that is no sentence ("path of exile"), and a long name in two words (`BlueMoon`) that make no
- * word together, are kept typed small too.
+ * Typed small, "path of exile" came back from Google as "le chemin de l'exil" (2026-12-24), so a title that
+ * is no sentence is kept typed small too. A name is not: `WildCard` typed "wildcard" is the word.
  */
 
 /**
@@ -48,62 +46,14 @@ const looksLikeName = (word: string): boolean =>
   !/^\d+\p{L}{1,3}$/u.test(word) &&
   (/[\d_]/.test(word) || (/^.+\p{Lu}/u.test(word) && /\p{Ll}/u.test(word)));
 
-/** English words made of two: what NightMare or HeadShot wrote with a capital inside, typed small, is the word. */
-const COMPOUND_WORDS = new Set(
-  (
-    'adulthood afterlife aftermath afternoon afterward airplane alongside antibodies antibody antitrust anything anywhere archbishop autograph automobile ' +
-    'backbone backdrop background backgrounds backpack backstage backward backyard ballpark ballroom bandwidth barefoot baseball baseline basketball ' +
-    'bathroom bathrooms battlefield beforehand benchmark bestseller billboard billboards birthday birthdays birthplace blackberry blackjack blacklist ' +
-    'blackmail blackout blackpool blackwell bloodshed blueberry blueprint bluetooth bodyguard bookstore borderline boyfriend breakdown breakfast ' +
-    'breakthrough broadband broadcast brokerage brotherhood bulldogs bullshit buttercup butterflies butterfly buzzfeed campbell campfire campuses cardboard ' +
-    'careless cartridge casualties ceasefire cellphone checklist checkout checkpoint cheerleader cheeseburger cheesecake childbirth childcare childhood ' +
-    'chinatown christmas classroom classrooms clubhouse clueless coastline cocktail comeback comedies commonplace cookbook cooldown copyright cornerstone ' +
-    'corporal countdown counterpart counterparts countless countryside courthouse courtroom courtyard crackdown crossbow crosshair crossover crossroads ' +
-    'daredevil darkness dashboard database databases daydream daylight deadline deadlines demographic developmental disclose discover dishwasher doorbell ' +
-    'doorstep downfall downgrade downhill download downloaded downloads downright downside downstairs downstream downtown downward dragonfly earthquake ' +
-    'eastwood electoral elsewhere evergreen everybody everyone everything everytime everywhere extraordinary facebook fairfield farewell farmhouse farmland ' +
-    'fearless feedback filmmaker fingerprint fingerprints firearms firefighter fireplace firewall firework fireworks flashback flashbacks flashlight ' +
-    'football footprint footprints footstep footsteps footwear fortnight fourteen framework frameworks freelance freestyle freshwater friedrich friendship ' +
-    'frontline furthermore gameplay gentleman girlfriend girlfriends giveaway goalkeeper goodnight goodwill grandchildren granddaughter grandfather ' +
-    'grandmother grandparents grassroots graveyard greenhouse greenwood groundwater guidelines hairstyle halftime hallmark handbook handheld handmade ' +
-    'handshake handsome handwritten hangover happiness hardcore hardcover hardware hardwood harmless headache headlights headline headlines headphone ' +
-    'headphones headshot healthcare heartbeat heartbreak heartbroken heartfelt heartless heavyweight helpless highland highlands highlight highlights ' +
-    'highschool highways hillside homecoming homeland homeless homemade homepage hometown homework honeymoon hopeless horseback horsepower hostages ' +
-    'household households housekeeper housewife housewives interchange intercourse interface interfaces international internet interpersonal interview ' +
-    'interviewed interviews junkyard keyboard keystone knockout landfill landlord landlords landmark landmarks landscape landslide leaderboard leaflets ' +
-    'leftover lifelong lifespan lifestyle lifestyles lifetime lighthouse lightning lightweight likewise livestock livestream lockdown longtime lunchtime ' +
-    'magician mainland mainstream makeover marketplace massacre mastermind masterpiece meaningless meantime meanwhile meltdown messages microphone ' +
-    'microscope microwave midnight milestone milestones moonlight moonshine moreover motherhood motorcycle motorcycles mousepad multicultural multimedia ' +
-    'multinational multiplayer mushroom nationwide needless neighborhood newsletter newspaper nickname nicknamed nightclub nightfall nightmare nightmares ' +
-    'nineteen nonsense northeast northeastern northwest northwestern notebook noteworthy nutshell otherwise outbreak overboard overcome overdose overflow ' +
-    'overhead overheard overload overlook overlooked overnight overrated override overseas oversees oversight overtake overthrow overtime overturned ' +
-    'overview overwatch overweight packaged packages pancakes paperback paperwork paramount parenthood passages passport passports password passwords ' +
-    'pastoral pathways percentages phillies photograph photographic pineapple pipeline pipelines playback playbook playground playlist playwright pleasure ' +
-    'pointless portrays postcard postseason powerhouse powerless priceless priesthood properties quarterback railroad railroads railways raincoat rainfall ' +
-    'rainforest raspberry rattlesnake rebellion regardless restless restroom riverside roadside rockstar roommate roundabout royalties ruthless safeguard ' +
-    'safeguards sandstone sandstorm sandwich scarecrow screenplay screenshot screenshots selfless semifinals senseless seventeen shameless shareholder ' +
-    'shoreline shortages showcase showdown showtime shutdown sideline sidelines sidewalk sidewalks sideways silverware sincerely skateboard skincare ' +
-    'skyscraper smartphone smartphones snapshot snowball snowboard snowfall snowflake softball software somebody something sometime sometimes somewhat ' +
-    'somewhere songwriter soulmate soundtrack southeast southeastern southwestern spacecraft spaceship specialties speedrun spotlight spreadsheet ' +
-    'standalone standpoint starfish starlight statewide stopwatch storyline straightforward strawberry streamer stronghold submarine suitcase sunflower ' +
-    'sunglasses sunlight sunshine superhero superheroes superman supermarket supermarkets supernatural superstar superstars sweetheart takeaway takeover ' +
-    'teammate teammates teamwork textbook textbooks thereafter thousand threesome thunderstorm thunderstorms timeless timeline tomorrow toothbrush ' +
-    'touchdown touchdowns trademark trademarks transform transformed transformer transforms transparent transplant transport transports trashcan ' +
-    'troublesome trustworthy turnaround turnbull turnover typewriter ultrasound uncertainties undercover underdog undergone underground undermine ' +
-    'underrated understand understands understood undertake undertaken undertaker undertook underwater underwear underwent underworld username videogame ' +
-    'viewpoint voicemail volleyball wakefield wallpaper wastewater waterfall waterfront watermelon waterproof watershed waterways wavelength weekends ' +
-    'werewolf westward westwood whatever wheelchair whenever whichever whitehall wholesale wholesome widespread wildcats wildfire wildlife windmill ' +
-    'windshield wireless witchcraft withdraw withdrawn withdrew withheld withstand wonderland woodland workforce workload workplace workshop workshops ' +
-    'worldwide worthless worthwhile yearbook yourself'
-  ).split(' '),
-);
-
 /**
- * A name typed without its capitals that still cannot be a word: "bluemoon" for `BlueMoon`, not "nightmare" for
- * `NightMare`, nor "xqc". Two halves of four letters at least: `NoThing`, `HowEver` and `BonJour` are words cut anywhere.
+ * A digit in the place of a letter: texting (`gr8`, `l8r`, `any1`) and Arabic in Latin letters (`7abibi`, `a77a`,
+ * arabizi.ts). `Zer0`, `bob99` and `99bob` are none.
  */
-const isNameTypedSmall = (word: string, shown: string): boolean =>
-  /^[a-z]+$/.test(word) && /^[A-Z]?[a-z]{3,}[A-Z][a-z]{3,}$/.test(shown) && shown.length >= 8 && !COMPOUND_WORDS.has(word);
+const DIGITS_AS_LETTERS = /^(?:\p{L}|(?<!\d)(?:[2-9]|1$)(?!\d)|(?<=\p{L})([2-9])\1+(?=\p{L}))+$/u;
+
+/** Whether the name of an author, as typed, is no word: read without the digits that stand for letters. */
+const looksLikeAuthor = (word: string): boolean => looksLikeName(DIGITS_AS_LETTERS.test(word) ? word.replace(/\d/g, '') : word);
 
 /** Words that make a title a sentence of its own: "it takes two", "among us", "7 days to die". */
 const SENTENCE_WORD =
@@ -114,6 +64,7 @@ const PHRASES = new Set([
   'content warning', 'party animals', 'days gone', 'dead space', 'dead island', 'heavy rain', 'house party', 'good company', 'black out', 'night shift',
   'fast food', 'dead line', 'last stop', 'high on life', 'back in time', 'risk of rain', 'state of decay', 'road trip', 'just dance', 'second life',
   'escape room', 'good job', 'sleeping dogs', 'ghost town', 'free fire', 'card games', 'first person', 'point of view', 'lost in random', 'fall flat',
+  'medal of honor', 'world war 3',
 ]);
 
 /** Whether a title typed small can hardly be anything else: two words of its own at least, and no sentence. */
@@ -163,10 +114,7 @@ export class KeptWords {
     this.gameWords.clear();
   }
 
-  /**
-   * Someone wrote in `chat`: `name` with its capitals, which a login has lost. Typed with capitals in a line, its
-   * shape is judged there; typed small, on `name`.
-   */
+  /** Someone wrote in `chat`. The chat rows give the name in small letters: its shape is judged as typed in a line. */
   noteAuthor(chat: string, name: string): void {
     this.on(chat);
     const key = name.toLowerCase();
@@ -194,9 +142,10 @@ export class KeptWords {
     }
     // A title of ordinary words is kept only with its capitals: "there is a traitor among us", "don't starve
     // yourself" and "he has 7 days to die" are sentences. In any case only with a word that is none (Counter-Strike, CS2),
-    // or as a title that is no sentence ("path of exile"). A subtitle of two words is any two words ("true colors").
+    // or as a title that is no sentence ("path of exile"). Two words left of a longer title are any two words
+    // ("true colors", "football manager" of Football Manager 2024).
     const named = words.some((w) => looksLikeName(w.replace(/[^\p{L}\p{N}_]+/gu, '')) || /\p{L}[^\p{L}\p{N}'’\s]+\p{L}/u.test(w));
-    const anyCase = (title === typed && named) || (isTitleTypedSmall(title) && (typed.startsWith(title) || words.length > 2));
+    const anyCase = (title === typed && named) || (isTitleTypedSmall(title) && (title === typed || words.length !== 2));
     // Its edges: a letter beside it joins it, unless one of them is of a script written without spaces.
     const lead = GLUED_ONE.test(title) ? String.raw`[\p{L}\p{N}_]` : JOINS;
     const trail = GLUED_ONE.test([...title].pop()!) ? String.raw`[\p{L}\p{N}_]` : JOINS;
@@ -223,8 +172,7 @@ export class KeptWords {
       // The letters of a mark, and a word glued to a mark, are not words of the sentence.
       if (/[\uE000\uE001]/.test(whole[at - 1] ?? '') || whole[at + word.length] === '\uE001') return word;
       // As typed it must not be a word either: "xqc" in small letters may be anything.
-      const shown = this.authors.get(word.toLowerCase());
-      if (shown !== undefined && (looksLikeName(word) || isNameTypedSmall(word, shown))) return mark(word);
+      if (this.authors.has(word.toLowerCase()) && looksLikeAuthor(word)) return mark(word);
       if (plainGame && this.gameWords.has(word) && inSentence(whole.slice(0, at))) return mark(word);
       return word;
     });
@@ -236,7 +184,7 @@ export class KeptWords {
     for (const m of text.matchAll(WORD)) {
       const word = m[0];
       if (this.gameWords.has(word) || !/^\p{Lu}\p{Ll}/u.test(word)) continue;
-      if (this.authors.has(word.toLowerCase()) && looksLikeName(word)) continue;
+      if (this.authors.has(word.toLowerCase()) && looksLikeAuthor(word)) continue;
       if (/[\uE000\uE001]/.test(text[m.index - 1] ?? '')) continue;
       if (inSentence(text.slice(0, m.index))) return true;
     }

@@ -470,7 +470,8 @@ async function main(): Promise<void> {
       }, CHANNEL_LANG_RETRY_MS);
     };
     void fetchChannelGame(slug).then((game) => {
-      if (estOrphelin() || slug !== currentSlug) return;
+      // Gone to a replay meanwhile: the live game is not the video's.
+      if (estOrphelin() || slug !== currentSlug || isReplayPath(location.pathname)) return;
       pipeline.setChannelGame(slug, game);
       again();
     });
@@ -514,7 +515,11 @@ async function main(): Promise<void> {
    */
   function attachForRoute(force = false, arrived?: DomMessage): void {
     const slug = extractChannelSlug(location.pathname);
-    if (slug === currentSlug && !force) return;
+    if (slug === currentSlug && !force) {
+      // Between the live page and a replay of the same channel, only the game changes.
+      if (slug) askChannelGame(slug);
+      return;
+    }
     // The language allowlist's count belongs to the channel it was seen on.
     // Reset on the route itself: waiting for the next line kept the old count
     // on a page with no chat, or on a quiet channel, for as long as it lasted.
