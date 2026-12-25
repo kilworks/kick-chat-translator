@@ -35,8 +35,17 @@ export type ComposeAction =
 // without https is one where the chat reads one (LINK_RE). With it, it runs to the next space, as it
 // always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
 const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'giu');
-// A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one.
-const NAME_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@\w+(?:\.\w+)*/gu;
+// A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one word.
+// Unless a space was forgotten: before what can be nothing else ("gracias@some_user"), or behind another name.
+// "hola@bob" may be either, like "c@sino": the whole word stays as typed, and no name reaches an engine.
+const IN_WORD = String.raw`[\p{Script=Latin}\p{M}\p{N}_+%-]`;
+const NAME_RE = new RegExp(
+  [
+    String.raw`(?:(?<!${IN_WORD})|(?=@[\dA-Z_]*[a-z]\w*[\dA-Z_])|(?<=@[\w.]+))@\w+(?:\.\w+)*`,
+    String.raw`(?<!${IN_WORD})${IN_WORD}+@(?:[a-z]{2,}|[A-Z]{2,})(?!\w)`,
+  ].join('|'),
+  'gu',
+);
 
 /** The mark of `typed` among `kept`. Typed twice it is one entry: an engine that drops one of its places has not lost it. */
 function markOf(typed: string, kept: string[]): string {
@@ -66,18 +75,20 @@ function markKept(text: string): { marked: string; kept: string[] } {
 /** The text of `marked` as typed again. */
 const unmark = (marked: string, kept: string[]): string => kept.reduce((text, typed, i) => text.replaceAll(linkMark(i), () => typed), marked);
 
+const hasWords = (text: string): boolean => /[^\s\p{P}\p{S}]/u.test(text);
+
 /** True when the text is nothing but links, @mentions and FACEIT — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {
   if (!/\S/.test(text)) return false;
-  return !/[^\s\p{P}\p{S}]/u.test(wordsAlone(maskProtected(text).masked));
+  return !hasWords(wordsAlone(maskProtected(text).masked));
 }
 
 // Kick's emote markup, as readComposerText writes the composer's emote images.
 const EMOTE_TOKEN_RE = /\[emote:\d+:[^\]\s]+\]/g;
 // The same, plus emote names typed as words (7TV turns "pepe" + Tab into
 // "PepePls" as plain text). Google mangles those 44% of the time (peepoJoyeux).
-// Not inside a link (read on marked text, markKept) or a mention: taking the part out sent "@" alone and broke the link.
-const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!@[\\w.]*)(?:${EMOTE_NAME_RE.source})`, 'g');
+// Read on marked text (markKept), so never inside a link or a mention: taking the part out sent "@" alone and broke the link.
+const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|${EMOTE_NAME_RE.source}`, 'g');
 
 /**
  * What the engine is asked to translate: the words, without the emotes, line
@@ -194,15 +205,17 @@ export function maskProtected(text: string): { masked: string; tokens: string[] 
 }
 
 /**
- * The links and @names of `typed` back in its translation, by the rules of the chat (placeLinks).
- * MyMemory pulls a placeholder apart, glues it to the next word or drops it: what lost its place goes
- * in front (a name) or at the end (a link), never missing from what you send. Google's free endpoint
- * kept it intact in 124 of 126 answers (three messages into 42 languages) and padded it with spaces in
- * the two others, in Cantonese.
+ * The links and @names of `typed`, the text given to {@link maskProtected}, back in its translation by
+ * the rules of the chat (placeLinks). MyMemory pulls a placeholder apart, glues it to the next word or
+ * drops it: what lost its place goes in front (a name) or at the end (a link), never missing from what
+ * you send. Google's free endpoint kept it intact in 124 of 126 answers (three messages into 42
+ * languages) and padded it with spaces in the two others, in Cantonese.
  */
 export function unmaskProtected(text: string, tokens: string[], typed: string): string {
   if (tokens.length === 0) return text;
-  return placeLinks(text, typed, tokens, (said) => said).text.replace(/ {2,}/g, ' ').trim();
+  const { text: back, words } = placeLinks(text, typed, tokens, (said) => said);
+  // Only pieces of a placeholder came back: nothing was said, and the name alone would replace the message.
+  return hasWords(words) ? back.replace(/ {2,}/g, ' ').trim() : typed;
 }
 
 /**

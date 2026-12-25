@@ -260,11 +260,25 @@ describe('maskProtected / unmaskProtected', () => {
     expect(maskProtected('@faceit faceit.com/abc').tokens).toEqual(['@faceit', 'faceit.com/abc']);
     expect(through('i hate ⟦faceit⟧ and ⟦1⟧', () => 'odeio ⟦faceit⟧ e ⟦1⟧')).toBe('odeio ⟦faceit⟧ e ⟦1⟧');
   });
+  // The name alone would take the place of the whole message.
+  it.each(['', '⟧ ⟦2', '⟦2⟧.'])('gives the message back when no word came: "%s"', (answer) => {
+    expect(through('@some_user no vas a ganar', () => answer)).toBe('@some_user no vas a ganar');
+  });
   // A place there would come back as "friend @s".
   it('takes an at sign inside a word for a letter of it', () => {
-    expect(maskProtected('hola amig@s, c@sino').masked).toBe('hola amig@s, c@sino');
-    expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');
+    expect(maskProtected('hola amig@s, AMIG@S, compañer@s, cuota@1.85').tokens).toEqual([]);
     expect(maskProtected('ありがとう@some_user (@other_user)').tokens).toEqual(['@some_user', '@other_user']);
+  });
+  it('still keeps a name typed against a word when it can be nothing else, or against another name', () => {
+    expect(maskProtected('gracias@some_user, hola@viewer23, gracias@someUser').tokens).toEqual(['@some_user', '@viewer23', '@someUser']);
+    expect(maskProtected('gracias @some_user@bob').tokens).toEqual(['@some_user', '@bob']);
+    expect(through('gracias@some_user por venir', (a) => `thanks${a} for coming`)).toBe('thanks @some_user for coming');
+    expect(motsPourMoteur('gracias@someUser por venir')).toBe('gracias@someUser por venir');
+  });
+  // "hola@bob" is a name, "c@sino" a word: nobody can tell, so neither goes to an engine nor changes.
+  it('keeps a word whole when what follows its at sign may be a name', () => {
+    expect(maskProtected('hola@bob que tal, c@sino').tokens).toEqual(['hola@bob', 'c@sino']);
+    expect(through('hola@bob que tal', (a) => `${a} how are you`)).toBe('hola@bob how are you');
   });
   it('is a no-op when there is nothing to protect', () => {
     const { masked, tokens } = maskProtected('bonjour tout le monde');

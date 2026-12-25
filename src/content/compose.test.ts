@@ -295,6 +295,16 @@ describe('what an engine must not touch', () => {
     expect(net.asked.at(-1)).not.toMatch(/faceit/i);
   });
 
+  it('offers nothing when no word came back, only pieces of a place', async () => {
+    net.answer = () => '⟧ ⟦2';
+    typeInto(composer(), '@some_user no vas a ganar hoy [emote:1:KEKW]');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(net.asked).toHaveLength(1);
+    expect(ui.state).toBe('hidden');
+    pressTab(composer());
+    expect(ui.inserted).toEqual([]);
+  });
+
   it('adds the link of a line that has brackets of its own, which goes without it', async () => {
     expect(await inserted('mira ⟦esto⟧ https://example.com/abc amigos', (asked) => asked.replace('mira ⟦esto⟧', 'look at ⟦this⟧').replace('amigos', 'friends'))).toBe('look at ⟦this⟧ friends https://example.com/abc');
     expect(net.asked.at(-1)).toMatch(/^mira ⟦esto⟧ +amigos$/);
