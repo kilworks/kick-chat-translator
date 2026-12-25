@@ -1,7 +1,7 @@
 # The variants written for hypotheses 1 to 4
 
 Written on 2026-12-25, before any measurement. Each is a variant of the bench ([translation-quality.md](translation-quality.md)) and changes nothing in
-the extension. The hypotheses are in `docs/translation-research.md`. All examples are made up.
+the extension. The hypotheses are in [translation-research.md](translation-research.md). All examples are made up.
 
 | Variant | Touches | Leaves as typed |
 | --- | --- | --- |
@@ -15,8 +15,8 @@ the extension. The hypotheses are in `docs/translation-research.md`. All example
 - Thirty ordinary sentences for each variant, in `scripts/quality/ordinary.ts`, written close to what it looks for: none changes.
   Each goes through the whole preparation, and the test also fails if the variant never got to look at it.
 - The 10,720 sentences of this repository's own language tests: none of the 5,040 from Tatoeba changes under any variant. Of the
-  5,680 chat lines, `stretched-words` changed 19 and `abbreviations-pt` 2. Reading those 19 is what showed that "nooo se me ha cortado"
-  became "no se me ha cortado", the opposite. The variant now leaves such a line.
+  5,680 chat lines, 18 change: 16 by `stretched-words`, 2 by `abbreviations-pt`. An earlier version also turned "nooo se me ha cortado"
+  into "no se me ha cortado", the opposite. That line now stays as typed.
 - Whether a translation gets better is **not** checked here. That is what the bench is for.
 
 ## Known limits
