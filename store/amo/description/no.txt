@@ -14,7 +14,7 @@ Se den i bruk i en ekte chat: https://www.youtube.com/watch?v=Kg1bu-LjDpY
 
 MOTORER OG INNSTILLINGER
 
-43 språk, der arabisk, hebraisk og persisk vises fra høyre mot venstre, og regionale varianter som brasiliansk portugisisk og tradisjonell kinesisk holdes adskilt. Google Translate fungerer uten nøkkel. Har du en DeepL API-nøkkel, er DeepL bedre på europeiske språk og får de siste chatlinjene som kontekst, slik at formuleringen passer til samtalen. Feiler en motor, tar MyMemory eller Lingva over, i den rekkefølgen du velger.
+43 språk, der arabisk, hebraisk og persisk vises fra høyre mot venstre, og regionale varianter som brasiliansk portugisisk og tradisjonell kinesisk holdes adskilt. Google Translate fungerer uten nøkkel. Har du en DeepL API-nøkkel, er DeepL bedre på europeiske språk. Feiler en motor, tar MyMemory eller Lingva over, i den rekkefølgen du velger.
 
 Det finnes fire visningsstiler: under meldingen, på samme linje, i liten kursiv etter den, eller bare når du holder musen over. I hover-modus oversettes ingenting før du peker på en melding, noe som sparer mange forespørsler i en rask chat.
 
@@ -24,7 +24,7 @@ Innstillingene dekker dessuten tekststørrelse, linjeavstand, skrifttype, aksent
 
 HVA SOM FORLATER NETTLESEREN DIN
 
-Chatteksten går bare til nettmotorene i innstillingene dine, og den neste tar over når en svikter. Med Google, MyMemory eller Lingva er det teksten i hver melding, uten kanalen og uten navnet til den som skrev. Med DeepL følger de siste chatlinjene med som kontekst, sammen med navnene til dem som skrev dem, slik at oversettelsen passer til samtalen. Det er dette linjen "nettstedinnhold" i tillatelsene ovenfor viser til. Det finnes ingen konto og ingen server fra meg, og utvidelsen snakker bare med Kick og med nettmotorene i innstillingene dine. Hvis du krysser av for det valgfrie "tekniske data og samhandlingsdata", sender den også en daglig anonym telling av brukte motorer, feil og hastighet til Google Analytics, aldri meldingene, navnene eller kanalene dine.
+Chatteksten går bare til nettmotorene i innstillingene dine, og den neste tar over når en svikter. De får teksten i hver melding, uten kanalen og uten navnet til den som skrev. Det er dette linjen "nettstedinnhold" i tillatelsene ovenfor viser til. Det finnes ingen konto og ingen server fra meg, og utvidelsen snakker bare med Kick og med nettmotorene i innstillingene dine. Hvis du krysser av for det valgfrie "tekniske data og samhandlingsdata", sender den også en daglig anonym telling av brukte motorer, feil og hastighet til Google Analytics, aldri meldingene, navnene eller kanalene dine.
 
 GRATIS MED TILGJENGELIG KILDEKODE
 

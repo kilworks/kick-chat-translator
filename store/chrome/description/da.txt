@@ -12,7 +12,7 @@ Kanalens sprog henter udvidelsen fra Kick selv, og du kan ændre begge sprog i i
 
 MOTORER OG INDSTILLINGER
 
-43 sprog, hvor arabisk, hebraisk og persisk vises fra højre mod venstre, og regionale varianter som brasiliansk portugisisk og traditionelt kinesisk holdes adskilt. Google Translate virker uden nøgle. Har du en DeepL API-nøgle, er DeepL bedre til europæiske sprog og får de seneste chatlinjer som kontekst, så formuleringen passer til samtalen. Chrome og Edge 138 og nyere kan oversætte på din computer, når den understøtter det: oversættelsen virker så offline og uden grænse. Fejler en motor, overtager MyMemory eller Lingva, i den rækkefølge du vælger.
+43 sprog, hvor arabisk, hebraisk og persisk vises fra højre mod venstre, og regionale varianter som brasiliansk portugisisk og traditionelt kinesisk holdes adskilt. Google Translate virker uden nøgle. Har du en DeepL API-nøgle, er DeepL bedre til europæiske sprog. Chrome og Edge 138 og nyere kan oversætte på din computer, når den understøtter det: oversættelsen virker så offline og uden grænse. Fejler en motor, overtager MyMemory eller Lingva, i den rækkefølge du vælger.
 
 Der er fire visningsstile: under beskeden, på samme linje, i lille kursiv efter den, eller kun når du holder musen over. I hover-tilstand oversættes intet, før du peger på en besked, hvilket sparer mange forespørgsler i en hurtig chat.
 
@@ -22,7 +22,7 @@ Indstillingerne dækker desuden tekststørrelse, linjeafstand, skrifttype, accen
 
 PRIVATLIV
 
-Der er ingen konto og ingen server fra min side. Analyse er slået fra, medmindre du siger ja til en daglig anonym optælling af brugte motorer, fejl og hastighed, som aldrig indeholder dine beskeder, navne eller kanaler. Chatteksten går kun til onlinemotorerne i dine indstillinger, og den næste tager over, når en fejler. Med Google, MyMemory eller Lingva er det teksten i hver besked og intet andet. Med DeepL følger de seneste chatlinjer med som kontekst, sammen med navnene på dem, der skrev dem, så oversættelsen passer til samtalen. Den kanal, du ser, sendes aldrig. I tilstanden kun på enheden bliver den chat, du læser, oversat på din computer; det, du skriver i forhåndsvisningen, en linje, du oversætter igen, og nogle få linjer, som enheden ikke kan oversætte, sendes stadig til onlinemotorerne i dine indstillinger.
+Der er ingen konto og ingen server fra min side. Analyse er slået fra, medmindre du siger ja til en daglig anonym optælling af brugte motorer, fejl og hastighed, som aldrig indeholder dine beskeder, navne eller kanaler. Chatteksten går kun til onlinemotorerne i dine indstillinger, og den næste tager over, når en fejler. De får teksten i hver besked og intet andet. Den kanal, du ser, sendes aldrig. I tilstanden kun på enheden bliver den chat, du læser, oversat på din computer; det, du skriver i forhåndsvisningen, en linje, du oversætter igen, og nogle få linjer, som enheden ikke kan oversætte, sendes stadig til onlinemotorerne i dine indstillinger.
 
 Hvad hver tilladelse bruges til: lager til dine indstillinger og oversættelsescachen; kick.com, for at vise oversættelser i chatten; de motorer, den kan kalde (Google, DeepL, MyMemory og Lingva); et vækkeur, så oversætteren er klar, mens du ser med; og at genindlæse sit eget script i Kick-faner, der allerede er åbne, ved installation eller opdatering, så de bliver ved med at oversætte uden at skulle opdateres. Udvidelsen læser også GitHub-udgivelsessiden for at sige til, når der findes en nyere version, og sender intet med den forespørgsel.
 

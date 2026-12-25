@@ -188,9 +188,6 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             <path d="m6 6 12 12" />
           </symbol>
         </svg>
-        {/* Unused under "on-device only": greyed out rather than hidden, so the
-            order is still there when the strategy changes back. */}
-        <fieldset disabled={settings.engineMode === 'local-only'} class="m-0 min-w-0 border-0 p-0 disabled:opacity-60">
         <ul ref={list} class="flex flex-col gap-1.5">
           {settings.providerOrder.map((id, i) => {
             const status = providers.find((p) => p.id === id);
@@ -251,7 +248,6 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
               </button>
             ))}
         </div>
-        </fieldset>
       </section>
 
       {/* Only once DeepL is in the chain, or a key was already saved. */}
