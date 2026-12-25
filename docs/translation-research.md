@@ -242,7 +242,7 @@ second condition by a hair (0.31), so it is a severe one.
    *Risk:* low to medium. Some emphasis is lost, and a word with two readings, "looose", stays out.
 5. **Sure accents.** *Why:* a dictionary is right 96 to 98 % of the time in these languages, but no proof that the engine needs it. *Smallest variant:* Turkish only,
    about 40 words with a single reading: `cok`, `guzel`, `degil`, `icin`, `simdi`. Polish, Romanian, Czech after, if Turkish passes. **Not Vietnamese.** *Risk:* medium. Some
-   pairs are two real words, one of them vulgar, such as Turkish "sıkıldım" (I got bored) typed without its dots. Those must never be touched.
+   pairs are two real words, one of them vulgar, such as Turkish "sıkıldım" (I got bored) typed with ordinary i letters. Those must never be touched.
 6. **Czech and Slovak.** *Why:* 18 of 34 and 16 of 30 in section 3. *Smallest variant:* when the classifier gives Czech plus Slovak 0.9 together, send the likelier one as
    the source language, and **never** use it to hide a line. *Risk:* tried on the 71 unnamed lines, it names 37 right and 13 as the neighbour, plus 2 Slovenian lines
    of 260 named wrong. The gain on the translation itself is unknown.
