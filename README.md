@@ -338,7 +338,7 @@ Exact 95% channel-clustered bootstrap CIs of shipped `st3all-lin` vs `3.6.2` on 
 ### 4.5 The 6-Step Detection Cascade (`src/content/langDetect.ts`)
 
 1. **`detectByLookup(trimmed)` (zero IPC):** deterministic exclusive scripts, diacritics, and validated short words. Never overridden by the model or browser API.
-2. **`detectPreModel(trimmed)` (zero IPC):** romanized RU/EL/JA markers, Arabizi (`[3579]`), Arabic chat greetings, short-text laughter, and `PENCHANTS` (feeds `detectLanguage`, keeps `confidentLanguage` silent).
+2. **`detectPreModel(trimmed)` (zero IPC):** romanized RU/EL/JA markers, whole lines of Japanese syllables, Arabizi (`[3579]`), Arabic chat greetings, a laugh beside a single word, and `PENCHANTS` (feeds `detectLanguage`, keeps `confidentLanguage` silent). The classifier then reads the line without the laughter that marks a language; a laugh names the line only when the classifier is not sure.
 3. **`estHinglish(trimmed)` (zero IPC):** returns `undefined` rather than mislabeling Hinglish as English or Hindi.
 4. **`shouldSkipLid(trimmed)` (zero IPC):** fences off Mongolian Cyrillic (`[өү]` or `MOTS_MONGOLS`), lines with `< 2` non-mark letters, and Han-only lines (`^\p{Script=Han}+$`, handled by Section 5's OpenCC tables + stream prior).
 5. **`st3all-lin` in the service worker (`lid.detect` IPC, 512-entry case-folded `LID_MEMO` + in-flight dedup):** accepts verdicts only at `p >= 0.90` for both `LID_DET_THRESHOLD` and `LID_SL_THRESHOLD`.
@@ -439,6 +439,7 @@ Streaming chat writes laughter in at least **45 attested forms across 9 writing 
 | System | Design & Cost | Measured Result | Adversarial Trap & Resolution |
 |---|---|---|---|
 | **Romanized RU / EL / JA** | `32` exclusive markers (`>= 5` letters, `617 B`) | **0/5 -> 5/5** sentences (`0/20` traps) | Verified `0` real Slavic-in-Latin sentences across `595` RU + `41` UK + `17` BG live lines; pre-conversion abandoned. |
+| **Romaji (Japanese in Latin)** | Syllable parser, plus one of `32` Japanese-only words, a verb ending or two shared words, then kana to Google with `sl=ja` (`src/shared/romaji.ts`) | Tatoeba and chat lines romanised by a tool, plus `60` written for this: named Japanese **139/205** (`9` before), handed back untranslated **135/139 -> 1/139** | `0` false positives on `10,715` lines in other languages; short traps (`na boku`, `wa doe je`, `arigato amigo`) are tests. Kana carry no kanji, so homophones go wrong: about `10` of the `49` chat lines sent (one reader). |
 | **Arabizi (Arabic in Latin)** | Narrow digit set `[3579]` (`227 B`) | **12/12** Arabizi, **0/29** esports traps (`c9, g2, d4, k9, s1mple`) | Gaming English probe (`ak47, cloud9, ps5, gta5, mp5, top5, bf3, rx7, l33t`) tripped **10/16** -> forbidding word-final digits cut FP **10/16 -> 1/16** (`l33t` only) at `10/10` control recall. Pre-converting Arabizi to Arabic script was **rejected** after MQM mistranslations spiked **1 -> 23** on 30 Moroccan outputs. |
 | **Shlyokavitsa (Bulgarian Latin)** | 2-weak-marker conjunction (`>= 5`-letter floor) | **3/4** held-out (`0/187` dev FP; paradigm-only scored `0/4` held-out) | Neighbour probe (`sk, pl, sr/hr, cs, en` with `dobre, sme, sam, sega`) tripped **14/14**; documented trade-off (requiring 3 markers drops FP `14 -> 2` but cuts recall `9/10 -> 4/10`). |
 

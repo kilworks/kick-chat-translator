@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { readsAsRomaji, romajiToKana } from './romaji';
+
+describe('romajiToKana', () => {
+  it.each([
+    ['kore wa kateru', 'これはかてる'],
+    ['nihongo o hanasu', 'にほんごをはなす'],
+    ['chotto matte', 'ちょっとまって'],
+    ['kyou no haishin tanoshii', 'きょうのはいしんたのしい'],
+    ['zettai muri da yo', 'ぜったいむりだよ'],
+    ['kanpai shimbun matcha', 'かんぱいしんぶんまっちゃ'],
+    ['tsuyoi fujisan jouzu', 'つよいふじさんじょうず'],
+    ['Tōkyō ni iku', 'とうきょうにいく'],
+    ['sugoiiii ne!!', 'すごいね!!'],
+    ['si tu hu zi sya', 'しつふじしゃ'],
+  ])('writes %s as %s', (romaji, kana) => {
+    expect(romajiToKana(romaji)).toBe(kana);
+  });
+
+  it('leaves marks, numbers and laughter where they are', () => {
+    expect(romajiToKana('⟦1⟧ yabai 100 lol')).toBe('⟦1⟧ やばい 100 lol');
+  });
+
+  it.each(['kore wa clip desu', 'hola amigos', 'すごい', '', '123', 'lol', 'nani constructor'])('refuses %s', (text) => {
+    expect(romajiToKana(text)).toBeUndefined();
+  });
+});
+
+describe('readsAsRomaji', () => {
+  it.each(['nani kore yabai', 'mada owaranai no', 'hai wakarimashita', 'sono neko wa kawaii', 'tanoshikatta yo', 'arigato', 'arigato lol', 'gomen nasai'])('takes %s', (text) => {
+    expect(readsAsRomaji(text)).toBe(true);
+  });
+
+  // Japanese syllables from end to end, and not Japanese.
+  it.each([
+    'sono io', 'ma dai', 'koko ajan', 'hakka minna', 'sore ini', 'kare kare', 'ano ginagawa niya', 'so kawaii', 'ima go',
+    'bu ne suru', 'naruto uzumaki', 'nani', 'no motto',
+    'na boku', 'wa doe je', 'meri nani', 'gomen amigo', 'minta no wa', 'nani lol', 'NANI hahaha', 'yabai lol',
+    'arigato amigo', 'arigato mano', 'tadaima amigo',
+  ])('leaves %s', (text) => {
+    expect(readsAsRomaji(text)).toBe(false);
+  });
+});

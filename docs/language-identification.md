@@ -79,3 +79,25 @@ All release blockers from the earlier audit were resolved before merging to `mas
    - Chrome: `0.4941 -> 0.2538` (-48.6%, 95% CI `[-0.2727, -0.2086]`, wrong deletions `749 -> 323`)
    - Firefox: `0.4723 -> 0.2680` (-43.3%, 95% CI `[-0.2303, -0.1788]`, wrong deletions `555 -> 307`)
 5. **Research tooling kept out of `master`.** Only the runtime binary, decoder (`src/shared/lid/model.ts`), and worker wrapper (`src/background/lid.ts`) live in the product repository.
+
+## Laughter and romaji (2026-12-24)
+
+Measured on every corpus of the repository, 10,860 lines, the 34 mixed lines apart. "Service" counts the lines whose
+source language ends up right: ours when we send one, else the one Google detects (asked for each line we leave unnamed).
+
+| Rule tried | Sure right | Sure wrong | Service right | Kept |
+| --- | --- | --- | --- | --- |
+| before | 9,432 | 123 | 10,416 | |
+| threshold 0.8 instead of 0.9 | 9,678 | 179 | 10,425 | no |
+| threshold 0.95 | 9,221 | 74 | 10,403 | no |
+| 0.97 for lines of one or two words | 9,373 | 102 | 10,407 | no |
+| Indonesian left unnamed when Malay is close | 9,399 | 103 | 10,421 | no |
+| no classifier, Google alone | 6,100 | 6 | 10,302 | no |
+| **the line read without its laughter** | **9,476** | **122** | **10,431** | **yes** |
+
+On the 225 lines that end in a laugh from another language: sure right 161 to 198, flag or filter wrong 26 to 6. The
+other thresholds move a few lines either way, which these corpora cannot tell from noise.
+
+Romaji: Google names it Japanese and hands it back, with `sl=ja` too (203 of 205 answers identical). In kana it is
+translated. The classifier took 25 of 205 such lines for a sure Italian, Slovenian or other; 6 are left. Two lines in three are recognised (139 of 205): the rest have no word that only Japanese writes. The kana are
+sent by the Google provider only; the other services were not measured.

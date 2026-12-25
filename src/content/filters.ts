@@ -1,3 +1,4 @@
+import { readsAsRomaji } from '~/shared/romaji';
 import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
 import { isSupportedLang } from '~/shared/languages';
@@ -317,6 +318,8 @@ export function isDoubtfulVerdict(verdict: string, text: string, channelLang: st
   const said = baseLang(verdict);
   const home = baseLang(channelLang);
   if (said === 'auto' || said === 'en' || said === home || text.trim().split(/\s+/).length > 3) return false;
+  // Japanese by its own words: Google was asked in kana, and the channel's language would bring it back as typed.
+  if (said === 'ja' && readsAsRomaji(text)) return false;
   if (home === 'en' && isSupportedLang(verdict)) return false;
   if (CYRILLIC.has(home)) return /^(\P{L}|\p{Script=Cyrillic})+$/u.test(text);
   return !NON_LATIN_TARGETS.has(home) && /^(\P{L}|\p{Script=Latin})+$/u.test(text);

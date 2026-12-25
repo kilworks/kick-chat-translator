@@ -171,6 +171,38 @@ describe('googleProvider per-message fallback', () => {
   });
 });
 
+/** Measured on the live service: as typed, romaji comes back untouched even with `sl=ja`; in kana it is translated. */
+describe('googleProvider and Japanese in Latin letters', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('sends a line alone in kana, as Japanese, in one request', async () => {
+    const seen: Seen[] = [];
+    fakeGoogle(seen);
+    await googleProvider.translate(req('1', 'kore wa kateru'), ctx);
+    expect(seen).toEqual([{ method: 'GET', path: 'single', sl: 'ja', q: ['これはかてる'] }]);
+  });
+
+  it('sends it in kana inside a batch and leaves the other lines as typed', async () => {
+    const seen: Seen[] = [];
+    fakeGoogle(seen);
+    const out = await googleProvider.translateBatch!([req('1', 'nani kore yabai'), req('2', 'so kawaii')], ctx);
+    expect(seen.map((s) => [s.sl, s.q])).toEqual([['auto', ['なにこれやばい', 'so kawaii']]]);
+    expect(out[0]!.detectedLang).toBe('ja');
+  });
+
+  it('keeps a line as typed when a word is not Japanese, or when another source is asked for', async () => {
+    const seen: Seen[] = [];
+    fakeGoogle(seen);
+    await googleProvider.translate(req('1', 'arigatou for the stream'), ctx);
+    await googleProvider.translate(req('2', 'kore wa kateru', 'pt'), ctx);
+    await googleProvider.translate(req('3', 'arigatou amigo'), ctx);
+    expect(seen.map((s) => [s.sl, s.q[0]])).toEqual([['auto', 'arigatou for the stream'], ['pt', 'kore wa kateru'], ['auto', 'arigatou amigo']]);
+  });
+});
+
 describe('googleProvider language codes', () => {
   const originalFetch = globalThis.fetch;
   afterEach(() => {
