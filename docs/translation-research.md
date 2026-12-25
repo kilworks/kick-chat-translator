@@ -207,7 +207,13 @@ So the bench is right to use blind judges, control items and agreement, and no a
 
 No page found compares a commercial engine on romaji and on kana. Our own measure stands: 203 of 205 romaji lines came back unchanged,
 and in kana they are translated (`language-identification.md`). `romaji.ts` rewrites them; `romanised.ts` only names the language
-(Russian, Greek, Bulgarian, Japanese), and all but the Japanese lines go out as typed. Nothing read here justifies more.
+(Russian, Greek, Bulgarian, Japanese), and all but the Japanese lines go out as typed.
+
+**The missing study says nothing about the need.** The maintainer counted it on their own chat logs, outside this repository: over 10,453
+messages of Greek chat, the 50 most frequent words unknown to the dictionary are nearly all Greek in Latin letters (`einai`, `den`,
+`gia`, `exei`). Bulgarian chat does the same (`shte`, `kvo`, `nqma`). So the case is common, and what is unknown is whether rewriting
+these lines in their own alphabet helps the engine, as kana did for romaji. That is being measured on Google separately. No hypothesis
+below covers it until the result is in.
 
 ## Eight hypotheses, best first
 
@@ -241,7 +247,8 @@ second condition by a hair (0.31), so it is a severe one.
    their right spelling (`so`, `good`, `too`, `no`; Spanish `muy`, `bueno`), applied to a word with a letter held three times or more. Any other word stays as typed.
    *Risk:* low to medium. Some emphasis is lost, and a word with two readings, "looose", stays out.
 5. **Sure accents.** *Why:* a dictionary is right 96 to 98 % of the time in these languages, but no proof that the engine needs it. *Smallest variant:* Turkish only,
-   about 40 words with a single reading: `cok`, `guzel`, `degil`, `icin`, `simdi`. Polish, Romanian, Czech after, if Turkish passes. **Not Vietnamese.** *Risk:* medium. Some
+   about 40 words with a single reading: `cok`, `guzel`, `degil`, `icin`, `simdi`. Polish, Romanian, Czech after, if Turkish passes. **Not Vietnamese.** A separate
+   measurement of restored accents in 11 languages is under way and decides before any code. *Risk:* medium. Some
    pairs are two real words, one of them vulgar, such as Turkish "sıkıldım" (I got bored) typed with ordinary i letters. Those must never be touched.
 6. **Czech and Slovak.** *Why:* 18 of 34 and 16 of 30 in section 3. *Smallest variant:* when the classifier gives Czech plus Slovak 0.9 together, send the likelier one as
    the source language, and **never** use it to hide a line. *Risk:* tried on the 71 unnamed lines, it names 37 right and 13 as the neighbour, plus 2 Slovenian lines
