@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { langOfTag } from '~/shared/languages';
-import { BenchError, chatLines, outside, refuseIfJudged, runFiles, writeJson, writeRows, type ChatLine } from './files';
+import { BenchError, chatLines, outside, refuseIfJudged, runFiles, variantsFile, writeJson, writeRows, type ChatLine } from './files';
 import { Channel, type Learnt, type Reading, type Sent } from './replay';
 import { hash } from './stats';
 import { VARIANTS, type Around, type Variant } from './variants';
@@ -89,8 +89,8 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
   const { out, variants, ...common } = { ...options, input: outside(options.input), out: outside(options.out) };
   if (variants.length === 0) throw new BenchError('no variant to prepare');
   const runs = [...new Set(variants)].map((name) => {
-    const dir = join(out, name);
     const variant = variantNamed(name);
+    const dir = outside(join(out, name));
     refuseIfJudged(dir);
     const summary: Summary = { ...common, variant: name, lines: 0, channels: 0, leftByBoth: 0, sentTheSame: 0, different: 0, kept: 0, otherSet: 0 };
     return { dir, variant, summary, kept: [] as Kept[] };
@@ -125,7 +125,9 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
       if (run.kept.length >= 2 * common.maxLines + 1000) run.kept = lowest(run.kept, common.maxLines);
     }
   }
-  return runs.map(({ dir, summary, kept }) => {
+  // Away first: stopped half way, the folder holds no run rather than old and new ones mixed.
+  rmSync(variantsFile(out), { force: true });
+  const summaries = runs.map(({ dir, summary, kept }) => {
     const files = runFiles(dir);
     const lines = lowest(kept, common.maxLines).sort((x, y) => x.at - y.at).map((k) => k.line);
     // What the later steps made of another preparation must not pass for this one's.
@@ -135,4 +137,6 @@ export async function prepare(options: PrepareOptions): Promise<Summary[]> {
     writeJson(files.summary, full);
     return full;
   });
+  writeJson(variantsFile(out), runs.map((r) => r.summary.variant));
+  return summaries;
 }

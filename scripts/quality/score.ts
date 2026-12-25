@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { basename, join } from 'node:path';
 import { allRows, BenchError, digest, judgmentsOf, outside, readJson, readRows, runFiles, writeJson } from './files';
 import type { Key, KeyEntry } from './judge';
-import type { Summary } from './prepare';
+import type { PreparedLine, Summary } from './prepare';
 import { agreement, clusterBootstrap, holm, type Agreement, type Difference, type Interval } from './stats';
 import type { TranslatedLine } from './translate';
 
@@ -160,9 +160,10 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
   const { set } = summaries[0]!;
   const file = options.readings ?? READINGS;
   const readings = set === 'test' && existsSync(file) ? readJson<TestReading[]>(file) : [];
+  // Those of every line that went on, answered or not, judged or not.
+  const now = new Set<string>();
   if (set === 'test') {
-    const now = new Set<string>();
-    for (const dir of dirs) for (const { cluster } of await allRows<TranslatedLine>(runFiles(dir).translated)) now.add(cluster);
+    for (const dir of dirs) for (const { cluster } of await allRows<PreparedLine>(runFiles(dir).prepared)) now.add(cluster);
     // Read once: asked again, with these runs or others, the first reading is the answer.
     const before = readings.find((r) => r.channels.some((c) => now.has(c)));
     if (before) return { report: before.report, readBefore: true };
@@ -208,7 +209,7 @@ export async function score(options: { runs: string[]; seed: string; draws?: num
     };
   });
   const report: Report = { readOn: (options.now ?? new Date()).toISOString(), runs };
-  if (set === 'test') writeJson(file, [...readings, { channels: [...new Set(read.flatMap((r) => r.rows.map((l) => l.cluster)))], report } satisfies TestReading]);
+  if (set === 'test') writeJson(file, [...readings, { channels: [...now], report } satisfies TestReading]);
   dirs.forEach((dir, i) => writeJson(runFiles(dir).report, runs[i]));
   return { report, readBefore: false };
 }
