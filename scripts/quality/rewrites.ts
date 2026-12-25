@@ -26,6 +26,8 @@ const NOT_ASKED = String.raw`(?<!${HELPER}|(?<!\p{L})(?:am|was)\s+)`;
 const I = String.raw`(?<!(?<!\p{L})(?:he|she|him|her|you|u|they|them|me|(?:my|your|his|her|our|the)\s+\p{L}+)\s+(?:and|or)\s+)I`;
 const NEW_CLAUSE = String.raw`(?:be|is|are)\s|(?:think|know|say|see|hope|guess)\s+(?:he|she|it|we|you|they)\s`;
 const NO_HELPER = String.raw`(?<!${HELPER}(?:(?!${NEW_CLAUSE})[^\s.,!?]+\s+){0,2})`;
+/** After "wat is", what makes it a question. "wat is my favorite dish" may be the stew. */
+const ASKS = String.raw`\s+(?:this|that|it|he|she|going\s+on|happening|wrong)(?!\p{L})`;
 const PHONETIC: readonly (readonly [RegExp, string])[] = ([
   // "I finna go" drops the verb too.
   [String.raw`${NOT_ASKED}(?:${I}|imma)\s+finna`, "I'm going to"],
@@ -36,7 +38,7 @@ const PHONETIC: readonly (readonly [RegExp, string])[] = ([
   [`${NO_HELPER}tryna`, 'trying to'],
   [String.raw`${NOT_ASKED}(?<!(?<!\p{L})(?:to|with|for|from|by|about|ask|asked|tell|told|saw|met|meet|miss|love)\s+)imma(?=\s+[\p{L}\p{N}])(?!\s+(?:is|was|has|had|and|or|said|says|in|on|at)(?!\p{L}))`, "I'm going to"],
   ['prolly', 'probably'],
-  [String.raw`(?<!(?<!\p{L})(?:a|the|this|that|some|doro|angkor|beef|chicken|lentil|spicy|buddhist|thai|old|ethiopian|visit|went\s+to|(?:a|an|the|this|that)\s+\p{L}+)\s+)wat(?!\s+(?:pho|arun|phra|po|saket|is|was|temple|stew|and|or|with)(?!\p{L}))`, 'what'],
+  [String.raw`(?<!(?<!\p{L})(?:a|the|this|that|some|(?<!(?<!\p{L})(?:oh|omg)\s+)my|our|her|his|their|misir|key|sega|shiro|doro|angkor|beef|chicken|lentil|spicy|buddhist|thai|old|ethiopian|visit|went\s+to|(?:a|an|the|this|that)\s+\p{L}+)\s+)wat(?!\s+(?:pho|arun|phra|po|saket|(?:is|was)(?!${ASKS})|temple|stew|and|or|with)(?!\p{L}))`, 'what'],
 ] as const).map(([word, plain]) => [new RegExp(free(word), 'giu'), plain]);
 
 /** The same lines as the abbreviations of the extension: English, for a reader of another language. */

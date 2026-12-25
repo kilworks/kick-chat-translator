@@ -47,6 +47,8 @@ the word belonging to one language. Then only that word changes, not the rest of
   and before an infinitive, "no tenía xq hacerlo".
 - `phonetic-english` leaves `finna`, `boutta` and `tryna` up to two words after "do", "can" or the like, unless "be" or a clause such as
   "think he" stands between. So "I love what you do bro finna watch it all day" stays too: "what do bro finna do" looks the same.
+- It reads `wat is` and `wat was` as "what" only before "this", "that", "it", "he", "she", "going on", "happening" or "wrong". Before any
+  other word, as in "wat is the plan", and before "and", "or" or "with", `wat` stays: it may be the stew or the temple.
 - `slc` is spelled "você é louco", as the extension does its twin `slk`, and `tqt` follows the rules of its twin `tkt`.
 - German `eig.` and `evtl.` before a capital stay with their dot: a sentence may end there, or a noun follow.
 - German `evtl`, `bzw` and `usw` are ordinary written abbreviations. The engine may well know them already: the bench will say.

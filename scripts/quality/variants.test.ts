@@ -54,6 +54,9 @@ describe('phonetic-english', () => {
     ['imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
     ['he will prolly win the next round', 'he will probably win the next round'],
     ['wat are you doing with that sword', 'what are you doing with that sword'],
+    ['wat is this game about guys', 'what is this game about guys'],
+    ['bro wat was that play guys', 'bro what was that play guys'],
+    ['oh my wat are you doing with that sword', 'oh my what are you doing with that sword'],
     ['why am i boutta cry right now', 'why am i about to cry right now'],
     ['imma boutta throw my keyboard out of the window', "I'm about to throw my keyboard out of the window"],
     ['Imma be honest with you this is bad', "I'm going to be honest with you this is bad"],
@@ -97,6 +100,10 @@ describe('phonetic-english', () => {
     'say hello to imma when you see her',
     'we went to wat rong khun last year',
     'you should visit wat rong khun next year',
+    'misir wat was that good last night',
+    'her wat was that good last night',
+    'misir wat is my favorite dish of all',
+    'my wat was that good yesterday evening',
   ])('leaves a name in small letters: %s', async (line) => {
     expect(await becomes('phonetic-english', line)).toBe(line);
   });
