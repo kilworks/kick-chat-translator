@@ -11,7 +11,7 @@ const ui = vi.hoisted(() => ({
   mounted: true,
   chip: false,
 }));
-const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
+const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
@@ -57,7 +57,7 @@ vi.mock('~/shared/messages', () => ({
     if (m.payload.sourceLangHint === 'fr' && net.second) return net.second();
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: net.echo ? m.payload.text : `${lang}[${m.payload.text}]`, detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
+      payload: { ok: true, result: { translatedText: net.answer?.(m.payload.text) ?? (net.echo ? m.payload.text : `${lang}[${m.payload.text}]`), detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
     };
   },
 }));
@@ -89,6 +89,7 @@ beforeEach(() => {
   net.asked = [];
   net.hold = undefined;
   net.echo = false;
+  net.answer = undefined;
   document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
   controller = new ComposeController({
     ...defaultSettings(),
@@ -257,6 +258,24 @@ describe('a chat command in the box', () => {
     expect(ui.inserted).toEqual([]);
     expect(net.asked).toEqual([]);
     expect(ui.state).toBe('hidden');
+  });
+});
+
+describe('what an engine must not touch', () => {
+  /** What Tab puts in the box for `typed`, `answer` being the engine's to the words it is asked. */
+  const inserted = async (typed: string, answer: (asked: string) => string): Promise<string | undefined> => {
+    net.answer = answer;
+    await previewFor(composer(), typed);
+    pressTab(composer());
+    return ui.inserted.at(-1);
+  };
+
+  it.each([
+    ['rejoins discord.gg/abcXYZ pour jouer avec nous', 'join discord.gg/abcXYZ to play with us'],
+    ['rejoins https://discord.gg/abcXYZ pour jouer avec nous', 'join https://discord.gg/abcXYZ to play with us'],
+  ])('sends the words of "%s" without the link, which stays whole and in place', async (typed, wanted) => {
+    expect(await inserted(typed, (asked) => asked.replace('rejoins', 'join').replace('pour jouer avec nous', 'to play with us'))).toBe(wanted);
+    expect(net.asked.at(-1)).not.toMatch(/discord|abc|XYZ/);
   });
 });
 

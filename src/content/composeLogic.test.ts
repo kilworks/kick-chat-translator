@@ -65,6 +65,26 @@ describe('emotes in your own message', () => {
     expect(motsPourMoteur('@bob,pepeLaugh hola amigo')).toBe('@bob, hola amigo');
   });
 
+  // The end of one has the shape of an emote name: cut out, it came back behind the sentence, the link broken.
+  it.each([
+    ['rejoins discord.gg/abcXYZ pour jouer avec nous', 'join discord.gg/abcXYZ to play with us'],
+    ['ma chaine est twitch.tv/maChaine les amis', 'my channel is twitch.tv/maChaine my friends'],
+    ['le lien est @monsite.com/abcXYZ les amis', 'the link is @monsite.com/abcXYZ my friends'],
+    ['ecris a monNom@example.com les amis', 'write to monNom@example.com my friends'],
+    ['regarde lienhttps://monsite.quebec/abcXYZ les amis', 'look at lienhttps://monsite.quebec/abcXYZ my friends'],
+  ])('leaves the link whole, https or not: %s', (typed, translated) => {
+    expect(motsPourMoteur(typed)).toBe(typed);
+    expect(remettreEmotes(translated, typed)).toBe(translated);
+    // An emote beside it is still one.
+    expect(motsPourMoteur(`pepeLaugh ${typed}`)).toBe(typed);
+    expect(remettreEmotes(translated, `pepeLaugh ${typed}`)).toBe(`pepeLaugh ${translated}`);
+  });
+
+  it('ends a link where an emote picked right behind it starts', () => {
+    expect(motsPourMoteur(`viens sur discord.gg/abcXYZ${K} les amis`)).toBe('viens sur discord.gg/abcXYZ les amis');
+    expect(remettreEmotes('come to discord.gg/abcXYZ', `viens sur discord.gg/abcXYZ${K}`)).toBe(`come to discord.gg/abcXYZ ${K}`);
+  });
+
   it('keeps two emotes in a row apart', () => {
     expect(remettreEmotes('hello', 'bonjour pepeLaugh pepeHands')).toBe('hello pepeLaugh pepeHands');
     expect(remettreEmotes('hello', 'pepeLaugh pepeHands bonjour')).toBe('pepeLaugh pepeHands hello');
@@ -104,7 +124,7 @@ describe('emotes in your own message', () => {
 });
 
 describe('decideComposeAction', () => {
-  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!sr 残酷な天使のテーゼ', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
+  it.each(['/w some_user hola amigo como estas', '/ban some_user por decir tonterias', '/me', '/meow hola a todos los amigos', '!sr la cancion', '!sr 残酷な天使のテーゼ', '!hola', '!duel @some_user cien puntos', '!sr https://example.com/abc la cancion', '!cancion example.com/abc la cancion', '!sr la cancion pepeLaugh', '!sr la cancion [emote:1:peepoHappy]', '!song-request la cancion', '  /w some_user hola amigo'])(
     'leaves the command "%s" alone',
     (text) => expect(decideComposeAction(text, undefined, 'es', 'en')).toBe('skip-command'),
   );
@@ -166,6 +186,7 @@ describe('decideComposeAction', () => {
 
   it('skips link/mention-only input', () => {
     expect(decideComposeAction('https://kick.com/foo', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('discord.gg/abcXYZ', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('@alice @bob', undefined, undefined, 'en')).toBe('skip-noise');
   });
 
@@ -185,6 +206,16 @@ describe('maskProtected / unmaskProtected', () => {
     const restored = unmaskProtected(translated, tokens);
     expect(restored).toContain('@cool.user');
     expect(restored).toContain('https://kick.com/x');
+  });
+  it('shields a link typed without https too', () => {
+    const { masked, tokens } = maskProtected('rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user');
+    expect(masked).not.toMatch(/discord|example|cool/);
+    expect(tokens).toEqual(['discord.gg/abcXYZ', 'www.example.com/chemin', '@cool.user']);
+    expect(unmaskProtected(masked, tokens)).toBe('rejoins discord.gg/abcXYZ, ou www.example.com/chemin @cool.user');
+  });
+  it('takes a link with https to the next space, without the punctuation of the sentence', () => {
+    const { tokens } = maskProtected("regarde https://example.com/wiki/Don't_Panic, puis (https://example.com/a_(b)).");
+    expect(tokens).toEqual(["https://example.com/wiki/Don't_Panic", 'https://example.com/a_(b)']);
   });
   // Google's Cantonese answer, verbatim from the free endpoint.
   it('restores a placeholder the engine padded with spaces', () => {

@@ -8,6 +8,7 @@
 import { COMMAND, isBareCommand } from './botCommand';
 import { isNoise, isSameLanguageAsTarget } from './filters';
 import { isSlangOnly } from '~/shared/glossary';
+import { LINK_RE, linkMark, trimLink, withoutMarks } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 
@@ -30,22 +31,46 @@ export type ComposeAction =
   | 'skip-same-lang'
   | 'skip-unchanged';
 
+// Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed
+// without https is one where the chat reads one (LINK_RE). With it, it runs to the next space, as it
+// always did here: the chat's rule ends "https://example.com/wiki/Don't_Panic" at the apostrophe.
+const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'giu');
+const NAME_RE = /@[\w.]+/g;
+
+/**
+ * The links of a message, then the @names outside them, each swapped for a mark that no rule here
+ * reads as a word or an emote name: the end of "discord.gg/abcXYZ" has the shape of one, and it
+ * came back behind the sentence, the link cut.
+ */
+function markKept(text: string): { marked: string; kept: string[] } {
+  const kept: string[] = [];
+  const mark = (typed: string): string => linkMark(kept.push(typed) - 1);
+  let marked = '';
+  let from = 0;
+  for (const m of text.matchAll(TYPED_LINK_RE)) {
+    // An emote picked right behind a link is no part of it.
+    const link = trimLink(m[0].replace(/\[emote:.*/, ''));
+    marked += text.slice(from, m.index).replace(NAME_RE, mark) + mark(link);
+    from = m.index + link.length;
+  }
+  return { marked: marked + text.slice(from).replace(NAME_RE, mark), kept };
+}
+
+/** Each mark of `marked` swapped for its entry in `by`. */
+const unmark = (marked: string, by: string[]): string => by.reduce((text, put, i) => text.replaceAll(linkMark(i), () => put), marked);
+
 /** True when the text is nothing but links and/or @mentions — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {
   if (!/\S/.test(text)) return false;
-  const stripped = text
-    .replace(/https?:\/\/\S+/gi, ' ')
-    .replace(/@\w+/g, ' ')
-    .replace(/[\s\p{P}\p{S}]+/gu, '');
-  return stripped.length === 0;
+  return !/[^\s\p{P}\p{S}]/u.test(withoutMarks(markKept(text).marked));
 }
 
 // Kick's emote markup, as readComposerText writes the composer's emote images.
 const EMOTE_TOKEN_RE = /\[emote:\d+:[^\]\s]+\]/g;
 // The same, plus emote names typed as words (7TV turns "pepe" + Tab into
 // "PepePls" as plain text). Google mangles those 44% of the time (peepoJoyeux).
-// Not inside a link or a mention: taking the part out sent "@" alone and broke the link.
-const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!https?:\\/\\/\\S*|@[\\w.]*)(?:${EMOTE_NAME_RE.source})`, 'g');
+// Not inside a link (read on marked text, markKept) or a mention: taking the part out sent "@" alone and broke the link.
+const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!@[\\w.]*)(?:${EMOTE_NAME_RE.source})`, 'g');
 
 /**
  * What the engine is asked to translate: the words, without the emotes, line
@@ -58,7 +83,8 @@ const ANY_EMOTE_RE = new RegExp(`${EMOTE_TOKEN_RE.source}|(?<!https?:\\/\\/\\S*|
  * the words translate exactly as they did before emotes were kept at all.
  */
 export function motsPourMoteur(text: string): string {
-  return lowerShoutedEnds(text.replace(ANY_EMOTE_RE, ' '))
+  const { marked, kept } = markKept(text);
+  return unmark(lowerShoutedEnds(marked.replace(ANY_EMOTE_RE, ' ')), kept)
     .split('\n')
     .map((l) => l.replace(/\s+/g, ' ').trim())
     .filter(Boolean)
@@ -100,11 +126,12 @@ export function morceauxPourEditeur(insere: string, source: string): string[] {
  * on Kick markup only, since only those are nodes in the editor.
  */
 export function remettreEmotes(traduit: string, source: string): string {
-  const emotes = source.match(ANY_EMOTE_RE) ?? [];
+  const { marked } = markKept(source);
+  const emotes = marked.match(ANY_EMOTE_RE) ?? [];
   if (emotes.length === 0) return traduit;
-  const avant = source.split(ANY_EMOTE_RE);
+  const avant = marked.split(ANY_EMOTE_RE);
   // Whatever stood between two emotes leaves a space: glued together, two names are no emote at all.
-  return morceauxAutourDesEmotes(traduit, source, ANY_EMOTE_RE)
+  return morceauxAutourDesEmotes(traduit, marked, ANY_EMOTE_RE)
     .map((p, i) => (p || (i > 0 && avant[i] && emotes[i] ? ' ' : '')) + (emotes[i] ?? ''))
     .join('');
 }
@@ -133,18 +160,16 @@ export function splitCommand(text: string): { command: string; body: string } | 
   const command = /^(?:(?!\[emote:)\S)+\s*/.exec(full)?.[0] ?? '';
   const body = full.slice(command.length);
   // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
-  const words = sansEmotes(body).replace(PROTECT_RE, ' ');
+  const words = withoutMarks(markKept(body).marked).replace(ANY_EMOTE_RE, ' ');
   const leave = full.startsWith('/') ? !body || !/^\/me\s*$/i.test(command) : isBareCommand(`${name} ${words}`);
   return leave ? undefined : { command, body };
 }
 
 /** The words only: what language detection and the length/noise gates look at. */
 export function sansEmotes(text: string): string {
-  return text.replace(ANY_EMOTE_RE, ' ').replace(/\s+/g, ' ').trim();
+  const { marked, kept } = markKept(text);
+  return unmark(marked.replace(ANY_EMOTE_RE, ' '), kept).replace(/\s+/g, ' ').trim();
 }
-
-// @handles and URLs the translator must leave untouched in YOUR outgoing message.
-const PROTECT_RE = /(?:https?:\/\/\S+|@[\w.]+)/g;
 
 /**
  * Replace @mentions and URLs with inert placeholders so the translation engine
@@ -152,12 +177,8 @@ const PROTECT_RE = /(?:https?:\/\/\S+|@[\w.]+)/g;
  * after translation with {@link unmaskProtected}.
  */
 export function maskProtected(text: string): { masked: string; tokens: string[] } {
-  const tokens: string[] = [];
-  const masked = text.replace(PROTECT_RE, (m) => {
-    tokens.push(m);
-    return `⟦${tokens.length - 1}⟧`;
-  });
-  return { masked, tokens };
+  const { marked, kept } = markKept(text);
+  return { masked: unmark(marked, kept.map((_, i) => `⟦${i}⟧`)), tokens: kept };
 }
 
 export function unmaskProtected(text: string, tokens: string[]): string {
