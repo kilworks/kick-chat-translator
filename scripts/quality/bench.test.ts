@@ -5,11 +5,12 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import './page';
-import { runFiles, writeJson, writeRows, type ChatLine } from './files';
+import { runFiles, runsIn, writeJson, writeRows, type ChatLine } from './files';
 import { judgeItems, type Item, type Key } from './judge';
-import { prepare, setOf, type PreparedLine, type PrepareOptions, type SetName } from './prepare';
+import { askedBy, prepare, setOf, type PreparedLine, type PrepareOptions, type SetName } from './prepare';
 import { score as scoreAny } from './score';
-import { Refused, translate, type TranslatedLine } from './translate';
+import { Refused, translate, type TranslatedLine, type TranslateOptions } from './translate';
+import { VARIANTS } from './variants';
 
 // Every line here is made up.
 let dir: string;
@@ -29,11 +30,12 @@ function chat(lines: Partial<ChatLine>[]): void {
   writeRows(input, lines.map((l, i) => ({ id: `${i}`, cluster: HERE, lang: 'en', text: '', ...l })));
 }
 const options = (more: Partial<PrepareOptions> = {}): PrepareOptions => ({
-  input, out: join(dir, 'run'), variant: 'flatten-stretched', target: 'fr', set: 'tune', langIs: 'channel', maxLines: 100, seed: '1', ...more,
+  input, out: dir, variants: ['flatten-stretched'], target: 'fr', set: 'tune', langIs: 'channel', maxLines: 100, seed: '1', ...more,
 });
-const prepared = async (more: Partial<PrepareOptions> = {}) => {
-  const summary = await prepare(options(more));
-  return { summary, lines: rowsOf<PreparedLine>(runFiles(join(dir, 'run')).prepared) };
+const runOf = (variant = 'flatten-stretched'): string => join(dir, variant);
+const prepared = async (variant?: string, more: Partial<PrepareOptions> = {}) => {
+  const [summary] = await prepare(options({ ...(variant ? { variants: [variant] } : {}), ...more }));
+  return { summary: summary!, lines: rowsOf<PreparedLine>(runFiles(runOf(variant)).prepared) };
 };
 
 describe('prepare', () => {
@@ -71,27 +73,27 @@ describe('prepare', () => {
 
   it('finds no difference between the extension and itself', async () => {
     chat([{ text: 'that was soooo clean' }, { text: 'kore wa kateru', lang: 'en' }, { text: 'hello everyone, x.com/abc' }]);
-    expect((await prepared({ variant: 'same' })).summary).toMatchObject({ lines: 3, different: 0 });
+    expect((await prepared('same')).summary).toMatchObject({ lines: 3, different: 0 });
   });
 
   it('sees a source language that changed though the text did not, and what the channel declares', async () => {
     chat([{ text: 'abi naber hermano', lang: 'es' }]);
-    const { lines } = await prepared({ variant: 'channel-language' });
+    const { lines } = await prepared('channel-language');
     expect(lines[0]).toMatchObject({ a: { sourceLang: 'auto' }, b: { sourceLang: 'es' } });
     // The language of the line is nothing the extension knows.
-    expect((await prepared({ variant: 'channel-language', langIs: 'line' })).summary.different).toBe(0);
+    expect((await prepared('channel-language', { langIs: 'line' })).summary.different).toBe(0);
   });
 
   it('announces Japanese typed in Latin letters as the service client does', async () => {
     chat([{ text: 'kore wa kateru' }]);
-    const { lines } = await prepared({ variant: 'no-source-language' });
+    const { lines } = await prepared('no-source-language');
     // The client puts it in kana and announces it whatever the question said: nothing changed.
     expect(lines).toEqual([]);
   });
 
   it('draws the same lines for the same seed when there are too many', async () => {
     chat(Array.from({ length: 60 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
-    const ids = async (seed: string): Promise<string[]> => (await prepared({ maxLines: 10, seed })).lines.map((l) => l.id);
+    const ids = async (seed: string): Promise<string[]> => (await prepared(undefined, { maxLines: 10, seed })).lines.map((l) => l.id);
     const first = await ids('1');
     expect(first).toHaveLength(10);
     expect(await ids('1')).toEqual(first);
@@ -104,7 +106,7 @@ describe('prepare', () => {
     await expect(prepare(options())).rejects.toThrow('two lines have the id 0');
     chat([{ text: 'a line here' }, { text: 'otra linea', lang: 'es' }]);
     await expect(prepare(options())).rejects.toThrow('--lang-is line');
-    await expect(prepare(options({ variant: 'nope' }))).rejects.toThrow('no variant');
+    await expect(prepare(options({ variants: ['nope'] }))).rejects.toThrow('no variant');
     writeFileSync(input, '{"id":"1","cluster":"c","lang":"en","text":"secret words"\n');
     await expect(prepare(options())).rejects.toThrow(/line 1: not JSON$/);
   });
@@ -121,11 +123,11 @@ describe('prepare', () => {
 describe('prepare, again in the same folder', () => {
   it('leaves nothing of the run before, and never touches judgments', async () => {
     chat([{ text: 'that was soooo clean' }]);
-    const run = join(dir, 'run');
+    const run = runOf();
     const { translated: old, items, key, judgments } = runFiles(run);
     await prepare(options());
     for (const file of [old, items, key]) writeRows(file, [{ id: '0' }]);
-    await prepare(options({ variant: 'no-source-language' }));
+    await prepare(options());
     expect([old, items, key].filter((f) => existsSync(f))).toEqual([]);
     writeRows(join(judgments, 'one.jsonl'), [{}]);
     await expect(prepare(options())).rejects.toThrow('holds judgments');
@@ -136,43 +138,57 @@ describe('prepare, again in the same folder', () => {
 describe('translate', () => {
   let server: Server;
   let endpoint: string;
-  let asked: { q: string; sl: string }[];
+  /** Each request: its address, the language announced, and its lines. */
+  let asked: { path: string; sl: string; lines: string[] }[];
   let open: number;
   let mostOpen: number;
-  /** What the made-up service answers: a status with a body, or a translation. */
-  let reply: (q: string, sl: string) => string | { status: number; body: string };
+  /** What the made-up service says of a line, or of the whole request when it is a refusal. */
+  let reply: (line: string) => string | { status: number; body: string };
 
   beforeEach(async () => {
     asked = [];
     open = mostOpen = 0;
-    reply = (q) => `[fr] ${q}`;
+    reply = (line) => `[fr] ${line}`;
     server = createServer((req, res) => {
-      const p = new URL(req.url!, 'http://x').searchParams;
-      const [q, sl] = [p.get('q')!, p.get('sl')!];
-      asked.push({ q, sl });
-      mostOpen = Math.max(mostOpen, ++open);
-      const r = reply(q, sl);
-      setTimeout(() => {
-        open--;
-        if (typeof r === 'string') res.end(JSON.stringify([[[r, q]], null, sl === 'auto' ? 'en' : sl]));
-        else res.writeHead(r.status, { location: '/sorry' }).end(r.body);
-      }, 5);
+      let form = '';
+      req.on('data', (part: Buffer) => (form += part.toString()));
+      req.on('end', () => {
+        const { pathname, searchParams } = new URL(req.url!, 'http://x');
+        const alone = pathname.endsWith('/single');
+        const lines = alone ? [searchParams.get('q')!] : new URLSearchParams(form).getAll('q');
+        const sl = searchParams.get('sl')!;
+        asked.push({ path: pathname, sl, lines });
+        mostOpen = Math.max(mostOpen, ++open);
+        const said = lines.map((l) => reply(l));
+        // As Google does: an answer to read as data, never as a page.
+        res.setHeader('content-type', 'application/json; charset=utf-8');
+        setTimeout(() => {
+          open--;
+          const refusal = said.find((r) => typeof r !== 'string');
+          if (refusal) res.writeHead(refusal.status, { location: '/sorry' }).end(refusal.body);
+          else if (alone) res.end(JSON.stringify([[[said[0], lines[0]]], null, sl === 'auto' ? 'en' : sl]));
+          else res.end(JSON.stringify(sl === 'auto' ? said.map((r) => [r, 'en']) : said));
+        }, 5);
+      });
     });
     await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
-    endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}/translate_a/single`;
+    endpoint = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   });
   afterEach(() => new Promise((done) => server.close(done)));
 
   const cache = (): string => join(dir, 'answers.jsonl');
-  const go = (delay = 0) => translate({ input, run: join(dir, 'run'), cache: cache(), delay, endpoint });
-  const shown = () => rowsOf<TranslatedLine>(runFiles(join(dir, 'run')).translated).map((l) => [l.id, l.a, l.b]);
+  const go = async (more: Partial<TranslateOptions> = {}) => {
+    const { runs, requests } = await translate({ runs: [runOf()], cache: cache(), delay: 0, batch: 1, endpoint, ...more });
+    return { lines: runs[0]!.lines, incomplete: runs[0]!.incomplete, requests };
+  };
+  const shown = (variant?: string) => rowsOf<TranslatedLine>(runFiles(runOf(variant)).translated).map((l) => [l.id, l.a, l.b]);
 
   it('asks one request at a time, and gives what the reader would see', async () => {
     chat([{ text: 'look at x.com/abc it is soooo good' }, { text: 'nothing to compare here' }, { text: 'that was soooo clean' }]);
     await prepare(options());
     expect(await go()).toEqual({ lines: 2, incomplete: 0, requests: 4 });
     expect(mostOpen).toBe(1);
-    expect(asked.map((a) => a.q)).not.toContain('nothing to compare here');
+    expect(asked.flatMap((a) => a.lines)).not.toContain('nothing to compare here');
     // The link is back in its place.
     expect(shown()).toEqual([
       ['0', '[fr] look at x.com/abc it is soooo good', '[fr] look at x.com/abc it is so good'],
@@ -184,7 +200,7 @@ describe('translate', () => {
     chat([{ text: 'that was soooo clean' }]);
     await prepare(options());
     const from = Date.now();
-    await go(150);
+    await go({ delay: 150 });
     expect(Date.now() - from).toBeGreaterThanOrEqual(145);
   });
 
@@ -215,7 +231,7 @@ describe('translate', () => {
     await expect(go()).rejects.toThrow(Refused);
     // Not one more, whichever client the extension would have tried next.
     expect(asked).toHaveLength(3);
-    expect(existsSync(runFiles(join(dir, 'run')).translated)).toBe(false);
+    expect(existsSync(runFiles(runOf()).translated)).toBe(false);
     expect(await go()).toMatchObject({ lines: 2, requests: 2 });
     expect(await go()).toMatchObject({ lines: 2, requests: 0 });
   });
@@ -247,8 +263,7 @@ describe('translate', () => {
     chat([{ text: 'that was soooo clean' }]);
     await prepare(options());
     await go();
-    const other = endpoint.replace('/single', '/other');
-    expect(await translate({ input, run: join(dir, 'run'), cache: cache(), delay: 0, endpoint: other })).toMatchObject({ requests: 2 });
+    expect(await go({ endpoint: endpoint.replace('127.0.0.1', 'localhost') })).toMatchObject({ requests: 2 });
   });
 
   it('leaves out a line without an answer, and stops when nothing answers', async () => {
@@ -262,12 +277,106 @@ describe('translate', () => {
     await expect(go()).rejects.toThrow('3 requests in a row');
   });
 
-  it('refuses a run whose input changed since', async () => {
+  it('refuses a run the code no longer sends the same way', async () => {
     chat([{ text: 'that was soooo clean' }]);
-    await prepare(options());
-    chat([{ text: 'that was soooo bad' }]);
+    const { lines } = await prepared();
+    writeRows(runFiles(runOf()).prepared, lines.map((l) => ({ ...l, b: { ...l.b, text: 'that was clean' } })));
     await expect(go()).rejects.toThrow('Run prepare again');
     expect(asked).toEqual([]);
+  });
+
+  it("groups lines through the extension's own request, one source language at a time", async () => {
+    const other = channels('tune', 2)[1];
+    chat([
+      ...Array.from({ length: 12 }, (_, i) => ({ text: `that was soooo clean number ${i}` })),
+      { text: 'que buena jugadaaaa', lang: 'es', cluster: other },
+      { text: 'ese tipo juega muuuuy bien', lang: 'es', cluster: other },
+    ]);
+    await prepare(options());
+    // 24 English questions and 4 Spanish ones.
+    expect(await go({ batch: 20 })).toEqual({ lines: 14, incomplete: 0, requests: 3 });
+    expect(mostOpen).toBe(1);
+    expect(asked.map((a) => [a.path, a.sl, a.lines.length])).toEqual([['/translate_a/t', 'en', 20], ['/translate_a/t', 'en', 4], ['/translate_a/t', 'es', 4]]);
+    // Each answer under its own line, the same as asked alone.
+    const together = shown();
+    expect(together[3]).toEqual(['3', '[fr] that was soooo clean number 3', '[fr] that was so clean number 3']);
+    rmSync(cache());
+    await go({ batch: 1 });
+    expect(shown()).toEqual(together);
+  });
+
+  it('stops at a refused group without asking its lines one by one', async () => {
+    chat(Array.from({ length: 12 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
+    await prepare(options());
+    reply = () => ({ status: 429, body: '' });
+    await expect(go({ batch: 20 })).rejects.toThrow('HTTP 429');
+    expect(asked).toHaveLength(1);
+  });
+
+  it('finds the one line that sinks a group, and asks a blank one again alone', async () => {
+    chat(Array.from({ length: 10 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
+    await prepare(options());
+    reply = (q) => (q === 'that was so clean number 7' ? { status: 500, body: '' } : `[fr] ${q}`);
+    expect(await go({ batch: 20 })).toMatchObject({ lines: 9, incomplete: 1 });
+    rmSync(cache());
+    let blank = 0;
+    reply = (q) => (q === 'that was so clean number 7' && blank++ === 0 ? '' : `[fr] ${q}`);
+    expect(await go({ batch: 20 })).toEqual({ lines: 10, incomplete: 0, requests: 2 });
+  });
+
+  it('runs several variants at once, and asks a line they share only once', async () => {
+    chat([{ text: 'that was soooo clean' }, { text: 'abi naber hermano' }]);
+    const variants = ['flatten-stretched', 'no-source-language', 'same'];
+    const summaries = await prepare(options({ variants }));
+    expect(summaries.map((s) => [s.variant, s.different])).toEqual([['flatten-stretched', 1], ['no-source-language', 1], ['same', 0]]);
+    const report = await translate({ runs: variants.map(runOf), cache: cache(), delay: 0, batch: 20, endpoint });
+    expect(report.runs.map((r) => r.lines)).toEqual([1, 1, 0]);
+    // As typed and flattened in one request, then without a language: what both compare with is asked once.
+    expect(asked.map((a) => [a.sl, a.lines.length])).toEqual([['en', 2], ['auto', 1]]);
+    expect(shown('no-source-language')).toEqual([['0', '[fr] that was soooo clean', '[fr] that was soooo clean']]);
+  });
+});
+
+describe('several variants', () => {
+  it('give each what it would get alone, on a stream the extension learns from', async () => {
+    // Past 30 Japanese lines, a line of Chinese characters alone is announced as Japanese.
+    chat([...Array.from({ length: 35 }, () => ({ text: 'これはとてもすごいですね', lang: 'ja' })), { text: '最高', lang: 'ja' }, { text: 'soooo good, 最高', lang: 'ja' }]);
+    const variants = ['no-source-language', 'channel-language', 'flatten-stretched'];
+    await prepare(options({ variants }));
+    const read = (v: string) => rowsOf<PreparedLine>(runFiles(runOf(v)).prepared);
+    const together = variants.map(read);
+    expect(together[0]!.find((l) => l.id === '35')).toMatchObject({ a: { text: '最高', sourceLang: 'ja' }, b: { text: '最高', sourceLang: 'auto' } });
+    for (const [i, v] of variants.entries()) {
+      await prepare(options({ variants: [v] }));
+      expect(read(v)).toEqual(together[i]);
+    }
+  });
+
+  it('keep the same lines when there are too many', async () => {
+    chat(Array.from({ length: 60 }, (_, i) => ({ text: `that was soooo clean number ${i}` })));
+    const variants = ['flatten-stretched', 'no-source-language'];
+    await prepare(options({ variants, maxLines: 10 }));
+    const [one, two] = variants.map((v) => rowsOf<PreparedLine>(runFiles(runOf(v)).prepared).map((l) => l.id));
+    expect(one).toHaveLength(10);
+    expect(one).toEqual(two);
+  });
+
+  it('can each be tried on one line', async () => {
+    const around = { target: 'fr', channelLang: 'en' };
+    expect(await askedBy(VARIANTS['flatten-stretched']!, 'that was soooo clean', around)).toEqual({
+      a: { to: 'service', text: 'that was soooo clean', sourceLang: 'en' },
+      b: { to: 'service', text: 'that was so clean', sourceLang: 'en' },
+    });
+    const { a, b } = await askedBy(VARIANTS['flatten-stretched']!, 'that was a clean play', around);
+    expect(b).toEqual(a);
+  });
+
+  it('are found from the folder that holds them all', async () => {
+    chat([{ text: 'that was soooo clean' }]);
+    await prepare(options({ variants: ['flatten-stretched', 'same'] }));
+    expect(runsIn([dir])).toEqual([runOf('flatten-stretched'), runOf('same')]);
+    expect(runsIn([runOf('same'), dir])).toEqual([runOf('same'), runOf('flatten-stretched')]);
+    expect(() => runsIn([join(dir, 'nothing')])).toThrow('holds no run');
   });
 });
 
@@ -282,7 +391,7 @@ function translated(name: string, set: SetName, n: number, per: number, variant 
     }),
   );
   writeRows(runFiles(run).translated, lines);
-  writeJson(runFiles(run).summary, { ...options({ variant, set }), lines: lines.length * 10, different: lines.length, kept: lines.length });
+  writeJson(runFiles(run).summary, { ...options({ set }), variant, lines: lines.length * 10, different: lines.length, kept: lines.length });
   return run;
 }
 

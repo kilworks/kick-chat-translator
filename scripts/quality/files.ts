@@ -96,3 +96,16 @@ export function judgmentsOf(dir: string): string[] {
 export function refuseIfJudged(dir: string): void {
   if (judgmentsOf(dir).length > 0) throw new BenchError(`${runFiles(dir).judgments} holds judgments of the items there now: use another folder, or move them away`);
 }
+
+/** The runs of `paths`: a run's own folder, or the one `prepare` was given, for every variant in it. */
+export function runsIn(paths: readonly string[]): string[] {
+  const runs = paths.flatMap((path) => {
+    const dir = outside(path);
+    if (existsSync(runFiles(dir).summary)) return [dir];
+    const inside = existsSync(dir) ? readdirSync(dir).sort().map((name) => join(dir, name)).filter((d) => existsSync(runFiles(d).summary)) : [];
+    if (inside.length === 0) throw new BenchError(`${path} holds no run: run prepare first`);
+    return inside;
+  });
+  if (runs.length === 0) throw new BenchError('--run is missing');
+  return [...new Set(runs)];
+}

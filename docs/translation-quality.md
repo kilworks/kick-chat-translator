@@ -62,19 +62,24 @@ a pull request or in an example. The tool refuses to read or write inside the re
 ```bash
 Q="node scripts/quality/bench.mjs"
 $Q variants
-$Q prepare     --input ~/bench/chat.jsonl --out ~/bench/flat-tune --variant flatten-stretched --target fr --set tune --max-lines 2000 --seed 1
-$Q translate   --input ~/bench/chat.jsonl --run ~/bench/flat-tune --cache ~/bench/google.jsonl --delay 4000
-$Q judge-items --run ~/bench/flat-tune --seed 1
-$Q score       --run ~/bench/flat-tune
+$Q prepare     --input ~/bench/chat.jsonl --out ~/bench/tune-1 --variant flatten-stretched --variant channel-language --target fr --set tune --max-lines 2000 --seed 1
+$Q translate   --run ~/bench/tune-1 --cache ~/bench/google.jsonl --delay 4000 --batch 20
+$Q judge-items --run ~/bench/tune-1 --seed 1
+$Q score       --run ~/bench/tune-1
 ```
+
+`--variant` can be given several times, or once as `all`. The chat is read once for all of them, and each gets its folder in
+`--out`. For the other steps, `--run` is that whole folder, or the folder of one variant.
 
 **prepare** sends every line through the extension's own code, twice, and asks no service. That is the real
 `TranslationPipeline` and the real service client, not a copy: abbreviations, slang, capitals, names and links kept,
 romaji, source language. A line is kept when A and B would ask for a different text or a different source language.
-All the others are counted, because a line asked the same way gets the same answer. Past `--max-lines`, the kept
-lines are drawn at random, with the seed.
+All the others are counted, because a line asked the same way gets the same answer. Past `--max-lines` for a
+variant, its lines are drawn at random, with the seed, the same ones for variants that change the same lines.
 
-**translate** asks Google for the kept lines, one request at a time, waiting `--delay` milliseconds between two. Every
+**translate** asks Google for the kept lines, one request at a time, waiting `--delay` milliseconds between two. A
+request holds up to `--batch` lines, all of the same source language, through the extension's own grouped request
+(`translate_a/t`), which translates and detects each line apart. A line two variants need is asked once. Every
 answer goes to the cache file at once, so a run that stops goes on where it was. It stops dead at the first refusal
 (429, or the page Google shows instead of an answer) without a second try. The extension's second questions, such as
 a stretched word asked again flat, are asked too: what is compared is what the reader would see.
@@ -139,5 +144,5 @@ minimum.
   not kept as typed here. Neither are repeats by one author skipped.
 - **The browser's own language detector.** Chrome and Firefox have one, Node and Brave do not. The bench reads like Brave.
 - **The model on the device, and the other services.** Only Google is asked.
-- **Grouped requests.** On a fast chat the extension sends several lines in one request, and announces their source
-  language only when they share it. Here each line is asked alone.
+- **Mixed groups.** On a fast chat the extension also groups lines of different languages, and then announces none.
+  Here a group always shares its source language, so an announced language always reaches the service.

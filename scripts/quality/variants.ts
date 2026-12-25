@@ -9,6 +9,8 @@ export interface Question {
 }
 
 export interface Around {
+  /** The line as typed in the chat. */
+  typed: string;
   target: string;
   /** What the channel declares, when the extension would know it. */
   channelLang?: string;
@@ -23,7 +25,11 @@ export interface Variant {
 
 /**
  * What B can be, by name. A variant is one change, small enough that the result says what caused it.
- * Adding one here changes nothing in the extension.
+ * Adding one here changes nothing in the extension. A name is also a folder: small letters, digits, hyphens.
+ *
+ * `ask` gets the line as the extension is about to send it: links and names already out, abbreviations, slang
+ * and capitals already done. A question given back unchanged costs nothing, so say no early. `askedBy`
+ * (prepare.ts) shows what one line becomes, for a test of the sentences that must not change.
  */
 export const VARIANTS: Record<string, Variant> = {
   same: { about: 'nothing changed: every line must come out the same, or the bench is broken' },

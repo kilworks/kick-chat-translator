@@ -1,20 +1,22 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { realFetch } from './page';
-import { requestKey, type Arm } from './replay';
-import { allRows, BenchError, chatLines, outside, readJson, runFiles, writeRows, type ChatLine } from './files';
-import { armsFor, sameSent, setOf, type PreparedLine, type Summary } from './prepare';
+import { askTogether, Channel, type Answer, type Reading, type Wanted } from './replay';
+import { allRows, BenchError, outside, readJson, runFiles, writeRows, type ChatLine } from './files';
+import { declared, sameSent, variantNamed, type PreparedLine, type Summary } from './prepare';
+import { VARIANTS } from './variants';
 
 /** The service said no: nothing more is asked, and nothing is retried. */
 export class Refused extends BenchError {}
 
 export interface TranslateOptions {
-  input: string;
-  run: string;
+  runs: string[];
   cache: string;
   /** Milliseconds between an answer and the next request. */
   delay: number;
-  /** Somewhere else than Google, for a rehearsal or a test. */
+  /** Lines in one request, at most. */
+  batch: number;
+  /** Somewhere else than Google, for a rehearsal or a test: `http://localhost:8080`. */
   endpoint?: string;
 }
 
@@ -25,20 +27,24 @@ export interface TranslatedLine extends ChatLine {
 }
 
 export interface TranslateReport {
-  lines: number;
-  /** Lines without an answer, left out of the file: run the step again. */
-  incomplete: number;
+  runs: {
+    dir: string;
+    lines: number;
+    /** Lines without an answer, left out of the file: run the step again. */
+    incomplete: number;
+  }[];
   requests: number;
 }
 
-/** Lines in a row without an answer before the service is taken for down, or for refusing without saying so. */
+/** Requests in a row without an answer before the service is taken for down, or for refusing without saying so. */
 const FAILURES_MAX = 3;
 const TIMEOUT_MS = 20_000;
+const AGAIN = 'Nothing more was asked. Wait, then run the same command again: it goes on from here.';
 const wait = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Answers on disk, one line each, written as they come: a run that stops loses nothing. */
 class AnswerFile {
-  private readonly answers = new Map<string, string>();
+  private readonly answers = new Map<string, Answer>();
 
   /** `from`: the service that answers, when it is not Google. A rehearsal's answers must never pass for Google's. */
   constructor(
@@ -57,8 +63,8 @@ class AnswerFile {
     let ours = tail.startsWith(start) || start.startsWith(tail);
     for (const row of whole.split('\n')) {
       if (!row) continue;
-      const { key, body } = row.startsWith(start) ? (JSON.parse(row) as { key: unknown; body: unknown }) : {};
-      if (typeof key === 'string' && typeof body === 'string') this.answers.set(key, body);
+      const { key, translatedText, detectedLang } = row.startsWith(start) ? (JSON.parse(row) as Record<string, unknown>) : {};
+      if (typeof key === 'string' && typeof translatedText === 'string' && typeof detectedLang === 'string') this.answers.set(key, { translatedText, detectedLang });
       else ours = false;
     }
     // Before anything is cut: a wrong path here may be the chat itself.
@@ -66,106 +72,122 @@ class AnswerFile {
     if (tail) truncateSync(path, Buffer.byteLength(whole));
   }
 
-  readonly get = (key: string): string | undefined => this.answers.get(this.from + key);
+  readonly get = (key: string): Answer | undefined => this.answers.get(this.from + key);
 
-  add(key: string, body: string): void {
-    appendFileSync(this.path, `${JSON.stringify({ key: this.from + key, body })}\n`);
-    this.answers.set(this.from + key, body);
+  add(answers: { key: string; answer: Answer }[]): void {
+    let rows = '';
+    for (const { key, answer: { translatedText, detectedLang } } of answers) {
+      rows += `${JSON.stringify({ key: this.from + key, translatedText, detectedLang })}\n`;
+      this.answers.set(this.from + key, { translatedText, detectedLang });
+    }
+    appendFileSync(this.path, rows);
   }
 }
 
-/** The body of a real answer. Undefined: nothing usable this time. Throws `Refused` when the service turns us away. */
-async function ask(url: string, endpoint?: string): Promise<string | undefined> {
-  const address = endpoint ? `${endpoint}${new URL(url).search}` : url;
-  let status: number;
-  let body: string;
-  try {
-    const res = await realFetch(address, { credentials: 'omit', redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
-    status = res.status;
-    body = await res.text();
-  } catch {
-    return undefined;
+/** One request, never two. The answers in order, blank where there is none; undefined when the whole request failed. */
+async function ask(lines: readonly Wanted[], endpoint?: string): Promise<Answer[] | undefined> {
+  let requests = 0;
+  let refusal: string | undefined;
+  const send: typeof fetch = async (input, init) => {
+    // The client tries again at once, with its other name or line by line. Here a next request waits its turn.
+    if (requests++ > 0) throw new Error('one request at a time');
+    const url = new URL(input as string);
+    const res = await realFetch(endpoint ? new URL(url.pathname + url.search, endpoint) : url, { ...init, redirect: 'manual', signal: AbortSignal.timeout(TIMEOUT_MS) });
+    const { status } = res;
+    // A redirect leads to the page that asks for a proof of being human.
+    if (status === 429 || status === 403 || (status >= 300 && status < 400)) refusal = `the service refused (HTTP ${status})`;
+    const body = await res.text();
+    if (status === 200) {
+      try {
+        JSON.parse(body);
+      } catch {
+        refusal = 'the service sent a page instead of an answer, which is how it refuses';
+      }
+    }
+    // Rebuilt: a Response cannot be made with every status there is.
+    return new Response(body, { status: status === 200 ? 200 : 503 });
+  };
+  const answers = await askTogether(lines, send).catch(() => undefined);
+  if (refusal) throw new Refused(`${refusal}. ${AGAIN}`);
+  return answers;
+}
+
+/** Requests of `size` lines at most, each of one pair of languages: the client announces a source only when all share it. */
+function grouped(lines: Iterable<Wanted>, size: number): Wanted[][] {
+  const byLanguages = new Map<string, Wanted[]>();
+  for (const line of lines) {
+    const languages = `${line.sourceLangHint ?? 'auto'} ${line.targetLang}`;
+    const same = byLanguages.get(languages);
+    if (same) same.push(line);
+    else byLanguages.set(languages, [line]);
   }
-  // A redirect leads to the page that asks for a proof of being human.
-  if (status === 429 || status === 403 || (status >= 300 && status < 400)) throw new Refused(`the service refused (HTTP ${status}). Nothing more was asked. Wait, then run the same command again: it goes on from here.`);
-  if (status !== 200) return undefined;
-  let data: unknown;
-  try {
-    data = JSON.parse(body);
-  } catch {
-    throw new Refused('the service sent a page instead of an answer, which is how it refuses. Nothing more was asked. Wait, then run the same command again.');
-  }
-  // Same test as the extension's client: a blank translation is no answer.
-  const segments: unknown = Array.isArray(data) ? data[0] : undefined;
-  const said = Array.isArray(segments) && segments.some((s) => Array.isArray(s) && typeof s[0] === 'string' && s[0].trim());
-  return said ? body : undefined;
+  return [...byLanguages.values()].flatMap((all) => Array.from({ length: Math.ceil(all.length / size) }, (_, i) => all.slice(i * size, (i + 1) * size)));
+}
+
+interface Run {
+  dir: string;
+  summary: Summary;
+  prepared: PreparedLine[];
+}
+
+/** A kept line read again as each version, after the same lines as when it was prepared. */
+async function readBoth({ summary }: Run, line: PreparedLine, answers: AnswerFile): Promise<[Reading, Reading]> {
+  const channel = new Channel(summary.target, declared(line.lang, summary.langIs), answers.get);
+  const read = async (name: string, was: PreparedLine['a']): Promise<Reading> => {
+    channel.goBackTo(line.learnt);
+    const reading = await channel.read(line.text, name === 'same' ? VARIANTS.same! : variantNamed(name));
+    if (!sameSent(reading.sent, was)) throw new BenchError(`line ${line.id} is not asked as it was prepared: the code changed since. Run prepare again.`);
+    return reading;
+  };
+  return [await read('same', line.a), await read(summary.variant, line.b)];
 }
 
 export async function translate(options: TranslateOptions, log: (text: string) => void = () => undefined): Promise<TranslateReport> {
-  const files = runFiles(outside(options.run));
-  const input = outside(options.input);
+  const runs: Run[] = [];
+  for (const path of options.runs) {
+    const dir = outside(path);
+    const files = runFiles(dir);
+    runs.push({ dir, summary: readJson<Summary>(files.summary), prepared: await allRows<PreparedLine>(files.prepared) });
+  }
   const answers = new AnswerFile(outside(options.cache), options.endpoint);
-  const summary = readJson<Summary>(files.summary);
-  const prepared = new Map((await allRows<PreparedLine>(files.prepared)).map((l) => [l.id, l]));
-  const wanted = new Map<string, number>();
-  for (const { cluster } of prepared.values()) wanted.set(cluster, (wanted.get(cluster) ?? 0) + 1);
-
-  /** The kept lines read again with the answers in hand, the lines before them included: the extension learns from those. */
-  const replay = async (): Promise<{ done: TranslatedLine[]; missing: Map<string, string> }> => {
-    const done: TranslatedLine[] = [];
-    const missing = new Map<string, string>();
-    const left = new Map(wanted);
-    const channels = new Map<string, [Arm, Arm]>();
-    let found = 0;
-    for await (const line of left.size > 0 ? chatLines(input) : []) {
-      const todo = left.get(line.cluster);
-      if (!todo || setOf(line.cluster) !== summary.set) continue;
-      let arms = channels.get(line.cluster);
-      if (!arms) channels.set(line.cluster, (arms = armsFor(line, summary, answers.get)));
-      const a = await arms[0].read(line.text);
-      const b = await arms[1].read(line.text);
-      const was = prepared.get(line.id);
-      if (!was) continue;
-      if (was.text !== line.text || !sameSent(a.sent, was.a) || !sameSent(b.sent, was.b)) {
-        throw new BenchError(`line ${line.id} is not asked as it was prepared: the input or the code changed since. Run prepare again.`);
-      }
-      const urls = [...a.missing, ...b.missing];
-      for (const url of urls) missing.set(requestKey(url), url);
-      const { id, cluster, lang, text } = line;
-      if (urls.length === 0) done.push({ id, cluster, lang, text, a: a.shown, b: b.shown });
-      if (todo > 1) left.set(cluster, todo - 1);
-      else {
-        left.delete(cluster);
-        channels.delete(cluster);
-      }
-      if (++found === prepared.size) break;
-    }
-    if (found < prepared.size) throw new BenchError(`${prepared.size - found} prepared lines are no longer in the input. Run prepare again.`);
-    return { done, missing };
-  };
-
-  // Which second question a line needs is known once the first is answered: read, ask, and read again until nothing is missing.
   const failed = new Set<string>();
   let requests = 0;
   let inARow = 0;
+  // Which second question a line needs is known once the first is answered: read, ask, and read again until nothing is missing.
   for (;;) {
-    const { done, missing } = await replay();
-    const todo = [...missing].filter(([key]) => !failed.has(key));
-    if (todo.length === 0) {
-      writeRows(files.translated, done);
-      return { lines: done.length, incomplete: prepared.size - done.length, requests };
-    }
-    log(`${todo.length} requests to make, about ${Math.ceil((todo.length * options.delay) / 60_000)} min`);
-    for (const [key, url] of todo) {
-      if (requests++ > 0) await wait(options.delay);
-      const body = await ask(url, options.endpoint);
-      if (body !== undefined) {
-        answers.add(key, body);
-        inARow = 0;
-        continue;
+    const missing = new Map<string, Wanted>();
+    const done: TranslatedLine[][] = [];
+    for (const run of runs) {
+      const lines: TranslatedLine[] = [];
+      for (const line of run.prepared) {
+        const [a, b] = await readBoth(run, line, answers);
+        const wanted = [...a.missing, ...b.missing];
+        for (const w of wanted) if (!failed.has(w.key)) missing.set(w.key, w);
+        const { id, cluster, lang, text } = line;
+        if (wanted.length === 0) lines.push({ id, cluster, lang, text, a: a.shown, b: b.shown });
       }
-      failed.add(key);
-      if (++inARow >= FAILURES_MAX) throw new Refused(`${FAILURES_MAX} requests in a row without an answer. Nothing more was asked. Wait, then run the same command again: it goes on from here.`);
+      done.push(lines);
+    }
+    if (missing.size === 0) {
+      runs.forEach(({ dir }, i) => writeRows(runFiles(dir).translated, done[i]!));
+      return { runs: runs.map(({ dir, prepared }, i) => ({ dir, lines: done[i]!.length, incomplete: prepared.length - done[i]!.length })), requests };
+    }
+    const queue = grouped(missing.values(), options.batch);
+    log(`${missing.size} lines to ask in ${queue.length} requests, about ${Math.ceil((queue.length * options.delay) / 60_000)} min`);
+    for (let group = queue.shift(); group; group = queue.shift()) {
+      if (requests++ > 0) await wait(options.delay);
+      const said = await ask(group, options.endpoint);
+      const answered = group.flatMap(({ key }, i) => (said?.[i]?.translatedText.trim() ? [{ key, answer: said[i] }] : []));
+      if (answered.length > 0) {
+        answers.add(answered);
+        inARow = 0;
+      } else if (++inARow >= FAILURES_MAX) throw new Refused(`${FAILURES_MAX} requests in a row without an answer. ${AGAIN}`);
+      // One line can sink the others with it: they are asked again in smaller groups, down to that line alone.
+      const left = group.filter(({ key }) => !answers.get(key));
+      if (left.length === 0) continue;
+      if (group.length === 1) failed.add(left[0]!.key);
+      else if (left.length < group.length) queue.push(...left.map((w) => [w]));
+      else queue.push(left.slice(0, left.length >> 1), left.slice(left.length >> 1));
     }
   }
 }
