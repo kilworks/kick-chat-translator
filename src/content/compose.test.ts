@@ -288,6 +288,13 @@ describe('what an engine must not touch', () => {
     expect(await inserted(typed, (asked) => answer(number(asked)))).toBe(wanted);
   });
 
+  it('keeps FACEIT, which an engine translates', async () => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'pt', showComposerChip: false });
+    const engine = (asked: string): string => asked.replace('i hate', 'odeio').replace('so much', 'tanto').replace(/faceit/i, 'encarar');
+    expect(await inserted('i hate faceit so much', engine)).toBe('odeio FACEIT tanto');
+    expect(net.asked.at(-1)).not.toMatch(/faceit/i);
+  });
+
   it('adds the link of a line that has brackets of its own, which goes without it', async () => {
     expect(await inserted('mira ⟦esto⟧ https://example.com/abc amigos', (asked) => asked.replace('mira ⟦esto⟧', 'look at ⟦this⟧').replace('amigos', 'friends'))).toBe('look at ⟦this⟧ friends https://example.com/abc');
     expect(net.asked.at(-1)).toMatch(/^mira ⟦esto⟧ +amigos$/);

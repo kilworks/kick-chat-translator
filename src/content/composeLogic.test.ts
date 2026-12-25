@@ -196,6 +196,7 @@ describe('decideComposeAction', () => {
     expect(decideComposeAction('https://kick.com/foo', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('discord.gg/abcXYZ', undefined, undefined, 'en')).toBe('skip-noise');
     expect(decideComposeAction('@alice @bob', undefined, undefined, 'en')).toBe('skip-noise');
+    expect(decideComposeAction('@alice faceit?', undefined, undefined, 'pt')).toBe('skip-noise');
   });
 
   it('skips pure streaming slang (gg/ez/poggers)', () => {
@@ -249,6 +250,15 @@ describe('maskProtected / unmaskProtected', () => {
     expect(through('mira https://example.com/abc ahora', (a) => `look${a}now`)).toBe('look https://example.com/abc now');
     expect(through('mira a @some_user y @other_user', (a, b) => `look at ${a}${b}`)).toBe('look at @some_user @other_user');
     expect(through('hola @some_user\nmira x.com/abc', (a, b) => `hello ${a}\nlook ${b}`)).toBe('hello @some_user\nlook x.com/abc');
+  });
+  // Its number is 1 in the chat: a name or a link numbered so came back as FACEIT.
+  it('keeps FACEIT beside names and links, in its place or at the end', () => {
+    expect(through('@some_user faceit is down, see x.com/abc', (a, b, c) => `${a} ${b} caiu, veja ${c}`)).toBe('@some_user FACEIT caiu, veja x.com/abc');
+    expect(through('i hate Faceit so much', (a) => `odeio ${a}tanto`)).toBe('odeio FACEIT tanto');
+    expect(through('i hate faceit so much', () => 'odeio tanto')).toBe('odeio tanto FACEIT');
+    // Not inside a link or a name, nor in a line with brackets of its own.
+    expect(maskProtected('@faceit faceit.com/abc').tokens).toEqual(['@faceit', 'faceit.com/abc']);
+    expect(through('i hate ⟦faceit⟧ and ⟦1⟧', () => 'odeio ⟦faceit⟧ e ⟦1⟧')).toBe('odeio ⟦faceit⟧ e ⟦1⟧');
   });
   // A place there would come back as "friend @s".
   it('takes an at sign inside a word for a letter of it', () => {

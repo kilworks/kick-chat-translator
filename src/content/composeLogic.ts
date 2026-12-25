@@ -7,8 +7,8 @@
  */
 import { COMMAND, isBareCommand } from './botCommand';
 import { chatLength, isNoise, isSameLanguageAsTarget } from './filters';
-import { isSlangOnly } from '~/shared/glossary';
-import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks } from '~/shared/links';
+import { isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
+import { hasBrackets, LINK_RE, linkMark, placeholders, placeLinks, trimLink, withoutMarks, wordsAlone } from '~/shared/links';
 import { lowerShoutedEnds } from '~/shared/normalize';
 import { EMOTE_NAME_RE } from './emoteParser';
 
@@ -38,6 +38,12 @@ const TYPED_LINK_RE = new RegExp(String.raw`https?://\S+|${LINK_RE.source}`, 'gi
 // A name does not start inside a word, as in the chat (emoteParser.ts MENTION_RE): "amig@s" is one.
 const NAME_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@\w+(?:\.\w+)*/gu;
 
+/** The mark of `typed` among `kept`. Typed twice it is one entry: an engine that drops one of its places has not lost it. */
+function markOf(typed: string, kept: string[]): string {
+  if (!kept.includes(typed)) kept.push(typed);
+  return linkMark(kept.indexOf(typed));
+}
+
 /**
  * The links of a message, then the @names outside them, each swapped for a mark that no rule here
  * reads as a word or an emote name: the end of "discord.gg/abcXYZ" has the shape of one, and it
@@ -45,11 +51,7 @@ const NAME_RE = /(?<![\p{Script=Latin}\p{M}\p{N}_+%-])@\w+(?:\.\w+)*/gu;
  */
 function markKept(text: string): { marked: string; kept: string[] } {
   const kept: string[] = [];
-  // The same name typed twice is one entry: an engine that drops one of its places has not lost it.
-  const mark = (typed: string): string => {
-    if (!kept.includes(typed)) kept.push(typed);
-    return linkMark(kept.indexOf(typed));
-  };
+  const mark = (typed: string): string => markOf(typed, kept);
   let marked = '';
   let from = 0;
   for (const m of text.matchAll(TYPED_LINK_RE)) {
@@ -64,10 +66,10 @@ function markKept(text: string): { marked: string; kept: string[] } {
 /** The text of `marked` as typed again. */
 const unmark = (marked: string, kept: string[]): string => kept.reduce((text, typed, i) => text.replaceAll(linkMark(i), () => typed), marked);
 
-/** True when the text is nothing but links and/or @mentions — nothing to translate. */
+/** True when the text is nothing but links, @mentions and FACEIT — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {
   if (!/\S/.test(text)) return false;
-  return !/[^\s\p{P}\p{S}]/u.test(withoutMarks(markKept(text).marked));
+  return !/[^\s\p{P}\p{S}]/u.test(wordsAlone(maskProtected(text).masked));
 }
 
 // Kick's emote markup, as readComposerText writes the composer's emote images.
@@ -177,14 +179,18 @@ export function sansEmotes(text: string): string {
 }
 
 /**
- * Replace @mentions and URLs with inert placeholders so the translation engine
+ * Replace @mentions, URLs and FACEIT with inert placeholders so the translation engine
  * doesn't mangle a username or link in the message you're composing. Restore them
  * after translation with {@link unmaskProtected}. They are the chat's, numbers included.
  */
 export function maskProtected(text: string): { masked: string; tokens: string[] } {
   const { marked, kept } = markKept(text);
   // No placeholder can be told from brackets typed in the message: it goes without its links and names.
-  return { masked: hasBrackets(text) ? withoutMarks(marked) : placeholders(marked), tokens: kept };
+  if (hasBrackets(text)) return { masked: withoutMarks(marked), tokens: kept };
+  // FACEIT is found and written as in the chat, but travels as one more of `kept`. MyMemory lost its place
+  // in 39 of 100 bench lines (glossary.ts): the chat then shows none, what you send must not miss it.
+  const named = protectNames(marked).replace(/⟦\d+⟧/g, (place) => markOf(restoreNames(place, place), kept));
+  return { masked: placeholders(named), tokens: kept };
 }
 
 /**
