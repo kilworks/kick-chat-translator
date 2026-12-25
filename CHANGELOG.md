@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "amig@s" is a word for the writing preview too, no longer an "@s" to keep apart.
 - The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does. Laughter in one character ("草", "哈") is still left alone.
 - FACEIT stays FACEIT in the writing preview, as in the chat. "i hate faceit so much" was sent as it was, and Portuguese made "encarar" of the name.
+- A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
 
 ## [3.10.1] - 2026-12-25
 
