@@ -1,0 +1,146 @@
+/**
+ * Chat abbreviations of other languages, in full, one variant per language. A word is here only with one reading in
+ * a chat and two pages that give it, both opened on 2026-12-25. The words left out, and why: docs/translation-variants.md.
+ */
+import { saySlangWords } from '~/content/chatSlang';
+import { MAX_TEXT_LENGTH } from '~/shared/constants';
+import type { Question } from './variants';
+
+/** The word in full, then the two pages. */
+type Entry = readonly [full: string, source: string, source: string];
+
+/** One word of the English Wiktionary, as its extract shows it. */
+const wiktionary = (word: string): string => `https://kaikki.org/dictionary/All languages combined/meaning/${word[0]}/${word.slice(0, 2)}/${word}.html`;
+
+const FLUENTU_ES = 'https://www.fluentu.com/spanish/blog/spanish-text-message-slang/';
+const PREPLY_ES = 'https://preply.com/en/blog/spanish-abbreviations';
+const BRAZILIAN_WAYS = 'https://thebrazilianways.com/?p=17204';
+const SPEAKING_BRAZILIAN = 'https://speakingbrazilian.com/?p=243790';
+const FLUENTU_PT = 'https://www.fluentu.com/blog/portuguese/portuguese-abbreviations/';
+const CAMINHOS = 'https://caminhoslanguages.com/blog/brazilian-internet-slang/';
+const PT_APPENDIX = 'https://en.wiktionary.com/wiki/Appendix:Portuguese_internet_slang';
+const VIKIDIA = 'https://fr.vikidia.org/wiki/Liste_d%27abr%C3%A9viations_SMS';
+const LOUVAIN = 'https://thesis.dial.uclouvain.be/bitstreams/242c4881-b0f5-444e-a8e5-d01262777a0c/download';
+const VERSAILLES = 'https://histoire.ac-versailles.fr/IMG/pdf/2022-06_patois_ado.pdf';
+const LINGOPIE_FR = 'https://lingopie.com/blog/learn-25-text-slang-and-chat-abbreviations-in-french';
+const FLUENTU_DE = 'https://fluentu.com/blog/german/german-internet-slang';
+const STUDYFLIX = 'https://studyflix.de/deutsch/abkurzungen-6233';
+const ELON_NL = 'https://elon.io/grammar/dutch/register/chat-and-texting';
+const ONZE_TAAL = 'https://v2.onzetaal.nl/uploads/editor/korterlands1.pdf';
+const ELON_TR = 'https://elon.io/grammar/turkish/register/colloquial';
+const DERGIPARK = 'https://dergipark.org.tr/tr/download/article-file/6269638';
+
+export const ABBREVIATIONS = {
+  es: {
+    // Also "por qué": see `xq` below.
+    xq: ['porque', FLUENTU_ES, PREPLY_ES],
+    tmb: ['también', FLUENTU_ES, PREPLY_ES],
+    esq: ['es que', 'https://espanolconmaria.com/diccionario-para-chatear-en-espanol/', wiktionary('esq')],
+  },
+  pt: {
+    tbm: ['também', BRAZILIAN_WAYS, SPEAKING_BRAZILIAN],
+    mto: ['muito', BRAZILIAN_WAYS, SPEAKING_BRAZILIAN],
+    vdd: ['verdade', BRAZILIAN_WAYS, SPEAKING_BRAZILIAN],
+    msg: ['mensagem', BRAZILIAN_WAYS, SPEAKING_BRAZILIAN],
+    qnd: ['quando', BRAZILIAN_WAYS, PT_APPENDIX],
+    hj: ['hoje', BRAZILIAN_WAYS, FLUENTU_PT],
+    agr: ['agora', BRAZILIAN_WAYS, wiktionary('agr')],
+    qm: ['quem', FLUENTU_PT, wiktionary('qm')],
+    oq: ['o que', CAMINHOS, wiktionary('oq')],
+    dnv: ['de novo', CAMINHOS, 'https://qualeagiria.com.br/giria/dnv'],
+    // "cê é louco": said as the extension says its twin, `slk`.
+    slc: ['você é louco', 'https://www.auditorioibirapuera.com.br/o-que-significa-slc-e-slk/', wiktionary('slc')],
+  },
+  fr: {
+    bcp: ['beaucoup', VIKIDIA, 'https://www.frenchtoday.com/?p=359'],
+    mtn: ['maintenant', LINGOPIE_FR, 'https://fluentu.com/blog/french/french-internet-slang-chat-online-native'],
+    msg: ['message', LOUVAIN, 'https://www.frenchtoday.com/?p=359'],
+    dcp: ['du coup', LINGOPIE_FR, VERSAILLES],
+    trkl: ['tranquille', VIKIDIA, LOUVAIN],
+    // Under the rules of its twin: see `asTkt`.
+    tqt: ["ne t'inquiète pas", VERSAILLES, 'https://www.connexionfrance.com/magazine/jsp-jtm-how-many-of-these-french-text-shorteners-can-you-work-out/144946'],
+  },
+  pl: {
+    nwm: ['nie wiem', 'https://www.eska.pl/news/mlodziezowe-skroty-2019-co-znacza-nms-sql-nob-slownik-na-eska-pl-aa-j57F-g1aB-H41n.html', wiktionary('nwm')],
+  },
+  tr: {
+    knk: ['kanka', 'https://turkishclass101.com/blog/?p=2257', wiktionary('knk')],
+    amk: ['amına koyayım', 'https://www.wikiwand.com/en/dictionary/amk', 'https://www.giga.de/extra/ratgeber/specials/was-heisst-amk-vorsicht-nicht-jugendfrei/'],
+    bişi: ['bir şey', wiktionary('bişi'), DERGIPARK],
+    // Both pages give the rule, -yor said and typed -yo.
+    geliyo: ['geliyor', DERGIPARK, ELON_TR],
+    diyo: ['diyor', DERGIPARK, ELON_TR],
+    oluyo: ['oluyor', DERGIPARK, ELON_TR],
+  },
+  nl: {
+    gwn: ['gewoon', ELON_NL, ONZE_TAAL],
+    sws: ['sowieso', ELON_NL, ONZE_TAAL],
+    idd: ['inderdaad', ELON_NL, 'https://blogs.transparent.com/dutch/?p=2254'],
+    vgm: ['volgens mij', 'https://quillbot.com/nl/blog/afkortingen/vgm-afkorting/', 'https://kaikki.org/dictionary/Dutch/meaning/v/vg/vgm.html'],
+    wrm: ['waarom', 'https://www.mijnwoordenboek.nl/dialect/Chattaal', wiktionary('wrm')],
+    waggie: ['auto', 'https://webwoordenboek.nl/kenniscentrum/wat-is-een-waggie', wiktionary('waggie')],
+  },
+  de: {
+    eig: ['eigentlich', FLUENTU_DE, wiktionary('eig')],
+    evtl: ['eventuell', FLUENTU_DE, STUDYFLIX],
+    bzw: ['beziehungsweise', FLUENTU_DE, STUDYFLIX],
+    usw: ['und so weiter', FLUENTU_DE, STUDYFLIX],
+  },
+  hu: {
+    sztem: ['szerintem', 'https://dailynewshungary.com/mini-language-lesson-12-hungarian-abbreviations-used-texting/', 'https://www.hungarianpod101.com/blog/2019/07/23/hungarian-text-slang/'],
+  },
+} as const satisfies Record<string, Record<string, Entry>>;
+
+export type AbbreviationLang = keyof typeof ABBREVIATIONS;
+
+/** Not in a name, a hashtag or a link. */
+const alone = (words: readonly string[]): RegExp => new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])(?:${words.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu');
+
+/** In capitals too: no flag pairs the Turkish "BİŞİ" with "bişi". */
+const RULES = new Map(
+  Object.entries(ABBREVIATIONS).map(([lang, words]) => [lang, alone(Object.keys(words).flatMap((word) => [word, word.toLocaleUpperCase(lang)]))]),
+);
+
+/** What may come before a question in its clause: "y xq no juegas?", "bro xq". */
+const BEFORE_WHY = /^\s*(?:(?:y|e|o|pero|entonces|bro|hermano|tio|tío|amigo|wey|pana|chat|ay|eh)[\s,]+)*$/iu;
+/** "no se xq": the reason is what is not known. */
+const UNKNOWN = /(?<!\p{L})(?:s[eé]|sabe[sn]?|saber|sabemos|entiendo|entiende[sn]?|entender|dime|explica|explícame|explicame|pregunto|pregunta)\s+$/iu;
+
+/**
+ * "xq" is "porque" and "por qué", as every page says. The sentence tells which in three places: an open question, after
+ * "no sé", and between two halves of a statement. Anywhere else nothing does, and the word stays as typed.
+ */
+function why(before: string, after: string): string | undefined {
+  const clause = before.slice(before.search(/[^.!?¿,;:…\n⟧]*$/u));
+  const rest = /^[^.!?…\n]*/u.exec(after)![0];
+  if (UNKNOWN.test(clause)) return 'por qué';
+  const asked = after[rest.length] === '?' || /¿[^?]*$/u.test(before);
+  const opens = BEFORE_WHY.test(clause);
+  if (asked) return opens || !rest.trim() ? 'por qué' : undefined;
+  return !opens && rest.trim() ? 'porque' : undefined;
+}
+
+/** The extension already says "tkt", and knows "tkt pas" and "ne te tkt pas". What it leaves there stays here too. */
+const TQT = alone(['tqt']);
+function asTkt(text: string): string {
+  const said = saySlangWords(text.replace(TQT, 'tkt'), 'fr');
+  return alone(['tkt']).test(said) ? text : said;
+}
+
+/** The dot of an abbreviation, which would end the sentence once it is a word. After "usw" it can be the sentence's own. */
+const GERMAN_DOT = /(?<![\p{L}\p{N}@#_'’./-])(?:(?:[Ee]ig|[Ee]vtl|[Bb]zw)\.(?=\s+[\p{L}⟦])|[Uu]sw\.(?=,|\s+\p{Ll}))/gu;
+
+export function spellOut(lang: AbbreviationLang): (q: Question) => Question {
+  const words: Record<string, Entry> = ABBREVIATIONS[lang];
+  const rule = RULES.get(lang)!;
+  return (q) => {
+    if (q.sourceLang?.toLowerCase().split('-')[0] !== lang) return q;
+    const plain = lang === 'de' ? q.text.replace(GERMAN_DOT, (word) => word.slice(0, -1)) : lang === 'fr' ? asTkt(q.text) : q.text;
+    const text = plain.replace(rule, (typed, at: number) => {
+      const word = typed.toLocaleLowerCase(lang);
+      if (word === 'xq') return why(plain.slice(0, at), plain.slice(at + typed.length)) ?? typed;
+      return word === 'tqt' ? typed : (words[word]?.[0] ?? typed);
+    });
+    return text === q.text || text.length > MAX_TEXT_LENGTH ? q : { ...q, text };
+  };
+}

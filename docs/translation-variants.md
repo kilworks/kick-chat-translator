@@ -1,0 +1,80 @@
+# The variants written for hypotheses 1 to 4
+
+Written on 2026-12-25, before any measurement. Each is a variant of the bench ([translation-quality.md](translation-quality.md)) and changes nothing in
+the extension. The hypotheses are in `docs/translation-research.md`. All examples are made up.
+
+| Variant | Touches | Leaves as typed |
+| --- | --- | --- |
+| `phonetic-english` | `finna`, `boutta`, `tryna`, `imma`, `prolly`, `wat`, in English lines | Imma the first name, the temple and the stew called wat, `dat`, `dis`, `ion` |
+| `abbreviations-es`, `-pt`, `-fr`, `-pl`, `-tr`, `-nl`, `-de`, `-hu` | The words below, in lines sure to be in that language | Names, hashtags, links, any other language |
+| `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link |
+| `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, "oh my goood", and in Spanish and Portuguese a held "no" or "si" before another word |
+
+## What was checked
+
+- Thirty ordinary sentences for each variant, in `scripts/quality/ordinary.ts`, written close to what it looks for: none changes.
+  Each goes through the whole preparation, and the test also fails if the variant never got to look at it.
+- The 10,720 sentences of this repository's own language tests: none of the 5,040 from Tatoeba changes under any variant. Of the
+  5,680 chat lines, `stretched-words` changed 19 and `abbreviations-pt` 2. Reading those 19 is what showed that "nooo se me ha cortado"
+  became "no se me ha cortado", the opposite. The variant now leaves such a line.
+- Whether a translation gets better is **not** checked here. That is what the bench is for.
+
+## Known limits
+
+- `mixed-capitals` lowers three acronyms in a row when one is long: "NASA GTA RP".
+- `xq` is both "porque" and "por qué", as its pages say. It is spelled out only where the sentence tells which: an open question, after
+  "no sé", or between two halves of a statement. Elsewhere it stays.
+- `slc` is spelled "você é louco", as the extension does its twin `slk`, and `tqt` follows the rules of its twin `tkt`.
+- German `evtl`, `bzw` and `usw` are ordinary written abbreviations. The engine may well know them already: the bench will say.
+
+## Words kept
+
+The full form and both pages of each are in `scripts/quality/abbreviations.ts`. Every page was opened on 2026-12-25 with an automatic
+reading tool, not by eye.
+
+| Language | Words |
+| --- | --- |
+| es | `xq` porque, `tmb` también, `esq` es que |
+| pt | `tbm` também, `mto` muito, `vdd` verdade, `msg` mensagem, `qnd` quando, `hj` hoje, `agr` agora, `qm` quem, `oq` o que, `dnv` de novo, `slc` você é louco |
+| fr | `bcp` beaucoup, `mtn` maintenant, `msg` message, `dcp` du coup, `trkl` tranquille, `tqt` ne t'inquiète pas |
+| pl | `nwm` nie wiem |
+| tr | `knk` kanka, `amk` amına koyayım, `bişi` bir şey, `geliyo` geliyor, `diyo` diyor, `oluyo` oluyor |
+| nl | `gwn` gewoon, `sws` sowieso, `idd` inderdaad, `vgm` volgens mij, `wrm` waarom, `waggie` auto |
+| de | `eig` eigentlich, `evtl` eventuell, `bzw` beziehungsweise, `usw` und so weiter |
+| hu | `sztem` szerintem |
+
+## Words left out
+
+| Language | Word | Why |
+| --- | --- | --- |
+| es | `fua` | An interjection, no full form found |
+| es | `porq` | One page found (Wiktionary) |
+| pt | `fds` | "fim de semana" and "foda-se": two pages warn about it |
+| pt | `vei` | "véi" (dude), and "veio" (came) cut short |
+| pt | `mn` | No page gives a Portuguese meaning. It is also English, Dutch and Vietnamese shorthand |
+| pt | `nois` | No page could be read |
+| pt | `aq`, `krl`, `crl`, `carai` | One page found each (Wiktionary) |
+| fr | `fdp` | "fils de pute", and "frais de port" in a sale |
+| fr | `vrm`, `stv`, `cmb`, `jsuis`, `jpense` | One page found each |
+| fr | `jvais`, `jcrois`, `jveux`, `jme` | No page found that spells them out |
+| pl | `okok` | "ok ok", nothing to spell out |
+| pl | `hejo` | A greeting, not an abbreviation |
+| pl | `wbijaj`, `zgarnij` | Ordinary verbs, whose meaning depends on the sentence |
+| pl | `pkt` | "punkt", "punkty" or "punktów": the number before it decides |
+| pl | `essa` | No single meaning, says the page that explains it |
+| pl | `japierdole` | No page read that gives it in one word |
+| pl | `dzis` | Only an accent is missing |
+| tr | `mk` | Also Mortal Kombat |
+| tr | `aq` | One page found (Wiktionary). Also a raid in a well known game |
+| tr | `bide` | "bir de", and the bathroom fixture |
+| tr | `suan`, `olcayım` | No page found. `suan` also lacks an accent |
+| nl | `goe` | One page found, and it is Flemish only |
+| de | `nh` | An article, and "ne?" at the end of a question |
+| de | `jz` | No page could be read |
+| de | `vllt` | Already in the extension (`chatSlang.ts`) |
+| de | `merch` | A loan word every engine knows |
+| hu | `amugy`, `uj`, `azert`, `kene`, `tenyleg` | Only accents are missing |
+| hu | `kövést` | No page found |
+
+Words that lack only an accent belong to the separate measurement of restored accents. Mixing them in here would hide which of the two
+changes caused a result.

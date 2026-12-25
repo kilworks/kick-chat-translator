@@ -1,4 +1,7 @@
 import { isSameLanguageAsTarget, normalizeElongation } from '~/content/filters';
+import { ABBREVIATIONS, spellOut, type AbbreviationLang } from './abbreviations';
+import { lowerRuns, sayPhonetic } from './rewrites';
+import { unstretch } from './stretched';
 
 /** The first question the extension asks about a line, before the service client writes the request. */
 export interface Question {
@@ -46,4 +49,14 @@ export const VARIANTS: Record<string, Variant> = {
     about: 'no source language is ever announced on the first question: what announcing one is worth',
     ask: ({ text }) => ({ text }),
   },
+  // The hypotheses 1 to 4 of docs/translation-research.md. What each may touch: docs/translation-variants.md.
+  'phonetic-english': { about: 'English typed as it sounds, spelled out ("finna" as "going to")', ask: sayPhonetic },
+  ...Object.fromEntries(
+    (Object.keys(ABBREVIATIONS) as AbbreviationLang[]).map((lang): [string, Variant] => [
+      `abbreviations-${lang}`,
+      { about: `abbreviations spelled out in lines sure to be "${lang}": ${Object.keys(ABBREVIATIONS[lang]).join(', ')}`, ask: spellOut(lang) },
+    ]),
+  ),
+  'mixed-capitals': { about: 'three words or more in capitals inside another line, in small letters ("bro LOOK AT THIS GUY")', ask: lowerRuns },
+  'stretched-words': { about: 'a closed list of held words at their right length ("goood" as "good"), in en, es, pt, fr, de and tr', ask: unstretch },
 };
