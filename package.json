@@ -22,6 +22,8 @@
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write \"src/**/*.{ts,tsx,css,html,json}\"",
     "test": "vitest run",
+    "posttest": "npm run test:quality",
+    "test:quality": "vitest run --config scripts/quality/vitest.config.ts",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "icons": "tsx scripts/generate-icons.ts",

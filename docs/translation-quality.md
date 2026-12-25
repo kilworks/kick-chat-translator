@@ -57,7 +57,7 @@ a pull request or in an example. The tool refuses to read or write inside the re
 ## The steps
 
 ```bash
-Q="npx tsx scripts/quality/cli.ts"
+Q="node scripts/quality/bench.mjs"
 $Q variants
 $Q prepare     --input ~/bench/chat.jsonl --out ~/bench/flat-tune --variant flatten-stretched --target fr --set tune --max-lines 2000 --seed 1
 $Q translate   --input ~/bench/chat.jsonl --run ~/bench/flat-tune --cache ~/bench/google.jsonl --delay 4000
@@ -79,7 +79,8 @@ a stretched word asked again flat, are asked too: what is compared is what the r
 **judge-items** writes `items.jsonl` for the judges and `key.json`, which says which side is which. Judges never get
 the key.
 
-**score** reads every file of `judgments/`, one per judge, and writes the report.
+**score** reads every file of `judgments/`, one per judge, and writes the report. On the test set, give it every run at
+once, one `--run` each: all the variants and all the languages read into. There is no second reading.
 
 ## Judging
 
@@ -123,7 +124,7 @@ never count in the result.
 - **Agreement**: how often both judges prefer the same side, and Cohen's kappa, which takes chance out. Reported,
   not part of the rule.
 
-The arithmetic is proved by simulation in `scripts/quality/stats.test.ts`: with no real effect, a false gain comes out
+The arithmetic is proved by simulation in `scripts/quality/stats.test.ts` (run by `npm test`): with no real effect, a false gain comes out
 in about 5 % of runs at most; a known effect is found, at its size; and drawing lines instead of channels is shown to
 fail on the same data. Below 30 channels the interval is too narrow (at 10, up to 8.5 % false gains), hence the
 minimum.
