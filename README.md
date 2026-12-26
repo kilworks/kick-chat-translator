@@ -766,7 +766,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### Community, Related Public Research & Sister Repositories
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (359 shared files).
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (360 shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).
