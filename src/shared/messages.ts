@@ -46,6 +46,8 @@ export type RuntimeMessage =
   | { type: 'hint.set'; value: boolean | number }
   /** On-device language identification run in the worker (keeps weights out of content.js). */
   | { type: 'lid.detect'; text: string }
+  /** A table of public/spelling, asked by the first line that needs it (content/nativeSpelling.ts). */
+  | { type: 'spelling.table'; lang: string }
   | { type: 'ping' };
 
 /** Worker to tab: the settings changed, ask again. Carries no settings, so no key. */
@@ -62,6 +64,7 @@ export type RuntimeResponse =
   | { type: 'debug.decisions'; payload: Decision[] }
   | { type: 'i18n.chat'; payload?: Record<string, string> }
   | { type: 'lid.result'; payload?: LidPrediction }
+  | { type: 'spelling.table'; payload?: string }
   | { type: 'value'; payload?: unknown }
   | { type: 'ack' }
   | { type: 'error'; payload: { message: string } };

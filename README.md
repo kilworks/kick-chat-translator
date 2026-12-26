@@ -507,7 +507,7 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 ### 9.1 The 6-Extension Public `kilworks` Chat Translator Family (`sister.txt`)
 
-**331 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform/`:
+**359 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform/`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -745,13 +745,14 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `src/shared/`: shared types, `lid/model.ts` (`LID1` int8 decoder & FNV-1a hasher), `i18n/` (43 UI locales), `tailwind.css` (Tailwind 4 theme).
 - `src/popup/` & `src/options/`: Preact 11 + Tailwind 4 toolbar popup (`164 KB` lazy 1-locale) and 6-tab Options page.
 - `public/lid/st3all-lin.bin`: `3,014,974`-byte int8 language-identification weights (FNV-1a verified, lazy-loaded in SW).
+- `public/spelling/`: word tables that write Greek and Bulgarian typed in Latin letters, and Hungarian and Czech typed without accents, as they should be before the engine reads them (`src/content/nativeSpelling.ts`), see [native-spelling.md](docs/native-spelling.md).
 - `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [translation-quality.md](docs/translation-quality.md) (how a change to translations is judged), [translation-variants.md](docs/translation-variants.md) (the changes to be tried, and the words they touch), [ROADMAP.md](docs/ROADMAP.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `44` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`325` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (`359` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Remaining Open Questions
 
@@ -765,7 +766,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### Community, Related Public Research & Sister Repositories
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (325 shared files).
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (360 shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).
@@ -775,3 +776,5 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### License
 
 [MIT](LICENSE). Not affiliated with Kick.
+
+The word tables of [public/spelling](public/spelling/LICENSE.txt), and `src/content/spellingWake.ts` taken from them, are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and stay under CC BY-SA 4.0. Changes made: the most frequent words are kept, without their counts, with the words that only one language has set apart, typed in Latin letters or without accents. The licence and this credit are in the package too. See [native-spelling.md](docs/native-spelling.md).

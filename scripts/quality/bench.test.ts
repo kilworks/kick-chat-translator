@@ -102,6 +102,11 @@ describe('prepare', () => {
     ].map(([a, b, sourceLang]) => [{ to: 'service', text: a, sourceLang }, { to: 'service', text: b, sourceLang }]));
   });
 
+  it('writes a line out as the extension does, with the tables of the package', async () => {
+    const { a } = await askedBy(VARIANTS.same!, 'den katalava tipota apo afto', { target: 'fr' });
+    expect(a).toEqual({ to: 'service', text: 'δεν κατάλαβα τίποτα από αυτό', sourceLang: 'el' });
+  });
+
   it('keeps only the lines asked differently, and counts all the others', async () => {
     chat([
       { text: 'that was soooo clean' },

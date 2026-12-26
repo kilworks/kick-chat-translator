@@ -20,9 +20,15 @@
 docs/HANDOFF-lang-matrix.md
 docs/chat-abbreviations.md
 docs/STREAM-LEXICON.md
+docs/native-spelling.md
 eslint.config.js
 postcss.config.js
 public/lid/st3all-lin.bin
+public/spelling/LICENSE.txt
+public/spelling/bg.txt
+public/spelling/cs.txt
+public/spelling/el.txt
+public/spelling/hu.txt
 scripts/bundle-content.ts
 scripts/i18n-add.mjs
 scripts/i18n-check.mjs
@@ -30,6 +36,7 @@ scripts/kick-chat-collector.js
 scripts/kick-switch-check.js
 scripts/lexicon/collect-kick-7tv.js
 scripts/sister.mjs
+scripts/spelling/build.ts
 scripts/stores/languages.mjs
 scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
@@ -38,6 +45,7 @@ src/background/lid.test.ts
 src/background/lid.ts
 src/background/queue.test.ts
 src/background/queue.ts
+src/background/spelling.ts
 src/background/translator/blank.test.ts
 src/background/translator/deepl.test.ts
 src/background/translator/deepl.ts
@@ -173,6 +181,8 @@ src/content/memcache.ts
 src/content/metricsBridge.ts
 src/content/msg.coverage.test.ts
 src/content/msg.ts
+src/content/nativeSpelling.test.ts
+src/content/nativeSpelling.ts
 src/content/normalizeElongation.test.ts
 src/content/nozod.test.ts
 src/content/pipeline.channel.test.ts
@@ -181,10 +191,13 @@ src/content/pipeline.filters.test.ts
 src/content/pipeline.glossary.test.ts
 src/content/pipeline.links.test.ts
 src/content/pipeline.local.test.ts
+src/content/pipeline.spelling.test.ts
 src/content/pipeline.test.ts
 src/content/pipeline.ts
 src/content/pipeline.usage.test.ts
 src/content/rerender.test.ts
+src/content/spellingLetters.ts
+src/content/spellingWake.ts
 src/content/streamPrior.test.ts
 src/content/streamPrior.ts
 src/content/trimForEngine.test.ts
