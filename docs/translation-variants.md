@@ -12,6 +12,10 @@ the extension. The hypotheses are in [translation-research.md](translation-resea
 | `mixed-capitals` | Three words in capitals in a row inside another line, one of four letters or more | Two words, short acronyms in a row, anything split by a number, a name or a link, one word said over and over ("COPIUM COPIUM COPIUM"), and in Turkish and Azerbaijani a run with an "I" that may be the English one |
 | `stretched-words` | A closed list of about 60 words each in en, es, pt, fr, de and tr, with a letter held three times or more | Any other word, one that is another word held ("whooo", "malll", "passs"), "oh my goood", "goood" at the start of a sentence, after a stop or after a name unless a wish or praise follows ("goood morning", "goood game"), and in Spanish and Portuguese a held "no" or "si" that the sentence goes on after |
 
+Since 2026-12-26 the extension itself writes most of the pt, fr, tr and nl words below in full
+([chat-abbreviations.md](chat-abbreviations.md)). Their variants now only change what it leaves: `msg` and `slc` in Portuguese, `bişi`, and the
+lines without a language.
+
 ## What was checked
 
 - Thirty ordinary sentences for each variant, in `scripts/quality/ordinary.ts`, written close to what it looks for: none changes.

@@ -59,7 +59,7 @@ describe('words', () => {
     expect(words.filter((w) => w.lines > 0)).toEqual([
       { ...none, lang: 'es', word: 'xq', lines: 1, leftAsTyped: 1 },
       { ...none, lang: 'es', word: 'tmb', lines: 5, spelledOut: 3, unnamed: 1, otherLanguage: 1 },
-      { ...none, lang: 'tr', word: 'diyo', lines: 1, leftAsTyped: 1 },
+      { ...none, lang: 'tr', word: 'diyo', lines: 1, spelledOut: 1 },
     ]);
     const table = printedWords(lines, words);
     expect(table.split('\n')).toHaveLength(5);

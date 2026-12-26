@@ -18,6 +18,7 @@
 .nvmrc
 .prettierrc
 docs/HANDOFF-lang-matrix.md
+docs/chat-abbreviations.md
 docs/STREAM-LEXICON.md
 eslint.config.js
 postcss.config.js

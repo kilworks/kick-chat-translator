@@ -24,7 +24,7 @@ import { foldCase } from '~/shared/normalize';
  */
 const WORDS: Record<string, Record<string, string>> = {
   fr: {
-    tkt: "ne t'inquiète pas", jpp: "je n'en peux plus", osef: "on s'en fiche",
+    tkt: "ne t'inquiète pas", tqt: "ne t'inquiète pas", jpp: "je n'en peux plus", osef: "on s'en fiche",
     askip: "à ce qu'il paraît", ptn: 'putain', frr: 'frère', reuf: 'frère',
   },
   es: { tqm: 'te quiero mucho', nmms: 'no lo puedo creer' },
@@ -33,6 +33,34 @@ const WORDS: Record<string, Record<string, string>> = {
   it: { nn: 'non', tvb: 'ti voglio bene' },
   tr: { nbr: 'ne haber', mrb: 'merhaba' },
   pl: { wgl: 'w ogóle' },
+};
+
+/**
+ * Chat spelling said in full, under the same condition. Measured by the maintainer on 676 test lines, two blind
+ * judges: better on 269, worse on 50, all five languages gain. That judged the languages, not each word (some of those are left out here), so a word
+ * is here only with two pages that give it and one reading in a chat. The pages, and the words left out and why:
+ * docs/chat-abbreviations.md. `tt` and `td` are "tout, toute, toutes" and "tudo, todo": only where the next words tell.
+ */
+const ABBREVIATED: Record<string, Record<string, string>> = {
+  pt: {
+    tbm: 'também', oq: 'o que', agr: 'agora', hj: 'hoje', mto: 'muito', vcs: 'vocês', vdd: 'verdade', dnv: 'de novo',
+    tamo: 'estamos', qm: 'quem', ngm: 'ninguém', qnd: 'quando', krl: 'caralho', carai: 'caralho', mn: 'mano',
+    'td bem': 'tudo bem', 'td bom': 'tudo bom', 'td certo': 'tudo certo', 'td isso': 'tudo isso',
+  },
+  fr: {
+    bcp: 'beaucoup', mtn: 'maintenant', dcp: 'du coup', ducoup: 'du coup', qd: 'quand', vrm: 'vraiment', msg: 'message',
+    trkl: 'tranquille', stv: 'si tu veux', jsuis: 'je suis', jvais: 'je vais', jcrois: 'je crois', jpense: 'je pense',
+    jveux: 'je veux', jme: 'je me',
+    'en sah': 'franchement', 'sah quel plaisir': 'franchement quel plaisir', "t'es sah": "t'es sérieux",
+    'tt le monde': 'tout le monde', 'tt le temps': 'tout le temps', 'tt ça': 'tout ça', 'tt ca': 'tout ça', 'tt seul': 'tout seul',
+    'tt de suite': 'tout de suite', "tt à l'heure": "tout à l'heure", "tt a l'heure": "tout à l'heure", 'tt va bien': 'tout va bien', 'pas du tt': 'pas du tout',
+  },
+  nl: {
+    gwn: 'gewoon', sws: 'sowieso', idd: 'inderdaad', wrm: 'waarom', vgm: 'volgens mij', eig: 'eigenlijk', ipv: 'in plaats van',
+    kheb: 'ik heb', waggie: 'auto', goe: 'goed',
+  },
+  tr: { knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor' },
+  ro: { plm: 'pula mea', nush: 'nu știu', bn: 'bine', mn: 'mine' },
 };
 
 /** A whole line that is nothing else in any other language: read when nothing says its language, or the same. */
@@ -124,7 +152,7 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
 /** "ne te tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */
 const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on)\s+`;
 /** "tkt pas" is one expression at the end of what is said, or before a new clause or someone (a name or a link is a mark): elsewhere "pas" belongs to what follows ("tkt pas grave"). */
-const TKT_PAS = String.raw`tkt\s+pas(?=\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|\s+(?:[jtc]['’]|(?:je|tu|il|ils|on|ça va|ca va|mec|frr|frère|reuf|bro|poto|gros|mdr|lol)(?![\p{L}\p{N}])))`;
+const TKT_PAS = String.raw`t[kq]t\s+pas(?=\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|\s+(?:[jtc]['’]|(?:je|tu|il|ils|on|ça va|ca va|mec|frr|frère|reuf|bro|poto|gros|mdr|lol)(?![\p{L}\p{N}])))`;
 const WORD_RULES = new Map(
   Object.entries(WORDS).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length);
@@ -132,14 +160,46 @@ const WORD_RULES = new Map(
   }),
 );
 
+/** Not in a name, a hashtag, a link or a file. The longest first: "tt le monde" before any part of it. */
+const ABBREVIATED_RULES = new Map(
+  Object.entries(ABBREVIATED).map(([lang, words]) => {
+    const said = Object.keys(words).sort((a, b) => b.length - a.length).map((w) => w.replace(/ /g, String.raw`\s+`).replace(/'/g, "['’]"));
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])(?:${said.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
+  }),
+);
+/** Where one of them is something else: "5 mn" and "2 bn" count, "mtn dew" is a drink, "eig. A. Jansen" an owner, "les msg" a plural and "du msg" a seasoning, a "vrm" an avatar's file and a "dcp" a film's. */
+const NOT_THERE: Record<string, { before?: RegExp; after?: RegExp }> = {
+  mn: { before: /\d\s*$/ },
+  bn: { before: /\d\s*$/ },
+  mtn: { after: /^\s+(?:dew|bik)/iu },
+  eig: { after: /^\./ },
+  vrm: { before: /(?<!\p{L})(?:fichiers?|mod[eè]les?|formats?|avatars?)\s+$/iu },
+  dcp: { before: /(?<!\p{L})(?:fichiers?|formats?|le|un|du)\s+$/iu },
+  msg: { before: /(?<!\p{L})(?:les|du|des|mes|tes|ses|nos|vos|ces|leurs|de|plusieurs|\d+)\s+$/iu },
+};
+
+function inFull(text: string, lang: string): string {
+  const rule = ABBREVIATED_RULES.get(lang);
+  if (!rule) return text;
+  return text.replace(rule, (typed, at: number) => {
+    const before = text.slice(0, at);
+    // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered before this.
+    if (typed === typed.toUpperCase() || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
+    const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
+    const not = NOT_THERE[word];
+    if (not?.before?.test(before) || not?.after?.test(text.slice(at + typed.length))) return typed;
+    return ABBREVIATED[lang]![word] ?? typed;
+  });
+}
+
 /** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. */
 export function saySlangWords(text: string, language: string | undefined): string {
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
-  if (!rule) return text;
-  const plain = text.replace(rule, (word, at: number) => {
-    const said = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
-    return /^tkt$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${said},` : said;
+  const said = !rule ? text : text.replace(rule, (word, at: number) => {
+    const full = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
+    return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
+  const plain = inFull(said, lang);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }
