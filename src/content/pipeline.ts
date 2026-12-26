@@ -7,7 +7,7 @@ import { rootLogger } from '~/shared/logger';
 import { send } from '~/shared/messages';
 import { applyUserGlossary, applyWholeGlossary, glossaryWithMarks, isSlangOnly, protectNames, restoreNames } from '~/shared/glossary';
 import { asRead, lowerShouted } from '~/shared/normalize';
-import { hasBrackets, linkFree, linkMark, placeholders, placeLinks, trimAroundMarks, wordsAlone } from '~/shared/links';
+import { hasBrackets, linkFree, linkMark, placeholders, placeLinks, trimAroundMarks, withoutMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
 import { parseChatContent } from './emoteParser';
@@ -15,6 +15,7 @@ import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
+import { nativeSpelling } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
@@ -63,8 +64,11 @@ interface Prepared {
   detected: string | undefined;
   /** `confidentLanguage` of the line as written. */
   sure: string | undefined;
-  /** A line that was one slang expression, sent in plain words: its language, and the line as typed. */
-  slang?: { language: string; typed: string };
+  /**
+   * A line whose language its words prove, and the line as typed. One slang expression, which leaves in plain words, or,
+   * `respelled`, a line whose letters or accents are written out where they were missing (nativeSpelling.ts).
+   */
+  slang?: { language: string; typed: string; respelled?: true };
   /** The engine's `sl`: the sure answer, or what the stream suggests. */
   hint: string | undefined;
 }
@@ -426,7 +430,10 @@ export class TranslationPipeline {
     if (isNoise(realText)) return leave(localised('skipNoise', 'it is only emoji, symbols or laughter'), 'skip_filter'); // kkkk / rsrs / xd / digits
     if (isSlangOnly(realText)) return leave(localised('skipSlang', 'it is only chat slang'), 'skip_filter'); // poggers / copium / kekw …
 
-    const detected = await detectLanguageWithBrowser(realText);
+    // Typed without its alphabet or its accents: two words prove the language, where the detectors guess another one.
+    const home = this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined;
+    const native = hasBrackets(rawText) ? undefined : await nativeSpelling(withoutMarks(kept.text), this.effTarget, home);
+    const detected = native?.language ?? (await detectLanguageWithBrowser(realText));
     // Three exits can end a line for "already readable", and they are not the
     // same event: two of them decide here without asking anyone, the third is
     // the service answering after the call was made. Each says which it is, or
@@ -468,7 +475,7 @@ export class TranslationPipeline {
       this.prior.reset();
       this.priorChannel = meta.channel;
     }
-    const hint = confidentLanguage(realText);
+    const hint = native?.language ?? confidentLanguage(realText);
     this.prior.observe(hint);
     if (skipOnHintForStream(hint, this.effTarget, realText, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipSameLang', 'it is already in your language'), 'skip_lang');
@@ -482,7 +489,7 @@ export class TranslationPipeline {
 
     // A line that is one slang expression ("oh la vache", "que onda") goes out in plain words, its language told.
     // Not for a reader of that language or past the allowlist, nor beside a link, which the words alone would lose.
-    const slang = saySlangLine(realText, [hint, this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined]);
+    const slang = saySlangLine(realText, [hint, home]);
     const wanted = slang && !isSameLanguageAsTarget(slang.language, this.effTarget) && !isReadLang(slang.language, this.settings) && !this.outside(slang.language);
     if (wanted && !parseChatContent(rawText).tokens.some((t) => t.kind === 'url')) {
       return { real: slang.text, detected, sure: hint, hint: slang.language, slang: { language: slang.language, typed: realText } };
@@ -510,6 +517,11 @@ export class TranslationPipeline {
     const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
     // Read again when the answer is shown: the names seen since must not move the marks.
     if (real === linked && typedLinks !== undefined) this.keptLinks.set(meta, { links: kept.links, typed: typedLinks });
+    // Written out last: names and links are placeholders by now. Not a line whose links did not travel, names are words in it.
+    if (native && (real === linked || kept.links.length === 0)) {
+      const typed = linkFree(real);
+      return { real: native.write(real), detected, sure: hint, hint, slang: { language: native.language, typed: restoreNames(typed, typed), respelled: true } };
+    }
     return { real, detected, sure: hint, hint: sourceHintForStream(hint, realText, this.prior.family(), this.prior.cantonese()) };
   }
 
@@ -675,7 +687,7 @@ export class TranslationPipeline {
     // guessed it. A guessed `sl` makes the engine translate from the wrong
     // language, and the result is either dropped for matching the original or
     // shown while saying something else.
-    const outcome = await this.requestCloud(real, target, msg.channel, this.askAnew.has(msg), hint, this.slangIn.has(msg));
+    const outcome = await this.requestCloud(real, target, msg.channel, this.askAnew.has(msg), hint, this.saidOtherwise(msg));
     clearTimeout(loading);
     // The reader changed language or a filter meanwhile: neither this answer nor its error is for this row any more.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
@@ -760,6 +772,18 @@ export class TranslationPipeline {
     return slang ? `${slang.language}\n${real}` : real;
   }
 
+  /** Slang in plain words, whose answer is not for another line that says them. A line written out is the same line. */
+  private saidOtherwise(msg: IncomingDomMessage): boolean {
+    const slang = this.slangIn.get(msg);
+    return slang !== undefined && !slang.respelled;
+  }
+
+  /** The service handed a line back as it was written out for it: the reader keeps the line as typed. */
+  private handedBack(msg: IncomingDomMessage, said: string, words: string): boolean {
+    const slang = this.slangIn.get(msg);
+    return slang?.respelled === true && (readsTheSame(said, slang.typed) || readsTheSame(said, restoreNames(words, words)));
+  }
+
   private outside(lang: string | undefined): boolean {
     return shouldDropBySourceLang(lang, this.settings) !== undefined;
   }
@@ -797,7 +821,7 @@ export class TranslationPipeline {
     const asking = this.asking;
     const words = linkFree(flat);
     await ensureLid(words);
-    const outcome = await this.requestAgain(flat, target, msg.channel, confidentLanguage(words));
+    const outcome = await this.requestAgain(flat, target, msg.channel, this.slangIn.get(msg)?.language ?? confidentLanguage(words));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
@@ -838,7 +862,7 @@ export class TranslationPipeline {
     const target = this.effTarget;
     const asking = this.asking;
     this.noteAsk(msg);
-    const outcome = await this.requestCloud(real, target, msg.channel, true, this.slangIn.get(msg)?.language, this.slangIn.has(msg));
+    const outcome = await this.requestCloud(real, target, msg.channel, true, this.slangIn.get(msg)?.language, this.saidOtherwise(msg));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     // Turned off meanwhile: nothing failed, and what the line shows is still good.
     if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveStale(msg);
@@ -978,6 +1002,14 @@ export class TranslationPipeline {
     const { text: tt, words: said } = this.shown(msg, real, result);
     if (!tt) {
       this.skip(msg, localised('skipGlossary', 'your glossary emptied the translation'), 'skip_rule');
+      removeAllArtifacts(msg.injectionTarget);
+      return;
+    }
+    // Asked again by the reader too: there is still nothing to show but other letters.
+    if (this.handedBack(msg, said, words)) {
+      const flat = normalizeElongation(real);
+      if (!opts.force && !opts.normalized && flat !== real && flat.length > 0) return void this.retryNormalized(msg, flat);
+      this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
       removeAllArtifacts(msg.injectionTarget);
       return;
     }
@@ -1137,7 +1169,7 @@ export class TranslationPipeline {
     if (shouldDropByUserOrChannel(msg, this.settings)) return;
     const { text: tt, words: said } = this.shown(msg, real, result);
     const typed = linkFree(real);
-    if (!tt || readsTheSame(said, this.slangIn.get(msg)?.typed ?? restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
+    if (!tt || this.handedBack(msg, said, typed) || readsTheSame(said, this.slangIn.get(msg)?.typed ?? restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
     translateKept(msg.rowElement, msg.text, tt);
   }
 

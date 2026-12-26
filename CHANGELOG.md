@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Greek and Bulgarian typed in Latin letters, and Hungarian and Czech typed without accents, are translated much better: the service now gets the line as it is written ("den katalava tipota" as "δεν κατάλαβα τίποτα"). The message in the chat stays as typed, and so do names, links, emotes, commands and the name of the game. It happens only when two words of the line prove its language.
+- Such a line is also known for the language it is in: "nem értem ennek a kártyajátéknak a szabályait" was taken for French, and hidden from a French reader as already read.
+
 ### Fixed
 
 - A link typed without https stays whole and in its place in the writing preview. "rejoins discord.gg/abcXYZ pour jouer avec nous" lost "abcXYZ", which came back at the end of the sentence. A message that is only such a link gets no preview, as with https.

@@ -1,0 +1,19 @@
+The four tables of this folder (el.txt, bg.txt, hu.txt, cs.txt), and the list
+src/content/spellingWake.ts taken from them, are adapted from:
+
+  FrequencyWords, by Hermit Dave
+  https://github.com/hermitdave/FrequencyWords
+  commit 525f9b560de45753a5ea01069454e72e9aa541c6, content/2018
+  made from the OpenSubtitles 2018 corpus, https://opus.nlpl.eu/OpenSubtitles2018.php
+
+The word lists of FrequencyWords are under the Creative Commons
+Attribution-ShareAlike 4.0 International licence (its code is under MIT):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Changes: the most frequent words were kept, without their counts; the words of
+each language that no other language of the lists shares were set apart, typed in
+Latin letters or without accents. Made by scripts/spelling/build.ts.
+
+These tables and that list are under the same licence, CC BY-SA 4.0, with no
+other condition. The licence of the rest of this repository does not apply to
+them, and theirs does not apply to the rest: the extension reads them as data.

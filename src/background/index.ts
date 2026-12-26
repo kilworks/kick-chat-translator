@@ -18,6 +18,7 @@ import { CHAT_MESSAGES } from '~/content/i18n';
 import { lockStorage } from './lockStorage';
 import { getHint, getLastLang, setHint, setLastLang } from './pageStore';
 import { classifyLine } from './lid';
+import { spellingTable } from './spelling';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
 import type { ProviderId, TranslationOutcome, TranslationRequest } from '~/shared/types';
 
@@ -317,6 +318,7 @@ const PAGE_MESSAGES = new Set<RuntimeMessage['type']>([
   'hint.get',
   'hint.set',
   'lid.detect',
+  'spelling.table',
   'ping',
 ]);
 const PAGE_SETTINGS = new Set<string>([
@@ -350,6 +352,7 @@ const SETTINGS_ONLY = new Set<RuntimeMessage['type']>([
   'hint.get',
   'hint.set',
   'lid.detect',
+  'spelling.table',
   'ping',
 ]);
 
@@ -457,6 +460,8 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
     case 'lid.detect':
       if (typeof msg.text !== 'string' || msg.text.length > MAX_TEXT_LENGTH) return NOT_ALLOWED;
       return { type: 'lid.result', payload: await classifyLine(msg.text) };
+    case 'spelling.table':
+      return { type: 'spelling.table', payload: await spellingTable(msg.lang) };
     case 'ping':
       return { type: 'ack' };
     default:
