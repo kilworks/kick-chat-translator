@@ -23,14 +23,17 @@ rules, and has not been judged again with them.
 ## The gate
 
 - A proof is a word at least 20 times more frequent in the language than in any other of the lists (55 or so, those
-  written without spaces aside), among the 4,000 most frequent. Two different ones are needed in the line.
+  written without spaces aside), among the 4,000 most frequent (5,000 for Greek and
+  Bulgarian, where each way to type a word counts). Two different ones are needed in the line.
 - Greek and Bulgarian: 60 % of the words of the line must be ones the table can write. A word ten times more frequent in
   English than the written one stays as typed.
 - Hungarian and Czech: more than half of the words must be words of the language, else an English line that quotes two of them
   ("he always says nem tudom but he is the best") left as Hungarian. Counted as such: the proofs, the words the table
-  writes, and the other ones among the 10,000 most frequent, unless English says them more. On the lines of the test this
+  writes, and the other ones among the 10,000 most frequent, unless English says them more. A word said twice counts once, and "lol" or "gg" not at all. On the lines of the test this
   loses 1 Hungarian line of 83 and 1 Czech one of 50.
-- Hungarian and Czech: a word five times more frequent in English than the accented one stays as typed ("not", "also").
+- Hungarian and Czech: a word ten times more frequent in English than the accented one stays as typed ("not", "also"). So does
+  "all", even where it was "áll".
+- Bulgarian: a word in й that Russian or Ukrainian chat types the same way ("davay", "moy") is no proof.
 - Hungarian and Czech: a word stays bare when the bare form is a word too, unless ten times rarer, and when chat types it
   bare on purpose (`MEANT_BARE` in `scripts/spelling/build.ts`).
 - The words of games and streams (`GAME_WORDS`, same file) stay as typed: "level" was a Hungarian letter, "mic" a Czech ball. Added after
@@ -46,7 +49,7 @@ this part alone: "nem értem ennek a kártyajátéknak a szabályait" was announ
 On the prototype's tuning set the gate took a line of another language 4 times in 362,237 for Greek, 48 in 363,555 for
 Bulgarian, 0 in 359,093 for Hungarian and 74 in 362,123 for Czech, nearly all Czech typed in a channel labelled Slovak. On the
 corpora of this repository, with the lists shipped: 0 of 9,368 forms of 6,280 lines (`nativeSpelling.test.ts`). With two
-proofs put in front of each of the 76 English lines of six words or more, 3 are taken in 304 tries.
+proofs put in front of each of the 76 English lines of six words or more, 2 are taken in 304 tries.
 
 ## The tables
 
@@ -55,7 +58,7 @@ proofs put in front of each of the 76 English lines of six words or more, 3 are 
 not the one of the repository: `public/spelling/LICENSE.txt` says so in the package. `src/content/spellingWake.ts` comes
 from them and has the same licence.
 
-They weigh 952 KB, 330 KB in the package, and 6 KB (gzip) of code and short lists in `content.js`. A tab loads a table when a line
+They weigh 969 KB, 336 KB in the package, and 6 KB (gzip) of code and short lists in `content.js`. A tab loads a table when a line
 holds one of its 300 most frequent proofs, or when the channel is in that language; the first line already gets it, unless the worker takes
 more than 1.5 s. Reading a
 table takes 10 to 45 ms, once. After that a line costs about 0.01 ms, 0.04 ms when it is rewritten (Node 22, median).

@@ -16,12 +16,12 @@ import { bare, LETTERS, type Letters } from '../../src/content/spellingLetters.t
 
 const WORDS = 20_000;
 const MARKERS = 4_000;
+/** Greek and Bulgarian have several ways to type most words, and each is a marker. */
+const TYPED_MARKERS = 5_000;
 /** A marker is this many times more frequent in its language than in any other. */
 const APART = 20;
 /** A word typed as an English one, or as a word of the language with no accent, stays unless this many times rarer. */
 const RATHER = 10;
-/** The same against English where only the accent is missing: "not" is not "nőt", nor "also" "alsó". Lower, "take" would stay bare in Czech, where it is "také". */
-const RATHER_ENGLISH = 5;
 /** Words of a language written in Latin letters that count as known in a line, the most frequent ones. */
 const KNOWN = 10_000;
 /** Words of the content script that make it fetch a table. */
@@ -48,8 +48,8 @@ const MEANT_BARE: Record<string, string> = {
  */
 const GAME_WORDS = new Set(
   (
-    'ad ads ak ammo ban bans bet bets bits bro chest dash elo flash hi host hud kek king level levels low mic mid mids mod mode mods mp pad plat pro race ' +
-    'ram ranked rap red rotate rush rust sad site song songs spin spins star tank ult valo wins'
+    'ad ads ak ammo ban bans bet bets bits boy bro chest dash elo flash hi host hud kek key king level levels low mic mid mids mod mode mods mp pad plat pro race ' +
+    'ram ranked rap ray red rotate rush rust sad site song songs spin spins star tank ult valo wins'
   ).split(' '),
 );
 
@@ -105,13 +105,23 @@ const counts = new Map(languages.map((l) => [l, read(l)]));
 const typedElsewhere = new Map([...counts].map(([l, c]) => [l, shares(c)]));
 const bareElsewhere = new Map([...counts].map(([l, c]) => [l, shares(withoutAccents(c))]));
 
-const ownWords = (candidates: Iterable<readonly [string, number]>, lang: string, others: Map<string, Frequencies>): string[] => {
+/** Russian and Ukrainian, as their chat types them: they share the words in й, "davay" and "moy" prove no Bulgarian. */
+const CYRILLIC: Letters = { ...LETTERS.bg, е: 'e ye', ё: 'e yo', щ: 'sh sch shch', ъ: ' y', ы: 'y i', ь: ' i y', э: 'e', і: 'i', ї: 'i yi', є: 'e ye', ґ: 'g', ј: 'j', љ: 'lj l', њ: 'nj n', ќ: 'kj k', ѓ: 'gj g', џ: 'dj dz', ѕ: 'dz' };
+const cyrillicTyped = ['ru', 'uk'].map((lang) => {
+  const out: Frequencies = new Map();
+  for (const [word, share] of byFrequency(typedElsewhere.get(lang)!).slice(0, WORDS)) {
+    for (const typed of new Set(typings(word, CYRILLIC))) out.set(typed, (out.get(typed) ?? 0) + share);
+  }
+  return out;
+});
+
+const ownWords = (candidates: Iterable<readonly [string, number]>, lang: string, others: Map<string, Frequencies>, most = MARKERS): string[] => {
   const rest = languages.filter((l) => l !== lang).map((l) => others.get(l)!);
   const out: string[] = [];
   for (const [typed, share] of candidates) {
     if (typed.length < 2 || GAME_WORDS.has(typed) || rest.some((o) => (o.get(typed) ?? 0) * APART >= share)) continue;
     out.push(typed);
-    if (out.length === MARKERS) break;
+    if (out.length === most) break;
   }
   return out;
 };
@@ -137,12 +147,14 @@ for (const lang of ['el', 'bg', 'hu', 'cs']) {
   if (letters) {
     english = [...written].filter(([typed, [, share]]) => GAME_WORDS.has(typed) || (en.get(typed) ?? 0) > RATHER * share).map(([typed]) => typed);
     words = [...new Set([...written.values()].map(([word]) => finalSigma(word)))];
-    markers = ownWords([...written].map(([typed, [, share]]) => [typed, share] as const).sort((a, b) => b[1] - a[1]), lang, typedElsewhere);
+    const shared = (typed: string, word: string, share: number): boolean => word.includes('й') && cyrillicTyped.some((o) => (o.get(typed) ?? 0) * APART >= share);
+    const proofs = [...written].filter(([typed, [word, share]]) => !shared(typed, word, share));
+    markers = ownWords(proofs.map(([typed, [, share]]) => [typed, share] as const).sort((a, b) => b[1] - a[1]), lang, typedElsewhere, TYPED_MARKERS);
   } else {
     const meant = new Set(MEANT_BARE[lang]!.split(' '));
     const stays = (typed: string): boolean => typed.length < 2 || meant.has(typed) || GAME_WORDS.has(typed);
     words = [...written]
-      .filter(([typed, [, share]]) => !stays(typed) && share >= RATHER * (own.get(typed) ?? 0) && (en.get(typed) ?? 0) <= RATHER_ENGLISH * share)
+      .filter(([typed, [, share]]) => !stays(typed) && share >= RATHER * (own.get(typed) ?? 0) && (en.get(typed) ?? 0) <= RATHER * share)
       .map(([, [word]]) => word);
     markers = ownWords(byFrequency(bareElsewhere.get(lang)!).slice(0, 30_000).filter(([typed]) => /^\p{L}+$/u.test(typed)), lang, bareElsewhere);
     // What the words and the markers do not say already, less what English says as often ("is", "my").

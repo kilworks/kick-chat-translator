@@ -12,7 +12,7 @@ export interface WordCount {
   lines: number;
   /** Left by the extension, or answered by its own table. */
   notSent: number;
-  /** Sent in the language of the word, which `abbreviations-<lang>` spells out, or leaves for want of a sure reading. */
+  /** Sent in the language of the word, which the extension (chatSlang.ts) or else `abbreviations-<lang>` spells out, or leaves for want of a sure reading. */
   spelledOut: number;
   leftAsTyped: number;
   /** Sent without a language: nobody could name it. */
@@ -22,6 +22,8 @@ export interface WordCount {
 }
 
 const LANGS = Object.keys(ABBREVIATIONS) as AbbreviationLang[];
+
+const fullForm = (lang: AbbreviationLang, word: string): string => (ABBREVIATIONS[lang] as Record<string, readonly string[]>)[word]![0]!;
 
 export async function countWords(options: Pick<PrepareOptions, 'input' | 'target' | 'set' | 'langIs'>): Promise<{ lines: number; words: WordCount[] }> {
   const counts = new Map(
@@ -35,7 +37,11 @@ export async function countWords(options: Pick<PrepareOptions, 'input' | 'target
     const { sent, question } = await channel.read(line.text, VARIANTS.same!);
     // As the variant gets it, or would have: a line shouted whole is in small letters by then.
     for (const lang of LANGS) {
-      for (const word of wordsIn(lang, question?.text ?? lowerShouted(line.text))) {
+      const typed = wordsIn(lang, lowerShouted(line.text));
+      const asked = question ? wordsIn(lang, question.text) : typed;
+      // Said in full by the extension itself: gone from the question, where its full form stands.
+      const said = question ? typed.filter((word) => !asked.includes(word) && question.text.toLowerCase().includes(fullForm(lang, word))) : [];
+      for (const word of [...asked, ...said]) {
         const count = counts.get(`${lang} ${word}`)!;
         count.lines++;
         if (sent.to !== 'service' || !question) count.notSent++;

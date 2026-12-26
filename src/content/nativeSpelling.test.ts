@@ -39,6 +39,10 @@ describe('a line typed without its letters', () => {
     ['el', 'poy eisai re file, ti kaneis', 'που είσαι ρε φίλε, τι κάνεις'],
     ['el', 'ayto einai to spiti toy filoy moy', 'αυτό είναι το σπίτι του φίλου μου'],
     ['el', 'eyxaristw poly, ayrio pali', 'ευχαριστώ πολύ, αύριο πάλι'],
+    ['bg', 'snimkata e krasiva sledva', 'снимката е красива следва'],
+    ['el', 'perasa kala adelfos', 'πέρασα καλά αδελφός'],
+    ['cs', 'nevim proc lol gg', 'nevím proč lol gg'],
+    ['hu', 'nem tudom miert KEKW KEKW KEKW KEKW', 'nem tudom miért KEKW KEKW KEKW KEKW'],
     ['hu', 'nem ertem a szabalyokat', 'nem értem a szabályokat'],
     ['hu', 'jo ejszakat mindenkinek, holnap jovok', 'jó éjszakát mindenkinek, holnap jövök'],
     ['cs', 'nevim proc to nefunguje, muzes to zkusit znovu', 'nevím proč to nefunguje, můžeš to zkusit znovu'],
@@ -69,6 +73,7 @@ describe('a line typed without its letters', () => {
   // Each was a word of the language: a letter, a ball, a "before", a "mid" spelled in Greek.
   it('leaves the words of games as typed', () => {
     expect(written('hu', 'nem ertem melyik level ez, nincs ult')).toBe('nem értem melyik level ez, nincs ult');
+    expect(written('bg', 'nqma key sega, iskam nov')).toBe('няма key сега, искам нов');
     expect(written('cs', 'nevim proc ti nejde mic')).toBe('nevím proč ti nejde mic');
     expect(written('el', 'einai pro file, den to pistevo, pame mid')).toBe('είναι pro φίλε, δεν το πιστεύω, πάμε mid');
     expect(written('bg', 'ne znam zashto pravish rush, nqma chest')).toBe('не знам защо правиш rush, няма chest');
@@ -123,7 +128,7 @@ describe('ordinary lines of the other languages', () => {
     expect([lines.length, read]).toEqual([6280, 9368]);
   });
 
-  // Two proofs in front of every English line of six words or more. The three taken are made of short words the language has too.
+  // Two proofs in front of every English line of six words or more. The two taken are made of short words the language has too.
   it('an English one that quotes two words stays English', () => {
     const quoting = lines.filter(([lang, line]) => lang === 'en' && (line.match(/\p{L}+/gu)?.length ?? 0) >= 6).map(([, line]) => line);
     const taken = [['hu', 'nem tudom'], ['cs', 'nevim proc'], ['el', 'toy moy'], ['bg', 'kakvo pravish']].flatMap(([lang, words]) =>
@@ -131,7 +136,7 @@ describe('ordinary lines of the other languages', () => {
     );
     expect([quoting.length, taken]).toEqual([
       76,
-      ['nevim proc Throw a sprat to catch a whale.', 'toy moy I have to go to bed.', 'toy moy I have to go to sleep.'],
+      ['toy moy I have to go to bed.', 'toy moy I have to go to sleep.'],
     ]);
   });
 
@@ -139,6 +144,7 @@ describe('ordinary lines of the other languages', () => {
   it.each([
     'ne znam sto da radim sada, kako si ti brate', 'nemam pojma sta je ovo bilo', 'ne vem kaj je to, kako si danes', 'neviem preco to nejde, uz som skusal vsetko',
     'nie wiem dlaczego to nie dziala, juz probowalem', 'ya ne znayu chto eto takoe, kak dela', 'privet vsem, chto segodnya budet', 'ne znayu pochemu tak, ladno',
+    'nu davay slushay', 'davay stoy tam', 'ty moy geroy', 'slushay, gde moy chay', 'davaj sluchaj menya',
     'ya ne ponimayu shcho ce take', 'nu stiu ce sa fac, nu merge', 'nuk e di pse nuk punon', 'tu mi fai ridere, ma che ne so', 'il est mou ton pote, tu es ou',
     'to je ta prava stvar', 'men det er jo ikke min tur', 'das ist mir egal, hat er gesagt', 'ben de seni ozledim, nasilsin', 'olen itse asiassa samaa mielta',
     'ma ei tea miks see ei toota', 'es nezinu kapec tas nestrada', 'nezinau kodel tai neveikia', 'kenapa kamu tidak mau ikut main', 'hindi ko alam kung bakit ganon',
@@ -159,7 +165,7 @@ describe('ordinary lines of the other languages', () => {
         return [lang, [own.filter((line) => (written(lang, line) ?? line) !== line).length, own.length]];
       }),
     );
-    expect(found).toEqual({ el: [80, 130], bg: [68, 130], hu: [82, 155], cs: [49, 155] });
+    expect(found).toEqual({ el: [82, 130], bg: [74, 130], hu: [82, 155], cs: [49, 155] });
   });
 });
 

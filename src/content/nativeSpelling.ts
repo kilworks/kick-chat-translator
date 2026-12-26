@@ -126,6 +126,11 @@ export interface NativeSpelling {
 /** Its proofs were counted on lines with their accents too: they name the language of a line that has nothing to write out. */
 const NAMES_ALONE = 'hu';
 
+const mostly = (words: readonly string[], are: (word: string) => boolean): boolean => words.filter(are).length > words.length / 2;
+
+/** Said in a chat of any language: they tell nothing of the line. */
+const ANYWHERE = new Set('gg ggs ggwp haha hahaha lmao lmfao lol omg pog wp wtf xd xdd'.split(' '));
+
 /**
  * Whether the line is in the language, and not another one that quotes two of its words ("he always says nem tudom but he
  * is the best"). In another alphabet, 60 % of its words are to be written out. In the same one, more than half are words
@@ -134,7 +139,7 @@ const NAMES_ALONE = 'hu';
 const mostlyIn = (words: readonly string[], lang: string, table: Table, changed: number): boolean =>
   LETTERS[lang]
     ? changed >= words.length * 0.6
-    : words.map(bare).filter((w) => table.markers.has(w) || table.known.has(w) || table.written(w) !== undefined).length > words.length / 2;
+    : mostly([...new Set(words.map(bare))].filter((w) => !ANYWHERE.has(w)), (w) => table.markers.has(w) || table.known.has(w) || table.written(w) !== undefined);
 
 /** The line in the language of `table`, when it is surely in it and there is something to do for it. */
 export function spelledIn(text: string, lang: string, table: Table): NativeSpelling | undefined {
