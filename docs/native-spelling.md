@@ -38,6 +38,9 @@ rules, and has not been judged again with them.
   bare on purpose (`MEANT_BARE` in `scripts/spelling/build.ts`).
 - The words of games and streams (`GAME_WORDS`, same file) stay as typed: "level" was a Hungarian letter, "mic" a Czech ball. Added after
   the measure.
+- Greek "dn" and "mn" are written "δεν" and "μην" once the line is proved Greek without them, and only before a word the table
+  writes. "mn" after a number, in digits or in words, counts minutes or millions and stays. So do both after "o", "oi", "ton", "twn"
+  and "ta", where they are a noun or a name. Not judged on real lines yet.
 - A line that holds a letter of its alphabet, or an accent, is not rewritten: what its author left bare, they meant so.
 - Links, names, the game, commands, tags, files and words with a capital inside stay as typed.
 - When the service hands the line back, even once its stretched letters are out, written out or in Latin letters again, the reader sees the message alone.
