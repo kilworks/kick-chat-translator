@@ -503,7 +503,7 @@ export class TranslationPipeline {
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
-          : saySlangWords(spellOutForLanguage(typed, hint), hint),
+          : saySlangWords(spellOutForLanguage(typed, hint), hint, shouted),
       );
     };
     const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;

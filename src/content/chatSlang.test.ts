@@ -162,12 +162,21 @@ describe('chat spelling, said in full', () => {
       ['fr', 'un mtn dew bien frais'], ['fr', 'mon mtn bike est cassé'], ['fr', 'il y a du msg dans la soupe'], ['fr', 'tous les msg sont lus'],
       ['fr', 'il a un avatar vrm tout neuf'], ['fr', 'envoie le dcp au cinéma'], ['nl', 'de bakkerij (eig. A. Jansen)'],
       ['fr', 'regarde @bcp et #mtn'], ['fr', 'mtn.com est en panne'], ['nl', 'open gwn.txt even'], ['nl', 'typ /idd in de chat'], ['tr', 'knk_35 geldi'], ['nl', 'zet ipv6 uit'],
+      // Video game music, a greeting ("noapte bună"), tomorrow ("mâine"), "every good player", a command, an avatar.
+      ['nl', 'de vgm van dit spel is mooi'], ['nl', 'mooie vgm hoor'], ['ro', 'noapte bn la toată lumea'], ['ro', 'bn seara tuturor'], ['ro', 'ne vedem mn pe stream'], ['ro', 'pa pe mn'],
+      ['pt', 'td bom jogador sabe disso'], ['pt', 'td certo dia ele volta'], ['fr', 'tape !msg dans le chat'], ['fr', 'tape !tqt dans le chat'], ['tr', '!knk yaz'],
+      ['fr', 'mon vrm est cassé'], ['fr', 'ton dcp est illisible'],
       // Left out of the table, for a second meaning or for want of a second page: docs/chat-abbreviations.md.
       ['pt', 'aq não funciona'], ['pt', 'td mundo sabe'], ['pt', 'slc que jogo'], ['pt', 'comi paia no almoço'], ['pt', 'ent vamos'],
       ['fr', 'une ref à un film'], ['fr', 'les fdp sont offerts'], ['fr', 'il a fait une dinguerie'], ['fr', 'tt les joueurs'],
       ['tr', 'aq raidi bitti'], ['tr', 'mk oynuyoruz'], ['tr', 'olum var olum'], ['tr', 'yeni bide aldık'], ['tr', 'hb kargo geldi'],
       ['ro', 'vb cu tine'],
     ] as const) expect(saySlangWords(line, lang), line).toBe(line);
+  });
+
+  it('keeps the verb of a glued pronoun', () => {
+    expect(saySlangWords('non jme tqt pas', 'fr')).toBe('non je me tqt pas');
+    expect(saySlangWords('non jme tkt pas', 'fr')).toBe('non je me tkt pas');
   });
 
   it('changes none of the ordinary sentences, in any language', () => {

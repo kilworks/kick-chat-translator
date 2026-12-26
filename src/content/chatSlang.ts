@@ -149,14 +149,16 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
   return undefined;
 }
 
-/** "ne te tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */
-const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on)\s+`;
+/** "ne te tkt pas", "jme tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */
+const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on|jme|jte)\s+`;
 /** "tkt pas" is one expression at the end of what is said, or before a new clause or someone (a name or a link is a mark): elsewhere "pas" belongs to what follows ("tkt pas grave"). */
 const TKT_PAS = String.raw`t[kq]t\s+pas(?=\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|\s+(?:[jtc]['’]|(?:je|tu|il|ils|on|ça va|ca va|mec|frr|frère|reuf|bro|poto|gros|mdr|lol)(?![\p{L}\p{N}])))`;
+/** "tape !msg dans le chat": a command is typed as it is. */
+const NO_COMMAND = String.raw`(?<!(?<![\p{L}\p{N}])!)`;
 const WORD_RULES = new Map(
   Object.entries(WORDS).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length);
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${[...(lang === 'fr' ? [TKT_PAS] : []), ...said].join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])${NO_COMMAND}(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${[...(lang === 'fr' ? [TKT_PAS] : []), ...said].join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
   }),
 );
 
@@ -164,42 +166,56 @@ const WORD_RULES = new Map(
 const ABBREVIATED_RULES = new Map(
   Object.entries(ABBREVIATED).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length).map((w) => w.replace(/ /g, String.raw`\s+`).replace(/'/g, "['’]"));
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])(?:${said.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])${NO_COMMAND}(?:${said.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
   }),
 );
-/** Where one of them is something else: "5 mn" and "2 bn" count, "mtn dew" is a drink, "eig. A. Jansen" an owner, "les msg" a plural and "du msg" a seasoning, a "vrm" an avatar's file and a "dcp" a film's. */
+/** What makes "vrm" an avatar's file and "dcp" a film's. */
+const A_FILE = /(?<!\p{L})(?:fichiers?|mod[eè]les?|formats?|avatars?|le|un|du|ce|mon|ton|son)\s+$/iu;
+/**
+ * Where one of them is, or may be, something else: "5 mn" and "2 bn" count, "mtn dew" is a drink, "eig. A. Jansen" an
+ * owner, "les msg" a plural and "du msg" a seasoning, "de vgm van dit spel" its music, "noapte bn" is "bună", "ne vedem mn"
+ * tomorrow ("mâine"), "td bom jogador" every good player.
+ */
 const NOT_THERE: Record<string, { before?: RegExp; after?: RegExp }> = {
-  mn: { before: /\d\s*$/ },
-  bn: { before: /\d\s*$/ },
-  mtn: { after: /^\s+(?:dew|bik)/iu },
-  eig: { after: /^\./ },
-  vrm: { before: /(?<!\p{L})(?:fichiers?|mod[eè]les?|formats?|avatars?)\s+$/iu },
-  dcp: { before: /(?<!\p{L})(?:fichiers?|formats?|le|un|du)\s+$/iu },
-  msg: { before: /(?<!\p{L})(?:les|du|des|mes|tes|ses|nos|vos|ces|leurs|de|plusieurs|\d+)\s+$/iu },
+  'pt mn': { before: /\d\s*$/ },
+  'pt td bom': { after: /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu },
+  'pt td certo': { after: /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu },
+  'fr mtn': { after: /^\s+(?:dew|bik)/iu },
+  'fr vrm': { before: A_FILE },
+  'fr dcp': { before: A_FILE },
+  'fr msg': { before: /(?<!\p{L})(?:les|du|des|mes|tes|ses|nos|vos|ces|leurs|de|plusieurs|\d+)\s+$/iu },
+  'nl eig': { after: /^\./ },
+  'nl vgm': { before: /(?<!\p{L})(?:de|deze|die|een|geen|mijn|welke|\p{L}*(?:mooi|goei|goed|lekker|best|leuk|vet|oud|nieuw)e)\s+$/iu, after: /^\s+van\s+(?:de|het|dit|dat|deze|die)(?!\p{L})/iu },
+  'ro bn': { before: /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu, after: /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu },
+  'ro mn': { before: /(?<!(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+)$/iu },
 };
+/** As often a company, a channel or music in a line all in capitals, where nothing tells them apart. */
+const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn']);
 
-function inFull(text: string, lang: string): string {
+function inFull(text: string, lang: string, shouted: boolean): string {
   const rule = ABBREVIATED_RULES.get(lang);
   if (!rule) return text;
   return text.replace(rule, (typed, at: number) => {
     const before = text.slice(0, at);
-    // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered before this.
+    // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered
+    // before this, and `shouted` says so.
     if (typed === typed.toUpperCase() || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
-    const not = NOT_THERE[word];
+    if (shouted && NAMES_SHOUTED.has(word)) return typed;
+    const not = NOT_THERE[`${lang} ${word}`];
     if (not?.before?.test(before) || not?.after?.test(text.slice(at + typed.length))) return typed;
     return ABBREVIATED[lang]![word] ?? typed;
   });
 }
 
 /** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. */
-export function saySlangWords(text: string, language: string | undefined): string {
+export function saySlangWords(text: string, language: string | undefined, shouted = false): string {
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
   const said = !rule ? text : text.replace(rule, (word, at: number) => {
     const full = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
     return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
-  const plain = inFull(said, lang);
+  const plain = inFull(said, lang, shouted);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

@@ -82,6 +82,17 @@ describe('TranslationPipeline, links', () => {
     expect(msg.injectionTarget.textContent).toBe(line);
   });
 
+  // Shouted, the line is in small letters by then: "MTN" is as likely the company, "VCS" is nothing else.
+  it.each([
+    ['fr', 'MON FORFAIT MTN NE MARCHE PLUS DEPUIS CE SOIR', 'mon forfait mtn ne marche plus depuis ce soir'],
+    ['pt', 'VCS NÃO ENTENDEM NADA DESSE JOGO', 'vocês não entendem nada desse jogo'],
+  ])('leaves what may be a name in a line all in capitals: %s', async (lang, line, words) => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: lang, provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg(line));
+    await flush();
+    expect(sentText()).toBe(words);
+  });
+
   it('lowers an all caps line around its link', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('WATCH IT ON YOUTUBE.COM/WATCH?V=AbC12 NOW'));

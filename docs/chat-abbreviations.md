@@ -7,6 +7,10 @@ Pages read on 2026-12-26 with an automatic reading tool, not by eye; `trkl`, `st
 The measurement: 676 test lines, two blind judges, 269 better and 50 worse, for the five languages as a whole, on a table that also held some of
 the words left out below. It says nothing of each word alone. Finnish was measured too, gained nothing, and is not here.
 
+Some are left as typed where the words around them say something else, or may: "mtn dew", "de vgm van dit spel" (video game music), "noapte bn"
+("bună"), and `mn` in Romanian except after "la", "cu" and the like, as it may be "mâine" (tomorrow). The rules are in `NOT_THERE`. In a line all in
+capitals, a dozen that are also names (`mtn`, `bcp`, `krl`) stay too.
+
 ## Portuguese
 
 | Word | In full | Pages |
