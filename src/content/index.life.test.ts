@@ -10,6 +10,8 @@ import { pickInjectionTarget } from './selectors';
 const recues: string[] = [];
 let nom = '';
 let enPause: string[] = [];
+/** The pipeline asks for a line read again unchanged: the emote it was hidden for is gone. */
+let aRelire = false;
 let annoncer: (s: Settings) => void = () => undefined;
 const reglages = (): Settings => ({ ...defaultSettings(), enabled: true, pausedChannels: enPause });
 
@@ -33,7 +35,9 @@ vi.mock('./pipeline', () => ({
     updateSettings(): void {}
     resetLangBlocked(): void {}
     reapplyBlocked(): void {}
-    onWordlessRow(): void {}
+    onWordlessRow(): boolean {
+      return aRelire;
+    }
     dispose(): void {}
     recentDecisions(): unknown[] {
       return [];
@@ -70,6 +74,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   recues.length = 0;
   enPause = [];
+  aRelire = false;
   history.replaceState(null, '', '/');
 });
 
@@ -511,6 +516,92 @@ describe('a setting changed when the page is already on a paused channel', () =>
     annoncer({ ...reglages(), displayStyle: 'inline' });
     await attendre(60);
     expect(recues.filter((x) => x.startsWith('oo:'))).toEqual(['oo:buenas noches a todos']);
+  });
+});
+
+describe('a line of the channel before, on screen when the page is already on a paused one', () => {
+  /** What the paused channel gives once resumed. */
+  const reprendre = async (copie: string, over: Partial<Settings> = {}): Promise<string[]> => {
+    recues.length = 0;
+    enPause = [];
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    return recues.filter((x) => x.startsWith(`${copie}:`));
+  };
+
+  it.each<[string, string, Partial<Settings>]>([
+    ['oq', 'a display setting', { displayStyle: 'inline' }],
+    ['or', 'a blocked word', { blockedKeywords: ['zzz'] }],
+  ])('stays its own (%s, %s changed before the address poll)', async (copie, _quoi, over) => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter(copie);
+    history.replaceState(null, '', '/kt-pause');
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    expect(await reprendre(copie, over)).toEqual([]);
+  });
+
+  it('stays its own when a scroll stops before the address poll', async () => {
+    // The poll is held back: the scroll is the first to meet the change.
+    const intervalle = globalThis.setInterval;
+    vi.spyOn(globalThis, 'setInterval').mockImplementation(((fn: () => void, ms?: number) =>
+      ms === 500 ? 0 : intervalle(fn, ms)) as unknown as typeof setInterval);
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    await injecter('os');
+    // On the same channel the scroll reads again what has no translation.
+    recues.length = 0;
+    liste().dispatchEvent(new Event('scroll'));
+    await attendre(900);
+    expect(recues.filter((x) => x.startsWith('os:'))).toEqual(['os:hola amigo que tal']);
+
+    liste().dispatchEvent(new Event('scroll'));
+    history.replaceState(null, '', '/kt-pause');
+    await attendre(900);
+    expect(await reprendre('os')).toEqual([]);
+  });
+
+  it('stays its own when it is read again unchanged', async () => {
+    enPause = ['kt-pause'];
+    page('/kt-actif');
+    liste().insertAdjacentHTML('beforeend', rangee('buenas noches a todos', 7));
+    await injecter('ot');
+    history.replaceState(null, '', '/kt-pause');
+    aRelire = true;
+    // The site draws something in the row, the words stay.
+    pickInjectionTarget(liste().querySelector('[data-kt-id]')!).append(document.createElement('i'));
+    await attendre(60);
+    aRelire = false;
+    expect(await reprendre('ot')).toEqual([]);
+  });
+});
+
+describe('a setting changed before the address poll', () => {
+  it.each<[string, string, Partial<Settings>]>([
+    ['ou', 'a display setting', { displayStyle: 'inline' }],
+    ['ov', 'a blocked word', { blockedKeywords: ['zzz'] }],
+  ])('reads each line of the channel just opened once (%s, %s)', async (copie, _quoi, over) => {
+    page('/kt-actif');
+    await injecter(copie);
+    recues.length = 0;
+    history.replaceState(null, '', '/kt-suite');
+    liste().innerHTML = rangee('buenas noches a todos', 5) + rangee('que buena partida', 6);
+    annoncer({ ...reglages(), ...over });
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith(`${copie}:`))).toEqual([`${copie}:buenas noches a todos`, `${copie}:que buena partida`]);
+  });
+
+  it('leaves nothing reading a page that has no channel', async () => {
+    page('/kt-actif');
+    await injecter('ow');
+    recues.length = 0;
+    history.replaceState(null, '', '/');
+    annoncer({ ...reglages(), displayStyle: 'inline' });
+    await attendre(700);
+    liste().insertAdjacentHTML('beforeend', rangee('que buena partida', 6));
+    await attendre(60);
+    expect(recues.filter((x) => x.startsWith('ow:'))).toEqual([]);
   });
 });
 
