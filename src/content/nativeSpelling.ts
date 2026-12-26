@@ -98,13 +98,44 @@ const like = (typed: string, written: string): string => {
   return /^\p{Lu}/u.test(typed) ? written[0]!.toUpperCase() + written.slice(1) : written;
 };
 
-/** `text` with the words of `table` written out. The line around them does not move. */
-function rewrite(text: string, table: Table): { text: string; changed: number } {
+/**
+ * Greek negations typed without their vowel. Left as typed, the line may be translated without its "not". They prove
+ * nothing ("mn" is "mano" in Portuguese, "mine" in Romanian) and are written only in a line proved Greek without them.
+ */
+const NEGATIONS: Readonly<Record<string, string>> = { dn: 'δεν', mn: 'μην' };
+/** "5 mn", "2.5k mn": minutes or millions. */
+const NUMBER_BEFORE = /\p{N}[km+]?\s*$/iu;
+const LAST_WORD = /(\p{L}+)\s+$/u;
+/** The same counted in words, without their accents. */
+const COUNTS = new Set(
+  (
+    'δυο τρια τρεισ τεσσερα τεσσερισ πεντε εξι επτα εφτα οκτω οχτω εννια εννεα δεκα εντεκα ενδεκα δωδεκα δεκαπεντε εικοσι τριαντα σαραντα πενηντα ' +
+    'εξηντα εβδομηντα ογδοντα ενενηντα εκατο διακοσια τριακοσια πεντακοσια χιλια μισο λιγα μερικα ποσα καμποσα'
+  ).split(' '),
+);
+
+/** The negation `word` stands for at `at`: one always has its verb after it, and "mn" after a number counts something. */
+function negation(word: string, at: number, text: string, table: Table): string | undefined {
+  const small = word.toLowerCase();
+  const plain = Object.hasOwn(NEGATIONS, small) ? NEGATIONS[small] : undefined;
+  const next = plain && /^\s+(\p{L}+)/u.exec(text.slice(at + word.length, at + word.length + 40))?.[1];
+  // "MN" among small letters is a name.
+  if (!next || (word === word.toUpperCase() && next !== next.toUpperCase())) return undefined;
+  if (small === 'mn') {
+    const before = text.slice(Math.max(0, at - 40), at);
+    const last = LAST_WORD.exec(before)?.[1]?.toLowerCase();
+    if (NUMBER_BEFORE.test(before) || (last && COUNTS.has(bare(table.written(last) ?? '')))) return undefined;
+  }
+  return plain;
+}
+
+/** `text` with the words of `table` written out, and the short negations of a line known to be Greek. The line around them does not move. */
+function rewrite(text: string, table: Table, greek = false): { text: string; changed: number } {
   let changed = 0;
-  const out = text.replace(TOKEN, (word: string, alone: string | undefined) => {
+  const out = text.replace(TOKEN, (word: string, alone: string | undefined, at: number) => {
     const small = word.toLowerCase();
     if (alone !== undefined || /^\p{N}+$/u.test(word) || ODD_CAPITALS.test(word) || table.english.has(small)) return word;
-    const written = table.written(small);
+    const written = (greek ? negation(word, at, text, table) : undefined) ?? table.written(small);
     if (written === undefined) return word;
     changed += 1;
     return like(word, written);
@@ -152,7 +183,7 @@ export function spelledIn(text: string, lang: string, table: Table): NativeSpell
   return {
     language: lang,
     write: (line) => {
-      const { text: out } = rewrite(line, table);
+      const { text: out } = rewrite(line, table, lang === 'el');
       return out.length > MAX_TEXT_LENGTH ? line : out;
     },
   };

@@ -97,6 +97,39 @@ describe('a line typed without its letters', () => {
     }
   });
 
+  // "dn" is "δεν" and "mn" is "μην": left as typed, the line may be translated without its negation.
+  it.each([
+    ['dn katalava tipota apo afto', 'δεν κατάλαβα τίποτα από αυτό'],
+    ['re file mn to kaneis afto, dn einai kala', 'ρε φίλε μην το κάνεις αυτό, δεν είναι καλά'],
+    ['Dn katalava tipota, Mn fygeis apo edw', 'Δεν κατάλαβα τίποτα, Μην φύγεις από εδώ'],
+    ['DN KATALAVA TIPOTA', 'ΔΕΝ ΚΑΤΆΛΑΒΑ ΤΊΠΟΤΑ'],
+    ['tha paiksoume stis 5 dn katalava tipota', 'θα παίξουμε στις 5 δεν κατάλαβα τίποτα'],
+    ['eimai 18, mn to kaneis afto re file', 'είμαι 18, μην το κάνεις αυτό ρε φίλε'],
+  ])('writes the short negations of a Greek line: %s', (typed, plain) => {
+    expect(written('el', typed)).toBe(plain);
+  });
+
+  it('leaves "mn" when it counts, and both when no word follows or they are a name', () => {
+    for (const [typed, plain] of [
+      ['perimene 5 mn re file, den katalava tipota', 'περίμενε 5 mn ρε φίλε, δεν κατάλαβα τίποτα'],
+      ['exei 2.5 mn evro kai den katalava tipota', 'έχει 2.5 mn ευρώ και δεν κατάλαβα τίποτα'],
+      ['exei 10+ mn evro kai den katalava tipota', 'έχει 10+ mn ευρώ και δεν κατάλαβα τίποτα'],
+      ['perimene deka mn re file, den katalava tipota', 'περίμενε δέκα mn ρε φίλε, δεν κατάλαβα τίποτα'],
+      ['perimene liga mn re file, den katalava tipota', 'περίμενε λίγα mn ρε φίλε, δεν κατάλαβα τίποτα'],
+      ['den katalava tipota re file mn', 'δεν κατάλαβα τίποτα ρε φίλε mn'],
+      ['den katalava tipota re file dn?', 'δεν κατάλαβα τίποτα ρε φίλε dn?'],
+      ['o MN einai kala, den katalava tipota', 'ο MN είναι καλά, δεν κατάλαβα τίποτα'],
+      ['den katalava tipota @mn einai !dn einai', 'δεν κατάλαβα τίποτα @mn είναι !dn είναι'],
+    ] as const) expect(written('el', typed), typed).toBe(plain);
+  });
+
+  it('never counts a short negation as a proof, nor writes one in another language', () => {
+    for (const line of ['mn', 'dn', 'dn mn', 'dn einai mn', 'mn dn good game', 'calma mn que jogada', 'vino la mn acum', 'ne znam mn kakvo da pravq sega']) {
+      expect(touched(line).filter((lang) => lang === 'el'), line).toEqual([]);
+    }
+    expect(written('bg', 'ne znam mn kakvo da pravq sega')).toBe('не знам mn какво да правя сега');
+  });
+
   it('names a Hungarian line that has its accents, and changes nothing in it', () => {
     const line = 'nem értem ennek a kártyajátéknak a szabályait';
     expect(spelledIn(line, 'hu', TABLES.get('hu')!)?.language).toBe('hu');

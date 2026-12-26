@@ -132,7 +132,7 @@ describe('TranslationPipeline, a line typed without its letters', () => {
     p.setChannelLang('chan', 'pt');
     await p.onDomMessage(domMsg('popo h fatsa tou filou mou ta leei ola aporo pos dn ekleise tin porta na mn akouei vlakies'));
     await flush();
-    expect(asked()).toEqual([expect.objectContaining({ text: 'popo η φάτσα του φίλου μου τα λέει όλα απορώ πως dn έκλεισε την πόρτα να mn ακούει βλακείες', sourceLangHint: 'el' })]);
+    expect(asked()).toEqual([expect.objectContaining({ text: 'popo η φάτσα του φίλου μου τα λέει όλα απορώ πως δεν έκλεισε την πόρτα να μην ακούει βλακείες', sourceLangHint: 'el' })]);
   });
 
   it('judges the reader lists on the true language', async () => {
