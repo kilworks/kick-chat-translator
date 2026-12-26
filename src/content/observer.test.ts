@@ -549,4 +549,15 @@ describe('a row with nothing to translate', () => {
     expect(told).toEqual([[list.children[0], false]]);
     obs.stop();
   });
+
+  it('is not told as a recycled row when the same message is read again', () => {
+    document.querySelector('[data-which="messages"]')!.innerHTML =
+      '<div data-index="1"><button class="font-bold">bob</button><span class="font-normal">hola</span></div>';
+    const got: boolean[] = [];
+    const obs = new ChatObserver((m) => void got.push(m.reused), () => false, undefined, () => true);
+    obs.start();
+    obs.reset();
+    expect(got).toEqual([false, false]);
+    obs.stop();
+  });
 });

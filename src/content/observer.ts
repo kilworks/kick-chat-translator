@@ -328,7 +328,7 @@ export class ChatObserver {
       // Its emotes are not in the mark: one drawn after the words may be blocked. Hidden for one that
       // is gone, the same words were never translated: they go as a new message.
       if (this.onUntold?.(row, false) === true) {
-        this.cb({ rowElement: row, reused: true, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
+        this.cb({ rowElement: row, reused: false, injectionTarget: pickInjectionTarget(row), id, text, usernameGuess: username || undefined });
       }
       return;
     }
