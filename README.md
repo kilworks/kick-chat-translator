@@ -777,4 +777,4 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 [MIT](LICENSE). Not affiliated with Kick.
 
-The word tables of [public/spelling](public/spelling/LICENSE.txt), and `src/content/spellingWake.ts` taken from them, are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and stay under CC BY-SA 4.0. See [native-spelling.md](docs/native-spelling.md).
+The word tables of [public/spelling](public/spelling/LICENSE.txt), and `src/content/spellingWake.ts` taken from them, are adapted from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave and stay under CC BY-SA 4.0. Changes made: the most frequent words are kept, without their counts, with the words that only one language has set apart, typed in Latin letters or without accents. The licence and this credit are in the package too. See [native-spelling.md](docs/native-spelling.md).

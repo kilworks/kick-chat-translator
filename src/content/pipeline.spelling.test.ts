@@ -126,6 +126,15 @@ describe('TranslationPipeline, a line typed without its letters', () => {
     expect(shown()).toEqual(['traduit']);
   });
 
+  // "mn" is slang of Portuguese ("mano") and the Greek "μην": read as Portuguese, the line got the word of the wrong language.
+  it('is proved Greek before the slang of another language is said plainly', async () => {
+    const p = reader();
+    p.setChannelLang('chan', 'pt');
+    await p.onDomMessage(domMsg('popo h fatsa tou filou mou ta leei ola aporo pos dn ekleise tin porta na mn akouei vlakies'));
+    await flush();
+    expect(asked()).toEqual([expect.objectContaining({ text: 'popo η φάτσα του φίλου μου τα λέει όλα απορώ πως dn έκλεισε την πόρτα να mn ακούει βλακείες', sourceLangHint: 'el' })]);
+  });
+
   it('judges the reader lists on the true language', async () => {
     await reader({ readLangs: ['el'] }).onDomMessage(domMsg('den katalava tipota apo afto'));
     await reader({ sourceLangAllowlist: ['es'] }).onDomMessage(domMsg('nem ertem ennek a szabalyait'));
