@@ -3,6 +3,8 @@
  * the real pipeline, the real phrase table, the real service client. Only the network is replaced, by
  * the answers already in hand, and a variant may change the first question of a line.
  */
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { LID_MODEL } from './page';
 import { translateGroup, resetProviderHealth } from '~/background/translator';
 import { googleProvider } from '~/background/translator/google';
@@ -104,6 +106,9 @@ export async function askTogether(lines: readonly Wanted[], send: typeof fetch):
   }
 }
 
+/** A table of the package, as background/spelling.ts hands it over. */
+const spellingFile = (lang: string): string => readFileSync(resolve(import.meta.dirname, `../../public/spelling/${lang}.txt`), 'utf8');
+
 /** The service worker's side of a translation (background/index.ts, handleTranslate), without its caches and budgets. */
 async function translate(request: TranslationRequest, line: Line): Promise<TranslationOutcome> {
   const { target, channelLang, settings } = line.channel;
@@ -133,6 +138,8 @@ async function translate(request: TranslationRequest, line: Line): Promise<Trans
 }
 
 chrome.runtime.sendMessage = ((msg: RuntimeMessage, done: (res: RuntimeResponse) => void): void => {
+  // Without its tables the pipeline would send such a line as typed, and the bench would measure an extension nobody has.
+  if (msg.type === 'spelling.table') return done({ type: 'spelling.table', payload: spellingFile(msg.lang) });
   if (msg.type !== 'translate') return done({ type: 'ack' });
   void translate(msg.payload, current!).then((payload) => done({ type: 'translate.result', payload }));
 }) as typeof chrome.runtime.sendMessage;

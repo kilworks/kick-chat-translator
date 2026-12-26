@@ -33,6 +33,12 @@ describe('a line typed without its letters', () => {
     ['bg', 'ne znam kakvo da pravq sega', 'не знам какво да правя сега'],
     ['bg', 'zashto nqma zvuk, neshto stana li', 'защо няма звук, нещо стана ли'],
     ['bg', 'NE MOGA DA GO NAPRAVQ', 'НЕ МОГА ДА ГО НАПРАВЯ'],
+    ['bg', 'zdravey, kakvo pravish, koy e tuk', 'здравей, какво правиш, кой е тук'],
+    ['bg', 'zdravei, kakvo pravish, koi e tuk', 'здравей, какво правиш, кой е тук'],
+    ['bg', 'haj, kakvo pravish, koj e tuk', 'хай, какво правиш, кой е тук'],
+    ['el', 'poy eisai re file, ti kaneis', 'που είσαι ρε φίλε, τι κάνεις'],
+    ['el', 'ayto einai to spiti toy filoy moy', 'αυτό είναι το σπίτι του φίλου μου'],
+    ['el', 'eyxaristw poly, ayrio pali', 'ευχαριστώ πολύ, αύριο πάλι'],
     ['hu', 'nem ertem a szabalyokat', 'nem értem a szabályokat'],
     ['hu', 'jo ejszakat mindenkinek, holnap jovok', 'jó éjszakát mindenkinek, holnap jövök'],
     ['cs', 'nevim proc to nefunguje, muzes to zkusit znovu', 'nevím proč to nefunguje, můžeš to zkusit znovu'],
@@ -72,6 +78,20 @@ describe('a line typed without its letters', () => {
     expect(written('hu', 'nem ertem, meg mindig itt vagy')).toBe('nem értem, meg mindig itt vagy');
   });
 
+  it('leaves the English words of a line, not the ones the language says far more', () => {
+    expect(written('hu', 'not nem ertem, also ez nagyon jo volt, even ennek is')).toBe('not nem értem, also ez nagyon jó volt, even ennek is');
+    expect(written('cs', 'take nevim proc, sem taky chtel')).toBe('také nevím proč, sem taky chtěl');
+  });
+
+  it('is left as typed when it only quotes the language', () => {
+    for (const line of [
+      'he always says nem tudom but he is the best player on the team', 'jsem so tired of this game, nevim why he plays it', 'lol nem tudom what is this',
+      'nem tudom, köszönöm is all he can say in this language', 'the toy of moy friend is ayto over there',
+    ]) {
+      for (const lang of CODES) expect(spelledIn(line, lang, TABLES.get(lang)!), `${lang} ${line}`).toBeUndefined();
+    }
+  });
+
   it('names a Hungarian line that has its accents, and changes nothing in it', () => {
     const line = 'nem értem ennek a kártyajátéknak a szabályait';
     expect(spelledIn(line, 'hu', TABLES.get('hu')!)?.language).toBe('hu');
@@ -100,7 +120,19 @@ describe('ordinary lines of the other languages', () => {
       }
     }
     expect(taken).toEqual([]);
-    expect([lines.length, read]).toEqual([6280, 9468]);
+    expect([lines.length, read]).toEqual([6280, 9368]);
+  });
+
+  // Two proofs in front of every English line of six words or more. The three taken are made of short words the language has too.
+  it('an English one that quotes two words stays English', () => {
+    const quoting = lines.filter(([lang, line]) => lang === 'en' && (line.match(/\p{L}+/gu)?.length ?? 0) >= 6).map(([, line]) => line);
+    const taken = [['hu', 'nem tudom'], ['cs', 'nevim proc'], ['el', 'toy moy'], ['bg', 'kakvo pravish']].flatMap(([lang, words]) =>
+      quoting.map((line) => `${words} ${line}`).filter((line) => spelledIn(line, lang!, TABLES.get(lang!)!)),
+    );
+    expect([quoting.length, taken]).toEqual([
+      76,
+      ['nevim proc Throw a sprat to catch a whale.', 'toy moy I have to go to bed.', 'toy moy I have to go to sleep.'],
+    ]);
   });
 
   // Neighbours, and languages typed in Latin letters too, written to be close.
@@ -127,7 +159,7 @@ describe('ordinary lines of the other languages', () => {
         return [lang, [own.filter((line) => (written(lang, line) ?? line) !== line).length, own.length]];
       }),
     );
-    expect(found).toEqual({ el: [61, 130], bg: [68, 130], hu: [83, 155], cs: [50, 155] });
+    expect(found).toEqual({ el: [80, 130], bg: [68, 130], hu: [82, 155], cs: [49, 155] });
   });
 });
 

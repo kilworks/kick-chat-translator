@@ -25,8 +25,6 @@ const LEFT_ALONE = String.raw`https?:\/\/\S+|⟦\d+⟧|(?<![\p{L}\p{N}])[@#!$/][
 const TOKEN = new RegExp(String.raw`(${LEFT_ALONE})|[\p{L}\p{N}]+(?:['’]\p{L}+)?`, 'gu');
 /** "monkaS", "xQc": a capital inside the word is a name's or an emote's. */
 const ODD_CAPITALS = /\p{Ll}\p{Lu}|^\p{Lu}{2,}\p{Ll}/u;
-/** English said in every language, one word of which is a Hungarian one without its accent ("áll"). */
-const ALL_IN = /^\s+in(?![\p{L}\p{N}])/iu;
 
 interface Table {
   /** The written word for one as typed, in small letters. */
@@ -34,6 +32,8 @@ interface Table {
   markers: ReadonlySet<string>;
   /** Typed like an English word that is far more frequent, or like a word of games. */
   english: ReadonlySet<string>;
+  /** Hungarian and Czech: the frequent words that have nothing to write out. */
+  known: ReadonlySet<string>;
 }
 
 /** The words of a line that may be rewritten, as typed. */
@@ -78,9 +78,9 @@ function byTyping(words: string[], letters: Letters): Table['written'] {
   };
 }
 
-/** A table as its file writes it: a comment, then the words, the markers and the English words, a line each. */
+/** A table as its file writes it: a comment, then the words, the markers, the English words and the known ones, a line each. */
 export function readTable(lang: string, file: string): Table | undefined {
-  const [, words = '', markers = '', english = ''] = file.split('\n');
+  const [, words = '', markers = '', english = '', known = ''] = file.split('\n');
   if (!words || !markers) return undefined;
   const list = words.split(' ');
   const letters = LETTERS[lang];
@@ -89,6 +89,7 @@ export function readTable(lang: string, file: string): Table | undefined {
     written: letters ? byTyping(list, letters) : (word) => typed!.get(word),
     markers: new Set(markers.split(' ')),
     english: new Set(english.split(' ')),
+    known: new Set(known.split(' ')),
   };
 }
 
@@ -98,12 +99,11 @@ const like = (typed: string, written: string): string => {
 };
 
 /** `text` with the words of `table` written out. The line around them does not move. */
-function rewrite(text: string, lang: string, table: Table): { text: string; changed: number } {
+function rewrite(text: string, table: Table): { text: string; changed: number } {
   let changed = 0;
-  const out = text.replace(TOKEN, (word: string, alone: string | undefined, at: number) => {
+  const out = text.replace(TOKEN, (word: string, alone: string | undefined) => {
     const small = word.toLowerCase();
     if (alone !== undefined || /^\p{N}+$/u.test(word) || ODD_CAPITALS.test(word) || table.english.has(small)) return word;
-    if (small === 'all' && lang === 'hu' && ALL_IN.test(text.slice(at + word.length))) return word;
     const written = table.written(small);
     if (written === undefined) return word;
     changed += 1;
@@ -126,19 +126,28 @@ export interface NativeSpelling {
 /** Its proofs were counted on lines with their accents too: they name the language of a line that has nothing to write out. */
 const NAMES_ALONE = 'hu';
 
+/**
+ * Whether the line is in the language, and not another one that quotes two of its words ("he always says nem tudom but he
+ * is the best"). In another alphabet, 60 % of its words are to be written out. In the same one, more than half are words
+ * of the language.
+ */
+const mostlyIn = (words: readonly string[], lang: string, table: Table, changed: number): boolean =>
+  LETTERS[lang]
+    ? changed >= words.length * 0.6
+    : words.map(bare).filter((w) => table.markers.has(w) || table.known.has(w) || table.written(w) !== undefined).length > words.length / 2;
+
 /** The line in the language of `table`, when it is surely in it and there is something to do for it. */
 export function spelledIn(text: string, lang: string, table: Table): NativeSpelling | undefined {
   const words = [...wordsOf(text)].map((w) => w.toLowerCase());
   const typed = lang === NAMES_ALONE ? words.map(bare) : words;
   if (new Set(typed.filter((w) => table.markers.has(w))).size < 2) return undefined;
-  const { changed } = writesIt(text, lang) ? { changed: 0 } : rewrite(text, lang, table);
+  const { changed } = writesIt(text, lang) ? { changed: 0 } : rewrite(text, table);
+  if (!mostlyIn(words, lang, table, changed)) return undefined;
   if (changed === 0) return lang === NAMES_ALONE ? { language: lang, write: (line) => line } : undefined;
-  // In another alphabet every word is to be written out: a line where many are not is only partly in the language.
-  if (LETTERS[lang] && changed < words.length * 0.6) return undefined;
   return {
     language: lang,
     write: (line) => {
-      const { text: out } = rewrite(line, lang, table);
+      const { text: out } = rewrite(line, table);
       return out.length > MAX_TEXT_LENGTH ? line : out;
     },
   };

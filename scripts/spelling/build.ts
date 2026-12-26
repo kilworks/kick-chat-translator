@@ -20,6 +20,10 @@ const MARKERS = 4_000;
 const APART = 20;
 /** A word typed as an English one, or as a word of the language with no accent, stays unless this many times rarer. */
 const RATHER = 10;
+/** The same against English where only the accent is missing: "not" is not "nőt", nor "also" "alsó". Lower, "take" would stay bare in Czech, where it is "také". */
+const RATHER_ENGLISH = 5;
+/** Words of a language written in Latin letters that count as known in a line, the most frequent ones. */
+const KNOWN = 10_000;
 /** Words of the content script that make it fetch a table. */
 const WAKE = 300;
 /** Written without spaces or with thousands of characters: nothing to compare. `ze_*` are bilingual subtitles. */
@@ -112,6 +116,7 @@ const ownWords = (candidates: Iterable<readonly [string, number]>, lang: string,
   return out;
 };
 
+const en = typedElsewhere.get('en')!;
 const finalSigma = (word: string): string => word.replace(/σ$/, 'ς');
 const HEADER = '# Made from FrequencyWords (Hermit Dave, OpenSubtitles 2018) by scripts/spelling/build.ts. CC BY-SA 4.0, see LICENSE.txt.';
 const wake: Record<string, string> = {};
@@ -128,19 +133,28 @@ for (const lang of ['el', 'bg', 'hu', 'cs']) {
   let words: string[];
   let markers: string[];
   let english: string[] = [];
+  let known: string[] = [];
   if (letters) {
-    const en = typedElsewhere.get('en')!;
     english = [...written].filter(([typed, [, share]]) => GAME_WORDS.has(typed) || (en.get(typed) ?? 0) > RATHER * share).map(([typed]) => typed);
     words = [...new Set([...written.values()].map(([word]) => finalSigma(word)))];
     markers = ownWords([...written].map(([typed, [, share]]) => [typed, share] as const).sort((a, b) => b[1] - a[1]), lang, typedElsewhere);
   } else {
     const meant = new Set(MEANT_BARE[lang]!.split(' '));
-    words = [...written].filter(([typed, [, share]]) => typed.length > 1 && !meant.has(typed) && !GAME_WORDS.has(typed) && share >= RATHER * (own.get(typed) ?? 0)).map(([, [word]]) => word);
+    const stays = (typed: string): boolean => typed.length < 2 || meant.has(typed) || GAME_WORDS.has(typed);
+    words = [...written]
+      .filter(([typed, [, share]]) => !stays(typed) && share >= RATHER * (own.get(typed) ?? 0) && (en.get(typed) ?? 0) <= RATHER_ENGLISH * share)
+      .map(([, [word]]) => word);
     markers = ownWords(byFrequency(bareElsewhere.get(lang)!).slice(0, 30_000).filter(([typed]) => /^\p{L}+$/u.test(typed)), lang, bareElsewhere);
+    // What the words and the markers do not say already, less what English says as often ("is", "my").
+    const said = new Set([...markers, ...words.map(bare)]);
+    known = byFrequency(bareElsewhere.get(lang)!)
+      .slice(0, KNOWN)
+      .filter(([typed, share]) => !said.has(typed) && /^\p{L}+$/u.test(typed) && (en.get(typed) ?? 0) <= share)
+      .map(([typed]) => typed);
   }
-  writeFileSync(`public/spelling/${lang}.txt`, [HEADER, words.join(' '), markers.join(' '), english.join(' '), ''].join('\n'));
+  writeFileSync(`public/spelling/${lang}.txt`, [HEADER, words.join(' '), markers.join(' '), english.join(' '), known.join(' '), ''].join('\n'));
   wake[lang] = markers.slice(0, WAKE).join(' ');
-  console.info(lang, 'words', words.length, 'markers', markers.length, 'english', english.length);
+  console.info(lang, 'words', words.length, 'markers', markers.length, 'english', english.length, 'known', known.length);
 }
 
 writeFileSync(
