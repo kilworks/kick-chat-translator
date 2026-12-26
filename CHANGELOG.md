@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Chat spelling of five more languages is understood: some fifty words such as "vcs", "vdd" (Portuguese), "mtn", "jsuis" (French), "gwn", "idd" (Dutch), "knk", "geliyo" (Turkish) and "nush", "bn" (Romanian) are written in full before the translation. Only in a message surely in that language, and never in a name, a link or a command. The message on screen stays as typed.
+
+### Changed
+
+- Greek and Bulgarian typed in Latin letters, and Hungarian and Czech typed without accents, are translated much better: the service now gets the line as it is written ("den katalava tipota" as "δεν κατάλαβα τίποτα"). The message in the chat stays as typed, and so do names, links, emotes, commands and the name of the game. It happens only when two words of the line prove its language.
+- Such a line is also known for the language it is in: "nem értem ennek a kártyajátéknak a szabályait" was taken for French, and hidden from a French reader as already read.
+
 ### Fixed
 
 - A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.

@@ -59,7 +59,7 @@ describe('words', () => {
     expect(words.filter((w) => w.lines > 0)).toEqual([
       { ...none, lang: 'es', word: 'xq', lines: 1, leftAsTyped: 1 },
       { ...none, lang: 'es', word: 'tmb', lines: 5, spelledOut: 3, unnamed: 1, otherLanguage: 1 },
-      { ...none, lang: 'tr', word: 'diyo', lines: 1, leftAsTyped: 1 },
+      { ...none, lang: 'tr', word: 'diyo', lines: 1, spelledOut: 1 },
     ]);
     const table = printedWords(lines, words);
     expect(table.split('\n')).toHaveLength(5);
@@ -100,6 +100,11 @@ describe('prepare', () => {
       ['look at ⟦2⟧ it is soooo good', 'look at ⟦2⟧ it is so good', 'en'],
       ['que buena jugadaaaa', 'que buena jugada', 'es'],
     ].map(([a, b, sourceLang]) => [{ to: 'service', text: a, sourceLang }, { to: 'service', text: b, sourceLang }]));
+  });
+
+  it('writes a line out as the extension does, with the tables of the package', async () => {
+    const { a } = await askedBy(VARIANTS.same!, 'den katalava tipota apo afto', { target: 'fr' });
+    expect(a).toEqual({ to: 'service', text: 'δεν κατάλαβα τίποτα από αυτό', sourceLang: 'el' });
   });
 
   it('keeps only the lines asked differently, and counts all the others', async () => {

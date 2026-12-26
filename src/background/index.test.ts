@@ -464,6 +464,19 @@ describe('malformed requests from a Kick tab', () => {
     expect((await w.ask({ type: 'lid.detect', text: 'a'.repeat(1000) }, KICK_TAB)).type).toBe('error');
     expect((await w.ask({ type: 'lid.detect', text: 'bonjour tout le monde' }, KICK_TAB)).type).toBe('lid.result');
   });
+
+  it('hands a Kick tab the spelling tables of the package, and no other file', async () => {
+    const w = await loadWorker(stored, {});
+    await settle();
+    const read: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => (read.push(url), { ok: true, text: async () => 'table' }));
+    expect(await w.ask({ type: 'spelling.table', lang: 'el' }, KICK_TAB)).toEqual({ type: 'spelling.table', payload: 'table' });
+    for (const lang of ['fr', '../manifest', 12, undefined]) {
+      expect(await w.ask({ type: 'spelling.table', lang } as unknown as RuntimeMessage, KICK_TAB)).toEqual({ type: 'spelling.table', payload: undefined });
+    }
+    expect(read).toHaveLength(1);
+    expect(read[0]).toMatch(/spelling\/el\.txt$/);
+  });
 });
 
 // Every message waited for the cache to warm, the settings ones included: the
