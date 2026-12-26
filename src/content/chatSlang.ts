@@ -36,7 +36,7 @@ const WORDS: Record<string, Record<string, string>> = {
 };
 
 /**
- * Chat spelling said in full, under the same condition. Measured by the maintainer on 676 test lines, two blind
+ * Chat spelling said in full, under the same condition. Measured by the maintainer on 547 test lines, two blind
  * judges: better on 269, worse on 50, all five languages gain. That judged the languages, not each word (some of those are left out here), so a word
  * is here only with two pages that give it and one reading in a chat. The pages, and the words left out and why:
  * docs/chat-abbreviations.md. `tt` and `td` are "tout, toute, toutes" and "tudo, todo": only where the next words tell.
@@ -59,7 +59,7 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
     gwn: 'gewoon', sws: 'sowieso', idd: 'inderdaad', wrm: 'waarom', vgm: 'volgens mij', eig: 'eigenlijk', ipv: 'in plaats van',
     kheb: 'ik heb', waggie: 'auto', goe: 'goed',
   },
-  tr: { knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor' },
+  tr: { knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor', bişi: 'bir şey' },
   ro: { plm: 'pula mea', nush: 'nu știu', bn: 'bine', mn: 'mine' },
 };
 
@@ -169,25 +169,114 @@ const ABBREVIATED_RULES = new Map(
     return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])${NO_COMMAND}(?:${said.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
   }),
 );
-/** What makes "vrm" an avatar's file and "dcp" a film's. */
-const A_FILE = /(?<!\p{L})(?:fichiers?|mod[eè]les?|formats?|avatars?|le|un|du|ce|mon|ton|son)\s+$/iu;
+const wordsIn = (words: string): string => String.raw`(?<!\p{L})(?:${words})`;
+const endsWith = (words: string): RegExp => new RegExp(`${wordsIn(words)}$`, 'iu');
+const startsWith = (words: string): RegExp => new RegExp(String.raw`^\s+(?:${words})(?!\p{L})`, 'iu');
+/** "un nouveau vrm", "les derniers msg": at most one of these between the article and the word. */
+const NEW = String.raw`(?:nouve(?:au|aux|l)|ancien|vieux|petit|grand|gros|beau|beaux|joli|propre)s?\s+`;
+const RANKED = String.raw`(?:bon|mauvais|meilleur|premier|dernier|autre|vrai|m[eê]me|super|simple)s?\s+`;
+const ONE = 'le|un|du|ce|cet|mon|ton|son|notre|votre|leur|quel|chaque|aucun';
+const SEVERAL = 'les|des|mes|tes|ses|nos|vos|ces|leurs|quels|quelques|plusieurs';
+const FILES = String.raw`fichiers?|mod[eè]les?|formats?|avatars?`;
+/** What makes "vrm" an avatar's file and "dcp" a film's. "Du coup" often follows a number or "le même", so those say nothing of "dcp". */
+const AN_AVATAR = endsWith(String.raw`(?:${FILES}|${ONE}|${SEVERAL}|de|deux|trois|\d+)\s+(?:${NEW}|${RANKED})?`);
+const A_FILM = endsWith(String.raw`(?:${FILES}|${ONE}|${SEVERAL})\s+(?:${NEW})?`);
+/** "des vrm bons joueurs" are really good players. */
+const PRAISED = /^\s+(?:bon|bonne|beau|belle|beaux|grand|grande|gros|grosse|mauvais|mauvaise|petit|petite|vrai|vraie)s?\s+\p{L}/iu;
+const MESSAGES = endsWith(String.raw`(?:${SEVERAL}|du|de|deux|trois|\d+)\s+(?:${NEW}|${RANKED})?`);
+/** "mon forfait mtn", "chez mtn", "le réseau de mtn". "Compte" is also a verb ("ça compte bcp"): only after its article. */
+const ACCOUNT = String.raw`cartes?|(?:${ONE}|${SEVERAL})\s+comptes?`;
+const OF_A_COMPANY = endsWith(String.raw`(?:forfaits?|abonnements?|r[eé]seaux?|puces?|sim|chez|op[eé]rateurs?|${ACCOUNT})\s+(?:de\s+)?`);
+const OF_A_BANK = endsWith(String.raw`(?:banques?|agences?|${ACCOUNT})\s+(?:de\s+)?`);
+/** "il est en sah lui" is "sérieux"; before what it strengthens ("il est en sah trop fort"), "franchement" as elsewhere. */
+const TO_BE = endsWith(String.raw`(?:es|est|suis|sont|jsuis|chuis?|[eé]tais|[eé]tait|sommes|[eê]tes|(?:es|est|sont|[eê]tes)-(?:tu|ils?|elles?|on|vous))(?:\s+(?:pas|plus|toujours|vraiment))?\s+`);
+const SAID_OF_SOMEONE = new RegExp(String.raw`^\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|^\s+(?:lui|elles?|eux|toi|moi|nous|vous|l[aà]|ce|cet|cette|(?:les?|la)\s+(?:gars|mecs?|gens|meufs?|chat)|mecs?|gars|frr|fr[eè]re|reuf|bro|poto|gros|wesh|chat|ou|et|mais|quand|donc|alors|hein|mdr|ptdr|lol|avec)(?!\p{L})`, 'iu');
+
+/** "4 ipv 6" compares two numbers, "ipv 6 dagen" counts days. With neither, or on a router, "ipv 6" is the internet protocol. */
+const A_PROTOCOL = /^\s+v?[46](?![\p{L}\p{N}]|[.,:]\d)/u;
+const COUNTED = /^\s+[46]\s+(?:rond(?:e|es|en|jes?)|dag(?:en)?|uur|uren|weken|maanden|jaar|minuten|min|seconden|spelers|keer|man|mensen|euro|levens|kills?|potjes?|games?|punten|wins|stuks|goals?|doelpunten|teams?)(?!\p{L})/iu;
+const NETWORK = /(?<!\p{L})(?:router|modem|server|netwerk|internet|provider|dns|wifi|adres|vpn|poort)/iu;
+const DUTCH_NUMBER = String.raw`\d+|een|één|(?:twee|drie|vier|vijf|zes|zeven|acht|negen|tien)|tweeën|drieën|vieren|vijven|zessen|zevenen|achten|negenen|tienen`;
+const A_NUMBER = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${DUTCH_NUMBER})(?![\p{L}\p{N}])`, 'iu');
+const NUMBER_JUST_BEFORE = new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${DUTCH_NUMBER})(?:\s+\p{L}+)?\s+$`, 'iu');
+function isProtocol(before: string, after: string): boolean {
+  if (!A_PROTOCOL.test(after) || COUNTED.test(after)) return false;
+  const rest = before.replace(/(?<!\p{L})ipv\s*[46]/giu, ' ');
+  return !NUMBER_JUST_BEFORE.test(rest) && (NETWORK.test(before + after) || !A_NUMBER.test(rest));
+}
+
+/**
+ * "vgm" is "volgens mij" and video game music. The first opens what is said ("vgm weet hij het niet"), ends it ("hij is
+ * weg vgm") or follows the verb, or its subject ("dat heb je vgm al"). Anywhere else, and where the words are those of
+ * something one has, seeks or hears, it stays as typed.
+ */
+const NL_SUBJECT = "ik|je|jij|u|hij|ie|ze|zij|we|wij|jullie|het|'t|dat|dit|er";
+const NL_VERB = 'is|was|zijn|waren|ben|bent|heb|hebt|heeft|hebben|had|hadden|kan|kun|kunt|kunnen|kon|konden|moet|moeten|moest|moesten|mag|mogen|mocht|wil|wilt|willen|wou|wilde|wilden|zal|zul|zult|zullen|zou|zouden|ga|gaat|gaan|ging|gingen|doe|doet|doen|deed|kom|komt|komen|kwam|kwamen|word|wordt|worden|werd|werden|weet|wist|staat|stond|zit|zat|ligt|lag|hoort|hoeft|hoefde|blijft|bleef|krijgt|kreeg|werkt|werkte|duurt|duurde|klopt|maakt|begint|begon|loopt|liep|heet|heette|wint|won|winnen|verliest|verloor|verliezen|speel|speelt|spelen|speelde|slaapt|eet|kijkt|rijdt|vertrekt|stopt|start';
+const NL = {
+  verb: new RegExp(`${wordsIn(NL_VERB)}(?!\\p{L})`, 'iu'),
+  justAfterVerb: endsWith(NL_VERB),
+  afterVerb: endsWith(`${NL_VERB}|${NL_SUBJECT}`),
+  clauseEnd: new RegExp(String.raw`[.,;:!?…()"\n]|\p{S}|\p{Extended_Pictographic}|${MARK_SOURCE}`, 'giu'),
+  opener: endsWith('en|of|maar|want|dus|omdat|ja|nee|nou|oh|ah|ha(?:ha)+h?|lol|xd|idd|inderdaad|bro|broer|man|gast|jongens'),
+  answer: endsWith('ja|nee'),
+  end: new RegExp(String.raw`^\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|^\s+(?:maar|want|omdat|dus|en|of|hoor|toch|h[eè]|haha\p{L}*|lol|xd|man|gast|bro|broer|joh|ofzo)(?!\p{L})`, 'iu'),
+  /** "ik luister graag vgm", "een soundtrack met vgm", "ik hou van retro vgm", in the same clause. */
+  music: new RegExp(String.raw`${wordsIn(String.raw`luister\p{L}*|soundtracks?|playlists?|ost|hou(?:d|den|dt)?\s+(?:\p{L}+\s+){0,2}van|fan\s+van`)}(?!\p{L})`, 'iu'),
+  madeOf: startsWith('muziek|concert|remix|nummers?|liedjes?|tracks?|covers?|albums?|componist|fans?|liefhebbers?|playlists?|soundtracks?|op\\s+(?:spotify|youtube|repeat)'),
+  /** An article, an amount, a preposition, an adjective ("geweldige"), or one who seeks or knows it. */
+  thing: endsWith(String.raw`de|die|deze|een|geen|mijn|jouw|onze|hun|welke|zulke|zo['’]n|wat|veel|weinig|(?:heb|hebt|heeft|nooit)\s+genoeg|(?<!niet\s)meer|beetje|naar|van|met|over|voor|op|bij|aan|uit|in|zonder|door|als|dan|tot|tussen|en|of|(?!(?:einde|ronde|seconde|orde|liefde|bende|code|game|time|update|online|live|route|stage)$)\p{L}{2,}[bcdfghjklmnpqrstvwxz]e|\p{L}*(?:mooi|goei|fraai)e|(?:draai|draait|draaien|zet|zoek|zoekt|zoeken|hoor|hoorde|horen|maak|maken|ken|kent|kennen|vind|vindt|vinden|haat|mis|missen|check)(?:\s+(?:ik|je|jij|u|hij|ze|zij|we|wij|jullie))?`),
+  /** "de stream staat uit vgm": the end of the verb, not a preposition. */
+  verbEnd: endsWith(String.raw`(?:staat|stond|gaat|ging|is|zit|doet|komt|valt)\s+(?:uit|aan|op|in|door)`),
+  had: endsWith('is|was|zijn|heb|hebt|heeft|hebben|had|wil|wilt|willen|speel|speelt|spelen|speelde'),
+  played: endsWith('speel|speelt|spelen|speelde'),
+  away: startsWith('op|van|voor|uit|met|in|door|bij|als'),
+  /** "vgm is echt heerlijk", "vgm is de mooiste muziek": said of the music. */
+  described: new RegExp(String.raw`^\s+(?:is|was|blijft|klinkt)\s+(?:(?:(?:echt|zo|heel|erg|best|gewoon|altijd|ook|nog|super|wel|niet|toch|te|vaak)\s+)*(?!(?:${NL_SUBJECT})(?!\p{L}))\p{L}+\s*(?:$|[\p{P}\p{S}])|(?:de|het)\s+\p{L}+ste(?!\p{L})|(?:\p{L}+\s+){0,3}(?:favoriete?|muziek|genre)(?!\p{L}))`, 'iu'),
+  /** "er is vgm in dit spel", "dat is vgm van vroeger". */
+  there: endsWith(String.raw`(?:er|dit|dat)\s+(?:is|was|zit|zat)`),
+  /** "ik heb vgm op mijn telefoon", "ik heb vgm aan staan". */
+  owned: endsWith('heb|hebt|heeft|had'),
+  kept: /^\s+(?:(?:op|van|voor|uit|met|in)\s+(?:(?:de|het|een|mijn|je|jouw|zijn|haar|die|dit)\s+)?\p{L}+\s*(?:$|[\p{P}\p{S}])|(?:op|aan)\s+(?:staan|gezet))/iu,
+};
+function isGameMusic(before: string, after: string): boolean {
+  const clause = before.split(NL.clauseEnd).at(-1)!.trim();
+  const rest = after.split(NL.clauseEnd)[0]!;
+  if (NL.madeOf.test(after) || (NL.music.test(`${clause} | ${rest}`) && !/(?<!\p{L})niet$/iu.test(clause))) return true;
+  const ends = NL.end.test(after);
+  if (!clause || NL.opener.test(clause)) {
+    if (!ends) return NL.away.test(after) || NL.described.test(after);
+    if (clause) return !NL.answer.test(clause);
+    // Beside a comma it may be one of a list, unless something is said there: "hij komt niet, vgm".
+    return /,\s*$/.test(before) || /^\s*,/.test(after) ? !NL.verb.test(before + ' ' + after) : false;
+  }
+  if (!NL.justAfterVerb.test(clause) && NL.thing.test(clause) && !(ends && NL.verbEnd.test(clause))) return true;
+  if (ends) return NL.had.test(clause);
+  if (NL.there.test(clause) || NL.played.test(clause)) return NL.away.test(after);
+  return !NL.afterVerb.test(clause) || (NL.owned.test(clause) && NL.kept.test(after));
+}
+
+const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
 /**
  * Where one of them is, or may be, something else: "5 mn" and "2 bn" count, "mtn dew" is a drink, "eig. A. Jansen" an
- * owner, "les msg" a plural and "du msg" a seasoning, "de vgm van dit spel" its music, "noapte bn" is "bună", "ne vedem mn"
- * tomorrow ("mâine"), "td bom jogador" every good player.
+ * owner, "les msg" a plural and "du msg" a seasoning, "noapte bn" is "bună", "ne vedem mn" tomorrow ("mâine"), "td bom
+ * jogador" every good player.
  */
-const NOT_THERE: Record<string, { before?: RegExp; after?: RegExp }> = {
-  'pt mn': { before: /\d\s*$/ },
-  'pt td bom': { after: /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu },
-  'pt td certo': { after: /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu },
-  'fr mtn': { after: /^\s+(?:dew|bik)/iu },
-  'fr vrm': { before: A_FILE },
-  'fr dcp': { before: A_FILE },
-  'fr msg': { before: /(?<!\p{L})(?:les|du|des|mes|tes|ses|nos|vos|ces|leurs|de|plusieurs|\d+)\s+$/iu },
-  'nl eig': { after: /^\./ },
-  'nl vgm': { before: /(?<!\p{L})(?:de|deze|die|een|geen|mijn|welke|\p{L}*(?:mooi|goei|goed|lekker|best|leuk|vet|oud|nieuw)e)\s+$/iu, after: /^\s+van\s+(?:de|het|dit|dat|deze|die)(?!\p{L})/iu },
-  'ro bn': { before: /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu, after: /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu },
-  'ro mn': { before: /(?<!(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+)$/iu },
+const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
+  'pt mn': (before) => /\d\s*$/.test(before),
+  'pt td bom': (_, after) => GOOD_PLAYER.test(after),
+  'pt td certo': (_, after) => GOOD_PLAYER.test(after),
+  'fr mtn': (before, after) => /^\s+(?:dew|bik|money)/iu.test(after) || OF_A_COMPANY.test(before),
+  'fr bcp': (before) => OF_A_BANK.test(before),
+  'fr vrm': (before, after) => AN_AVATAR.test(before) && !PRAISED.test(after),
+  'fr dcp': (before) => A_FILM.test(before),
+  'fr msg': (before) => MESSAGES.test(before),
+  'nl eig': (_, after) => /^\.\s*\p{Lu}/u.test(after),
+  'nl vgm': isGameMusic,
+  'nl ipv': isProtocol,
+  // A fried dough, eaten at breakfast.
+  'tr bişi': (before, after) => /hamur|kahvalt[ıi]|k[ıi]zart|peynir|reçel|tarif|pişir/iu.test(before + ' ' + after),
+  'ro bn': (before, after) => /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu.test(before) || /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu.test(after),
+  'ro mn': (before) => !/(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+$/iu.test(before),
 };
 /** As often a company, a channel or music in a line all in capitals, where nothing tells them apart. */
 const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn']);
@@ -202,8 +291,9 @@ function inFull(text: string, lang: string, shouted: boolean): string {
     if (typed === typed.toUpperCase() || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
     if (shouted && NAMES_SHOUTED.has(word)) return typed;
-    const not = NOT_THERE[`${lang} ${word}`];
-    if (not?.before?.test(before) || not?.after?.test(text.slice(at + typed.length))) return typed;
+    const after = text.slice(at + typed.length);
+    if (NOT_THERE[`${lang} ${word}`]?.(before, after)) return typed;
+    if (word === 'en sah' && TO_BE.test(before) && SAID_OF_SOMEONE.test(after)) return 'sérieux';
     return ABBREVIATED[lang]![word] ?? typed;
   });
 }

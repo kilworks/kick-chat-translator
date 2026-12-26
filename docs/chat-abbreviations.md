@@ -4,12 +4,15 @@
 line is surely in that language. The message on screen never changes. A word is here only with two pages that give it and one reading in a chat.
 Pages read on 2026-12-26 with an automatic reading tool, not by eye; `trkl`, `stv`, `amk`, `waggie` and the Turkish -yo pages were read the day before.
 
-The measurement: 676 test lines, two blind judges, 269 better and 50 worse, for the five languages as a whole, on a table that also held some of
+The measurement: 547 test lines, two blind judges, 269 better and 50 worse, for the five languages as a whole, on a table that also held some of
 the words left out below. It says nothing of each word alone. Finnish was measured too, gained nothing, and is not here.
 
-Some are left as typed where the words around them say something else, or may: "mtn dew", "de vgm van dit spel" (video game music), "noapte bn"
-("bună"), and `mn` in Romanian except after "la", "cu" and the like, as it may be "mâine" (tomorrow). The rules are in `NOT_THERE`. In a line all in
+Some are left as typed where the words around them say something else, or may: "mtn dew", "mon forfait mtn", "un nouveau vrm" (an avatar), "ipv 6" with no number before it,
+"noapte bn" ("bună"), and `mn` in Romanian except after "la", "cu" and the like, as it may be "mâine" (tomorrow). The rules are in `NOT_THERE`. In a line all in
 capitals, a dozen that are also names (`mtn`, `bcp`, `krl`) stay too.
+
+`vgm` is "volgens mij" and video game music: it is written in full only where the first fits, opening or ending what is said or beside the verb, and not
+after an article, a preposition or an adjective ("naar vgm", "prachtige vgm"). `en sah` after "to be" is "sérieux" ("elle est en sah").
 
 ## Portuguese
 
@@ -62,6 +65,7 @@ capitals, a dozen that are also names (`mtn`, `bcp`, `krl`) stay too.
 | `amk` | amına koyayım | [1](https://www.turkish.academy/post/texting-and-internet-slang-in-turkish) [2](https://www.wikiwand.com/en/dictionary/amk) |
 | `olm` | oğlum | [1](https://www.turkish.academy/post/texting-and-internet-slang-in-turkish) [2](https://en.wiktionary.org/wiki/olm) |
 | `geliyo` `diyo` `oluyo` | geliyor, diyor, oluyor | Both pages give the rule, -yor typed -yo. [1](https://dergipark.org.tr/tr/download/article-file/6269638) [2](https://elon.io/grammar/turkish/register/colloquial) |
+| `bişi` | bir şey, except beside words of cooking: it is also a fried dough | [1](https://en.wiktionary.org/wiki/bi%C5%9Fi) [2](https://trykaiwa.com/blog/turkish-social-media-language-guide-realistic) |
 
 ## Romanian
 

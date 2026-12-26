@@ -498,12 +498,14 @@ export class TranslationPipeline {
     // without: its links then follow the translation.
     // A mark is letters: counted as a word, it had a lone word in capitals ("BANANA x.com/a") lowered.
     const shouted = lowerShouted(realText, hint) !== realText;
+    // One word held to its end ("bravoOOOO") is lowered too, but only a whole line in capitals hides the names in it.
+    const allCaps = shouted && realText === realText.toUpperCase();
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
-          : saySlangWords(spellOutForLanguage(typed, hint), hint, shouted),
+          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps),
       );
     };
     const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;

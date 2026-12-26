@@ -93,6 +93,17 @@ describe('TranslationPipeline, links', () => {
     expect(sentText()).toBe(words);
   });
 
+  // One word held to its end does not make the line a shouted one.
+  it.each([
+    ['fr', 'il y a bcp de monde ce soir dans le chat incroyableEEEE', 'il y a beaucoup de monde ce soir dans le chat incroyableeeee'],
+    ['nl', 'dat was vgm niet de bedoeling van deze jongen geweldigGGGG', 'dat was volgens mij niet de bedoeling van deze jongen geweldiggggg'],
+  ])('says it in full beside a word shouted at its end: %s', async (lang, line, words) => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: lang, provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg(line));
+    await flush();
+    expect(sentText()).toBe(words);
+  });
+
   it('lowers an all caps line around its link', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('WATCH IT ON YOUTUBE.COM/WATCH?V=AbC12 NOW'));
