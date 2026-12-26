@@ -105,11 +105,14 @@ describe('a line typed without its letters', () => {
     ['DN KATALAVA TIPOTA', 'ΔΕΝ ΚΑΤΆΛΑΒΑ ΤΊΠΟΤΑ'],
     ['tha paiksoume stis 5 dn katalava tipota', 'θα παίξουμε στις 5 δεν κατάλαβα τίποτα'],
     ['eimai 18, mn to kaneis afto re file', 'είμαι 18, μην το κάνεις αυτό ρε φίλε'],
+    ['dn 3erw tipota, dn 8a paiksoume simera', 'δεν ξέρω τίποτα, δεν θα παίξουμε σήμερα'],
+    ['re file MN to kaneis afto, DN einai kala', 'ρε φίλε ΜΗΝ το κάνεις αυτό, ΔΕΝ είναι καλά'],
+    ['h mana tou dn katalava tipota', 'η μάνα του δεν κατάλαβα τίποτα'],
   ])('writes the short negations of a Greek line: %s', (typed, plain) => {
     expect(written('el', typed)).toBe(plain);
   });
 
-  it('leaves "mn" when it counts, and both when no word follows or they are a name', () => {
+  it('leaves "mn" when it counts, and both when no Greek word follows or they are a name', () => {
     for (const [typed, plain] of [
       ['perimene 5 mn re file, den katalava tipota', 'περίμενε 5 mn ρε φίλε, δεν κατάλαβα τίποτα'],
       ['exei 2.5 mn evro kai den katalava tipota', 'έχει 2.5 mn ευρώ και δεν κατάλαβα τίποτα'],
@@ -119,9 +122,20 @@ describe('a line typed without its letters', () => {
       ['den katalava tipota re file mn', 'δεν κατάλαβα τίποτα ρε φίλε mn'],
       ['den katalava tipota re file dn?', 'δεν κατάλαβα τίποτα ρε φίλε dn?'],
       ['o MN einai kala, den katalava tipota', 'ο MN είναι καλά, δεν κατάλαβα τίποτα'],
+      ['ton dn ton xerw, den katalava tipota', 'τον dn τον ξέρω, δεν κατάλαβα τίποτα'],
+      ['den katalava tipota re file mn KEKW', 'δεν κατάλαβα τίποτα ρε φίλε mn KEKW'],
+      ['den katalava tipota re file mn xQc', 'δεν κατάλαβα τίποτα ρε φίλε mn xQc'],
+      ['den katalava tipota re file dn lol', 'δεν κατάλαβα τίποτα ρε φίλε dn lol'],
       ['den katalava tipota @mn einai !dn einai', 'δεν κατάλαβα τίποτα @mn είναι !dn είναι'],
     ] as const) expect(written('el', typed), typed).toBe(plain);
   });
+
+  it.each(['5', '5k', '5kk', '5M+', "5'", '5€', '€5', 'ena', 'exi', 'eksi', 'dekatria', 'endeka', 'enamisi', 'misi', 'polla', 'triakosia', 'tetrakosia', 'okto', 'oxtw'])(
+    'leaves "%s mn" as a count',
+    (count) => {
+      expect(written('el', `perimene ${count} mn re file, den katalava tipota`)).toContain(' mn ρε φίλε, δεν κατάλαβα τίποτα');
+    },
+  );
 
   it('never counts a short negation as a proof, nor writes one in another language', () => {
     for (const line of ['mn', 'dn', 'dn mn', 'dn einai mn', 'mn dn good game', 'calma mn que jogada', 'vino la mn acum', 'ne znam mn kakvo da pravq sega']) {

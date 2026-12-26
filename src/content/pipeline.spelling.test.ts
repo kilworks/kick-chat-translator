@@ -113,6 +113,14 @@ describe('TranslationPipeline, a line typed without its letters', () => {
     expect(asked()).toHaveLength(1);
   });
 
+  it('leaves the message alone when a short negation comes back in Latin letters', async () => {
+    worker(() => 'Den katalava tipota, min to kaneis afto.');
+    await reader().onDomMessage(domMsg('dn katalava tipota, mn to kaneis afto'));
+    await flush();
+    expect(asked().map((a) => a.text)).toEqual(['δεν κατάλαβα τίποτα, μην το κάνεις αυτό']);
+    expect(shown()).toEqual([]);
+  });
+
   it.each([
     ['nem ertem miert vaaaaagy ilyen', 'nem értem miért vagy ilyen'],
     ['nem értem ennek a kártyajátéknak a szabályaittttt', 'nem értem ennek a kártyajátéknak a szabályait'],
