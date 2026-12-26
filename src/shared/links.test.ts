@@ -79,7 +79,11 @@ describe('LINK_RE', () => {
     ['https://b23.tv/abc「太好笑了」', 'https://b23.tv/abc'],
     ['https://ja.wikipedia.org/wiki/C（言語）、見て', 'https://ja.wikipedia.org/wiki/C（言語）'],
     ['https://zh.wikipedia.org/wiki/中文，快看', 'https://zh.wikipedia.org/wiki/中文'],
-  ])('ends a full address at the wide punctuation of the sentence: %s', (line, link) => expect(found(line)).toEqual([link]));
+    // More of the query behind the sign: it never leaves the browser.
+    ['https://example.com/s?q=猫、犬&token=abc 見て', 'https://example.com/s?q=猫、犬&token=abc'],
+    ['https://b23.tv/abc，还有https://example.com/?a=1&b=2', 'https://b23.tv/abc'],
+    ['https://b23.tv/abc，A&B太好笑了', 'https://b23.tv/abc'],
+  ])('ends a full address at the wide punctuation of the sentence: %s', (line, link) => expect(found(line)[0]).toBe(link));
   it('sends the sentence behind that punctuation, and puts the address back', () => {
     const sent = maskLinks('https://b23.tv/abc，太好笑了兄弟们');
     expect(sent.text).toBe('\u27e61\u27e7，太好笑了兄弟们');
