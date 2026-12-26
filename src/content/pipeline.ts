@@ -15,7 +15,7 @@ import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
-import { nativeSpelling } from './nativeSpelling';
+import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
@@ -783,7 +783,7 @@ export class TranslationPipeline {
   /** The service handed a line back as it was written out for it: the reader keeps the line as typed. */
   private handedBack(msg: IncomingDomMessage, said: string, words: string): boolean {
     const slang = this.slangIn.get(msg);
-    return slang?.respelled === true && (readsTheSame(said, slang.typed) || readsTheSame(said, restoreNames(words, words)));
+    return slang?.respelled === true && (readsTheSame(shortNegations(said), shortNegations(slang.typed)) || readsTheSame(said, restoreNames(words, words)));
   }
 
   private outside(lang: string | undefined): boolean {

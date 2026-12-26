@@ -98,13 +98,51 @@ const like = (typed: string, written: string): string => {
   return /^\p{Lu}/u.test(typed) ? written[0]!.toUpperCase() + written.slice(1) : written;
 };
 
-/** `text` with the words of `table` written out. The line around them does not move. */
-function rewrite(text: string, table: Table): { text: string; changed: number } {
+/** Said in a chat of any language: they tell nothing of the line. */
+const ANYWHERE = new Set('gg ggs ggwp haha hahaha lmao lmfao lol omg pog wp wtf xd xdd'.split(' '));
+
+/**
+ * Greek negations typed without their vowel. Left as typed, the line may be translated without its "not". They prove
+ * nothing ("mn" is "mano" in Portuguese, "mine" in Romanian) and are written only in a line proved Greek without them.
+ */
+const NEGATIONS: Readonly<Record<string, string>> = { dn: 'δεν', mn: 'μην' };
+/** "5 mn", "2.5k mn", "5’ mn": minutes or millions. */
+const NUMBER_BEFORE = /\p{N}[km+'’′"€$£%]{0,3}\s*$/iu;
+const COUNTS =
+  'ενα δυο τρια τεσσερα τεσερα πεντε εξι επτα εφτα οκτω οχτω εννια ενια εννεα δεκα εντεκα ενδεκα δωδεκα δεκατρια δεκατεσσερα δεκαπεντε δεκαεξι δεκαεπτα ' +
+  'δεκαεφτα δεκαοκτω δεκαοχτω δεκαεννια εικοσι τριαντα σαραντα πενηντα εξηντα εβδομηντα ογδοντα ενενηντα εκατο εκατον ' +
+  'διακοσια τριακοσια τετρακοσια πεντακοσια εξακοσια επτακοσια εφτακοσια οκτακοσια οχτακοσια εννιακοσια χιλια εναμιση εναμισι μιση μισο λιγα μερικα πολλα πολα ποσα τοσα καμποσα καθε';
+/** The same counted in words, however they are typed: "exi" is six here, though the table reads the commoner "έχει". */
+const COUNT_BEFORE = new RegExp(
+  `(?<![\\p{L}\\p{N}])(?:${COUNTS.replace(/[αεο]υ|[αεο]ι|μπ|ντ|\p{L}/gu, (unit) => `(?:${LETTERS.el![unit]!.replaceAll(' ', '|')})`).replaceAll(' ', '|')})\\s+$`,
+  'iu',
+);
+/** "o mn", "ta dn": a noun or a name. Not after "tou" or "to", which end the phrase before a negation too. */
+const ARTICLE_BEFORE = /(?<![\p{L}\p{N}])(?:o|oi|t[wo]n|ta)\s+$/iu;
+
+/** The negation `word` stands for at `at`: a Greek word always follows one, and "mn" after a number counts something. */
+function negation(word: string, at: number, text: string, table: Table): string | undefined {
+  const small = word.toLowerCase();
+  if (!Object.hasOwn(NEGATIONS, small)) return undefined;
+  const next = /^\s+([\p{L}\p{N}]+)/u.exec(text.slice(at + word.length, at + word.length + 40))?.[1];
+  if (!next || /^\p{N}+$/u.test(next) || ODD_CAPITALS.test(next)) return undefined;
+  const after = next.toLowerCase();
+  if (ANYWHERE.has(after) || table.english.has(after) || table.written(after) === undefined) return undefined;
+  const before = text.slice(Math.max(0, at - 40), at);
+  if (ARTICLE_BEFORE.test(before) || (small === 'mn' && (NUMBER_BEFORE.test(before) || COUNT_BEFORE.test(before)))) return undefined;
+  return NEGATIONS[small];
+}
+
+/** A line and its answer with the negations as short in both: the service may hand "δεν" back as "den" where "dn" was typed. */
+export const shortNegations = (line: string): string => line.replace(/(?<![\p{L}\p{N}])(?:den|m[ihy]n)(?![\p{L}\p{N}])/giu, (word) => word[0]! + word[2]!);
+
+/** `text` with the words of `table` written out, and the short negations of a line known to be Greek. The line around them does not move. */
+function rewrite(text: string, table: Table, greek = false): { text: string; changed: number } {
   let changed = 0;
-  const out = text.replace(TOKEN, (word: string, alone: string | undefined) => {
+  const out = text.replace(TOKEN, (word: string, alone: string | undefined, at: number) => {
     const small = word.toLowerCase();
     if (alone !== undefined || /^\p{N}+$/u.test(word) || ODD_CAPITALS.test(word) || table.english.has(small)) return word;
-    const written = table.written(small);
+    const written = (greek ? negation(word, at, text, table) : undefined) ?? table.written(small);
     if (written === undefined) return word;
     changed += 1;
     return like(word, written);
@@ -128,9 +166,6 @@ const NAMES_ALONE = 'hu';
 
 const mostly = (words: readonly string[], are: (word: string) => boolean): boolean => words.filter(are).length > words.length / 2;
 
-/** Said in a chat of any language: they tell nothing of the line. */
-const ANYWHERE = new Set('gg ggs ggwp haha hahaha lmao lmfao lol omg pog wp wtf xd xdd'.split(' '));
-
 /**
  * Whether the line is in the language, and not another one that quotes two of its words ("he always says nem tudom but he
  * is the best"). In another alphabet, 60 % of its words are to be written out. In the same one, more than half are words
@@ -152,7 +187,7 @@ export function spelledIn(text: string, lang: string, table: Table): NativeSpell
   return {
     language: lang,
     write: (line) => {
-      const { text: out } = rewrite(line, table);
+      const { text: out } = rewrite(line, table, lang === 'el');
       return out.length > MAX_TEXT_LENGTH ? line : out;
     },
   };
