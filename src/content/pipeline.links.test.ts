@@ -65,6 +65,45 @@ describe('TranslationPipeline, links', () => {
     expect(sentText()).toBe("mais on s'en fiche de ce lien \u27e62\u27e7 je ne vais pas cliquer dessus");
   });
 
+  // The line on screen is the one typed; a name and a link keep their place and their letters.
+  it.each([
+    ['pt', '@tbm_mto vcs viram oq aconteceu hj no jogo www.example.com/agr', 'vocês viram o que aconteceu hoje no jogo'],
+    ['fr', '@bcp_mtn jsuis pas là mais merci bcp pour le live www.example.com/mtn', 'je suis pas là mais merci beaucoup pour le live'],
+    ['nl', '@gwn_idd ik vind het gwn niet leuk maar idd wel grappig www.example.com/sws', 'ik vind het gewoon niet leuk maar inderdaad wel grappig'],
+    ['tr', '@knk_amk bu oyun çok güzel knk ama ne oluyo www.example.com/olm', 'bu oyun çok güzel kanka ama ne oluyor'],
+    ['ro', '@bn_mn nush ce să fac cu jocul ăsta www.example.com/plm', 'nu știu ce să fac cu jocul ăsta'],
+  ])('says the chat spelling of a sentence in full, never its name or link: %s', async (lang, line, words) => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: lang, provider: 'google', cached: false } } });
+    const msg = domMsg(line);
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(msg);
+    await flush();
+    expect(sentText()).toContain(words);
+    expect(sentText().replace(words, '')).not.toMatch(/tbm|bcp|gwn|knk|bn_|example/);
+    expect(msg.injectionTarget.textContent).toBe(line);
+  });
+
+  // Shouted, the line is in small letters by then: "MTN" is as likely the company, "VCS" is nothing else.
+  it.each([
+    ['fr', 'MON FORFAIT MTN NE MARCHE PLUS DEPUIS CE SOIR', 'mon forfait mtn ne marche plus depuis ce soir'],
+    ['pt', 'VCS NÃO ENTENDEM NADA DESSE JOGO', 'vocês não entendem nada desse jogo'],
+  ])('leaves what may be a name in a line all in capitals: %s', async (lang, line, words) => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: lang, provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg(line));
+    await flush();
+    expect(sentText()).toBe(words);
+  });
+
+  // One word held to its end does not make the line a shouted one.
+  it.each([
+    ['fr', 'il y a bcp de monde ce soir dans le chat incroyableEEEE', 'il y a beaucoup de monde ce soir dans le chat incroyableeeee'],
+    ['nl', 'dat was vgm niet de bedoeling van deze jongen geweldigGGGG', 'dat was volgens mij niet de bedoeling van deze jongen geweldiggggg'],
+  ])('says it in full beside a word shouted at its end: %s', async (lang, line, words) => {
+    sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: lang, provider: 'google', cached: false } } });
+    await reader({ localEnabled: false, targetLang: 'en' }).onDomMessage(domMsg(line));
+    await flush();
+    expect(sentText()).toBe(words);
+  });
+
   it('lowers an all caps line around its link', async () => {
     sendMock.mockResolvedValue({ type: 'translate.result', payload: { ok: true, result: { translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false } } });
     await reader({ localEnabled: false }).onDomMessage(domMsg('WATCH IT ON YOUTUBE.COM/WATCH?V=AbC12 NOW'));

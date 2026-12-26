@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { saySlangLine, saySlangWords } from './chatSlang';
 import { linkMark } from '~/shared/links';
+import { confidentLanguage } from './langDetect';
+import { LANG_CORPUS } from './langCorpus';
 
 describe('a line made of one slang expression', () => {
   // Google, before: "oh the cow", "no" (from Maori), "what a wave", "Noisu", "lies", "I'm here" (from Slovak).
@@ -93,5 +95,142 @@ describe('slang words inside a sentence of a known language', () => {
       ['pt', 'obrigado pelo flw'], ['pt', 'o MDS cortou o auxílio'], ['fr', 'ne te tkt pas pour moi'], ['fr', "j'en jpp"],
     ] as const) expect(saySlangWords(line, lang)).toBe(line);
     for (const line of ['j ai une box dsl chez moi', 'le forfait MTN', 'merci @frr et #jsp', 'le frr_club', 'jppa']) expect(saySlangWords(line, 'fr')).toBe(line);
+  });
+});
+
+/** Every line is made up. One for each word of the table. */
+const IN_FULL: Record<string, [typed: string, sent: string][]> = {
+  pt: [
+    ['eu tbm quero jogar', 'eu também quero jogar'], ['oq aconteceu com o jogo', 'o que aconteceu com o jogo'],
+    ['vou dormir agr', 'vou dormir agora'], ['não consigo jogar hj', 'não consigo jogar hoje'],
+    ['esse jogo é mto bom', 'esse jogo é muito bom'], ['vcs viram isso', 'vocês viram isso'],
+    ['é vdd ele ganhou', 'é verdade ele ganhou'], ['ele morreu dnv', 'ele morreu de novo'],
+    ['tamo junto irmão', 'estamos junto irmão'], ['qm ganhou a partida', 'quem ganhou a partida'],
+    ['ngm entendeu nada', 'ninguém entendeu nada'], ['me avisa qnd começar', 'me avisa quando começar'],
+    ['que susto krl', 'que susto caralho'], ['carai que jogada', 'caralho que jogada'], ['calma mn', 'calma mano'],
+    ['td bem com você', 'tudo bem com você'], ['td bom gente', 'tudo bom gente'], ['td certo por aqui', 'tudo certo por aqui'],
+    ['pra que td isso', 'pra que tudo isso'],
+  ],
+  fr: [
+    ['merci bcp pour le live', 'merci beaucoup pour le live'], ['il joue mtn', 'il joue maintenant'], ['dcp on fait quoi', 'du coup on fait quoi'],
+    ['ducoup tu viens', 'du coup tu viens'], ['qd est ce que ça commence', 'quand est ce que ça commence'], ['il est vrm fort', 'il est vraiment fort'],
+    ["j'ai pas vu ton msg", "j'ai pas vu ton message"], ['on est trkl ici', 'on est tranquille ici'], ['on peut jouer stv', 'on peut jouer si tu veux'],
+    ['jsuis pas là demain', 'je suis pas là demain'], ['jvais manger', 'je vais manger'], ['jcrois que oui', 'je crois que oui'],
+    ['jpense que non', 'je pense que non'], ['jveux jouer aussi', 'je veux jouer aussi'], ['jme demande pourquoi', 'je me demande pourquoi'],
+    ["en sah c'est bien", "franchement c'est bien"], ['sah quel plaisir', 'franchement quel plaisir'], ["mais t’es sah là", "mais t'es sérieux là"],
+    ['salut tt le monde', 'salut tout le monde'], ['il meurt tt le temps', 'il meurt tout le temps'], ['tt ça pour rien', 'tout ça pour rien'],
+    ['tt ca pour rien', 'tout ça pour rien'], ['il joue tt seul', 'il joue tout seul'], ['reviens tt de suite', 'reviens tout de suite'],
+    ["on verra tt à l'heure", "on verra tout à l'heure"], ["on verra tt a l'heure", "on verra tout à l'heure"], ['tt va bien ici', 'tout va bien ici'],
+    ["j'aime pas du tt", "j'aime pas du tout"], ['tqt je gère', "ne t'inquiète pas je gère"], ['tqt pas mec', "ne t'inquiète pas mec"], ['tqt pas grave', "ne t'inquiète pas, pas grave"],
+  ],
+  nl: [
+    ['dat is gwn slecht', 'dat is gewoon slecht'], ['hij wint sws', 'hij wint sowieso'], ['idd dat klopt', 'inderdaad dat klopt'],
+    ['wrm doe je dat', 'waarom doe je dat'], ['vgm is hij weg', 'volgens mij is hij weg'], ['wat is dat eig', 'wat is dat eigenlijk'],
+    ['pak de auto ipv de fiets', 'pak de auto in plaats van de fiets'], ['kheb geen tijd', 'ik heb geen tijd'],
+    ['mooie waggie man', 'mooie auto man'], ['das wel goe gespeeld', 'das wel goed gespeeld'],
+  ],
+  tr: [
+    ['naber knk nasılsın', 'naber kanka nasılsın'], ['ne yaptın amk', 'ne yaptın amına koyayım'], ['olm ne yapıyorsun', 'oğlum ne yapıyorsun'],
+    ['adam geliyo dikkat et', 'adam geliyor dikkat et'], ['ne diyo bu adam', 'ne diyor bu adam'], ['burada ne oluyo', 'burada ne oluyor'],
+    ['sana bişi soracağım', 'sana bir şey soracağım'], ['Bişi mi oldu', 'bir şey mi oldu'],
+  ],
+  ro: [
+    ['ce plm faci acolo', 'ce pula mea faci acolo'], ['nush ce face', 'nu știu ce face'], ['joci foarte bn azi', 'joci foarte bine azi'], ['vino la mn', 'vino la mine'],
+  ],
+};
+
+describe('chat spelling, said in full', () => {
+  it.each(Object.entries(IN_FULL).flatMap(([lang, lines]) => lines.map(([typed, sent]) => [lang, typed, sent] as const)))('%s: %s', (lang, typed, sent) => {
+    expect(saySlangWords(typed, lang)).toBe(sent);
+  });
+
+  it('waits for the language: without it, or in another one, the line stays', () => {
+    const langs = Object.keys(IN_FULL);
+    for (const [lang, lines] of Object.entries(IN_FULL)) {
+      for (const [typed] of lines.filter(([line]) => !/\bmn\b/.test(line))) { // `mn` is Portuguese and Romanian
+        expect(saySlangWords(typed, undefined), typed).toBe(typed);
+        for (const other of ['en', 'es', 'de', 'it', 'pl', 'ca', ...langs.filter((l) => l !== lang)]) expect(saySlangWords(typed, other), `${typed} in ${other}`).toBe(typed);
+      }
+    }
+  });
+
+  it('leaves names, links, numbers and what the same letters also mean', () => {
+    for (const [lang, line] of [
+      // A company, a bank, a tram: in capitals. A family, a town: with one, inside the sentence.
+      ['fr', 'le forfait MTN est cher'], ['fr', 'mon compte à la BCP'], ['fr', 'une Audi TT rouge'], ['fr', 'le film est en DCP'],
+      ['pt', 'a família Tamo chegou'], ['pt', 'eu moro em Carai'], ['pt', 'o robô KRL quebrou'], ['nl', 'de Vgm speelt vandaag'], ['ro', 'am vorbit cu Nush ieri'],
+      ['pt', 'faltam 5 mn'], ['ro', 'costă 2 bn de euro'], ['ro', 'costă 3 mn'],
+      ['fr', 'un mtn dew bien frais'], ['fr', 'mon mtn bike est cassé'], ['fr', 'il y a du msg dans la soupe'], ['fr', 'tous les msg sont lus'],
+      ['fr', 'il a un avatar vrm tout neuf'], ['fr', 'envoie le dcp au cinéma'], ['nl', 'de bakkerij (eig. A. Jansen)'],
+      ['fr', 'regarde @bcp et #mtn'], ['fr', 'mtn.com est en panne'], ['nl', 'open gwn.txt even'], ['nl', 'typ /idd in de chat'], ['tr', 'knk_35 geldi'], ['nl', 'zet ipv6 uit'],
+      // Video game music, a greeting ("noapte bună"), tomorrow ("mâine"), "every good player", a command, an avatar.
+      ['nl', 'de vgm van dit spel is mooi'], ['nl', 'mooie vgm hoor'], ['ro', 'noapte bn la toată lumea'], ['ro', 'bn seara tuturor'], ['ro', 'ne vedem mn pe stream'], ['ro', 'pa pe mn'],
+      ['pt', 'td bom jogador sabe disso'], ['pt', 'td certo dia ele volta'], ['fr', 'tape !msg dans le chat'], ['fr', 'tape !tqt dans le chat'], ['tr', '!knk yaz'],
+      ['fr', 'mon vrm est cassé'], ['fr', 'ton dcp est illisible'],
+      // Left out of the table, for a second meaning or for want of a second page: docs/chat-abbreviations.md.
+      ['pt', 'aq não funciona'], ['pt', 'td mundo sabe'], ['pt', 'slc que jogo'], ['pt', 'comi paia no almoço'], ['pt', 'ent vamos'],
+      ['fr', 'une ref à un film'], ['fr', 'les fdp sont offerts'], ['fr', 'il a fait une dinguerie'], ['fr', 'tt les joueurs'],
+      ['tr', 'aq raidi bitti'], ['tr', 'mk oynuyoruz'], ['tr', 'olum var olum'], ['tr', 'yeni bide aldık'], ['tr', 'hb kargo geldi'],
+      ['ro', 'vb cu tine'],
+    ] as const) expect(saySlangWords(line, lang), line).toBe(line);
+  });
+
+  // The word stays where it is the thing, and is still said in full right beside.
+  it.each([
+    // Serious, after "to be"; "frankly" before what it only strengthens.
+    ['fr', 'non mais elle est en sah elle', 'non mais elle est sérieux elle'], ['fr', "attends t'es en sah", "attends t'es sérieux"], ['fr', 'attends t’es en sah ?', 'attends t’es sérieux ?'],
+    ['fr', 'jsuis en sah les gars', 'je suis sérieux les gars'], ['fr', 'ils sont pas en sah', 'ils sont pas sérieux'], ['fr', 'tu es en sah là', 'tu es sérieux là'], ['fr', 'je suis en sah', 'je suis sérieux'],
+    ['fr', 'il est en sah trop fort', 'il est franchement trop fort'], ['fr', "c'est en sah le meilleur jeu", "c'est franchement le meilleur jeu"], ['fr', 'il est là en sah', 'il est là franchement'],
+    // An owner's name follows "eig.": a stop alone ends the sentence.
+    ['nl', 'waar is hij eig.', 'waar is hij eigenlijk.'], ['nl', 'ik snap het niet eig...', 'ik snap het niet eigenlijk...'], ['nl', 'wie is dat eig. geen idee', 'wie is dat eigenlijk. geen idee'],
+    // "volgens mij" opens or ends what is said, or stands by the verb.
+    ['nl', 'tien minuten geleden al vgm', 'tien minuten geleden al volgens mij'], ['nl', 'vgm snapt niemand hier hoe dat moet', 'volgens mij snapt niemand hier hoe dat moet'],
+    ['nl', 'Dit was het einde van de tutorial vgm', 'Dit was het einde van de tutorial volgens mij'], ['nl', 'hij is vgm al weg', 'hij is volgens mij al weg'],
+    ['nl', 'dat heb je vgm al gedaan', 'dat heb je volgens mij al gedaan'], ['nl', 'nee vgm is dat morgen', 'nee volgens mij is dat morgen'], ['nl', 'hij komt niet meer, vgm', 'hij komt niet meer, volgens mij'],
+    ['nl', 'ik ben te moe vgm', 'ik ben te moe volgens mij'], ['nl', 'dat kan niet vgm, maar goed', 'dat kan niet volgens mij, maar goed'], ['nl', 'doet hij niet mee vgm?', 'doet hij niet mee volgens mij?'],
+    ['fr', 'ce mec vrm fort', 'ce mec vraiment fort'], ['fr', 'les gens vrm motivés', 'les gens vraiment motivés'], ['fr', 'il est nouveau dcp on aide', 'il est nouveau du coup on aide'],
+    ['nl', 'we zijn met 3 ipv 4', 'we zijn met 3 in plaats van 4'], ['nl', 'het kost 5 euro ipv 6 euro', 'het kost 5 euro in plaats van 6 euro'], ['nl', 'twee ipv 4 spelers', 'twee in plaats van 4 spelers'], ['nl', 'neem 10 ipv 40', 'neem 10 in plaats van 40'],
+    ['fr', "c'est en sah abusé", "c'est franchement abusé"], ['fr', "c'est en sah pas mal", "c'est franchement pas mal"], ['fr', "c'est en sah mon jeu préféré", "c'est franchement mon jeu préféré"],
+    ['nl', 'vgm is mijn internet te traag', 'volgens mij is mijn internet te traag'], ['nl', 'vgm is morgen geen school', 'volgens mij is morgen geen school'], ['nl', 'vgm was Piet er ook', 'volgens mij was Piet er ook'],
+    ['nl', 'dat is het einde vgm', 'dat is het einde volgens mij'], ['nl', 'het geluid staat uit vgm', 'het geluid staat uit volgens mij'], ['nl', 'dit is goed genoeg vgm', 'dit is goed genoeg volgens mij'],
+    ['nl', 'vgm, hij komt later', 'volgens mij, hij komt later'], ['nl', 'ik heb vgm op vrijdag vrij', 'ik heb volgens mij op vrijdag vrij'], ['nl', 'zij heeft vgm van hem gewonnen', 'zij heeft volgens mij van hem gewonnen'],
+    ['nl', 'hij luistert niet vgm', 'hij luistert niet volgens mij'], ['nl', 'die staat op spotify vgm', 'die staat op spotify volgens mij'],
+    ['nl', '😂 vgm is hij weg', '😂 volgens mij is hij weg'], ['nl', 'bro vgm is hij weg', 'bro volgens mij is hij weg'], ['nl', 'hahaha vgm is hij weg', 'hahaha volgens mij is hij weg'],
+    ['nl', `${linkMark(0)} vgm is hij weg`, `${linkMark(0)} volgens mij is hij weg`], ['nl', `hij is al weg vgm ${linkMark(0)}`, `hij is al weg volgens mij ${linkMark(0)}`], ['nl', 'hij is weg vgm xd', 'hij is weg volgens mij xd'],
+    ['nl', 'die ploeg wint vgm vandaag', 'die ploeg wint volgens mij vandaag'], ['nl', 'hij speelt vgm morgen weer', 'hij speelt volgens mij morgen weer'],
+    ['fr', 'ça compte bcp pour lui', 'ça compte beaucoup pour lui'], ['fr', 'il compte mtn ses points', 'il compte maintenant ses points'],
+    ['fr', 'on est 3 dcp', 'on est 3 du coup'], ['fr', 'on garde les deux dcp', 'on garde les deux du coup'], ['fr', 'il faut le même dcp', 'il faut le même du coup'], ['fr', 'des vrm bons joueurs', 'des vraiment bons joueurs'],
+    ['nl', 'wij doen ipv 4 rondes', 'wij doen in plaats van 4 rondes'], ["nl", "met z'n vijven ipv 6", "met z'n vijven in plaats van 6"], ['nl', '5 servers ipv 4', '5 servers in plaats van 4'],
+    ['fr', 'le réseau marche mtn', 'le réseau marche maintenant'], ['fr', 'chez moi mtn il pleut', 'chez moi maintenant il pleut'], ['fr', 'chez bcp de gens', 'chez beaucoup de gens'],
+  ] as const)('%s, by the words around it: %s', (lang, typed, sent) => {
+    expect(saySlangWords(typed, lang)).toBe(sent);
+  });
+
+  it.each([
+    ['nl', 'de zaak (eig. B. de Boer) is dicht'],
+    ['nl', 'ik luister vaak naar vgm in de trein'], ['nl', 'ik zoek nog wat vgm om bij te werken'], ['nl', 'prachtige vgm'], ['nl', 'echt prachtige vgm!'], ['nl', 'ik luister graag vgm'],
+    ['nl', 'hij speelt vgm op piano'], ['nl', 'dat is vgm'], ['nl', 'vgm is echt mooi'], ['nl', 'vgm is mijn favoriete genre'], ['nl', 'ik heb vgm op mijn telefoon'], ['nl', 'ik ben gek op vgm'], ['nl', 'ik zet vgm op spotify'], ['nl', 'vgm op spotify is heerlijk'], ['nl', 'vgm is heerlijk'], ['nl', 'vgm is de mooiste muziek'], ['nl', 'jazz, rock, vgm'],
+    ['nl', 'ik hou van retro vgm'], ['nl', 'een vgm playlist aanzetten'], ['nl', 'games en vgm'], ['nl', 'ik heb vgm op staan'], ['nl', 'zoek je vgm'],
+    ['fr', 'un joli vrm pour la chaîne'], ['fr', 'des vrm en promo'], ['fr', 'les vrm gratuits'], ['fr', 'mes anciens vrm'], ['fr', 'deux nouveaux vrm'], ['fr', 'plusieurs dcp illisibles'], ['fr', 'le nouveau dcp est arrivé'], ['fr', 'mes derniers msg'],
+    ['nl', 'zet ipv 6 uit op je router'], ['nl', 'ik heb alleen ipv 4 thuis'], ['nl', 'mijn 2 servers draaien op ipv 6'], ['nl', 'ipv 4 of ipv 6'],
+    ['fr', 'mon forfait mtn est fini'], ['fr', 'le réseau mtn rame'], ['fr', 'une carte sim mtn'], ['fr', 'ma carte mtn'], ['fr', 'je suis chez mtn'], ["fr", "l'opérateur mtn"], ['fr', 'mon compte mtn'], ['fr', 'le réseau de mtn'],
+    ['fr', 'mon compte bcp est bloqué'],
+    // A fried dough.
+    ['tr', 'kahvaltıda bişi yedik'], ['tr', 'bişi hamuru nasıl olur'], ['tr', 'peynirli bişi yapıyorum'],
+  ] as const)('%s, left as typed, the thing itself: %s', (lang, line) => {
+    expect(saySlangWords(line, lang)).toBe(line);
+  });
+
+  it('keeps the verb of a glued pronoun', () => {
+    expect(saySlangWords('non jme tqt pas', 'fr')).toBe('non je me tqt pas');
+    expect(saySlangWords('non jme tkt pas', 'fr')).toBe('non je me tkt pas');
+  });
+
+  it('changes none of the ordinary sentences, in any language', () => {
+    const lines = Object.values(LANG_CORPUS).flat();
+    expect(lines.length).toBe(5040);
+    expect(lines.filter((line) => saySlangWords(line, confidentLanguage(line)) !== line)).toEqual([]);
+    // Nor when the language is known for sure.
+    for (const lang of Object.keys(IN_FULL)) expect(LANG_CORPUS[lang]!.filter((line) => saySlangWords(line, lang) !== line), lang).toEqual([]);
   });
 });
