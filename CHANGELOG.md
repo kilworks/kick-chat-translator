@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
+- The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
+- A line MyMemory reads as Traditional Chinese is badged as such, and no longer as Simplified Chinese.
 - The lines of the channel you just left, still on screen, are no longer taken for those of a paused channel you open, when you change a setting or stop scrolling in the same half second. They were translated, as if said there, once you resumed it.
 - A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
 - An address with an apostrophe or a quote in it ("https://example.com/a'b?token=abc") stays whole, and so does one without https when more of it follows wide punctuation ("x.com/a，b?token=abc"). Their end was sent to the translation service. A sentence around a site is still translated.
@@ -26,7 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - An address followed by wide punctuation and by another https glued behind a letter ("https://example.com/a，seehttps://example.com/b?token=abc") stays whole. Its end was sent to the translation service.
 - In the writing preview, a Japanese laugh typed "www..." is no longer taken for an address: the sentence behind it is translated.
 - A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.
-- In the writing preview, an address that starts with www is kept up to the next space, as one with https is.
+- In the writing preview, an address that starts with www is kept up to the next space, as one with https is. The one exception: words in Chinese, Japanese, Korean or another script written without spaces, glued behind a bare name in Latin letters ("www.example.comで見て"), are translated. With a path, a query, a fragment or a sign-in, nothing of it is sent.
 - A link typed without https stays whole and in its place in the writing preview. "rejoins discord.gg/abcXYZ pour jouer avec nous" lost "abcXYZ", which came back at the end of the sentence. A message that is only such a link gets no preview, as with https.
 - The writing preview keeps every @name and link when MyMemory answers in place of Google. "@some_user no vas a ganar hoy" came back as "⟧ you won't win today ⟦0", or without the name, and a link was glued to the next word. A name whose place is lost now goes in front, a link at the end.
 - "amig@s" is a word for the writing preview too, no longer an "@s" to keep apart. "merci@Rose" still keeps the name.
