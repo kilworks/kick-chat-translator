@@ -12,7 +12,7 @@ import {
 } from './langMenu';
 import { findChatPanel } from './selectors';
 import { firstKept } from './kept';
-import { msg } from './msg';
+import { chatDir, msg } from './msg';
 import { EXT_NAME } from '~/shared/constants';
 import { channelBlockedBy } from './filters';
 import { extractChannelSlug } from './kickApi';
@@ -56,6 +56,7 @@ export function showToast(message: string): void {
   if (existing) existing.remove();
   const el = document.createElement('div');
   el.className = 'kt-toast';
+  el.dir = chatDir(); // "Ctrl+V" inside a right-to-left sentence stays where it was written
   // Announced politely: "quota reached" and "every provider is down" are news a
   // screen reader user would otherwise never get.
   el.setAttribute('role', 'status');
@@ -546,6 +547,7 @@ function showUsageAsk(bar: HTMLElement): void {
   const ask = document.createElement('section');
   ask.id = USAGE_ASK_ID;
   ask.className = 'kt-ask';
+  ask.dir = chatDir();
   const title = document.createElement('strong');
   title.textContent = msg('usageAskTitle', 'Help improve $NAME$?', [EXT_NAME]);
   ask.setAttribute('aria-label', title.textContent);
@@ -590,6 +592,7 @@ function showHelpAsk(bar: HTMLElement): void {
   const ask = document.createElement('section');
   ask.id = HELP_ASK_ID;
   ask.className = 'kt-ask';
+  ask.dir = chatDir();
   const title = document.createElement('strong');
   title.textContent = msg('helpAskTitle', 'Seen a wrong translation?');
   ask.setAttribute('aria-label', title.textContent);
