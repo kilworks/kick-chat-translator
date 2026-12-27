@@ -268,6 +268,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
               {...(showKey ? { type: 'text' as const } : { type: 'password' as const })}
               // A password manager offering to store an API key is not what this field is for.
               autocomplete="off"
+              dir="ltr"
               aria-describedby={keyHintId}
               value={settings.deeplApiKey}
             placeholder="••••••••-••••-••••-••••-••••••••••••:fx"
@@ -341,6 +342,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             id={emailId}
             class="kt-input font-mono"
             type="email"
+            dir="ltr"
             autocomplete="email"
             value={myMemoryEmail}
             placeholder="name@example.com"
@@ -372,6 +374,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             id="kt-lingva-url"
             class="kt-input font-mono"
             type="url"
+            dir="ltr"
             value={lingva}
             placeholder="https://lingva.example.com"
             aria-describedby={`${lingvaHintId} ${lingvaErrId}`}

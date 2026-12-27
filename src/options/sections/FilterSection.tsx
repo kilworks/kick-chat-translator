@@ -428,6 +428,8 @@ function ListField({
       <textarea
         id={id}
         class="kt-textarea"
+        // "!fish" read as "fish!" in a right-to-left interface. Empty, the placeholder keeps the page's side.
+        dir={draft ? 'auto' : undefined}
         aria-describedby={describedIds || undefined}
         value={draft}
         placeholder={placeholder}
