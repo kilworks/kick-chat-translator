@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
-import { defaultSettings, loadSettings, saveSettings } from './settings';
+import { vueDeChaine } from './channelLang';
+import { defaultSettings, importSettings, loadSettings, resetSettings, saveSettings } from './settings';
 
 /**
  * Stored settings this build cannot fully read: a newer version on another synced
@@ -56,9 +57,33 @@ describe('a stored value this build cannot read', () => {
     expect((await loadSettings()).providerOrder).toEqual(defaultSettings().providerOrder);
   });
 
+  it.each([null, 5, 'google', {}, { a: 1 }])('an engine list that is %o reads as the default one', async (providerOrder) => {
+    stored({ providerOrder });
+    expect(await loadSettings()).toMatchObject({ ...mine, providerOrder: defaultSettings().providerOrder });
+  });
+
   it('does not take a longer chain for the old default one', async () => {
     stored({ providerOrder: ['google', 'mymemory', 'lingva', 'newengine'] });
     expect((await loadSettings()).providerOrder).toEqual(['google', 'mymemory', 'lingva']);
+  });
+
+  it.each<[string, Record<string, unknown>, unknown]>([
+    ['blacklistUsers', { blacklistUsers: ['someone', 'other', 5] }, ['someone', 'other']],
+    ['blockedKeywords', { blockedKeywords: ['word', null] }, ['word']],
+    ['favoriteLangs', { favoriteLangs: ['fr', 5, 'ja'] }, ['fr', 'ja']],
+    ['channelLangs', { channelLangs: { a: 'de', b: { lang: 'fr' } } }, { a: 'de' }],
+  ])('one bad entry in %s costs that entry only', async (key, extra, want) => {
+    stored(extra);
+    expect(((await loadSettings()) as unknown as Record<string, unknown>)[key]).toEqual(want);
+  });
+
+  it('a list of paused channels longer than this build adds keeps every one of them paused', async () => {
+    const pausedChannels = Array.from({ length: 60 }, (_, i) => `c${i}`);
+    stored({ pausedChannels });
+    const read = await loadSettings();
+    expect(pausedChannels.filter((c) => vueDeChaine(read, c).enabled)).toEqual([]);
+    await saveSettings({ showOriginal: false });
+    expect(blob().pausedChannels).toEqual(pausedChannels);
   });
 
   it('a record that is not an object reads as the defaults', async () => {
@@ -70,5 +95,48 @@ describe('a stored value this build cannot read', () => {
     local.set(key, 42);
     await saveSettings({ targetLang: 'fr' });
     expect((await loadSettings()).targetLang).toBe('fr');
+  });
+});
+
+describe('what this build cannot read stays in sync as it was', () => {
+  const newer = {
+    accent: 'future', targetLang: 'xx-future', providerOrder: ['google', 'newengine'], blacklistUsers: ['someone', 5],
+    pausedChannels: ['a', { slug: 'b' }], futureSetting: { on: true },
+  };
+
+  it('a save of another setting leaves it, and a choice made here replaces it', async () => {
+    stored(newer);
+    await saveSettings({ showOriginal: false });
+    expect(blob()).toMatchObject({ ...newer, showOriginal: false });
+    await saveSettings({ accent: 'cyan', blacklistUsers: ['other'], targetLang: 'auto' });
+    expect(blob()).toMatchObject({ ...newer, accent: 'cyan', blacklistUsers: ['other'], targetLang: 'auto' });
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['the engine mark is missing', { engineModeMoved: undefined }],
+    ['the engine mark is damaged', { engineModeMoved: 'x' }],
+    ['the retired engine is cleaned', { providerOrder: ['google', 'mymemory', 'lingva'] }],
+    ['on-device only had on-device off', { engineMode: 'local-only', localEnabled: false }],
+    ['a DeepL key was still synced', { deeplApiKey: 'k:fx' }],
+  ])('reading alone never drops it, when %s', async (_name, extra) => {
+    stored({ ...newer, ...extra });
+    await loadSettings();
+    const { providerOrder: _engines, ...others } = newer;
+    expect(blob()).toMatchObject(others);
+    expect(blob().deeplApiKey).toBe('');
+  });
+
+  it('an import leaves it, a reset does not', async () => {
+    stored(newer);
+    await importSettings(JSON.stringify({ ...defaultSettings(), glossary: ['c->d'] }));
+    expect(blob()).toMatchObject({ accent: 'future', futureSetting: { on: true }, glossary: ['c->d'] });
+    await resetSettings();
+    expect(blob()).toEqual(defaultSettings());
+  });
+
+  it('never leaves a key or an address in sync, readable or not', async () => {
+    stored({ deeplApiKey: 42, myMemoryEmail: 'not an address' });
+    await saveSettings({ showOriginal: false });
+    expect(blob()).toMatchObject({ deeplApiKey: '', myMemoryEmail: '' });
   });
 });

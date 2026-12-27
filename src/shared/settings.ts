@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, PAUSED_CHANNELS_MAX, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
+import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { AUTO, isSupportedLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
@@ -21,7 +21,8 @@ export const SettingsSchema = z.object({
   // Les chaines mises en pause depuis le bandeau, par slug. `enabled` reste
   // l'interrupteur general, celui du popup et des options ; celui du bandeau est
   // local, parce que c'est ce qu'un bouton pause sur un chat veut dire.
-  pausedChannels: z.array(z.string()).max(PAUSED_CHANNELS_MAX).default([]),
+  // No limit here: PAUSED_CHANNELS_MAX is for adding. Cutting a longer list would turn channels back on.
+  pausedChannels: z.array(z.string()).default([]),
   // 'manual': a channel opened in a tab stays untranslated until the reader switches it on from the bar.
   // The switched-on channels are kept per tab session (see startedChannels.ts), never in these settings.
   startMode: z.enum(['auto', 'manual']).default('auto'),
@@ -231,28 +232,53 @@ export function withoutKey(s: Settings): Settings {
   return { ...s, deeplApiKey: '', myMemoryEmail: '' };
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
 /**
- * A stored record, without the fields this build cannot read: a newer version on another
+ * A stored record, without what this build cannot read: a newer version on another
  * synced device writes values unknown here. Refusing the whole record showed the defaults,
- * and the next save wrote them over everything, on every device.
+ * and the next save wrote them over everything, on every device. A list or a map loses
+ * the entries that cannot be read, never the others.
  */
 function readStored(candidate: unknown): Settings | undefined {
   const parsed = SettingsSchema.safeParse(candidate);
   if (parsed.success) return parsed.data;
-  if (typeof candidate !== 'object' || candidate === null || Array.isArray(candidate)) return undefined;
+  if (!isRecord(candidate)) return undefined;
   const readable = Object.entries(candidate).flatMap(([key, value]: [string, unknown]) => {
     if (!Object.hasOwn(SettingsSchema.shape, key)) return [];
-    // An engine added by a newer version: the others stay, and none the reader removed comes back.
+    const reads = (v: unknown): boolean => SettingsSchema.shape[key as keyof Settings].safeParse(v).success;
     let kept = value;
-    if (key === 'providerOrder' && Array.isArray(value)) {
-      kept = value.filter((id) => ProviderOrderSchema.element.safeParse(id).success);
+    if (!reads(value)) {
+      if (Array.isArray(value)) kept = value.filter((entry) => reads([entry]));
+      else if (isRecord(value)) kept = Object.fromEntries(Object.entries(value).filter(([k, v]) => reads({ [k]: v })));
       // Only unknown engines: an empty chain would stop every translation, so the default stays.
-      if (value.length > 0 && (kept as unknown[]).length === 0) return [];
+      if (key === 'providerOrder' && Array.isArray(kept) && kept.length === 0) return [];
     }
-    return SettingsSchema.shape[key as keyof Settings].safeParse(kept).success ? [[key, kept] as const] : [];
+    return reads(kept) ? [[key, kept] as const] : [];
   });
   return SettingsSchema.parse(Object.fromEntries(readable));
 }
+
+const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
+
+/**
+ * What a write puts in sync over `stored`: these settings, and as it was, whatever this build
+ * could not read there. Written as the default it was read as, a choice made on a newer version
+ * was lost on every device. Only a setting in `changed` is replaced.
+ */
+function forSync(s: Settings, stored: unknown, changed: readonly string[]): Record<string, unknown> {
+  const next = withoutKey(s);
+  const read: Record<string, unknown> | undefined = readStored(stored);
+  if (!read || !isRecord(stored)) return next;
+  const local: string[] = LOCAL_ONLY.map(([field]) => field);
+  const unread = Object.entries(stored).filter(
+    ([key, value]) => !changed.includes(key) && !local.includes(key) && !same(value, read[key]),
+  );
+  return { ...next, ...Object.fromEntries(unread) };
+}
+
+/** The mark is the one field a load sets itself: a damaged one is replaced, or the move would run on every load. */
+const LOAD_SETS = ['engineModeMoved'] as const;
 
 const ENGINE_MOVED_KEY = 'kt.engineMoved.v1';
 const LINGVA_CLEANED_KEY = 'kt.lingvaCleaned.v1';
@@ -293,7 +319,7 @@ export async function loadSettings(): Promise<Settings> {
     const moved = (await chrome.storage.local.get(ENGINE_MOVED_KEY))[ENGINE_MOVED_KEY] === true;
     if (!moved && base.engineMode === 'local-first') base = { ...base, engineMode: 'cloud-first' };
     const saved = await chrome.storage.sync
-      .set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) })
+      .set({ [STORAGE_KEY_SETTINGS]: forSync(base, candidate, LOAD_SETS) })
       .then(() => true, () => false);
     if (saved && !moved) await chrome.storage.local.set({ [ENGINE_MOVED_KEY]: true }).catch(() => undefined);
   }
@@ -314,7 +340,7 @@ export async function loadSettings(): Promise<Settings> {
     if (!cleaned) {
       base = { ...base, providerOrder: ['google', 'mymemory'] };
       const saved = await chrome.storage.sync
-        .set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) })
+        .set({ [STORAGE_KEY_SETTINGS]: forSync(base, candidate, LOAD_SETS) })
         .then(() => true, () => false);
       if (saved) await chrome.storage.local.set({ [LINGVA_CLEANED_KEY]: true }).catch(() => undefined);
     }
@@ -325,12 +351,12 @@ export async function loadSettings(): Promise<Settings> {
   // page no longer lets the pair be made. No flag: the pair is never valid.
   if (base.engineMode === 'local-only' && !base.localEnabled) {
     base = { ...base, localEnabled: true };
-    await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) }).catch(() => undefined);
+    await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: forSync(base, candidate, LOAD_SETS) }).catch(() => undefined);
   }
 
   const full = { ...base };
   for (const [i, [field]] of LOCAL_ONLY.entries()) full[field] = held[i] ?? '';
-  if (strays) await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(base) });
+  if (strays) await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: forSync(base, candidate, LOAD_SETS) });
   return full;
 }
 
@@ -351,11 +377,12 @@ export function saveSettings(patch: Partial<Settings>): Promise<Settings> {
 
 async function writePatch(patch: Partial<Settings>): Promise<Settings> {
   const current = await loadSettings();
+  const stored = (await chrome.storage.sync.get(STORAGE_KEY_SETTINGS))[STORAGE_KEY_SETTINGS];
   const next = SettingsSchema.parse({ ...current, ...patch });
   for (const [field, key] of LOCAL_ONLY) {
     if (patch[field] !== undefined) await chrome.storage.local.set({ [key]: next[field] });
   }
-  await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
+  await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: forSync(next, stored, Object.keys(patch)) });
   return next;
 }
 
@@ -446,7 +473,9 @@ export async function importSettings(json: string): Promise<Settings> {
   const file = parseSettingsJson(json);
   const current = await loadSettings();
   const next = { ...file, ...ownChannels(json, file, current), ...pick(current, DEVICE_ONLY) };
-  await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: withoutKey(next) });
+  const stored = (await chrome.storage.sync.get(STORAGE_KEY_SETTINGS))[STORAGE_KEY_SETTINGS];
+  const changed = (Object.keys(next) as (keyof Settings)[]).filter((k) => !same(next[k], current[k]));
+  await chrome.storage.sync.set({ [STORAGE_KEY_SETTINGS]: forSync(next, stored, changed) });
   return next;
 }
 
