@@ -15,13 +15,16 @@ const LANG_RE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})?$/;
 /** Pairs, not an object: integer-like slugs would be reordered by the engine. */
 type LastLangs = [slug: string, lang: string][];
 
+/** The stored list without what is not a pair: one damaged entry made every read and write throw. */
+const pairs = (raw: unknown): LastLangs =>
+  Array.isArray(raw) ? (raw as unknown[]).filter((e): e is LastLangs[number] => Array.isArray(e) && typeof e[0] === 'string' && typeof e[1] === 'string') : [];
+
 const legacyKey = (slug: string): string => `kt.lastlang.${slug}`;
 
 export async function getLastLang(slug: string): Promise<string | undefined> {
   if (!SLUG_RE.test(slug)) return undefined;
   const got = await chrome.storage.local.get([LASTLANG_KEY, legacyKey(slug)]);
-  const list = got[LASTLANG_KEY] as LastLangs | undefined;
-  const hit = Array.isArray(list) ? list.find((e) => e[0] === slug)?.[1] : undefined;
+  const hit = pairs(got[LASTLANG_KEY]).find((e) => e[0] === slug)?.[1];
   // The per-channel key an earlier build wrote: still read, so nothing is forgotten on update.
   const v: unknown = hit ?? got[legacyKey(slug)];
   return typeof v === 'string' ? v : undefined;
@@ -40,10 +43,10 @@ async function writeLastLang(slug: string, lang: string): Promise<boolean> {
   // Shape only: compose writes to a live channel in its language even outside the interface list, offline must match.
   if (!SLUG_RE.test(slug) || !LANG_RE.test(lang)) return false;
   const got = await chrome.storage.local.get(LASTLANG_KEY);
-  const prev = got[LASTLANG_KEY] as LastLangs | undefined;
+  const prev = pairs(got[LASTLANG_KEY]);
   // Same answer as the one held: nothing to write (this is sent on every channel load).
-  if (Array.isArray(prev) && prev.at(-1)?.[0] === slug && prev.at(-1)?.[1] === lang) return true;
-  const list = (Array.isArray(prev) ? prev : []).filter((e) => e[0] !== slug);
+  if (prev.at(-1)?.[0] === slug && prev.at(-1)?.[1] === lang) return true;
+  const list = prev.filter((e) => e[0] !== slug);
   list.push([slug, lang]);
   await chrome.storage.local.set({ [LASTLANG_KEY]: list.slice(-LASTLANG_MAX) });
   await chrome.storage.local.remove(legacyKey(slug));
