@@ -9,3 +9,4 @@ Run by hand, not by CI. `npm ci` first; the upgrade test needs the tags (`git fe
 | `node scripts/heavy/pairwise.mjs` | Every value of every setting with every value of every other one. |
 | `npx vitest run --config scripts/heavy/vitest.config.ts` | Random lines under random settings (`HEAVY_LINES`, `HEAVY_SEED`). |
 | `node scripts/heavy/mutate.mjs <work dir> <file> <tests>` | Mutation testing of one file. |
+| `npx vitest run --config scripts/heavy/vitest.config.ts ui-fuzz` | Random input against the interface rules (`UI_N`, `UI_SEED`): lists typed, panel placement, grid arrows, interface language, translations shown as text. |
