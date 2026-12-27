@@ -86,3 +86,7 @@ describe('a language setting written another way', () => {
     },
   );
 });
+
+it('keeps the pinned languages of a file that writes them another way, each once', () => {
+  expect(SettingsSchema.parse({ favoriteLangs: ['zh-CN', 'es-419', 'es', 'pt_BR', 'xx'] }).favoriteLangs).toEqual(['zh', 'es', 'pt-br']);
+});

@@ -259,7 +259,7 @@ export function shouldDropBySourceLang(detected: string | undefined, settings: S
   if (settings.sourceLangAllowlist.length === 0 || !detected || detected === 'auto') return undefined;
   // By base language: the detector says "pt" and "zh" for lines of every variant.
   const said = baseLang(detected);
-  return settings.sourceLangAllowlist.some((code) => baseLang(code) === said) ? undefined : 'lang_not_allowed';
+  return settings.sourceLangAllowlist.some((code) => baseLang(normalizeLang(code)) === said) ? undefined : 'lang_not_allowed';
 }
 
 /**

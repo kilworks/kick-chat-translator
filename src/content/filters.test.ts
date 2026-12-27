@@ -699,3 +699,7 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
 it.each([['es-419', 'es'], ['zh-CN', 'zh'], ['zh-Hant', 'zh-tw'], ['en-GB', 'en'], ['pt_BR', 'pt']])('counts a line in %s as already read when the list says it another way', (listed, said) =>
   expect(isReadLang(said, { ...defaultSettings(), readLangs: [listed] })).toBe(true),
 );
+
+it.each([['iw', 'he'], ['nb', 'no'], ['pt_BR', 'pt'], ['zh-CN', 'zh']])('lets a line through when the only languages to translate name it "%s" (%s)', (listed, said) =>
+  expect(shouldDropBySourceLang(said, { ...defaultSettings(), sourceLangAllowlist: [listed] })).toBeUndefined(),
+);

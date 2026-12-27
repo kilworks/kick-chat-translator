@@ -205,7 +205,7 @@ export const SettingsSchema = z.object({
   favoriteLangs: z
     .array(z.string())
     .default([])
-    .transform((v) => v.filter((c) => isSupportedLang(c)).slice(0, FAVORITE_LANGS_MAX)),
+    .transform((v) => [...new Set(v.map(normalizeLang))].filter((c) => isSupportedLang(c)).slice(0, FAVORITE_LANGS_MAX)),
   // The chip is anchored in the message box on purpose: changing the language
   // you write in must never mean travelling to the top of the chat.
   showComposerChip: z.boolean().default(true),
