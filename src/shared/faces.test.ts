@@ -64,7 +64,10 @@ describe('laughter and tears typed together', () => {
     expect(withoutFaces(line)).toMatch(/^(?:가자|와|すみません|nice)$/),
   );
 
-  it.each(['f(x) = (a*b)', 'price (€20) ok', 'これ(笑)すごい', '数学(∀x)', '받침(ㅂ/ㅅ)', 'team (OT) wins'])('%s holds no face', (line) =>
+  it.each(['f(x) = (a*b)', 'price (€20) ok', 'これ(笑)すごい', '数学(∀x)', '받침(ㅂ/ㅅ)', 'team (OT) wins',
+    'bring your dad (+ mom) tonight', 'on arrive à trois (+ Tom)', 'ask him yourself (@Tom) please', 'my favourite cartoon is (Tom & Tom)',
+    'with me (& Moo)', 'read this (@m) first', 'team (T & T) wins', 'he said (*too*) much', 'see (#1) and (~Oo)', '正直(ノー♪)です', '참가 (+ 엄마) 오늘', '答えは(＋ママ)です',
+    'love (🔥🔥) this', '받침은 (ㅂ→ㅅ)', '받침(ㅅ·ㅁ)', 'спасибо (+ Том)'])('%s holds no face', (line) =>
     expect(withoutFaces(line)).toBe(line),
   );
 
@@ -73,4 +76,11 @@ describe('laughter and tears typed together', () => {
     expect(isLaughter(`${'하'.repeat(800)}x`)).toBe(false);
     expect(performance.now() - start).toBeLessThan(500);
   });
+
+  it('keeps the word after a face, one letter long', () => {
+    expect(withoutFaces('(^^)o que foi isso')).toBe('o que foi isso');
+    expect(withoutFaces('nice (^o^)o')).toBe('nice');
+  });
+
+  it.each(['ㅎㄴㅎ', 'ㅋㄱㅋ', 'ㅋㅁㅋ'])('%s is not laughter: a lone key between two may be an initial', (line) => expect(isLaughter(line)).toBe(false));
 });

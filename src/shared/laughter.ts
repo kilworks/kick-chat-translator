@@ -161,7 +161,7 @@ const FORMES: FormeDeRire[] = [
   { motif: /^ه{3,}$/ },
   { motif: /^خ{3,}$/ },
   { motif: /^ח{3,}$/ },
-  { motif: /^ㅍ?[ㅋㅎㅠㅜ]*[ㅋㅎ][ㅋㅎㅠㅜ]*(?:(?<=[ㅋㅎ])[ㄱㄴㅁㅌ](?=[ㅋㅎ])[ㅋㅎㅠㅜ]+)*$/ },
+  { motif: /^ㅍ?[ㅋㅎㅠㅜ]*[ㅋㅎ][ㅋㅎㅠㅜ]*(?:(?:(?<=[ㅋㅎ])ㅌ|(?<=[ㅋㅎ]{2})[ㄱㄴㅁ])(?=[ㅋㅎ])[ㅋㅎㅠㅜ]+)*$/ },
   { motif: /^[푸크으아]?(?:([하크키히흐헤호후낄껄킥큭캬])\1+(?!\1))+[ㅋㅎㅠㅜ]*$/ },
   { motif: /^(?:哈){2,}$/ },
   { motif: /^(?:呵){2,}$/ },
@@ -207,14 +207,16 @@ const FORMES: FormeDeRire[] = [
 ];
 
 /** Letters that draw a face between brackets, and nothing longer than one of them at a time says a word there. */
-const FACE_LETTER = '[ωДдςσεзᴥᗜヽヾノﾉっつづヮェｪロﾛツー\uFF70益皿งಠಥㅂㅅㅁ๑ʖoOТTm]';
+const FACE_LETTER = '[ωДдςσεзᴥᗜヽヾノﾉっつづヮェｪロﾛツー\uFF70益皿งಠಥ๑ʖoOТTm]';
 /** What makes the brackets a face: a sign no aside opens with. "(o, m)" and "(…)" hold none. */
-const FACE_SIGN = String.raw`(?![()（）,.!?…/:;'"-])[\p{P}\p{S}゜ﾟˊˋ]`;
-const IN_FACE = String.raw`(?:(?![()（）])[\p{P}\p{S}\p{M}゜ﾟﾞˊˋ ]|${FACE_LETTER})`;
+const FACE_SIGN = String.raw`(?!\p{Emoji_Presentation}|[()（）,.!?…/:;'"-])[\p{P}\p{S}゜ﾟˊˋ]`;
+const IN_FACE = String.raw`(?:(?!\p{Emoji_Presentation}|[()（）])[\p{P}\p{S}\p{M}゜ﾟﾞˊˋ ]|${FACE_LETTER}|(?<=[\p{S}\p{M}])[ㅂㅅㅁ](?=[\p{P}\p{S}]))`;
+/** A word or a name in the brackets, which never goes: (+ mom), (@Tom), (Tom & Tom), (ノー♪). */
+const WORD_IN_BRACKETS = String.raw`(?!(?:(?!⊂[ヽﾉノ])[^()（）]){0,14}?(?:[A-Za-zÀ-ɏ]{2}|[A-Za-zÀ-ɏ] +[^)）\s]|[@#&+] *\p{L}|[ノっつづロツー]{2}))`;
 /** One letter touching the brackets is an arm: not the end of the word before, nor the start of the next. */
 const FACE = new RegExp(
   [
-    String.raw`(?:[ヽヾΣ٩ᕙ＼\\]|(?<!\p{Script=Latin})m|(?<![\p{L}\p{M}])[ノﾉづっつงoOლ])?[(（](?:(?=[^()（）]{0,14}?${FACE_SIGN})${IN_FACE}{2,14}|T[oO]T|[ヽノ╯]?ಠ\S{1,3}ಠ)(?:[)）]|(?<=⊂[ヽﾉノ]))(?:[*~～☆♡♪]{0,3}(?:[ヽヾ／/]|[ノﾉづっつوᕗงoOmσლ](?:(?![\p{L}\p{M}])|(?=\p{Script=Hangul})))[☆♡♪✧]?)?`,
+    String.raw`(?:[ヽヾΣ٩ᕙ＼\\]|(?<!\p{Script=Latin})m|(?<![\p{L}\p{M}])[ノﾉづっつงoOლ])?[(（](?:${WORD_IN_BRACKETS}(?=[^()（）]{0,14}?${FACE_SIGN})${IN_FACE}{2,14}|T[oO]T|[ヽノ╯]?ಠ\S{1,3}ಠ)(?:[)）]|(?<=⊂[ヽﾉノ]))(?:[*~～☆♡♪]{0,3}(?:[ヽヾ／/]|(?:[ノﾉづっつوᕗงσლ]|[oOm](?=\s*(?:$|[^\p{L}\p{N}\s])))(?:(?![\p{L}\p{M}])|(?=\p{Script=Hangul})))[☆♡♪✧]?)?`,
     String.raw`ʕ[^ʕʔ]{1,10}ʔ[っつﾉノ]?`,
     String.raw`¯\\?_*[(（][ツシ][)）]_*/?¯`,
   ].join('|'),
@@ -346,7 +348,7 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Arabic and Persian khkhkh',
   '^ח{3,}$':
     'Hebrew chchch',
-  '^ㅍ?[ㅋㅎㅠㅜ]*[ㅋㅎ][ㅋㅎㅠㅜ]*(?:(?<=[ㅋㅎ])[ㄱㄴㅁㅌ](?=[ㅋㅎ])[ㅋㅎㅠㅜ]+)*$':
+  '^ㅍ?[ㅋㅎㅠㅜ]*[ㅋㅎ][ㅋㅎㅠㅜ]*(?:(?:(?<=[ㅋㅎ])ㅌ|(?<=[ㅋㅎ]{2})[ㄱㄴㅁ])(?=[ㅋㅎ])[ㅋㅎㅠㅜ]+)*$':
     'Korean jamo kk and hh typed on their own, with tears (ㅋㅋㅠㅠ), the p of puhaha (ㅍㅎㅎ) or one neighbouring key inside (ㅋㅋㅌㅋㅋ). A key at the head stays a word: ㅇㅋㅋㅋ is "ok" and a laugh',
   '^[푸크으아]?(?:([하크키히흐헤호후낄껄킥큭캬])\\1+(?!\\1))+[ㅋㅎㅠㅜ]*$':
     'Korean hahaha, keukeuke, kiki, hihi, hehe, hoho, puhaha typed as full syllables, each one twice or more: 하키 is hockey, 후크 a hook',
