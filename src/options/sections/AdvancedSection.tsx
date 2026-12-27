@@ -152,7 +152,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
         <p class="text-xs text-kick-muted">
           {t('Save your configuration to a JSON file, or restore it on another browser.')}
         </p>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
           <button class="kt-btn-ghost" onClick={() => void runExport()}>
             {t('Export settings')}
           </button>
@@ -268,8 +268,8 @@ function Row({
   live?: string;
 }) {
   return (
-    <div class="grid grid-cols-[1fr_140px] gap-3 items-start">
-      <div>
+    <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,140px)] gap-3 items-start">
+      <div class="wrap-anywhere">
         <div class="text-sm">{label}</div>
         <div class="text-xs text-kick-muted">{hint}</div>
         {live !== undefined && (

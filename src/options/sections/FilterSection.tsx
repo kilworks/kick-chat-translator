@@ -91,8 +91,8 @@ export function FilterSection({ settings, onPatch, stats }: Props) {
             onCommit={(v) => onPatch({ extraBots: v })}
           />
         )}
-        <div class="grid grid-cols-[1fr_140px] gap-3 items-start">
-          <div>
+        <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,140px)] gap-3 items-start">
+          <div class="wrap-anywhere">
             <div class="text-sm">{t('Minimum message length')}</div>
             <div class="text-xs text-kick-muted">
               {t(
@@ -277,9 +277,10 @@ function LangPicker({
       />
       {/* A set, not a list of settings: toggle chips read as "include this
           one", where a row of OFF switches read as "not translated". */}
-      <div class="grid grid-cols-3 gap-2">
+      {/* Three columns cut every name to a letter or two at 400% zoom. */}
+      <div class="grid grid-cols-3 gap-2 max-[479px]:grid-cols-2 max-[359px]:grid-cols-1">
         {shown.length === 0 && (
-          <p role="status" class="col-span-3 py-2 text-xs text-kick-muted">
+          <p role="status" class="col-span-full py-2 text-xs text-kick-muted">
             {t('No language matches')}
           </p>
         )}

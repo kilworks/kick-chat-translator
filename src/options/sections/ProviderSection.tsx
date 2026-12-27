@@ -192,9 +192,10 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
           {settings.providerOrder.map((id, i) => {
             const status = providers.find((p) => p.id === id);
             return (
-              <li key={id} class="flex items-center gap-2 kt-setting">
+              <li key={id} class="flex flex-wrap items-center gap-2 kt-setting">
                 <span class="font-mono text-xs text-kick-muted w-5">{i + 1}.</span>
-                <span class="min-w-0 flex-1 truncate text-sm" title={t(PROVIDER_LABELS[id])}>
+                {/* 128px at least: at 400% zoom the buttons squeezed the name to one letter. */}
+                <span class="min-w-32 flex-1 truncate text-sm max-[699px]:whitespace-normal" title={t(PROVIDER_LABELS[id])}>
                   {t(PROVIDER_LABELS[id])}
                 </span>
                 {status && (

@@ -1,0 +1,102 @@
+/**
+ * The options page at 320 px, which is 400% zoom on a 1280 px window (WCAG 1.4.10).
+ *
+ * Nothing measured it, and three things broke there: an engine's name squeezed
+ * to one letter by its three buttons, every language chip cut to a letter or
+ * two, and the seven days of the cache chart pushing the page sideways.
+ *
+ * After `npm run build`:  node test/e2e/options-reflow.mjs
+ * Exit 1 when a tab scrolls sideways or a name is cut, 2 when a tab drew nothing to measure.
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from './playwright.mjs';
+import { build } from 'esbuild';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const DIST = path.join(ROOT, 'dist');
+const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
+
+const srv = http.createServer((q, r) => {
+  if (q.url === '/favicon.ico') { r.writeHead(204); r.end(); return; }
+  const f = path.join(DIST, decodeURIComponent(q.url.split(/[?#]/)[0]));
+  fs.readFile(f, (e, d) => {
+    if (e) { r.writeHead(404); r.end(); return; }
+    r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
+    r.end(d);
+  });
+});
+await new Promise((r) => srv.listen(0, r));
+
+const settingsJs = await build({
+  entryPoints: [path.join(ROOT, 'src/shared/settings.ts')],
+  bundle: true, format: 'esm', platform: 'neutral', write: false, logLevel: 'silent',
+});
+const { defaultSettings } = await import(
+  'data:text/javascript;base64,' + Buffer.from(settingsJs.outputFiles[0].text).toString('base64'));
+const DEFAULTS = defaultSettings();
+
+function shim([settings]) {
+  const noop = { addListener() {}, removeListener() {} };
+  const day = (i) => ({ day: `2026-12-2${i}`, requests: 1000, cacheHits: 120 * i });
+  const stats = { totalRequests: 48213, totalCacheHits: 9001, totalErrors: 0, byLang: { ko: 8012 }, byProvider: {}, byChannel: {},
+    charsSent: 0, todayKey: '2026-12-27', history: [1, 2, 3, 4, 5, 6].map(day) };
+  const reply = (m) => {
+    if (m?.type === 'settings.get') return { type: 'settings', payload: settings };
+    if (m?.type === 'providers.status') return { type: 'providers', payload: settings.providerOrder.map((id) => ({ id, available: true })) };
+    if (m?.type === 'stats.get') return { type: 'stats', payload: stats };
+    return { type: 'ack' };
+  };
+  globalThis.chrome = {
+    runtime: { getManifest: () => ({ version: '0.0.0' }), getURL: (p) => `chrome-extension://kt/${p}`, onMessage: noop,
+      sendMessage: (m, cb) => { if (typeof cb !== 'function') return Promise.resolve(reply(m)); cb(reply(m)); } },
+    storage: { sync: { get: async () => ({}), set: async () => {} }, local: { get: async () => ({}), set: async () => {} }, onChanged: noop },
+    i18n: { getUILanguage: () => settings.uiLang, getMessage: () => '' },
+    permissions: { getAll: async () => ({}) },
+    tabs: { query: async () => [], sendMessage: async () => undefined, create: async () => {} },
+  };
+}
+
+// The longest names and the right-to-left ones; every language renders the same boxes.
+const LOCALES = ['en', 'ar', 'de', 'el', 'ru', 'ta'];
+const TABS = ['display', 'providers', 'filters', 'advanced', 'activity', 'about'];
+/** What must stay whole, per tab. */
+const WHOLE = { providers: '#panel-providers li span[title]', filters: '#panel-filters button[aria-pressed] span.truncate' };
+
+const browser = await chromium.launch();
+const failures = [];
+const empty = [];
+for (const uiLang of LOCALES) {
+  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, colorScheme: 'dark' });
+  page.on('pageerror', (e) => empty.push(`${uiLang}: ${e.message}`));
+  await page.addInitScript(shim, [{ ...DEFAULTS, uiLang, providerOrder: ['google', 'deepl', 'mymemory', 'lingva'] }]);
+  await page.goto(`http://localhost:${srv.address().port}/src/options/index.html`);
+  for (const tab of TABS) {
+    await page.locator(`#tab-${tab}`).click();
+    await page.waitForTimeout(200);
+    const seen = await page.evaluate((selector) => ({
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      cards: document.querySelectorAll('[role=tabpanel] section').length,
+      names: selector ? [...document.querySelectorAll(selector)].map((e) => ({ text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })) : null,
+    }), WHOLE[tab] ?? null);
+    if (!seen.cards || (seen.names && !seen.names.length)) empty.push(`${uiLang}/${tab}`);
+    if (seen.over > 0) failures.push(`${uiLang}/${tab} scrolls sideways by ${seen.over}px`);
+    const cut = (seen.names ?? []).filter((n) => n.cut);
+    if (cut.length) failures.push(`${uiLang}/${tab} cuts ${cut.length} name(s), first "${cut[0].text}"`);
+  }
+  await page.close();
+}
+await browser.close();
+srv.close();
+
+if (empty.length) {
+  console.error(`SILENT PROBE: nothing to measure in ${empty.join(', ')}`);
+  process.exit(2);
+}
+if (failures.length) {
+  console.error(`options-reflow: ${failures.length} failure(s)\n  ${failures.join('\n  ')}`);
+  process.exit(1);
+}
+console.log(`options-reflow: OK, ${LOCALES.length} languages x ${TABS.length} tabs at 320px.`);
