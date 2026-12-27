@@ -545,3 +545,11 @@ describe('a real name shaped like an emote name', () => {
     expect(motsPourMoteur('so funny pepeLaugh on youTube')).toBe('so funny on youTube');
   });
 });
+
+describe('decideComposeAction, the longest message it previews', () => {
+  it('previews COMPOSE_MAX_LEN characters and not one more', () => {
+    const words = (n: number) => 'hola amigos '.repeat(Math.ceil(n / 12)).slice(0, n - 1) + 'o';
+    expect(decideComposeAction(words(COMPOSE_MAX_LEN), undefined, undefined, 'en')).toBe('translate');
+    expect(decideComposeAction(words(COMPOSE_MAX_LEN + 1), undefined, undefined, 'en')).toBe('skip-long');
+  });
+});

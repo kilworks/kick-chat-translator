@@ -243,3 +243,11 @@ describe('an emote name held at its end', () => {
     expect(parseChatContent('hola @stream.tv que tal').realText).toBe('hola que tal');
   });
 });
+
+describe('realText, a long emote slug written in small letters', () => {
+  // Thirteen characters and a digit: the boundary between a slug and a word someone typed.
+  it('drops it from thirteen characters, keeps a shorter one', () => {
+    expect(parseChatContent('gg abcdefghijk12 bien').realText).toBe('gg bien');
+    expect(parseChatContent('gg abcdefghij12 bien').realText).toBe('gg abcdefghij12 bien');
+  });
+});
