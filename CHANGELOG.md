@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A screen reader hears which interface language is chosen.
+- An Arabic, Persian or Hebrew translation that starts with a Latin name ("Valorant …", "GG …") was drawn left to right, its punctuation on the wrong side. It now reads right to left when its words do.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
