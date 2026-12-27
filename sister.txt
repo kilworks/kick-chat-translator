@@ -251,6 +251,7 @@ src/shared/lid/model.ts
 src/shared/links.test.ts
 src/shared/links.ts
 src/shared/locales.test.ts
+src/shared/logger.test.ts
 src/shared/logger.ts
 src/shared/metrics.persist.test.ts
 src/shared/metrics.test.ts
