@@ -49,4 +49,13 @@ describe('myMemoryProvider', () => {
       detectedLang: 'fr',
     });
   });
+
+  // Its answer to two Traditional Chinese chat lines, measured 2026-12-27: detected 'zh-TW'.
+  it('keeps the script of a Chinese verdict, so the badge does not name the other one', async () => {
+    vi.stubGlobal('fetch', async () =>
+      new Response(JSON.stringify({ responseData: { translatedText: 'jouer en équipe', detectedLanguage: 'zh-TW' }, responseStatus: 200 })),
+    );
+    const ctx = { deeplApiKey: '', deeplPlan: 'free' as const, lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
+    await expect(myMemoryProvider.translate({ text: '打團', targetLang: 'fr' } as never, ctx)).resolves.toMatchObject({ detectedLang: 'zh-tw' });
+  });
 });

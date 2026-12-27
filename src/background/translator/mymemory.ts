@@ -1,4 +1,5 @@
 import { PROVIDER_ENDPOINTS } from '~/shared/constants';
+import { normalizeLang } from '~/shared/languages';
 import type { TranslationRequest } from '~/shared/types';
 import { ProviderError, type ProviderContext, type ProviderResult, type TranslationProvider } from './types';
 
@@ -79,7 +80,8 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   const detected = data.matches?.[0]?.language ?? data.responseData.detectedLanguage ?? 'auto';
   return {
     translatedText: translated,
-    detectedLang: detected.toLowerCase().split('-')[0] ?? detected.toLowerCase(),
+    // Not cut at the hyphen: `zh-TW` is Traditional, and `zh` alone reads as Simplified.
+    detectedLang: normalizeLang(detected),
   };
 }
 
