@@ -573,10 +573,11 @@ export function mountLangChip(composer: HTMLElement, state: ChipState, h: ChipHa
 
   const onDocClick = (e: Event): void => {
     if (menu.hidden) return;
-    if (!menu.contains(e.target as Node) && e.target !== chip) close();
+    if (!menu.contains(e.target as Node) && !chip.contains(e.target as Node)) close();
   };
-  document.addEventListener('click', onDocClick);
-  cleanup.push(() => document.removeEventListener('click', onDocClick));
+  // On the way down: the bar's language button stops its own click, and both lists stood open.
+  document.addEventListener('click', onDocClick, true);
+  cleanup.push(() => document.removeEventListener('click', onDocClick, true));
 
   const wrap = document.createElement('div');
   wrap.className = 'kt-chip-host';
