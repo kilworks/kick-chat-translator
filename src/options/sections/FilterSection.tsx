@@ -26,7 +26,7 @@ interface Props {
 export function toNames(v: string): string[] {
   return v
     .split(/[\s,]+/)
-    .map((s) => nameFromAddress(s).replace(/^@/, '').toLowerCase())
+    .map((s) => nameFromAddress(s.replace(/^@+/, '')).replace(/^@+/, '').toLowerCase())
     .filter(Boolean);
 }
 
