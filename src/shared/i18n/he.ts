@@ -283,4 +283,10 @@ export const he: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "תופס גם f1sh ו-fiiish. כוכבית בסוף תופסת כל מילה שמתחילה אותו דבר: viewbot*",
   "The exported file contains channel names: check it before you share it.": "הקובץ המיוצא מכיל שמות ערוצים: בדוק אותו לפני שתשתף אותו.",
   "characters used": "תווים שנוצלו",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "הגישה אל Kick כבויה. בלעדיה אי אפשר לתרגם את הצ'אט.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "הגישה אל Kick כבויה. אפשר להפעיל אותה בהגדרות התוספים של הדפדפן.",
+  "Access to Kick is back on.": "הגישה אל Kick פעילה שוב.",
+  "Reload this tab to translate its chat.": "טען את הלשונית מחדש כדי לתרגם את הצ'אט שלה.",
+  "Allow access": "אישור גישה",
+  "Reload": "טעינה מחדש",
 };

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
 import { defaultSettings } from '~/shared/settings';
 import { sortedLanguages } from '~/shared/languages';
@@ -11,6 +11,7 @@ import { DiscordLink } from '~/shared/discord';
 import { makeT, resolveUiLocale, isRtlLocale } from '~/shared/i18n';
 import type { ProviderStatus, UsageStats } from '~/shared/types';
 import type { UpdateStatus } from '~/shared/version';
+import { canRequestAccess, requestAccess, siteAccessOff } from '~/shared/siteAccess';
 import { Toggle } from './components/Toggle';
 import { ProviderPill } from './components/ProviderPill';
 import { StatsBar } from './components/StatsBar';
@@ -51,6 +52,12 @@ export function App() {
   // Manual start: this tab's channel waits for the reader. The page knows, so the popup asks it.
   const [tabId, setTabId] = useState<number>();
   const [waiting, setWaiting] = useState(false);
+  // The browser keeps the extension out of the site. 'refused': asked, and still out.
+  // Then 'back', or 'reload' when the tab's chat does not answer once the access is back.
+  const [access, setAccess] = useState<'off' | 'refused' | 'back' | 'reload' | undefined>(undefined);
+  const wasOff = useRef(false);
+  // Counts the times the tab's script came back, to ask it again what it was asked while absent.
+  const [returns, setReturns] = useState(0);
 
   const locale = useLoadedLocale(resolveUiLocale(settings.uiLang));
   // Named for the reader and sorted with their locale's collation. Keyed on the
@@ -61,24 +68,53 @@ export function App() {
 
   useEffect(() => {
     refresh();
-    void chrome.tabs
-      .query({ active: true, currentWindow: true })
-      .then(([tab]) => {
-        if (!tab?.url) return;
-        const url = new URL(tab.url);
-        if (!/(^|\.)kick\.com$/.test(url.hostname)) return;
-        setOnKick(true);
-        setChannel(extractChannelSlug(url.pathname));
-        if (tab.id === undefined) return;
-        void chrome.tabs
-          .sendMessage(tab.id, { type: LANG_BLOCKED_ASK })
-          .then((res: { count?: number } | undefined) => setLangBlocked(res?.count ?? 0))
-          // No content script in that tab (not reloaded since an update): say nothing.
-          .catch(() => undefined);
-        setTabId(tab.id);
-      })
-      .catch(() => undefined);
+    void readTab();
+    // Taken away or given back while the popup is open, from here or from the browser's own pages.
+    const onChange = () => void readTab();
+    chrome.permissions?.onAdded?.addListener(onChange);
+    chrome.permissions?.onRemoved?.addListener(onChange);
+    return () => {
+      chrome.permissions?.onAdded?.removeListener(onChange);
+      chrome.permissions?.onRemoved?.removeListener(onChange);
+    };
   }, []);
+
+  async function readTab(): Promise<void> {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
+    const off = await siteAccessOff(tab?.url);
+    const regained = wasOff.current && !off;
+    wasOff.current = off;
+    if (off) setAccess((a) => (a === 'refused' ? a : 'off'));
+    else if (regained) setAccess('back');
+    if (!tab?.url) return;
+    const url = new URL(tab.url);
+    if (!/(^|\.)kick\.com$/.test(url.hostname)) return;
+    setOnKick(true);
+    setChannel(extractChannelSlug(url.pathname));
+    if (tab.id === undefined) return;
+    const id = tab.id;
+    setTabId(id);
+    const ask = () => chrome.tabs.sendMessage(id, { type: LANG_BLOCKED_ASK }) as Promise<{ count?: number } | undefined>;
+    // The worker puts the script back in the open tabs (background/index.ts): up to 3 s for it to answer.
+    for (let tries = regained ? 10 : 1; tries > 0; tries--) {
+      try {
+        setLangBlocked((await ask())?.count ?? 0);
+        if (regained) setReturns((n) => n + 1);
+        return;
+      } catch {
+        if (regained) await new Promise((r) => setTimeout(r, 300));
+      }
+    }
+    // No content script in that tab (not reloaded since an update): say nothing, unless the access just came back.
+    if (regained) setAccess((a) => (a === 'back' ? 'reload' : a));
+  }
+
+  async function allowAccess(): Promise<void> {
+    const allowed = await requestAccess();
+    await readTab();
+    // Only over 'off': the site may have been opened elsewhere while the question was on screen.
+    if (!allowed) setAccess((a) => (a === 'off' ? 'refused' : a));
+  }
 
   // Manual start only: auto mode has nothing to ask. Frame 0 is the page itself, not an embed that also runs the script.
   useEffect(() => {
@@ -87,7 +123,7 @@ export function App() {
       .sendMessage(tabId, { type: START_ASK }, { frameId: 0 })
       .then((res: { waiting?: boolean } | undefined) => setWaiting(res?.waiting === true))
       .catch(() => undefined);
-  }, [tabId, settings.startMode]);
+  }, [tabId, settings.startMode, returns]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -136,36 +172,38 @@ export function App() {
     setWaiting(res?.waiting === true);
   }
 
-  const waitingHere = settings.enabled && !!channel && settings.startMode === 'manual' && waiting;
-  const pausedHere = settings.enabled && !!channel && settings.pausedChannels.includes(channel);
+  // Nothing on the site can work until this one card is dealt with: it stands alone.
+  const noAccess = !!access && access !== 'back';
+  const waitingHere = settings.enabled && !noAccess && !!channel && settings.startMode === 'manual' && waiting;
+  const pausedHere = settings.enabled && !noAccess && !!channel && settings.pausedChannels.includes(channel);
   // Paused, or waiting for the reader's start: one card, and the stats card steps aside to keep the popup under 600px.
   const heldHere = pausedHere || waitingHere;
   // A channel list that keeps this channel out, said here with the way to it:
   // the Advanced tab's own advice was "reset everything" when this happened.
-  const blockedHere = settings.enabled && !!channel && !heldHere ? channelBlockedBy(settings, channel) : undefined;
+  const blockedHere = settings.enabled && !noAccess && !!channel && !heldHere ? channelBlockedBy(settings, channel) : undefined;
   // The language half of the same question. Only on a channel and while an
   // allowlist is set, so clearing it in Options and reopening the popup clears
   // the line too. A line, not a card: the allowlist is doing what was asked of
   // it, where a blocked channel translates nothing.
   const langBlockedHere =
-    settings.enabled && !!channel && !heldHere && !blockedHere && settings.sourceLangAllowlist.length > 0 && langBlocked > 0;
+    settings.enabled && !access && !!channel && !heldHere && !blockedHere && settings.sourceLangAllowlist.length > 0 && langBlocked > 0;
   // Quelqu'un qui n'a encore rien traduit, et qui ouvre le popup ailleurs que
   // sur Kick : des reglages ne lui disent pas quoi faire. Un historique vide
   // distingue un nouvel installe d'un habitue un jour calme.
   const firstRun =
-    !onKick && !!stats && stats.totalRequests === 0 && !(stats.history?.length ?? 0);
+    !access && !onKick && !!stats && stats.totalRequests === 0 && !(stats.history?.length ?? 0);
 
   // An offered update is a state of its own: its link takes the place of the
   // engines and day cards, and the stats question waits for the next opening.
   // Added on top, it put the popup at 612 to 642px (Tamil, measure-popup).
   const updating = !!update?.updateAvailable;
   const asking =
-    !settings.usageStatsAsked && !heldHere && !firstRun && !blockedHere && !updating;
+    !settings.usageStatsAsked && !access && !heldHere && !firstRun && !blockedHere && !updating;
   // One green button per state: the action this state is about takes it, and
   // Options steps down to a ghost while that action is on screen. The stats
   // question has no green of its own (equal answers), so Options steps down
   // there too and the question is the one thing in focus.
-  const otherPrimary = firstRun || heldHere || !!blockedHere;
+  const otherPrimary = noAccess || firstRun || heldHere || !!blockedHere;
 
   function openOptions() {
     void chrome.runtime.openOptionsPage();
@@ -201,9 +239,44 @@ export function App() {
 
         {/* A tab that is not Kick says so, whatever the stats: the settings below
             look the same everywhere and nothing else says this tab is not translated. */}
-        {!onKick && !firstRun && (
+        {!access && !onKick && !firstRun && (
           <p class="text-xs text-kick-muted">{t('Open a Kick channel: its chat is translated as it arrives.')}</p>
         )}
+
+        {/* First, whatever the tab: without the access its address is hidden, and every card
+            below would be about a chat the extension cannot read. The region is always there
+            (`contents`: no box, no gap), so a screen reader hears what changes inside it. */}
+        <div class="contents" aria-live="polite" aria-atomic="true">
+          {access && (
+            <section class="kt-card flex items-center justify-between gap-2">
+              <span class="text-xs text-kick-text">
+                {access === 'back' || access === 'reload'
+                  ? t('Access to Kick is back on.')
+                  : access === 'refused' || !canRequestAccess()
+                    ? t("Access to Kick is off. It can be turned on in the browser's extension settings.")
+                    : t('Access to Kick is turned off. The chat cannot be translated without it.')}
+                {access === 'reload' && ` ${t('Reload this tab to translate its chat.')}`}
+              </span>
+              {(access === 'off' || access === 'refused') && canRequestAccess() && (
+                <button type="button" class="kt-btn shrink-0" onClick={() => void allowAccess()}>
+                  {t('Allow access')}
+                </button>
+              )}
+              {access === 'reload' && tabId !== undefined && (
+                <button
+                  type="button"
+                  class="kt-btn shrink-0"
+                  onClick={() => {
+                    void chrome.tabs.reload(tabId);
+                    setAccess('back');
+                  }}
+                >
+                  {t('Reload')}
+                </button>
+              )}
+            </section>
+          )}
+        </div>
 
         {heldHere && (
           <section class="kt-card flex items-center justify-between gap-2" role="status">
@@ -406,8 +479,9 @@ export function App() {
             update link either, which hides only the day's numbers. It gives
             its place to the allowlist line: that line is the answer to "why
             are lines missing" then, and the two together measured 608 to
-            620px in six languages (measure-popup, langblocked). */}
-        {!firstRun && !asking && !langBlockedHere && (
+            620px in six languages (measure-popup, langblocked). Same for the
+            access card, up to 664px with both. */}
+        {!firstRun && !asking && !access && !langBlockedHere && (
         <section class="kt-card flex flex-col gap-2">
           <div class="flex items-center justify-between">
             <span class="kt-label">{t('Providers')}</span>
@@ -451,7 +525,7 @@ export function App() {
             asked: added on top it pushed the popup past its 600px budget in
             every language (measure-popup, 685 to 752px). */}
         {/* The update link takes it too (see `updating`), until installed. */}
-        {settings.popupShowsStats && stats && !heldHere && !blockedHere && !firstRun && settings.usageStatsAsked && !updating && (
+        {settings.popupShowsStats && stats && !access && !heldHere && !blockedHere && !firstRun && settings.usageStatsAsked && !updating && (
           <section class="kt-card">
             <span class="kt-label">{t('Today')}</span>
             <StatsBar stats={stats} />

@@ -312,4 +312,10 @@ export const yue: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 同 fiiish 都會計埋。喺尾加星號，開頭一樣嘅字全部都計：viewbot*",
   "The exported file contains channel names: check it before you share it.": "匯出的檔案包含頻道名稱：分享之前請睇清楚。",
   "characters used": "已用字元",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Kick 嘅存取權閂咗。冇咗佢就翻譯唔到聊天室。",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Kick 嘅存取權閂咗。可以喺瀏覽器嘅擴充功能設定度開返。",
+  "Access to Kick is back on.": "Kick 嘅存取權開返咗。",
+  "Reload this tab to translate its chat.": "重新載入呢個分頁就可以翻譯聊天室。",
+  "Allow access": "允許存取",
+  "Reload": "重新載入",
 };

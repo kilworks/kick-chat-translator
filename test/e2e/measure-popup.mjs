@@ -94,6 +94,15 @@ const STATES = {
   // An update is offered: its link takes the place of the day's numbers (the
   // engines stay), and the stats question waits (both on top: 612 to 642px).
   update: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
+  // The site taken away from the extension: one card, over a pause and an offered update.
+  //   noaccess   first opening; the tab's address is hidden
+  //   refused    asked, and refused: the longer text, the button still there
+  //   reload     given back, and the tab's chat does not answer
+  //   back       given back, and it does: the pause card returns beside it
+  noaccess: { url: undefined, asked: false, paused: true, fresh: true, update: true, access: 'off', needs: ['allow'], bans: ['ask', 'resume', 'openKick'] },
+  refused: { url: undefined, asked: true, paused: true, fresh: false, update: true, access: 'refused', needs: ['allow'], bans: ['resume'] },
+  reload: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'reload', needs: ['reload'], bans: ['allow', 'resume'] },
+  back: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'back', needs: ['resume'], bans: ['allow', 'reload'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -147,16 +156,23 @@ function shim([locale, st, defaults]) {
       default: return { type: 'ok' };
     }
   };
+  let open = !st.access;
+  const onAdded = [];
+  // The access is given back by the script below, once the popup has mounted without it.
+  globalThis.__ktGiveBack = () => { open = true; for (const l of onAdded) l({}); };
   globalThis.chrome = {
-    runtime: { getManifest: () => ({ version: '0.0.0' }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
+    permissions: { contains: async () => open, request: async () => { seen.push('allow'); return false; },
+      onAdded: { addListener: (l) => onAdded.push(l), removeListener() {} }, onRemoved: noop },
+    runtime: { getManifest: () => ({ version: '0.0.0', host_permissions: ['https://kick.com/*'], content_scripts: [{ matches: ['https://kick.com/*'] }] }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
       lastError: undefined, onMessage: noop,
       sendMessage: (m, cb) => { const r = reply(m); if (typeof cb === 'function') { cb(r); return; } return Promise.resolve(r); } },
     storage: { sync: { get: async () => ({}), set: async () => {} },
       local: { get: async () => ({}), set: async () => {} }, onChanged: noop },
     i18n: { getUILanguage: () => locale, getMessage: () => '' },
     tabs: {
+      reload: async () => { seen.push('reload'); },
       query: async () => [{ id: 1, url: st.url }],
-      sendMessage: async (_id, m) => (m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined),
+      sendMessage: async (_id, m) => { if (st.access === 'reload') throw new Error('no script'); return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
       create: async (o) => {
         if (/kick\.com/.test(o?.url ?? '')) seen.push('openKick');
         if (/#filters$/.test(o?.url ?? '')) seen.push('filters');
@@ -182,6 +198,11 @@ async function measure([name, st, locale]) {
     await page.addInitScript(shim, [locale, st, DEFAULTS]);
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
+    if (st.access === 'refused') await page.locator('[aria-live] button.kt-btn').click();
+    if (st.access === 'reload' || st.access === 'back') await page.evaluate(() => globalThis.__ktGiveBack());
+    // The popup gives the script 3 s to answer before it asks for a reload.
+    if (st.access === 'reload') await page.locator('[aria-live] button.kt-btn').waitFor({ timeout: 10000 });
+    await page.waitForTimeout(st.access ? 100 : 0);
     const h = await page.evaluate(() => document.body.scrollHeight);
     if (SHOTS) {
       fs.mkdirSync(SHOTS, { recursive: true });

@@ -283,4 +283,10 @@ export const tr: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ve fiiish gibi yazımları da yakalar. Sondaki yıldız, aynı şekilde başlayan her kelimeyi yakalar: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Dışa aktarılan dosya kanal adlarını içeriyor: paylaşmadan önce kontrol edin.",
   "characters used": "kullanılan karakter",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Kick erişimi kapalı. Bu erişim olmadan sohbet çevrilemez.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Kick erişimi kapalı. Tarayıcının uzantı ayarlarından açılabilir.",
+  "Access to Kick is back on.": "Kick erişimi yeniden açık.",
+  "Reload this tab to translate its chat.": "Sohbetinin çevrilmesi için bu sekmeyi yenile.",
+  "Allow access": "Erişime izin ver",
+  "Reload": "Yenile",
 };

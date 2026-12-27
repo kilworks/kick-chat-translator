@@ -283,4 +283,10 @@ export const ar: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "يشمل أيضًا f1sh وfiiish. والنجمة في النهاية تشمل كل كلمة تبدأ بالطريقة نفسها: viewbot*",
   "The exported file contains channel names: check it before you share it.": "يحتوي الملف الذي تم تصديره على أسماء القنوات: تحقق منه قبل مشاركته.",
   "characters used": "الأحرف المستخدمة",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "الوصول إلى Kick متوقف. لا يمكن ترجمة الدردشة بدونه.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "الوصول إلى Kick متوقف. يمكن تفعيله من إعدادات الإضافات في المتصفح.",
+  "Access to Kick is back on.": "عاد الوصول إلى Kick.",
+  "Reload this tab to translate its chat.": "أعد تحميل علامة التبويب هذه لترجمة دردشتها.",
+  "Allow access": "السماح بالوصول",
+  "Reload": "إعادة التحميل",
 };

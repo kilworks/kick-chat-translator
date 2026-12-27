@@ -283,4 +283,10 @@ export const et: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Tabab ka f1sh ja fiiish. Tärn lõpus tabab kõik samamoodi algavad sõnad: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Eksporditud fail sisaldab kanalite nimesid: kontrollige seda enne jagamist.",
   "characters used": "kasutatud märgid",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Juurdepääs saidile Kick on välja lülitatud. Ilma selleta ei saa vestlust tõlkida.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Juurdepääs saidile Kick on välja lülitatud. Selle saab lubada brauseri laienduste seadetes.",
+  "Access to Kick is back on.": "Juurdepääs saidile Kick on taas lubatud.",
+  "Reload this tab to translate its chat.": "Laadi see vahekaart uuesti, et selle vestlust tõlkida.",
+  "Allow access": "Luba juurdepääs",
+  "Reload": "Laadi uuesti",
 };

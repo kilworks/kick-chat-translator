@@ -312,4 +312,10 @@ export const zh: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh 和 fiiish 也算在内。在末尾加上星号，开头相同的词全部算在内：viewbot*",
   "The exported file contains channel names: check it before you share it.": "导出的文件包含频道名称：分享前请先检查。",
   "characters used": "已用字符",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "对 Kick 的访问权限已关闭。没有该权限就无法翻译聊天。",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "对 Kick 的访问权限已关闭。可在浏览器的扩展程序设置中开启。",
+  "Access to Kick is back on.": "对 Kick 的访问权限已恢复。",
+  "Reload this tab to translate its chat.": "重新加载此标签页即可翻译聊天。",
+  "Allow access": "允许访问",
+  "Reload": "重新加载",
 };

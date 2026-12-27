@@ -283,4 +283,10 @@ export const pt_pt: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Também apanha f1sh e fiiish. Um asterisco no fim apanha todas as palavras que começam da mesma forma: viewbot*",
   "The exported file contains channel names: check it before you share it.": "O ficheiro exportado contém nomes de canais: verifique-o antes de o partilhar.",
   "characters used": "caracteres usados",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "O acesso ao Kick está desativado. Sem ele, o chat não pode ser traduzido.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "O acesso ao Kick está desativado. Pode ser ativado nas definições de extensões do navegador.",
+  "Access to Kick is back on.": "O acesso ao Kick foi reativado.",
+  "Reload this tab to translate its chat.": "Recarrega este separador para traduzir o respetivo chat.",
+  "Allow access": "Permitir acesso",
+  "Reload": "Recarregar",
 };

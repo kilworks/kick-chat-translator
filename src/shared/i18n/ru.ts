@@ -283,4 +283,10 @@ export const ru: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Находит и f1sh, и fiiish. Звёздочка в конце находит все слова с таким же началом: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Экспортированный файл содержит названия каналов: проверьте его, прежде чем поделиться им.",
   "characters used": "использовано символов",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Доступ к Kick отключён. Без него чат нельзя перевести.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Доступ к Kick отключён. Его можно включить в настройках расширений браузера.",
+  "Access to Kick is back on.": "Доступ к Kick снова включён.",
+  "Reload this tab to translate its chat.": "Перезагрузите эту вкладку, чтобы её чат переводился.",
+  "Allow access": "Разрешить доступ",
+  "Reload": "Перезагрузить",
 };

@@ -318,4 +318,10 @@ export const cs: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Zachytí i f1sh a fiiish. Hvězdička na konci zachytí každé slovo se stejným začátkem: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Exportovaný soubor obsahuje názvy kanálů: před sdílením jej zkontrolujte.",
   "characters used": "využité znaky",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Přístup k webu Kick je vypnutý. Bez něj nelze chat překládat.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Přístup k webu Kick je vypnutý. Zapnout ho lze v nastavení rozšíření prohlížeče.",
+  "Access to Kick is back on.": "Přístup k webu Kick je znovu zapnutý.",
+  "Reload this tab to translate its chat.": "Načti tuto kartu znovu, aby se její chat překládal.",
+  "Allow access": "Povolit přístup",
+  "Reload": "Načíst znovu",
 };

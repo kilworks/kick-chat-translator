@@ -283,4 +283,10 @@ export const ro: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Prinde și f1sh și fiiish. Un asterisc la final prinde toate cuvintele care încep la fel: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Fișierul exportat conține nume de canale: verificați-l înainte de a-l partaja.",
   "characters used": "caractere folosite",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Accesul la Kick este dezactivat. Fără el, chatul nu poate fi tradus.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Accesul la Kick este dezactivat. Poate fi activat în setările extensiilor din browser.",
+  "Access to Kick is back on.": "Accesul la Kick este din nou activ.",
+  "Reload this tab to translate its chat.": "Reîncarcă această filă pentru a-i traduce chatul.",
+  "Allow access": "Permite accesul",
+  "Reload": "Reîncarcă",
 };

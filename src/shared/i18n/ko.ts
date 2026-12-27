@@ -283,4 +283,10 @@ export const ko: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh와 fiiish도 찾습니다. 끝에 별표를 붙이면 똑같이 시작하는 단어를 모두 찾습니다: viewbot*",
   "The exported file contains channel names: check it before you share it.": "내보낸 파일에는 채널 이름이 포함되어 있습니다. 공유하기 전에 확인하세요.",
   "characters used": "사용한 글자 수",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Kick 접근이 꺼져 있습니다. 접근 권한이 없으면 채팅을 번역할 수 없습니다.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Kick 접근이 꺼져 있습니다. 브라우저의 확장 프로그램 설정에서 켤 수 있습니다.",
+  "Access to Kick is back on.": "Kick 접근이 다시 켜졌습니다.",
+  "Reload this tab to translate its chat.": "이 탭을 새로고침하면 채팅이 번역됩니다.",
+  "Allow access": "접근 허용",
+  "Reload": "새로고침",
 };

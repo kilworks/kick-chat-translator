@@ -71,6 +71,8 @@ const GATES = [
   // l'extension n'est pas chargee du tout, et la pousse hors de l'ecran.
   ['extension-load', 'node', ['test/e2e/extension-load.mjs']],
   ['manual-start', 'node', ['test/e2e/manual-start.mjs']],
+  // The site taken away in the browser, then given back: said in the real popup, open chats translated again.
+  ['site-access', 'node', ['test/e2e/site-access.mjs']],
   // Le produit fait une seule chose et rien hors ligne ne la verifiait : un
   // message arrive, sa traduction apparait dessous. Meme fenetre hors ecran.
   ['translate-offline', 'node', ['test/e2e/translate-offline.mjs']],

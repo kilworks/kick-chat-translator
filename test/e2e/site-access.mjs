@@ -1,0 +1,171 @@
+/**
+ * The reader takes Kick away from the extension, on the real built extension and its real popup:
+ * the popup says so, asks the browser inside a real click, and once the access is back the chats
+ * already open are translated without a reload. Everything is served locally.
+ *
+ * The browser's own question is a native window no headless run can press: the "yes" is given
+ * where chrome://extensions gives it. The question itself is seen left pending.
+ *
+ *   node test/e2e/site-access.mjs [--shots <dir>]
+ */
+import os from 'node:os';
+import path from 'node:path';
+import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { chromium } from './playwright.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const EXT = process.env.KT_EXT ?? path.resolve(HERE, '../../dist');
+const SHOTS = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : undefined;
+if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
+  console.error('dist/manifest.json missing. Run `npm run build` first.');
+  process.exit(2);
+}
+
+const SITE = 'https://kick.com/*';
+const PAGE_URL = 'https://kick.com/kt-un';
+const ROW = '#channel-chatroom div[data-index]';
+const TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
+const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><div id="channel-chatroom"><div class="no-scrollbar" data-which="decoy"></div><div class="no-scrollbar" data-which="messages" style="height:600px;overflow:auto"><div data-index="0"><div class="w-full min-w-0 shrink-0"><button class="font-bold" style="color: rgb(1,2,3)">pseudo0</button><span class="font-normal">hola amigos como estan todos hoy</span></div></div></div><div contenteditable="true" role="textbox" data-testid="chat-input" class="editor-input" style="min-height:38px"></div></div></body></html>`;
+const OFF = 'Access to Kick is turned off.';
+const BACK = 'Access to Kick is back on.';
+
+const results = [];
+const check = (name, ok) => {
+  results.push(!!ok);
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function until(fn, ms = 15000) {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (await fn()) return true;
+  return false;
+}
+
+/** The action's popup is not a Playwright page: driven over the DevTools socket. */
+async function attach(port, url) {
+  let target;
+  await until(async () => (target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.url === url)), 8000);
+  if (!target) throw new Error('the popup did not open');
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
+  const waiting = new Map();
+  let n = 0;
+  ws.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m.result); waiting.delete(m.id); };
+  const call = (method, params = {}) => new Promise((ok) => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); });
+  const read = async (expression) => (await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }))?.result?.value;
+  return {
+    read,
+    text: () => read('document.body.innerText'),
+    async key(key, code, text) {
+      await call('Input.dispatchKeyEvent', { type: 'keyDown', key, code: key, windowsVirtualKeyCode: code, text });
+      await call('Input.dispatchKeyEvent', { type: 'keyUp', key, code: key, windowsVirtualKeyCode: code });
+    },
+    async shot(name) {
+      if (!SHOTS) return;
+      fs.mkdirSync(SHOTS, { recursive: true });
+      const { data } = await call('Page.captureScreenshot', { format: 'png' });
+      fs.writeFileSync(path.join(SHOTS, `${name}.png`), Buffer.from(data, 'base64'));
+    },
+  };
+}
+
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-access-'));
+const ctx = await chromium.launchPersistentContext(profile, {
+  headless: false,
+  viewport: { width: 1200, height: 800 },
+  args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=-2400,-2400', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check'],
+});
+try {
+  await ctx.route(/^https?:/, (r) => r.abort());
+  await ctx.route(/^https?:\/\/(www\.)?kick\.com\//, (r) => {
+    const q = r.request();
+    if (q.resourceType() === 'document') return r.fulfill({ status: 200, contentType: 'text/html', body: PAGE });
+    if (q.url().includes('/api/')) return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ chatroom: { id: 1 }, livestream: { lang_iso: 'es' } }) });
+    return r.fulfill({ status: 204, body: '' });
+  });
+  await ctx.route('**://translate.googleapis.com/**', (r) => {
+    const q = r.request();
+    const post = q.method() === 'POST';
+    const lines = post ? new URLSearchParams(q.postData() ?? '').getAll('q') : [new URL(q.url()).searchParams.get('q') ?? ''];
+    const body = post ? lines.map((l) => ['ZZTRADUIT:' + l, 'es']) : [lines.map((l) => ['ZZTRADUIT:' + l, l, null, null, 10]), null, 'es'];
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+  });
+  const sw = ctx.serviceWorkers()[0] ?? (await ctx.waitForEvent('serviceworker', { timeout: 20000 }));
+  const id = new URL(sw.url()).host;
+  const port = fs.readFileSync(path.join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0];
+  const admin = await ctx.newPage();
+  await admin.goto('chrome://extensions');
+  const set = await ctx.newPage();
+  await set.goto(`chrome-extension://${id}/src/options/index.html`);
+  await set.evaluate((m) => chrome.runtime.sendMessage(m), { type: 'settings.set', payload: { targetLang: 'en', uiLang: 'en', usageStatsAsked: true } });
+  await set.close();
+
+  // What the browser's own pages do: "on click", then one site allowed.
+  const onClick = () => admin.evaluate((id) => new Promise((ok) => chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, hostAccess: 'ON_CLICK' }, ok)), id);
+  const allow = () => admin.evaluate(([id, host]) => new Promise((ok) => chrome.developerPrivate.addHostPermission(id, host, ok)), [id, SITE]);
+  const popup = async (front) => {
+    await front.bringToFront();
+    await sw.evaluate(() => chrome.action.openPopup());
+    const p = await attach(port, `chrome-extension://${id}/src/popup/index.html`);
+    await until(async () => (await p.text())?.includes('Options'), 5000);
+    await sleep(500);
+    return p;
+  };
+  const translated = (p) => p.evaluate(({ ROW, TR }) => [...document.querySelectorAll(ROW)].some((r) => r.querySelector(TR)?.textContent.includes('ZZTRADUIT')), { ROW, TR });
+
+  const one = await ctx.newPage();
+  await one.goto(PAGE_URL, { waitUntil: 'domcontentloaded' });
+  check('control: with the access, the chat is translated', await until(() => translated(one)));
+  let p = await popup(one);
+  check('control: with the access, the popup says nothing of it', !(await p.text()).includes('Access to'));
+
+  await onClick();
+  check('taken away while the popup is open: it says so', await until(async () => (await p.text())?.includes(OFF), 5000));
+  await p.shot('off-while-open');
+  await p.read('window.close()');
+
+  const two = await ctx.newPage();
+  await two.goto(PAGE_URL, { waitUntil: 'domcontentloaded' });
+  await one.reload({ waitUntil: 'domcontentloaded' });
+  await one.bringToFront();
+  await sleep(4000);
+  check('control: without the access, neither chat is translated', !(await translated(one)) && !(await translated(two)));
+
+  p = await popup(one);
+  await p.shot('off');
+  check('the popup says the access is off', (await p.text()).includes(OFF));
+  await p.read(`(() => { const real = chrome.permissions.request.bind(chrome.permissions);
+    chrome.permissions.request = (o) => { window.__asked = { o, live: navigator.userActivation.isActive, end: 'pending' }; const r = real(o); r.then((v) => (window.__asked.end = v), (e) => (window.__asked.end = String(e))); return r; }; })()`);
+  // By keyboard, from the top of the popup: the switch, then the button.
+  let reached = '';
+  for (let i = 0; i < 6 && reached !== 'Allow access'; i++) {
+    await p.key('Tab', 9);
+    reached = await p.read('document.activeElement.textContent');
+  }
+  check('the button is reached with Tab', reached === 'Allow access');
+  await p.shot('off-focus');
+  if (reached === 'Allow access') await p.key('Enter', 13, '\r');
+  await sleep(1000);
+  const asked = await p.read('window.__asked');
+  console.log('     request:', JSON.stringify(asked));
+  check('pressing it asks the browser, inside the gesture, for hosts of the manifest only', asked?.live === true && asked.o.origins.includes(SITE));
+  check('the browser took the question (no error, no answer yet)', asked?.end === 'pending');
+
+  await allow();
+  check('once allowed, the popup says it is back', await until(async () => (await p.text())?.includes(BACK), 8000));
+  await sleep(4000);
+  check('and does not ask for a reload the tab does not need', !(await p.text())?.includes('Reload this tab'));
+  await p.shot('back');
+  check('the open chat is translated again, not reloaded', await until(() => translated(one)));
+  await two.bringToFront();
+  check('so is the second open tab', await until(() => translated(two)));
+} catch (e) {
+  check(`no exception: ${String(e.stack ?? e).slice(0, 400)}`, false);
+} finally {
+  // A pending question can hold the browser's own closing.
+  await Promise.race([ctx.close().catch(() => undefined), sleep(8000)]);
+  fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+}
+console.log(`${results.filter(Boolean).length}/${results.length}`);
+process.exit(results.every(Boolean) ? 0 : 1);

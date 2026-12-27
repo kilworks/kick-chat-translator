@@ -283,4 +283,10 @@ export const lv: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Atrod arī f1sh un fiiish. Zvaigznīte beigās atrod visus vārdus ar tādu pašu sākumu: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Eksportētajā failā ir kanālu nosaukumi: pārbaudiet to pirms kopīgošanas.",
   "characters used": "izmantotās rakstzīmes",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Piekļuve vietnei Kick ir izslēgta. Bez tās čatu nevar iztulkot.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Piekļuve vietnei Kick ir izslēgta. To var ieslēgt pārlūka paplašinājumu iestatījumos.",
+  "Access to Kick is back on.": "Piekļuve vietnei Kick atkal ir ieslēgta.",
+  "Reload this tab to translate its chat.": "Pārlādē šo cilni, lai tulkotu tās čatu.",
+  "Allow access": "Atļaut piekļuvi",
+  "Reload": "Pārlādēt",
 };
