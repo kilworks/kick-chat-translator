@@ -2595,6 +2595,16 @@ function estHinglish(text: string): boolean {
 /** Asked three times for one line (`ensureLid`, the raw answer, the sure one): the tables are walked once. */
 const detectByLookup = (trimmed: string): string | undefined => memo(TABLES_MEMO, trimmed, walkTables);
 
+/** At least three kana or Hangul syllables (not a laugh, not a face), and one Latin word at most outside brackets. */
+function latinNameInAsianLine(text: string): boolean {
+  if (!/\p{Script=Latin}/u.test(text)) return false;
+  const bare = text.replace(/[([（【［][^)\]）】］]*[)\]）】］]/gu, ' ');
+  return (
+    (bare.match(/[\p{Script=Hiragana}\p{Script=Katakana}가-힣]/gu)?.length ?? 0) >= 3 &&
+    (bare.match(/\p{Script=Latin}[\p{Script=Latin}\p{M}\p{N}_'’-]*/gu)?.length ?? 0) <= 1
+  );
+}
+
 function walkTables(trimmed: string): string | undefined {
   // ASCII short message: probably English chat-speak
   const lower = trimmed.toLowerCase();
@@ -2610,6 +2620,10 @@ function walkTables(trimmed: string): string | undefined {
   // par `-tou` et `zashto` `sl`. Le veto ne nomme rien : la ligne part sans
   // langue source, et `detectLanguage` donne toujours la sienne aux filtres.
   if (romanisedLanguage(trimmed) || estHinglish(trimmed)) return detectByScript(sansRire(trimmed));
+
+  // Un seul mot latin dans une ligne japonaise ou coreenne est le plus souvent un nom : "joaozinho" y nommait du portugais,
+  // et Google rendait la ligne telle quelle.
+  if (latinNameInAsianLine(trimmed)) return detectByScript(sansRire(trimmed));
 
   // Une lettre propre a une seule langue, a toute longueur, et AVANT le lexique.
   //
