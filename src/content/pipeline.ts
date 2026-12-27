@@ -18,7 +18,7 @@ import { saySlangLine, saySlangWords } from './chatSlang';
 import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
 import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
-import { resolveBrowserLang } from '~/shared/languages';
+import { CYRILLIC_LANGS, isSharedCyrillic, resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
 import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trimForEngine, trustedVerdict } from './filters';
 import { familyOf, StreamPrior } from './streamPrior';
@@ -1128,7 +1128,9 @@ export class TranslationPipeline {
     if (langs.every((l) => isReadLang(l, this.settings)) && skipOnVerdictForStream(said, said, true, text, sure, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
-    const byLang = unnamed ? shouldDropBySourceLang(said, this.settings) : undefined;
+    // "топ" alone comes back as Kazakh, "да" as Macedonian: no reason to leave it from a list that holds a Cyrillic language.
+    const taken = unnamed && !(isSharedCyrillic(text) && this.settings.sourceLangAllowlist.some((code) => CYRILLIC_LANGS.has(code.toLowerCase())));
+    const byLang = taken ? shouldDropBySourceLang(said, this.settings) : undefined;
     return byLang ? leave(dropReasons()[byLang] ?? byLang, 'skip_rule') : undefined;
   }
 

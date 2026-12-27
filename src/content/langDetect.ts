@@ -1,5 +1,5 @@
 import { hasJaOnlyForm } from './hanJaForms';
-import { isSupportedLang, normalizeLang } from '~/shared/languages';
+import { isSharedCyrillic, isSupportedLang, normalizeLang } from '~/shared/languages';
 import { isAmount, isLaughter, laughterLanguage } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
@@ -2764,6 +2764,12 @@ const lidText = (trimmed: string): string => (wordsOf(trimmed).join(' ') || trim
 
 function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
   const key = lidText(trimmed);
+  const pred = askedLid(key);
+  // "да", "топ", "чо" came out Bulgarian at full confidence, and a Russian-only list deleted them.
+  return pred && pred.lang !== 'ru' && isSharedCyrillic(key) ? undefined : pred;
+}
+
+function askedLid(key: string): LidPrediction | undefined {
   if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (!syncLidPredictor) return undefined;
   const pred = syncLidPredictor(key);

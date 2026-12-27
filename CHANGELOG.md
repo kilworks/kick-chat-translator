@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The popup looked normal when the browser no longer gave the extension access to Kick (removed in the Firefox add-on manager, or Chrome set to "on click"), and nothing was translated. It now says so, with a button that asks the browser for the access again. Once it is back, the Kick tabs already open are translated again without a reload. With "on click", where the press on the icon opens one tab only, it says the access is temporary there.
+- An everyday Russian word on its own, such as "да", "топ", "ок" or "ясно", was taken for Bulgarian or Ukrainian: a reader who only allows Russian lost the line. It is no longer named from that word alone.
 - The popup no longer scrolls when a DeepL key is saved, or when it is opened on another site: it reached 668 px for a 600 px limit. On another site the engines give up their card, and a "Not saved." message gets two lines.
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
