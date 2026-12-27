@@ -289,5 +289,5 @@ export const ru: Record<string, string> = {
   "Reload this tab to translate its chat.": "Перезагрузите эту вкладку, чтобы её чат переводился.",
   "Allow access": "Разрешить доступ",
   "Reload": "Перезагрузить",
-  "Access to Kick is temporary in this tab.": "Доступ к Kick на этой вкладке временный.",
+  "Access to Kick is temporary in this tab.": "Доступ к Kick здесь временный.",
 };
