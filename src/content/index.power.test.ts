@@ -11,11 +11,14 @@ import { setStarted } from '~/shared/startedChannels';
 let settings: Settings = defaultSettings();
 let announce: (s: Settings) => void = () => undefined;
 const read: string[] = [];
+/** The worker refuses the write, as over the sync quota. */
+let refused = false;
 
 vi.mock('~/shared/settingsClient', () => ({
   fetchSettings: () => Promise.resolve(settings),
   // Like the worker: a change is announced, a write of the same values is not.
   patchSettings: (patch: Partial<Settings>) => {
+    if (refused) return Promise.reject(new Error('QUOTA_BYTES_PER_ITEM'));
     const next = { ...settings, ...patch };
     const changed = JSON.stringify(next) !== JSON.stringify(settings);
     settings = next;
@@ -77,6 +80,8 @@ async function press(bar: HTMLElement, i: number): Promise<void> {
 afterEach(() => {
   vi.unstubAllGlobals();
   read.length = 0;
+  refused = false;
+  document.querySelector('.kt-toast')?.remove();
   sessionStorage.clear();
   history.replaceState(null, '', '/');
 });
@@ -117,5 +122,51 @@ describe('the power button of the bar', () => {
     await press(bar, 1);
     expect(bar.dataset.enabled).toBe('false');
     expect(settings).toEqual(before);
+  });
+});
+
+describe('the bar says what the button will do, and what really happened', () => {
+  const words = (bar: HTMLElement) => {
+    const power = bar.querySelector<HTMLElement>('.kt-float-power')!;
+    return { label: bar.querySelector('.kt-float-label')!.textContent, tip: power.title, name: power.getAttribute('aria-label') };
+  };
+  const everywhere = 'Turn on for all channels (paused ones stay paused)';
+
+  it.each(['auto', 'manual'] as const)('off for every channel, %s start: it says it turns all of them on', async (startMode) => {
+    settings = { ...defaultSettings(), startMode, enabled: false, pausedChannels: ['paused_one'] };
+    const bar = await open('kt-power-all');
+    expect(words(bar)).toEqual({ label: 'Off everywhere', tip: everywhere, name: everywhere });
+    await press(bar, 1);
+    expect(words(bar)).toMatchObject({ label: 'Translating', tip: 'Pause on this channel' });
+    expect(settings).toMatchObject({ enabled: true, pausedChannels: ['paused_one'] });
+  });
+
+  it('only this channel paused: it speaks of this channel', async () => {
+    settings = { ...defaultSettings(), pausedChannels: ['kt-power-one'] };
+    expect(words(await open('kt-power-one'))).toMatchObject({ label: 'Translation off', tip: 'Resume on this channel' });
+  });
+
+  it.each<[string, Partial<Settings>, string]>([
+    ['turning everything on', { enabled: false }, 'false'],
+    ['pausing', {}, 'true'],
+    ['turning on in manual start', { enabled: false, startMode: 'manual' }, 'false'],
+  ])('a refused write shows the real state: %s', async (_name, extra, shown) => {
+    settings = { ...defaultSettings(), ...extra };
+    const bar = await open('kt-power-refused');
+    const before = words(bar);
+    refused = true;
+    await press(bar, 1);
+    expect(bar.dataset.enabled).toBe(shown);
+    expect(words(bar)).toEqual(before);
+  });
+
+  it.each([50, 60])('with %i channels paused, one more is refused out loud and none is turned back on', async (n) => {
+    const pausedChannels = Array.from({ length: n }, (_, i) => `c${i}`);
+    settings = { ...defaultSettings(), pausedChannels };
+    const bar = await open('kt-power-full');
+    await press(bar, 1);
+    expect(settings.pausedChannels).toEqual(pausedChannels);
+    expect(bar.dataset.enabled).toBe('true');
+    expect(document.querySelector('.kt-toast')?.textContent).toBe(`Not paused: ${n} channels are already paused`);
   });
 });
