@@ -508,12 +508,14 @@ export class TranslationPipeline {
     const shouted = lowerShouted(realText, hint) !== realText;
     // One word held to its end ("bravoOOOO") is lowered too, but only a whole line in capitals hides the names in it.
     const allCaps = shouted && realText === realText.toUpperCase();
+    // The text leaves an emote out: said here, "ㅈㅅ" beside a skull must not read as "ㅈㅅ" alone.
+    const asTyped = [rawText, ...extractEmoteNames(meta.rowElement)].join(' ');
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
-          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps, rawText),
+          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps, asTyped),
       );
     };
     const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;

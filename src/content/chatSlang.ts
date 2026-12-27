@@ -104,7 +104,7 @@ const LINES: Record<string, Record<string, string>> = {
   ko: {
     '존버': '끝까지 버티자', '수고': '수고했어요', 'ㄹㅇ': '진짜',
     // Measured 2026-12-28: handed back as typed, or "I got king", "super cheap", "Nuclear fun".
-    'ㅅㄱㅇ': '수고했어요', 'ㅁㅊ': '미쳤다', 'ㅁㅊㄷ': '미쳤다', 'ㄴㅇㅅ': '나이스', 'ㄱㅇㅇ': '귀여워',
+    'ㄴㅇㅅ': '나이스',
     '갑분싸': '갑자기 분위기 싸해졌네', '킹받네': '열받네', '꿀잼': '정말 재밌어', '핵노잼': '정말 재미없어',
   },
   ar: { 'كفو': 'عمل رائع', 'والله قوي': 'إنه قوي حقا' },
@@ -314,13 +314,13 @@ function inFull(text: string, lang: string, shouted: boolean): string {
 }
 
 /**
- * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅇㅈ하는", "ㅊㅋ드려요") and the word
+ * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅊㅋ드려요") and the word
  * said alone. Measured 2026-12-28, into English and French: "승급 ㅊㅋ" "Promotion lol",
- * "다들 ㅎㅇ" "Everyone haha". Not ㄱㅅ and ㅅㄱ (thanks and well done, or breasts), ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
+ * "다들 ㅎㅇ" "Everyone haha". Not ㄱㅅ and ㅅㄱ (thanks and well done, or breasts), ㄱㅇㅇ (cute, or "gay"),
+ * ㅇㅈ (agreed, or a woman), ㅁㅊ (coarse), ㅎㅇㅎㅇ (hi, or panting), ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
  */
 const INITIALS: Record<string, { stem?: string; said: string }> = {
   'ㅊㅋ': { stem: '축하', said: '축하해요' },
-  'ㅇㅈ': { stem: '인정', said: '인정' },
   'ㅎㅇ': { said: '안녕하세요' },
   'ㅇㅋ': { said: '오케이' },
   'ㄹㅇ': { said: '진짜' },
@@ -328,7 +328,7 @@ const INITIALS: Record<string, { stem?: string; said: string }> = {
 };
 /** Twice counts once ("ㅊㅋㅊㅋ"). No other consonant touches them, but a laugh or tears may: a laugh before ㅊㅋ, ㅎㅇ or ㅇㅋ is one long laugh. */
 const INITIALS_RULE = new RegExp(
-  String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㅇㅈ|ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
+  String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
   'gu',
 );
 /**
@@ -337,14 +337,16 @@ const INITIALS_RULE = new RegExp(
  * this list is not to be loosened into a rule.
  */
 const APOLOGY = /^\s*(?:(?:늦어서|못해서|몰라서)\s*)?(?:ㅈㅅㅈㅅ|ㅈㅅ(?:합니다|해요|해여|함)?)[\s!！.,。、~～…ㅋㅎ]*$/u;
-function initialsInFull(text: string): string {
-  // Alone, Google reads it as "agreed", and the full word as "admit". Twice, it reads nothing.
-  if (/^[\s\p{P}\p{S}]*(?:ㅇㅈ)+[\s\p{P}\p{S}ㅋㅎ]*$/u.test(text)) return text.replace(/(?:ㅇㅈ)+/u, 'ㅇㅈ');
+function initialsInFull(text: string, line: string): string {
+  const panting = /ㅎㅇ\P{L}*ㅎㅇ/u.test(line);
   return text.replace(INITIALS_RULE, (typed, one: string | undefined, two: string | undefined, _polite, at: number) => {
     const { stem, said } = INITIALS[(one ?? two)!]!;
     const next = text[at + typed.length] ?? '';
+    // ㅊㅋ is chicken too: "ㅊㅋ 먹고싶다", "ㅊㅋ하나". Behind it, the end of the line or an ending of "congratulate".
+    const chicken = two === 'ㅊㅋ' && !/^(?:드려|드립|드림|합니다|해요|[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$)/u.test(text.slice(at + typed.length));
+    if (chicken || (panting && two === 'ㅎㅇ')) return typed;
     const before = /[가-힣ㅋㅎㅠㅜ]/u.test(text[at - 1] ?? '') ? ' ' : '';
-    if (stem && (/[하합해한함했할]/u.test(next) || (typed.startsWith('ㅊㅋ') && /[드들]/u.test(next)))) return before + stem;
+    if (stem && /[합해드]/u.test(next)) return before + stem;
     // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㅎㅇ형".
     return before + said + (one !== 'ㄹㅇ' && /[가-힣]/u.test(next) ? ' ' : '');
   });
@@ -359,6 +361,6 @@ export function saySlangWords(text: string, language: string | undefined, shoute
     return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
   if (lang === 'ko' && APOLOGY.test(line)) return said.replace(/(?:ㅈㅅ)+(합|해|함)?/u, (_, next?: string) => (next ? `죄송${next}` : '죄송합니다'));
-  const plain = lang === 'ko' ? initialsInFull(said) : inFull(said, lang, shouted);
+  const plain = lang === 'ko' ? initialsInFull(said, line) : inFull(said, lang, shouted);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

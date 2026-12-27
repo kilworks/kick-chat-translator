@@ -241,9 +241,7 @@ describe('Korean typed by its first consonants', () => {
   it.each([
     ['승급 ㅊㅋㅊㅋ!!', '승급 축하해요!!'],
     ['ㅊㅋㅋㅋㅋ', '축하해요ㅋㅋㅋ'],
-    ['그건 ㅇㅈ', '그건 인정'],
-    ['ㅇㅈ하는 부분', '인정하는 부분'],
-    ['다들 ㅎㅇㅎㅇ', '다들 안녕하세요'],
+    ['다들 ㅎㅇ', '다들 안녕하세요'],
     ['ㅎㅇ요', '안녕하세요'],
     ['ㅎㅇ형', '안녕하세요 형'],
     ['형ㅊㅋㅊㅋ', '형 축하해요'],
@@ -253,7 +251,6 @@ describe('Korean typed by its first consonants', () => {
     ['ㅋㅋㅋㄹㅇ 웃기다', 'ㅋㅋㅋ 진짜 웃기다'],
     ['ㅊㅋ드려요', '축하드려요'],
     ['승급 ㅊㅋ드립니다', '승급 축하드립니다'],
-    ['ㅇㅈㅇㅈ', 'ㅇㅈ'],
   ])('%s is said in full', (typed, full) => expect(saySlangWords(typed, 'ko')).toBe(full));
 
   // ㅈㅅ is "sorry" and "suicide". Only these whole lines are an apology: a new one needs a reason that no report of
@@ -344,10 +341,15 @@ describe('Korean typed by its first consonants', () => {
     expect(saySlangWords(line, 'ko')).toBe(line);
   });
 
-  // ㄱㅅ and ㅅㄱ are "thanks" and "well done", and breasts.
-  it.each(['ㄱㅅ', '형 ㄱㅅ', 'ㄱㅅ 크다', 'ㅅㄱ', '오늘도 ㅅㄱ', 'ㅅㄱ 보소'])('%s stays as typed, it has two meanings', (line) =>
-    expect(saySlangWords(line, 'ko')).toBe(line),
-  );
+  // Each has a second meaning that is not for a guess: breasts, "gay" thrown at someone, a woman wanted, panting, chicken, a coarse word.
+  it.each([
+    'ㄱㅅ', '형 ㄱㅅ', 'ㄱㅅ 크다', 'ㅅㄱ', '오늘도 ㅅㄱ', 'ㅅㄱㅇ', 'ㄱㅇㅇ', '아 ㄱㅇㅇ', '20 ㅇㅈ', 'ㅇㅈ구함', 'ㅇㅈㅇㅈ', '그건 ㅇㅈ', '누나 다리 ㅎㅇㅎㅇ', 'ㅎㅇㅎㅇ', 'ㅎㅇ ㅎㅇ', 'ㅎㅇㅎㅇㅎㅇ',
+    'ㅊㅋ 먹고싶다', 'ㅊㅋ하나 시킴', 'ㅊㅋ한마리', 'ㅊㅋ들', '오늘 ㅊㅋ 땡긴다', 'ㅊㅋ 형', 'ㅁㅊ', 'ㅁㅊㄷ', '와 ㅁㅊ',
+  ])('%s stays as typed, it has two meanings', (line) => {
+    expect(saySlangWords(line, 'ko')).toBe(line);
+    expect(asSent(line)).toBe(trimForEngine(line));
+    expect(saySlangLine(line, ['ko'])).toBeUndefined();
+  });
 
   it.each(['ㅇㅈ', 'ㅇㅈ?', 'ㅋㅋㅊㅋㅋ', 'ㅋㅋㅎㅇㅋㅋ', 'ㅇㅇㅋㅋ', 'ㅂㅅㄱ', 'ㅈㅅㅂ', '@ㄱㅅ 안녕', '#ㄱㅅ', '!ㅊㅋ 해봐', 'ㄱㅅ_fan', 'ㅇㄷ', 'ㅇㅇ 맞아', '한판 더 ㄱㄱ'])(
     '%s stays as typed',
