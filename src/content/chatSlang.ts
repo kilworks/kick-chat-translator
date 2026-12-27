@@ -314,7 +314,7 @@ function inFull(text: string, lang: string, shouted: boolean): string {
 }
 
 /**
- * Korean words typed by their first consonants, inside a line: the stem before 하다 ("ㅈㅅ해요", "ㅇㅈ하는") and the word
+ * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅈㅅ해요", "ㅇㅈ하는", "ㅊㅋ드려요") and the word
  * said alone. Measured 2026-12-28, into English and French: "형 ㄱㅅ" left as typed, "승급 ㅊㅋ" "Promotion lol", "늦어서 ㅈㅅ"
  * "It's late, damn it", "다들 ㅎㅇ" "Everyone haha". Not ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
  */
@@ -334,14 +334,20 @@ const INITIALS_RULE = new RegExp(
   String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㄱㅅ|ㅈㅅ|ㅇㅈ|ㅅㄱ|ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
   'gu',
 );
+/** ㅈㅅ is also "suicide" (자살). An apology for sure: alone, as "sorry" is conjugated, or after its reason ("늦어서 ㅈㅅ"). */
+function isApology(before: string, after: string): boolean {
+  const ends = /^[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(after);
+  return /^(?:합니다|해요|해여|함(?!\p{L}))/u.test(after) || (ends && (/^[\s\p{P}\p{S}ㅋㅎ]*$/u.test(before) || /서\s*$/u.test(before)));
+}
 function initialsInFull(text: string): string {
-  // Alone, Google reads it as "agreed", and the full word as "admit".
-  if (/^[\s\p{P}\p{S}]*ㅇㅈ[\s\p{P}\p{S}ㅋㅎ]*$/u.test(text)) return text;
+  // Alone, Google reads it as "agreed", and the full word as "admit". Twice, it reads nothing.
+  if (/^[\s\p{P}\p{S}]*(?:ㅇㅈ)+[\s\p{P}\p{S}ㅋㅎ]*$/u.test(text)) return text.replace(/(?:ㅇㅈ)+/u, 'ㅇㅈ');
   return text.replace(INITIALS_RULE, (typed, one: string | undefined, two: string | undefined, _polite, at: number) => {
     const { stem, said } = INITIALS[(one ?? two)!]!;
     const next = text[at + typed.length] ?? '';
+    if (one === 'ㅈㅅ' && !isApology(text.slice(0, at), text.slice(at + typed.length))) return typed;
     const before = /[가-힣ㅋㅎㅠㅜ]/u.test(text[at - 1] ?? '') ? ' ' : '';
-    if (stem && /[하합해한함했할]/u.test(next)) return before + stem;
+    if (stem && (/[하합해한함했할]/u.test(next) || (/^[ㄱㅊ]/u.test(typed) && /[드들]/u.test(next)))) return before + stem;
     // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㄱㅅ형".
     return before + said + (one !== 'ㄹㅇ' && /[가-힣]/u.test(next) ? ' ' : '');
   });
