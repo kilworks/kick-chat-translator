@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
 import { setUiLocale } from '~/shared/languages';
@@ -22,6 +23,15 @@ const handlers = { onToggle: noop, onTargetLang: noop, onOpenOptions: noop, onEn
 it('gives the toast the direction of the interface', () => {
   showToast('x');
   expect(document.querySelector('.kt-toast')!.getAttribute('dir')).toBe('rtl');
+});
+
+// The chat is on the right in every language. A logical inset follows the notice's own direction,
+// and sent it to the bottom left, across the page from the chat.
+it('keeps the toast on the side of the chat', () => {
+  const css = readFileSync('src/content/inject.css', 'utf8');
+  const rule = /\n\.kt-toast \{([^}]*)\}/.exec(css)![1]!;
+  expect(rule).toMatch(/\n\s*right: 20px;/);
+  expect(rule).not.toContain('inset-inline');
 });
 
 it('gives the report box the direction of the interface', () => {
