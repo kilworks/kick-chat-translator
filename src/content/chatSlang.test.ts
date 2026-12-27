@@ -261,12 +261,16 @@ describe('Korean typed by its first consonants', () => {
     ['ㄱㅅ드려요', '감사드려요'],
     ['ㅈㅅㅋㅋ', '죄송합니다ㅋㅋ'],
     ['ㅈㅅㅈㅅ', '죄송합니다'],
+    ['ㅈㅅ함', '죄송함'],
+    ['ㅈㅅ함 ㅠㅠ', '죄송함 ㅠㅠ'],
+    ['ㅋㅋ ㅈㅅ함', 'ㅋㅋ 죄송함'],
+    ['늦어서 ㅈㅅ함', '늦어서 죄송함'],
     ['ㅈㅅ합니다 ㅠㅠ', '죄송합니다 ㅠㅠ'],
     ['ㅇㅈㅇㅈ', 'ㅇㅈ'],
   ])('%s is said in full', (typed, full) => expect(saySlangWords(typed, 'ko')).toBe(full));
 
   // ㅈㅅ is also "suicide": said as an apology only where it can be nothing else.
-  it.each(['ㅈㅅ하고 싶다', 'ㅈㅅ 하고 싶다', 'ㅈㅅ할 거야', 'ㅈㅅ 생각 난다', '걔 ㅈㅅ했대', '오늘 ㅈㅅ', 'ㅈㅅ 예방', 'ㅈㅅ해'])('%s stays as typed', (line) =>
+  it.each(['ㅈㅅ하고 싶다', 'ㅈㅅ 하고 싶다', 'ㅈㅅ할 거야', 'ㅈㅅ 생각 난다', '걔 ㅈㅅ했대', '오늘 ㅈㅅ', 'ㅈㅅ 예방', 'ㅈㅅ해', '어제 ㅈㅅ함', '걔 ㅈㅅ함 ㅠㅠ', '그 사람 결국 ㅈㅅ함.', 'ㅈㅅ함 걔가', '걔가 ㅈㅅ함?'])('%s stays as typed', (line) =>
     expect(saySlangWords(line, 'ko')).toBe(line),
   );
 

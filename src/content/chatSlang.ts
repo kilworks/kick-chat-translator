@@ -336,8 +336,9 @@ const INITIALS_RULE = new RegExp(
 );
 /** ㅈㅅ is also "suicide" (자살). An apology for sure: alone, as "sorry" is conjugated, or after its reason ("늦어서 ㅈㅅ"). */
 function isApology(before: string, after: string): boolean {
-  const ends = /^[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(after);
-  return /^(?:합니다|해요|해여|함(?!\p{L}))/u.test(after) || (ends && (/^[\s\p{P}\p{S}ㅋㅎ]*$/u.test(before) || /서\s*$/u.test(before)));
+  // "ㅈㅅ함" also reports what someone did ("어제 ㅈㅅ함"): it needs what ㅈㅅ alone needs.
+  const ends = /^함?[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(after);
+  return /^(?:합니다|해요|해여)/u.test(after) || (ends && (/^[\s\p{P}\p{S}ㅋㅎ]*$/u.test(before) || /서\s*$/u.test(before)));
 }
 function initialsInFull(text: string): string {
   // Alone, Google reads it as "agreed", and the full word as "admit". Twice, it reads nothing.
