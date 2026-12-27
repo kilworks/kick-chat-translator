@@ -170,8 +170,8 @@ for (const tag of tags) {
     // Keys that must be off sync once the new code has read them.
     const synced = JSON.parse(chrome.data.sync.get('kt.settings.v2') ?? '{}');
     checks++;
-    if (before.deeplApiKey && loaded.deeplApiKey !== before.deeplApiKey) fail(tag, 'DeepL key lost', before.deeplApiKey);
-    if (synced.deeplApiKey || synced.myMemoryEmail) fail(tag, 'credential still in sync', JSON.stringify(synced.deeplApiKey));
+    if (before.deeplApiKey && loaded.deeplApiKey !== before.deeplApiKey) fail(tag, 'DeepL key lost', '');
+    if (synced.deeplApiKey || synced.myMemoryEmail) fail(tag, 'credential still in sync', '');
     const again = await now.settings.loadSettings();
     checks++;
     if (!same(again, loaded)) fail(tag, 'second load differs', '');
