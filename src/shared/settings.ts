@@ -231,6 +231,27 @@ export function withoutKey(s: Settings): Settings {
   return { ...s, deeplApiKey: '', myMemoryEmail: '' };
 }
 
+/**
+ * A stored record, without the fields this build cannot read: a newer version on another
+ * synced device writes values unknown here. Refusing the whole record showed the defaults,
+ * and the next save wrote them over everything, on every device.
+ */
+function readStored(candidate: unknown): Settings | undefined {
+  const parsed = SettingsSchema.safeParse(candidate);
+  if (parsed.success) return parsed.data;
+  if (typeof candidate !== 'object' || candidate === null || Array.isArray(candidate)) return undefined;
+  const readable = Object.entries(candidate).flatMap(([key, value]: [string, unknown]) => {
+    if (!Object.hasOwn(SettingsSchema.shape, key)) return [];
+    // An engine added by a newer version: the others stay, and none the reader removed comes back.
+    const kept =
+      key === 'providerOrder' && Array.isArray(value)
+        ? value.filter((id) => ProviderOrderSchema.element.safeParse(id).success)
+        : value;
+    return SettingsSchema.shape[key as keyof Settings].safeParse(kept).success ? [[key, kept] as const] : [];
+  });
+  return SettingsSchema.parse(Object.fromEntries(readable));
+}
+
 const ENGINE_MOVED_KEY = 'kt.engineMoved.v1';
 const LINGVA_CLEANED_KEY = 'kt.lingvaCleaned.v1';
 
@@ -240,15 +261,19 @@ export async function loadSettings(): Promise<Settings> {
     ...LOCAL_ONLY.map(([, key]) => chrome.storage.local.get(key)),
   ]);
   const candidate = synced[STORAGE_KEY_SETTINGS];
-  const parsed = candidate ? SettingsSchema.safeParse(candidate) : undefined;
-  let base = parsed?.success ? parsed.data : defaultSettings();
+  const stored = candidate ? readStored(candidate) : undefined;
+  let base = stored ?? defaultSettings();
 
   // Migration from a build that synced the key or the email. Land them locally BEFORE
   // any write below clears them from sync (each one writes withoutKey): if the local
   // write fails, sync still holds the only copy and the next load retries; if the
   // clear fails, they are briefly in both places and the next load finishes the job.
   // Neither order of failure loses them.
-  const held = LOCAL_ONLY.map(([, key], i) => (local[i]?.[key] as string | undefined) ?? '');
+  // Anything else there than what the field accepts would make every later save fail.
+  const held = LOCAL_ONLY.map(([field, key], i) => {
+    const value: unknown = local[i]?.[key];
+    return typeof value === 'string' && SettingsSchema.shape[field].safeParse(value).success ? value : '';
+  });
   let strays = false;
   for (const [i, [field, key]] of LOCAL_ONLY.entries()) {
     if (!base[field]) continue;
@@ -262,7 +287,7 @@ export async function loadSettings(): Promise<Settings> {
   // once, so picking it afterwards holds. A failed write retries on the next load.
   // A device still on an older version can drop engineModeMoved on sync, so keep
   // a local marker per install as well.
-  if (parsed?.success && (candidate as { engineModeMoved?: unknown }).engineModeMoved !== true) {
+  if (stored && (candidate as { engineModeMoved?: unknown }).engineModeMoved !== true) {
     const moved = (await chrome.storage.local.get(ENGINE_MOVED_KEY))[ENGINE_MOVED_KEY] === true;
     if (!moved && base.engineMode === 'local-first') base = { ...base, engineMode: 'cloud-first' };
     const saved = await chrome.storage.sync
@@ -274,7 +299,7 @@ export async function loadSettings(): Promise<Settings> {
   // Drop the retired default Lingva entry once from installs still holding the old
   // exact default chain without a custom Lingva server; anyone who adds Lingva back keeps it.
   if (
-    parsed?.success &&
+    stored &&
     !base.lingvaInstance &&
     base.providerOrder.length === 3 &&
     base.providerOrder[0] === 'google' &&
