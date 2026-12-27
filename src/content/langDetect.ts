@@ -2830,6 +2830,15 @@ function detectConfident(trimmed: string): string | undefined {
   return undefined;
 }
 
+/** What the classifier alone says of a lone plain word: too weak to name the line, enough to agree with its channel. */
+export function guessedLoneWord(text: string): string | undefined {
+  const trimmed = text.trim();
+  if (!trimmed || detectConfident(trimmed) || !lonePlainWord(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) return undefined;
+  // The marks around the word blur the classifier: "Vamos!!" gets no answer, "Vamos" does.
+  const lid = getCachedOrSyncLid(trimmed.replace(/^\P{L}+|\P{L}+$/gu, ''));
+  return lid && lid.p >= LID_SL_THRESHOLD ? normalizeLang(lid.lang) : undefined;
+}
+
 export function confidentLanguage(text: string): string | undefined {
   const trimmed = text.trim();
   return trimmed.length === 0 ? undefined : memo(LOOKUP_MEMO, trimmed, detectConfident);

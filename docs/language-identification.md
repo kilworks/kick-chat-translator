@@ -87,7 +87,9 @@ keeps only English. Neighbours share such words, and its confidence does not tel
 agree, it was right on 86 and wrong on 91, 42 and 23 at 0.995 and above. It stays believed on a word with an accent (10 and 2),
 on one word in another script (37 and 5) and on two words (274 and 26). On about 6,700 chat lines read live on Kick and Twitch,
 lines named after a language that was neither the channel's nor English fell from 131 to about 35. The price is one request for a
-lone word already in the reader's language, and 9 of 4,755 right answers on Tatoeba.
+lone word that is not in the channel's language, and 9 of 4,755 right answers on Tatoeba. When the guess, the channel and the
+reader are all in one language nothing is asked (`guessedLoneWord`): of 60 common words in six languages, 47 would leave without
+that rule and 15 leave with it, as many as before the change.
 
 ## Laughter and romaji (2026-12-24, sure answers measured again 2026-12-25)
 

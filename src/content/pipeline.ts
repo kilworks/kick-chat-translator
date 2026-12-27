@@ -17,7 +17,7 @@ import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
 import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
-import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
 import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trimForEngine, trustedVerdict } from './filters';
@@ -484,6 +484,12 @@ export class TranslationPipeline {
     // Never on `detected`: a guess would leave a message the reader cannot read.
     if (isReadLang(hint, this.settings) && skipOnHintForStream(hint, hint!, realText, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+    }
+    // A lone word names no language, but guessed in the channel's own, which is the reader's too, it needs no request.
+    const guess = hint === undefined && home !== undefined ? guessedLoneWord(realText) : undefined;
+    if (guess !== undefined && isSameLanguageAsTarget(guess, home!)) {
+      if (isSameLanguageAsTarget(guess, this.effTarget)) return leave(localised('skipSameLang', 'it is already in your language'), 'skip_lang');
+      if (isReadLang(guess, this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
     const byLang = shouldDropBySourceLang(detected, this.settings);
     if (byLang) return leave(dropReasons()[byLang] ?? byLang, 'skip_rule');
