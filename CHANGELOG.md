@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
+- In Arabic, Hebrew and Persian, the sample chat line of the style preview showed the viewer name on the wrong side, with its sentence wrapped around it. It is now laid out left to right, as the chat is.
 - More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
 - A name in capitals beside Korean, Japanese, Chinese, Arabic or Thai words stays in capitals for the engine: "US 서버" is the US server again, and "IT 회사" an IT company.
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
