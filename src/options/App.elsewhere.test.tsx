@@ -38,5 +38,7 @@ describe('a setting changed elsewhere while the page is open', () => {
     await settle();
     expect(select().value).toBe('ja');
     render(null, root);
+    // The page leaves the storage in a deferred cleanup: let it run while the storage is there.
+    await new Promise((r) => setTimeout(r, 100));
   });
 });
