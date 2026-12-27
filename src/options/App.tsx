@@ -68,7 +68,16 @@ export function App() {
 
   // Changed in another tab (a second options page, the popup, the bar, a shortcut): shown here,
   // or the next edit of a list on this page writes over it.
-  useEffect(() => (chrome.storage?.onChanged ? watchSettings(setSettings) : undefined), []);
+  const shown = useRef(settings);
+  shown.current = settings;
+  useEffect(() => {
+    if (!chrome.storage?.onChanged) return undefined;
+    return watchSettings((next) => {
+      const engines = ENGINE_SETTINGS.some((k) => JSON.stringify(next[k]) !== JSON.stringify(shown.current[k]));
+      setSettings(next);
+      if (engines) void loadProviders().catch(() => undefined);
+    });
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = locale;

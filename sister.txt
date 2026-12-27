@@ -374,3 +374,4 @@ src/background/stats.counts.test.ts
 src/shared/settings.damaged.test.ts
 src/shared/settings.edges.test.ts
 src/options/App.elsewhere.test.tsx
+src/options/sections/ListField.test.tsx

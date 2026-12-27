@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_SETTINGS } from '~/shared/constants';
 import { defaultSettings, type Settings } from '~/shared/settings';
 
 /** A worker that answers like the real one: DeepL is available once it has a key. */
@@ -49,5 +50,29 @@ describe('the state of an engine after a change', () => {
     await settle();
     expect([...root.querySelectorAll('li')].find((li) => li.textContent!.includes('MyMemory'))!.textContent).toContain('Ready');
     render(null, root);
+  });
+
+  it('follows a key added elsewhere', async () => {
+    settings = { ...defaultSettings(), providerOrder: ['google', 'deepl'] };
+    let changed: ((c: Record<string, unknown>, area: string) => void) | undefined;
+    const area = { get: async (k: string) => (k === STORAGE_KEY_SETTINGS ? { [k]: { ...settings, deeplApiKey: '' } } : k === STORAGE_KEY_DEEPL_KEY ? { [k]: settings.deeplApiKey } : {}), set: async () => undefined };
+    vi.stubGlobal('chrome', {
+      runtime: { getManifest: () => ({ version: '0.0.0' }) },
+      storage: { sync: area, local: area, onChanged: { addListener: (l: typeof changed) => (changed = l), removeListener: () => undefined } },
+    });
+    history.replaceState(null, '', '/#providers');
+    const root = document.createElement('div');
+    document.body.append(root);
+    render(<App />, root);
+    await settle();
+    const deepl = () => [...root.querySelectorAll('li')].find((li) => li.textContent!.includes('DeepL'))!.textContent;
+    expect(deepl()).toContain('Needs a key');
+    settings = { ...settings, deeplApiKey: 'some-key:fx' };
+    changed!({ [STORAGE_KEY_DEEPL_KEY]: {} }, 'local');
+    await settle();
+    await settle();
+    expect(deepl()).toContain('Ready');
+    render(null, root);
+    await new Promise((r) => setTimeout(r, 100));
   });
 });

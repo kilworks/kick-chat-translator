@@ -326,9 +326,11 @@ async function main(): Promise<void> {
 
   const paintBar = (): void => updateFloatingBar(vueLocale(), isWaiting(), !settings.enabled);
   /** A change made on the bar, which shows it before it is written: refused (sync quota), the bar goes back to what is true. */
-  const patchFromBar = (patch: Partial<Settings>): void =>
+  const patchFromBar = (patch: Partial<Settings>, undo?: () => void): void =>
     void patchSettings(patch).catch(() => {
-      if (!estOrphelin()) paintBar();
+      if (estOrphelin()) return;
+      undo?.();
+      paintBar();
     });
 
   let barPolling = false;
@@ -355,7 +357,8 @@ async function main(): Promise<void> {
         }
         mountFloatingBar(host, vueLocale(), {
           onToggle: (enabled) => {
-            const slug = currentSlug;
+            // Nothing attached the route yet when translation and the writing preview were both off.
+            const slug = currentSlug ?? extractChannelSlug(location.pathname);
             // Hors d'une chaine il n'y a rien a mettre en pause localement, donc
             // le bouton retombe sur l'interrupteur general.
             if (!slug) return patchFromBar({ enabled });
@@ -365,11 +368,12 @@ async function main(): Promise<void> {
             // Manual start: the bar switches the open channel on or off for this tab. Nothing is written to the settings.
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
             if (settings.startMode === 'manual') {
+              const waited = !started.has(slug);
               startHere(slug, enabled);
               // Paused before manual start was chosen: starting it here lifts that too.
               const resume = enabled && settings.pausedChannels.includes(slug) ? { pausedChannels: sansElle } : {};
               const patch = { ...general, ...resume };
-              if (Object.keys(patch).length > 0) patchFromBar(patch);
+              if (Object.keys(patch).length > 0) patchFromBar(patch, () => waited && startHere(slug, false));
               return;
             }
             // Full: dropping the oldest would turn that channel back on without a word.

@@ -169,4 +169,26 @@ describe('the bar says what the button will do, and what really happened', () =>
     expect(bar.dataset.enabled).toBe('true');
     expect(document.querySelector('.kt-toast')?.textContent).toBe(`Not paused: ${n} channels are already paused`);
   });
+
+  it.each<[string, Partial<Settings>]>([
+    ['manual start', { startMode: 'manual' }],
+    ['this channel paused', { pausedChannels: ['kt-power-both'] }],
+  ])('one press is enough with the writing preview off too: %s', async (_name, extra) => {
+    settings = { ...defaultSettings(), enabled: false, composeEnabled: false, ...extra };
+    const bar = await open('kt-power-both');
+    await press(bar, 1);
+    expect(bar.dataset.enabled).toBe('true');
+    expect(read).toContain('otra linea despues');
+  });
+
+  it('a refused start is no start: turned on later from elsewhere, the channel still waits', async () => {
+    settings = { ...defaultSettings(), startMode: 'manual', enabled: false };
+    const bar = await open('kt-power-undone');
+    refused = true;
+    await press(bar, 1);
+    settings = { ...settings, enabled: true };
+    announce(settings);
+    await wait(100);
+    expect(bar.dataset.enabled).toBe('false');
+  });
 });
