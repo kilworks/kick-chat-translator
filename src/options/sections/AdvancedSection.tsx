@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { NumberInput } from '../components/NumberInput';
 import { exportSettings, importSettings, type Settings } from '~/shared/settings';
 import { send } from '~/shared/messages';
+import { localNumber } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
 
@@ -36,7 +37,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
   const remplissage =
     cacheStats === undefined
       ? undefined
-      : `${t('Entries:')} ${cacheStats.entries.toLocaleString()} · ${t('Cap used:')} ${Math.round(
+      : `${t('Entries:')} ${localNumber(cacheStats.entries, settings.uiLang)} · ${t('Cap used:')} ${Math.round(
           (cacheStats.entries / Math.max(1, settings.cacheMaxEntries)) * 100,
         )}%`;
 
@@ -123,7 +124,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           live={
             reseau === undefined
               ? undefined
-              : `${t('Requests sent through this limit:')} ${reseau.toLocaleString()}`
+              : `${t('Requests sent through this limit:')} ${localNumber(reseau, settings.uiLang)}`
           }
           input={
             <NumberInput label={t('Concurrent translations')} min={1} max={16} value={settings.concurrency} onCommit={(v) => onPatch({ concurrency: v })} />
@@ -139,7 +140,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
               ? undefined
               : bloques === 0
                 ? t('never reached so far')
-                : `${t('Messages held back by this cap:')} ${bloques.toLocaleString()}`
+                : `${t('Messages held back by this cap:')} ${localNumber(bloques, settings.uiLang)}`
           }
           input={
             <NumberInput label={t('Per-channel budget (req/min)')} min={10} max={2000} value={settings.perChannelBudgetPerMin} onCommit={(v) => onPatch({ perChannelBudgetPerMin: v })} />
