@@ -30,11 +30,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
 - More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
+- A name in capitals beside Korean, Japanese, Chinese, Arabic or Thai words stays in capitals for the engine: "US 서버" is the US server again, and "IT 회사" an IT company.
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
 - A list changed on another device is no longer overwritten when you come back to its field without typing, or after a save the browser refused.
 - A switch in the options or the popup stays on what is really saved when the browser refuses the change several times in a row.
+- When Google answers a whole group of lines with nothing while it still translates them one by one, as seen from Japanese to French, the lines are asked alone and Google is no longer set aside for every language.
 - A MyMemory address typed with spaces around it, or a DeepL key that cannot be read, no longer stays in the browser's sync. The address is kept on this device, without the spaces.
 - Two tabs that pause or resume their channels at the same moment both keep their change, and resuming from the popup no longer undoes a pause made in a tab.
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
