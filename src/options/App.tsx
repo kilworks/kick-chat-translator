@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
-import { defaultSettings } from '~/shared/settings';
+import { defaultSettings, watchSettings } from '~/shared/settings';
 import { send } from '~/shared/messages';
 import { I18nProvider, useLoadedLocale } from '~/shared/i18nContext';
 import { DiscordLink } from '~/shared/discord';
@@ -65,6 +65,10 @@ export function App() {
         });
       });
   }, []);
+
+  // Changed in another tab (a second options page, the popup, the bar, a shortcut): shown here,
+  // or the next edit of a list on this page writes over it.
+  useEffect(() => (chrome.storage?.onChanged ? watchSettings(setSettings) : undefined), []);
 
   useEffect(() => {
     document.documentElement.lang = locale;
