@@ -95,14 +95,11 @@ const STATES = {
   // engines stay), and the stats question waits (both on top: 612 to 642px).
   update: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
   // The site taken away from the extension: one card, over a pause and an offered update.
-  //   noaccess   first opening; the tab's address is hidden
-  //   refused    asked, and refused: the longer text, the button still there
-  //   reload     given back, and the tab's chat does not answer
-  //   back       given back, and it does: the pause card returns beside it
+  // Two texts per page, the taller kept: these 43 languages already run the longest gate.
+  //   noaccess   the first opening, then the text after a refusal
+  //   regained   given back beside the pause card, then the tab whose chat does not answer
   noaccess: { url: undefined, asked: false, paused: true, fresh: true, update: true, access: 'off', needs: ['allow'], bans: ['ask', 'resume', 'openKick'] },
-  refused: { url: undefined, asked: true, paused: true, fresh: false, update: true, access: 'refused', needs: ['allow'], bans: ['resume'] },
-  reload: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'reload', needs: ['reload'], bans: ['allow', 'resume'] },
-  back: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'back', needs: ['resume'], bans: ['allow', 'reload'] },
+  regained: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'regained', needs: ['reload'], bans: ['allow', 'resume'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -157,6 +154,9 @@ function shim([locale, st, defaults]) {
     }
   };
   let open = !st.access;
+  // The popup asks a silent tab ten times, 300 ms apart: the same ten, without the wait.
+  const later = globalThis.setTimeout;
+  if (st.access) globalThis.setTimeout = (f, ms, ...a) => later(f, ms === 300 ? 30 : ms, ...a);
   const onAdded = [];
   // The access is given back by the script below, once the popup has mounted without it.
   globalThis.__ktGiveBack = () => { open = true; for (const l of onAdded) l({}); };
@@ -172,7 +172,7 @@ function shim([locale, st, defaults]) {
     tabs: {
       reload: async () => { seen.push('reload'); },
       query: async () => [{ id: 1, url: st.url }],
-      sendMessage: async (_id, m) => { if (st.access === 'reload') throw new Error('no script'); return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
+      sendMessage: async (_id, m) => { if (st.access === 'regained') throw new Error('no script'); return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
       create: async (o) => {
         if (/kick\.com/.test(o?.url ?? '')) seen.push('openKick');
         if (/#filters$/.test(o?.url ?? '')) seen.push('filters');
@@ -198,12 +198,20 @@ async function measure([name, st, locale]) {
     await page.addInitScript(shim, [locale, st, DEFAULTS]);
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
-    if (st.access === 'refused') await page.locator('[aria-live] button.kt-btn').click();
-    if (st.access === 'reload' || st.access === 'back') await page.evaluate(() => globalThis.__ktGiveBack());
-    // The popup gives the script 3 s to answer before it asks for a reload.
-    if (st.access === 'reload') await page.locator('[aria-live] button.kt-btn').waitFor({ timeout: 10000 });
-    await page.waitForTimeout(st.access ? 100 : 0);
-    const h = await page.evaluate(() => document.body.scrollHeight);
+    const height = () => page.evaluate(() => document.body.scrollHeight);
+    let h = await height();
+    const button = page.locator('[aria-live] button.kt-btn');
+    if (st.access === 'off') await button.click();
+    if (st.access === 'regained') {
+      await page.evaluate(() => globalThis.__ktGiveBack());
+      if (!(await page.locator('section[role="status"] button').waitFor({ timeout: 5000 }).then(() => true, () => false))) muettes.push(`${name}/${locale} (pause card)`);
+      h = await height();
+      await button.waitFor({ timeout: 10000 });
+    }
+    if (st.access) {
+      await page.waitForTimeout(100);
+      h = Math.max(h, await height());
+    }
     if (SHOTS) {
       fs.mkdirSync(SHOTS, { recursive: true });
       await page.mouse.move(0, 1199);

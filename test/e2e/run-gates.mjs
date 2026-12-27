@@ -128,7 +128,8 @@ const GATES = [
   // Un chat noye sous les emojis : une ligne sans mots coute moins qu'une phrase et ne part jamais au
   // moteur, et les phrases perdues dedans sont traduites aussi vite. Le temoin est la meme extension sur
   // des phrases seules, jouee au meme moment. Mesure : master avant le correctif rougit sur B et C.
-  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs']],
+  // After the heaviest gate, never beside it: it times the page against itself (2026-12-27, red on CI only).
+  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs'], { apres: 'measure-popup' }],
   // Le trajet complet de la verification de version : le popup demande, le
   // service worker interroge GitHub, la banniere se dessine. Couverture propre,
   // mesuree : forcer la reponse du worker a "pas de mise a jour" laisse les 621
