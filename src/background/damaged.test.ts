@@ -48,6 +48,22 @@ describe('counters that lost their day', () => {
   });
 });
 
+describe('counters no day could give', () => {
+  it.each(['zz', '', '2026-13-45', '1 January'])('a day that reads %o is neither today nor one of the history', async (todayKey) => {
+    local.set(STORAGE_KEY_STATS, { ...good, todayKey, history: [{ day: todayKey, requests: 2, cacheHits: 0 }, { day: '2026-01-01', requests: 1, cacheHits: 0 }] });
+    const t = new StatsTracker();
+    await t.load();
+    expect(t.current()).toMatchObject({ totalRequests: 0, history: [{ day: '2026-01-01', requests: 1, cacheHits: 0 }] });
+  });
+
+  it('a negative count starts from zero', async () => {
+    local.set(STORAGE_KEY_STATS, { ...good, totalRequests: -9, charsSent: -1, byLang: { es: -5, de: 2 } });
+    const t = new StatsTracker();
+    await t.load();
+    expect(t.current()).toMatchObject({ totalRequests: 0, charsSent: 0, byLang: { de: 2 } });
+  });
+});
+
 describe('damaged remembered languages', () => {
   it('skips what is not a pair', async () => {
     local.set('kt.lastlang.v2', [null, ['alpha', 'ja'], 7]);

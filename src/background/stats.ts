@@ -54,11 +54,14 @@ function bump(map: Record<string, number>, key: string): void {
   map[key] = (has ? map[key]! : 0) + 1;
 }
 
-const count = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const count = (v: unknown): number => (isCount(v) ? v : 0);
+/** As todayKey() writes it. */
+const isDay = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v) && !Number.isNaN(Date.parse(v));
 const record = (v: unknown): Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const counts = (v: unknown): Record<string, number> =>
-  Object.fromEntries(Object.entries(record(v)).filter((e): e is [string, number] => typeof e[1] === 'number'));
+  Object.fromEntries(Object.entries(record(v)).filter((e): e is [string, number] => isCount(e[1])));
 
 /**
  * The stored counters, whatever is there: a part that is missing or damaged counts from zero.
@@ -78,9 +81,9 @@ function readable(stored: unknown): UsageStats {
     charsSent: count(v.charsSent),
     ...(typeof v.throttled === 'number' ? { throttled: count(v.throttled) } : {}),
     // Without its day, a count is of no day: not today's, and not one for the history.
-    todayKey: typeof v.todayKey === 'string' ? v.todayKey : '',
+    todayKey: isDay(v.todayKey) ? v.todayKey : '',
     history: days
-      .filter((d) => typeof d.day === 'string')
+      .filter((d) => isDay(d.day))
       .map((d) => ({ day: d.day as string, requests: count(d.requests), cacheHits: count(d.cacheHits) })),
   };
 }
