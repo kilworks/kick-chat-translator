@@ -23,6 +23,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
+- A list changed on another device is no longer overwritten when you come back to its field without typing, or after a save the browser refused.
+- A switch in the options or the popup stays on what is really saved when the browser refuses the change several times in a row.
+- A MyMemory address typed with spaces around it, or a DeepL key that cannot be read, no longer stays in the browser's sync. The address is kept on this device, without the spaces.
+- Two tabs that pause or resume their channels at the same moment both keep their change, and resuming from the popup no longer undoes a pause made in a tab.
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
