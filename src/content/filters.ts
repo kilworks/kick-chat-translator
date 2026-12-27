@@ -405,6 +405,12 @@ export function isKeyboardSmash(text: string): boolean {
   // Le rire est teste avant celui-ci dans `isNoise`, donc `jajaja` et `wkwkwk`
   // n'arrivent jamais ici.
   const distinctes = new Set(lettres).size;
+  // The middle row alone, Turkish "dksjdksjd": no word has six of its letters and no vowel, and with an a it takes two j.
+  if (/^[asdfghjkl]+$/.test(lettres)) {
+    const count = (c: string): number => lettres.split(c).length - 1;
+    if (distinctes >= 3 && count('a') === 0) return true;
+    if (distinctes >= 4 && count('j') >= 2 && count('a') / lettres.length <= 0.4) return true;
+  }
   const groupeRepete = /^(.{2,4})\1{2,}$/.test(lettres);
   if (distinctes < 6 && !groupeRepete) return false;
 
@@ -485,6 +491,8 @@ export function isNoise(text: string): boolean {
   // fois : reconnaitre un message qui n'est que du rire, et dire de quelle
   // langue une forme releve quand elle en marque une.
   if (isLaughter(lower)) return true;
+  // Two kinds side by side, "mdr xd": the test above reads the line without its spaces.
+  if (t.replace(EMOJI_OR_SYMBOL, ' ').trim().split(/\s+/).every(isLaughter)) return true;
   // Sur le texte ORIGINAL, pas sur `lower` : le filtrage ci-dessus retire les
   // espaces, et le martelement se reconnait a ce qu'il est d'un seul mot. Passe
   // la version sans espaces, "hahaha ha que risa" devient un mot de quinze
@@ -647,7 +655,8 @@ function trimEdgeNoise(t: string): string {
     const core = w.replace(/^\p{P}+|\p{P}+$/gu, '');
     // No isKeyboardSmash here: it calls "equipo" a smash (every letter on the
     // top row), and at the edge of a sentence that deletes a real word.
-    return core.length >= 2 && ((isLaughter(core) && !isAmount(core, t)) || EMOJI_ONLY.test(core));
+    // "jaja" is a word beside others: "ale jaja" (Polish, how funny) went out as "ale", but.
+    return core.length >= 2 && ((isLaughter(core) && !isAmount(core, t) && !/^jaja$/i.test(core)) || EMOJI_ONLY.test(core));
   };
   let a = 0;
   let b = toks.length - 1;
