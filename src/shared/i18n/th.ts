@@ -283,4 +283,11 @@ export const th: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "จับคำอย่าง f1sh และ fiiish ด้วย ใส่ดอกจันท้ายคำเพื่อจับทุกคำที่ขึ้นต้นเหมือนกัน: viewbot*",
   "The exported file contains channel names: check it before you share it.": "ไฟล์ที่ส่งออกมีชื่อช่อง: ตรวจสอบก่อนแชร์",
   "characters used": "จำนวนอักขระที่ใช้ไป",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "การเข้าถึง Kick ปิดอยู่ หากไม่มีสิทธิ์นี้จะแปลแชตไม่ได้",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "การเข้าถึง Kick ปิดอยู่ เปิดได้ในการตั้งค่าส่วนขยายของเบราว์เซอร์",
+  "Access to Kick is back on.": "การเข้าถึง Kick กลับมาเปิดแล้ว",
+  "Reload this tab to translate its chat.": "โหลดแท็บนี้ใหม่เพื่อแปลแชต",
+  "Allow access": "อนุญาตการเข้าถึง",
+  "Reload": "โหลดใหม่",
+  "Access to Kick is temporary in this tab.": "การเข้าถึง Kick ในแท็บนี้เป็นแบบชั่วคราว",
 };

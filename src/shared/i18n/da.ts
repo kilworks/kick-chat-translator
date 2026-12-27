@@ -283,4 +283,11 @@ export const da: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Fanger også f1sh og fiiish. En stjerne til sidst fanger alle ord, der begynder ens: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Den eksporterede fil indeholder kanalnavne: tjek den, før du deler den.",
   "characters used": "brugte tegn",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Adgangen til Kick er slået fra. Uden den kan chatten ikke oversættes.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Adgangen til Kick er slået fra. Den kan slås til i browserens udvidelsesindstillinger.",
+  "Access to Kick is back on.": "Adgangen til Kick er slået til igen.",
+  "Reload this tab to translate its chat.": "Genindlæs denne fane for at oversætte dens chat.",
+  "Allow access": "Tillad adgang",
+  "Reload": "Genindlæs",
+  "Access to Kick is temporary in this tab.": "Adgangen til Kick er midlertidig i denne fane.",
 };

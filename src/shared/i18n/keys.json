@@ -281,5 +281,12 @@
   "Messages in these languages stay as they are. Everything else is translated.",
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*",
   "The exported file contains channel names: check it before you share it.",
-  "characters used"
+  "characters used",
+  "Access to Kick is turned off. The chat cannot be translated without it.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.",
+  "Access to Kick is back on.",
+  "Reload this tab to translate its chat.",
+  "Allow access",
+  "Reload",
+  "Access to Kick is temporary in this tab."
 ]

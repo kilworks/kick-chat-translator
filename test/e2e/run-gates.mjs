@@ -72,6 +72,8 @@ const GATES = [
   // l'extension n'est pas chargee du tout, et la pousse hors de l'ecran.
   ['extension-load', 'node', ['test/e2e/extension-load.mjs']],
   ['manual-start', 'node', ['test/e2e/manual-start.mjs']],
+  // The site taken away in the browser, then given back: said in the real popup, open chats translated again.
+  ['site-access', 'node', ['test/e2e/site-access.mjs']],
   // Le produit fait une seule chose et rien hors ligne ne la verifiait : un
   // message arrive, sa traduction apparait dessous. Meme fenetre hors ecran.
   ['translate-offline', 'node', ['test/e2e/translate-offline.mjs']],
@@ -127,7 +129,8 @@ const GATES = [
   // Un chat noye sous les emojis : une ligne sans mots coute moins qu'une phrase et ne part jamais au
   // moteur, et les phrases perdues dedans sont traduites aussi vite. Le temoin est la meme extension sur
   // des phrases seules, jouee au meme moment. Mesure : master avant le correctif rougit sur B et C.
-  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs']],
+  // After the heaviest gate, never beside it: it times the page against itself (2026-12-27, red on CI only).
+  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs'], { apres: 'measure-popup' }],
   // Le trajet complet de la verification de version : le popup demande, le
   // service worker interroge GitHub, la banniere se dessine. Couverture propre,
   // mesuree : forcer la reponse du worker a "pas de mise a jour" laisse les 621

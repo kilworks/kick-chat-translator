@@ -265,6 +265,8 @@ src/shared/romaji.ts
 src/shared/romanised.test.ts
 src/shared/romanised.ts
 src/shared/settings.test.ts
+src/shared/siteAccess.test.ts
+src/shared/siteAccess.ts
 src/shared/startedChannels.test.ts
 src/shared/startedChannels.ts
 src/shared/switch.css

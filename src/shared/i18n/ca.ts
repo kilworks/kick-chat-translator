@@ -283,4 +283,11 @@ export const ca: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "També atrapa f1sh i fiiish. Un asterisc al final atrapa totes les paraules que comencen igual: viewbot*",
   "The exported file contains channel names: check it before you share it.": "El fitxer exportat conté noms de canals: comproveu-lo abans de compartir-lo.",
   "characters used": "caràcters usats",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "L'accés a Kick està desactivat. Sense ell, el xat no es pot traduir.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "L'accés a Kick està desactivat. S'activa a la configuració d'extensions del navegador.",
+  "Access to Kick is back on.": "L'accés a Kick torna a estar actiu.",
+  "Reload this tab to translate its chat.": "Recarrega aquesta pestanya per traduir-ne el xat.",
+  "Allow access": "Permet l'accés",
+  "Reload": "Recarrega",
+  "Access to Kick is temporary in this tab.": "L'accés a Kick és temporal en aquesta pestanya.",
 };

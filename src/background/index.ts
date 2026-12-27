@@ -505,6 +505,13 @@ chrome.runtime.onInstalled.addListener(() => {
   void reinjecterOngletsOuverts();
 });
 
+// The site given back, from the popup or the browser's own pages: the browser only injects into
+// pages loaded from now on, and the popup may already be closed by the browser's question.
+chrome.permissions?.onAdded?.addListener(({ origins }) => {
+  const matches = chrome.runtime.getManifest().content_scripts?.[0]?.matches ?? [];
+  if (origins?.some((o) => matches.includes(o))) void reinjecterOngletsOuverts();
+});
+
 /**
  * Chrome n'injecte un script de contenu que dans les pages chargees apres
  * l'installation, et une mise a jour coupe celui des pages deja ouvertes. Sans

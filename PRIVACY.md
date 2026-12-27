@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-27_
 
 ## What we collect
 
@@ -118,7 +118,8 @@ them. Read theirs if you care:
 - `alarms`: to keep the service worker alive briefly during bursts of chat, and
   to schedule the daily cache cleanup and, for a copy installed from a zip, the
   update check.
-- `scripting`: once, when the extension is installed or updated, to load its
+- `scripting`: when the extension is installed or updated, and when you give
+  it back the access to kick.com you had removed, to load its
   own content script into kick.com tabs already open, so they keep translating
   without a reload; and each time you insert a translation that contains
   emotes into the message box, to run one packaged function in the kick.com

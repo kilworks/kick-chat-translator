@@ -100,6 +100,16 @@ const STATES = {
   offsite: { url: 'https://example.com/', asked: true, paused: false, fresh: false, needs: [] },
   offsitedeepl: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, needs: [] },
   offsiteupdate: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, update: true, needs: ['quota'] },
+  // The site taken away from the extension: one card, over a pause and an offered update.
+  // Two texts per page, the taller kept: these 43 languages already run the longest gate.
+  //   noaccess   the first opening, then the text after a refusal
+  //   regained   given back beside the pause card, then the tab whose chat does not answer
+  noaccess: { url: undefined, asked: false, paused: true, fresh: true, update: true, access: 'off', needs: ['allow'], bans: ['ask', 'resume', 'openKick'] },
+  // clicked: "on click", the tab opened by the click, its pause card kept.
+  clicked: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'tab', needs: ['allow', 'resume'] },
+  // clickedlangs: the same tab, some of its lines left out by the language list.
+  clickedlangs: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, langBlocked: 4, access: 'tab', needs: ['allow', 'langs'] },
+  regained: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'regained', needs: ['reload'], bans: ['allow', 'resume'] },
 };
 
 // Every key the schema defines, from the schema itself, as snapshot.mjs does:
@@ -154,16 +164,28 @@ function shim([locale, st, defaults]) {
       default: return { type: 'ok' };
     }
   };
+  let open = !st.access;
+  // The popup asks a silent tab ten times, 300 ms apart: held until the height is read, then without the wait.
+  let held = [];
+  globalThis.__ktGiveUp = () => { const fs = held; held = undefined; for (const f of fs) f(); };
+  const later = globalThis.setTimeout;
+  if (st.access) globalThis.setTimeout = (f, ms, ...a) => (ms === 300 && held ? held.push(f) : later(f, ms === 300 ? 30 : ms, ...a));
+  const onAdded = [];
+  // The access is given back by the script below, once the popup has mounted without it.
+  globalThis.__ktGiveBack = () => { open = true; for (const l of onAdded) l({}); };
   globalThis.chrome = {
-    runtime: { getManifest: () => ({ version: '0.0.0' }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
+    permissions: { contains: async () => open, request: async () => { seen.push('allow'); return false; },
+      onAdded: { addListener: (l) => onAdded.push(l), removeListener() {} }, onRemoved: noop },
+    runtime: { getManifest: () => ({ version: '0.0.0', host_permissions: ['https://kick.com/*'], content_scripts: [{ matches: ['https://kick.com/*'] }] }), openOptionsPage() {}, getURL: (p) => `chrome-extension://kt/${p}`,
       lastError: undefined, onMessage: noop,
       sendMessage: (m, cb) => { const r = reply(m); if (typeof cb === 'function') { cb(r); return; } return Promise.resolve(r); } },
     storage: { sync: { get: async () => ({}), set: async () => {} },
       local: { get: async () => ({}), set: async () => {} }, onChanged: noop },
     i18n: { getUILanguage: () => locale, getMessage: () => '' },
     tabs: {
+      reload: async () => { seen.push('reload'); },
       query: async () => [{ id: 1, url: st.url }],
-      sendMessage: async (_id, m) => (m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined),
+      sendMessage: async (_id, m) => { if (st.access === 'regained') throw new Error('no script'); return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
       create: async (o) => {
         if (/kick\.com/.test(o?.url ?? '')) seen.push('openKick');
         if (/#filters$/.test(o?.url ?? '')) seen.push('filters');
@@ -189,9 +211,24 @@ async function measure([name, st, locale]) {
     await page.addInitScript(shim, [locale, st, DEFAULTS]);
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
-    const h = await page.evaluate(() => document.body.scrollHeight);
+    const height = () => page.evaluate(() => document.body.scrollHeight);
+    let h = await height();
     // The quota has no button to press: its bar on screen is the proof the state was measured.
     if (await page.locator('.h-1\\.5').count()) await page.evaluate(() => globalThis.__ktSeen.push('quota'));
+    const button = page.locator('[aria-live] button.kt-btn');
+    if (st.access === 'off') await button.click();
+    if (st.access === 'tab') await button.waitFor({ timeout: 5000 });
+    if (st.access === 'regained') {
+      await page.evaluate(() => globalThis.__ktGiveBack());
+      if (!(await page.locator('section[role="status"] button').waitFor({ timeout: 5000 }).then(() => true, () => false))) muettes.push(`${name}/${locale} (pause card)`);
+      h = await height();
+      await page.evaluate(() => globalThis.__ktGiveUp());
+      await button.waitFor({ timeout: 10000 });
+    }
+    if (st.access) {
+      await page.waitForTimeout(100);
+      h = Math.max(h, await height());
+    }
     if (SHOTS) {
       fs.mkdirSync(SHOTS, { recursive: true });
       await page.mouse.move(0, 1199);

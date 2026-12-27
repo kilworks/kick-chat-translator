@@ -283,4 +283,11 @@ export const nl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Vindt ook f1sh en fiiish. Een sterretje aan het einde vindt elk woord dat hetzelfde begint: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Het geëxporteerde bestand bevat kanaalnamen: controleer het voordat u het deelt.",
   "characters used": "gebruikte tekens",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "De toegang tot Kick staat uit. Zonder die toegang kan de chat niet worden vertaald.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "De toegang tot Kick staat uit. Je zet die aan in de extensie-instellingen van de browser.",
+  "Access to Kick is back on.": "De toegang tot Kick staat weer aan.",
+  "Reload this tab to translate its chat.": "Laad dit tabblad opnieuw om de chat te vertalen.",
+  "Allow access": "Toegang toestaan",
+  "Reload": "Opnieuw laden",
+  "Access to Kick is temporary in this tab.": "De toegang tot Kick is tijdelijk in dit tabblad.",
 };

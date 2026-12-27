@@ -283,4 +283,11 @@ export const bn: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh ও fiiish-ও ধরা পড়ে। শেষে তারা চিহ্ন দিলে একইভাবে শুরু হওয়া সব শব্দ ধরা পড়ে: viewbot*",
   "The exported file contains channel names: check it before you share it.": "রপ্তানি করা ফাইলটিতে চ্যানেলের নাম রয়েছে: আপনি এটি ভাগ করার আগে এটি পরীক্ষা করুন৷",
   "characters used": "ব্যবহৃত অক্ষর",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Kick-এ অ্যাক্সেস বন্ধ আছে। এটি ছাড়া চ্যাট অনুবাদ করা যায় না।",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Kick-এ অ্যাক্সেস বন্ধ আছে। ব্রাউজারের এক্সটেনশন সেটিংসে এটি চালু করা যায়।",
+  "Access to Kick is back on.": "Kick-এ অ্যাক্সেস আবার চালু হয়েছে।",
+  "Reload this tab to translate its chat.": "চ্যাট অনুবাদ করতে এই ট্যাবটি আবার লোড করুন।",
+  "Allow access": "অ্যাক্সেস দিন",
+  "Reload": "আবার লোড করুন",
+  "Access to Kick is temporary in this tab.": "এই ট্যাবে Kick-এ অ্যাক্সেস সাময়িক।",
 };
