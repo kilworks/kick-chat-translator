@@ -234,3 +234,52 @@ describe('chat spelling, said in full', () => {
     for (const lang of Object.keys(IN_FULL)) expect(LANG_CORPUS[lang]!.filter((line) => saySlangWords(line, lang) !== line), lang).toEqual([]);
   });
 });
+
+// Written by a reader of the engine's answers, not by a native speaker.
+describe('Korean typed by its first consonants', () => {
+  it.each([
+    ['형 ㄱㅅ', '형 감사합니다'],
+    ['형ㄱㅅㄱㅅ', '형 감사합니다'],
+    ['ㄱㅅ형', '감사합니다 형'],
+    ['ㄱㅅㅋㅋㅋ', '감사합니다ㅋㅋㅋ'],
+    ['ㄱㅅ합니다', '감사합니다'],
+    ['승급 ㅊㅋㅊㅋ!!', '승급 축하해요!!'],
+    ['ㅊㅋㅋㅋㅋ', '축하해요ㅋㅋㅋ'],
+    ['늦어서 ㅈㅅ', '늦어서 죄송합니다'],
+    ['형 ㅈㅅ해요 ㅠㅠ', '형 죄송해요 ㅠㅠ'],
+    ['그건 ㅇㅈ', '그건 인정'],
+    ['ㅇㅈ하는 부분', '인정하는 부분'],
+    ['다들 ㅎㅇㅎㅇ', '다들 안녕하세요'],
+    ['ㅎㅇ요', '안녕하세요'],
+    ['ㅇㅋ 알겠어', '오케이 알겠어'],
+    ['ㄹㅇ임?', '진짜임?'],
+    ['ㄹㅇ로 잘함', '진짜로 잘함'],
+    ['ㅋㅋㅋㄹㅇ 웃기다', 'ㅋㅋㅋ 진짜 웃기다'],
+    ['오늘도 ㅅㄱ', '오늘도 수고했어요'],
+  ])('%s is said in full', (typed, full) => expect(saySlangWords(typed, 'ko')).toBe(full));
+
+  it.each(['ㅇㅈ', 'ㅇㅈ?', 'ㅋㅋㅊㅋㅋ', 'ㅋㅋㅎㅇㅋㅋ', 'ㅇㅇㅋㅋ', 'ㅂㅅㄱ', 'ㅈㅅㅂ', '@ㄱㅅ 안녕', '#ㄱㅅ', '!ㅊㅋ 해봐', 'ㄱㅅ_fan', 'ㅇㄷ', 'ㅇㅇ 맞아', '한판 더 ㄱㄱ'])(
+    '%s stays as typed',
+    (line) => expect(saySlangWords(line, 'ko')).toBe(line),
+  );
+
+  it('is read in Korean only', () => expect(saySlangWords('ㄱㅅ bro', 'en')).toBe('ㄱㅅ bro'));
+});
+
+describe('Japanese and Korean chat lines, said plainly', () => {
+  it.each([
+    ['おつです', 'お疲れ様です', 'ja'],
+    ['おつwww', 'お疲れ様www', 'ja'],
+    ['やばｗｗ', 'やばいｗｗ', 'ja'],
+    ['こんちゃー！', 'こんにちは！', 'ja'],
+    ['それは草ｗ', 'それは笑えるｗ', 'ja'],
+    ['킹받네ㅋㅋㅋ', '열받네ㅋㅋㅋ', 'ko'],
+    ['갑분싸', '갑자기 분위기 싸해졌네', 'ko'],
+  ])('%s', (typed, plain, language) => {
+    expect(saySlangLine(typed, [])).toEqual({ text: plain, language });
+  });
+
+  it.each(['草を刈る', '草原', 'おけら', 'やばたん', 'おつまみ', 'わこつさん', '수고비', 'eww', 'ww', 'お茶'])('%s stays as typed', (line) =>
+    expect(saySlangLine(line, ['ja'])).toBeUndefined(),
+  );
+});
