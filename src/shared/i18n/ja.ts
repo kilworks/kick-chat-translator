@@ -289,4 +289,5 @@ export const ja: Record<string, string> = {
   "Reload this tab to translate its chat.": "このタブを再読み込みすると、チャットが翻訳されます。",
   "Allow access": "アクセスを許可",
   "Reload": "再読み込み",
+  "Access to Kick is temporary in this tab.": "このタブでの Kick へのアクセスは一時的です。",
 };

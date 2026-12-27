@@ -13,7 +13,8 @@ function siteOrigins(): string[] {
 
 /**
  * Is the site closed to the extension? On a page of the site, that page's own origin
- * decides. Anywhere else one closed origin is enough: the hidden address may be there.
+ * decides. Anywhere else it is closed when no origin is open: the click that opens the
+ * popup shows the address of a page of the site, so a hidden one is another page.
  * A browser that cannot say is taken as open, as before.
  */
 export async function siteAccessOff(url: string | undefined): Promise<boolean> {
@@ -21,7 +22,8 @@ export async function siteAccessOff(url: string | undefined): Promise<boolean> {
   const here = sites.filter((o) => url?.startsWith(o.slice(0, -1)));
   const origins = here.length ? here : sites;
   if (!origins.length || !chrome.permissions?.contains) return false;
-  return !(await chrome.permissions.contains({ origins }).catch(() => true));
+  const open = await Promise.all(origins.map((o) => chrome.permissions.contains({ origins: [o] }).catch(() => true)));
+  return !open.includes(true);
 }
 
 export const canRequestAccess = (): boolean => typeof chrome.permissions?.request === 'function';

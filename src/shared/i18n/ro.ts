@@ -289,4 +289,5 @@ export const ro: Record<string, string> = {
   "Reload this tab to translate its chat.": "Reîncarcă această filă pentru a-i traduce chatul.",
   "Allow access": "Permite accesul",
   "Reload": "Reîncarcă",
+  "Access to Kick is temporary in this tab.": "Accesul la Kick este temporar în această filă.",
 };

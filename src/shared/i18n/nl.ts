@@ -289,4 +289,5 @@ export const nl: Record<string, string> = {
   "Reload this tab to translate its chat.": "Laad dit tabblad opnieuw om de chat te vertalen.",
   "Allow access": "Toegang toestaan",
   "Reload": "Opnieuw laden",
+  "Access to Kick is temporary in this tab.": "De toegang tot Kick is tijdelijk in dit tabblad.",
 };

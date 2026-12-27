@@ -30,6 +30,7 @@ type L = (p: { origins?: string[] }) => void;
 let granted: boolean;
 let scriptAnswers: boolean;
 let urlShown: boolean;
+let skipped: number;
 let added: Set<L>;
 let removed: Set<L>;
 const request = vi.fn();
@@ -51,7 +52,7 @@ function stub(permissions: 'full' | 'no-request' | 'none' = 'full'): void {
       query: vi.fn(async () => [{ id: 7, url: granted || urlShown ? CHAT : undefined }]),
       sendMessage: vi.fn(async (_id: number, m: { type: string }) => {
         if (!scriptAnswers) throw new Error('Could not establish connection');
-        return m.type === 'start.state' ? { waiting: true } : { count: 0 };
+        return m.type === 'start.state' ? { waiting: true } : { count: skipped };
       }),
       create: vi.fn(),
       reload,
@@ -82,6 +83,7 @@ const button = (name: string) => [...root.querySelectorAll('button')].find((b) =
 const OFF = 'Access to Kick is turned off. The chat cannot be translated without it.';
 const HELP = "Access to Kick is off. It can be turned on in the browser's extension settings.";
 const BACK = 'Access to Kick is back on.';
+const TAB = 'Access to Kick is temporary in this tab.';
 const RELOAD = 'Reload this tab to translate its chat.';
 
 describe('popup, access to the site taken away', () => {
@@ -91,10 +93,11 @@ describe('popup, access to the site taken away', () => {
     granted = false;
     scriptAnswers = true;
     urlShown = false;
+    skipped = 0;
     added = new Set();
     removed = new Set();
     request.mockReset();
-    reload.mockReset();
+    reload.mockReset().mockResolvedValue(undefined);
   });
   afterEach(async () => {
     vi.useRealTimers();
@@ -124,13 +127,62 @@ describe('popup, access to the site taken away', () => {
     expect(button('Share')).toBeUndefined();
   });
 
-  // Chrome "on click": opening the popup shows the tab's address without giving the access.
-  it('is said on a channel whose address the click revealed, over its pause card', async () => {
+  // "On click": the press on the icon opens this one tab to the extension, and its chat is translated.
+  it('does not call a chat untranslatable while the click has it translated', async () => {
+    urlShown = true;
+    scriptAnswers = false; // the script enters a moment after the popup opens
+    stub();
+    await mount();
+    expect(root.textContent).not.toContain(OFF);
+    scriptAnswers = true;
+    await vi.waitFor(() => expect(root.textContent).toContain(TAB));
+    expect(root.textContent).not.toContain(OFF);
+    expect(button('Allow access')).toBeDefined();
+    request.mockResolvedValue(false);
+    button('Allow access')!.click();
+    await settle();
+    expect(root.textContent).toContain(TAB);
+    change(true);
+    await settle();
+    expect(root.textContent).toContain(BACK);
+  });
+
+  it('takes "off" back when the script is only slow to enter', async () => {
+    urlShown = true;
+    scriptAnswers = false;
+    stub();
+    await mount();
+    await vi.waitFor(() => expect(root.textContent).toContain(OFF), 3000);
+    scriptAnswers = true;
+    await vi.waitFor(() => expect(root.textContent).toContain(TAB));
+  });
+
+  it('keeps the pause card of a chat the click opened', async () => {
     urlShown = true;
     settings = { ...settings, pausedChannels: ['some-channel'] };
     stub();
     await mount();
-    expect(root.textContent).toContain(OFF);
+    expect(root.textContent).toContain(TAB);
+    expect(button('Resume')).toBeDefined();
+  });
+
+  it('still says which lines the language list left out of a chat the click opened', async () => {
+    urlShown = true;
+    skipped = 4;
+    settings = { ...settings, sourceLangAllowlist: ['ko'] };
+    stub();
+    await mount();
+    expect(root.textContent).toContain(TAB);
+    expect(root.textContent).toContain('some recent lines were not translated.');
+  });
+
+  it('is said on a channel whose address shows but whose chat does not answer, over its pause card', async () => {
+    urlShown = true;
+    scriptAnswers = false;
+    settings = { ...settings, pausedChannels: ['some-channel'] };
+    stub();
+    await mount();
+    await vi.waitFor(() => expect(root.textContent).toContain(OFF), 3000);
     expect(button('Resume')).toBeUndefined();
   });
 
@@ -168,6 +220,51 @@ describe('popup, access to the site taken away', () => {
     button('Reload')!.click();
     expect(reload).toHaveBeenCalledWith(7);
     await vi.advanceTimersByTimeAsync(10);
+    expect(root.textContent).not.toContain(RELOAD);
+  });
+
+  it('offers to start the channel once the reloaded tab answers', async () => {
+    settings = { ...settings, startMode: 'manual' };
+    scriptAnswers = false;
+    stub();
+    await mount();
+    vi.useFakeTimers();
+    change(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    button('Reload')!.click();
+    await vi.advanceTimersByTimeAsync(5000); // a page slower than the 3 s of a script put back
+    expect(root.textContent).not.toContain(RELOAD);
+    scriptAnswers = true;
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(button('Start')).toBeDefined();
+  });
+
+  it('stops asking for a reload once the chat answers', async () => {
+    scriptAnswers = false;
+    stub();
+    await mount();
+    vi.useFakeTimers();
+    change(true);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(root.textContent).toContain(RELOAD);
+    scriptAnswers = true;
+    change(true);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(root.textContent).toContain(BACK);
+    expect(root.textContent).not.toContain(RELOAD);
+  });
+
+  it('does not let an older wait ask for a reload over a newer one', async () => {
+    scriptAnswers = false;
+    stub();
+    await mount();
+    vi.useFakeTimers();
+    change(true);
+    await vi.advanceTimersByTimeAsync(2000);
+    change(false);
+    change(true);
+    await vi.advanceTimersByTimeAsync(1500); // the first wait is over, the second is not
+    expect(root.textContent).toContain(BACK);
     expect(root.textContent).not.toContain(RELOAD);
   });
 

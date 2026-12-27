@@ -289,4 +289,5 @@ export const et: Record<string, string> = {
   "Reload this tab to translate its chat.": "Laadi see vahekaart uuesti, et selle vestlust tõlkida.",
   "Allow access": "Luba juurdepääs",
   "Reload": "Laadi uuesti",
+  "Access to Kick is temporary in this tab.": "Juurdepääs saidile Kick on sellel vahekaardil ajutine.",
 };

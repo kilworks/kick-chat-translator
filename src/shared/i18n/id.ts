@@ -289,4 +289,5 @@ export const id: Record<string, string> = {
   "Reload this tab to translate its chat.": "Muat ulang tab ini untuk menerjemahkan chatnya.",
   "Allow access": "Izinkan akses",
   "Reload": "Muat ulang",
+  "Access to Kick is temporary in this tab.": "Akses ke Kick di tab ini hanya sementara.",
 };

@@ -289,4 +289,5 @@ export const ta: Record<string, string> = {
   "Reload this tab to translate its chat.": "அரட்டையை மொழிபெயர்க்க இந்தத் தாவலை மீண்டும் ஏற்றவும்.",
   "Allow access": "அனுமதி",
   "Reload": "மீண்டும் ஏற்று",
+  "Access to Kick is temporary in this tab.": "இந்தத் தாவலில் Kick அணுகல் தற்காலிகமானது.",
 };

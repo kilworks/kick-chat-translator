@@ -476,4 +476,5 @@ export const sv: Record<string, string> = {
   "Reload this tab to translate its chat.": "Ladda om fliken för att översätta dess chatt.",
   "Allow access": "Tillåt åtkomst",
   "Reload": "Ladda om",
+  "Access to Kick is temporary in this tab.": "Åtkomsten till Kick är tillfällig på den här fliken.",
 };

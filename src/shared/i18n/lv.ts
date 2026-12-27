@@ -289,4 +289,5 @@ export const lv: Record<string, string> = {
   "Reload this tab to translate its chat.": "Pārlādē šo cilni, lai tulkotu tās čatu.",
   "Allow access": "Atļaut piekļuvi",
   "Reload": "Pārlādēt",
+  "Access to Kick is temporary in this tab.": "Piekļuve vietnei Kick šajā cilnē ir īslaicīga.",
 };

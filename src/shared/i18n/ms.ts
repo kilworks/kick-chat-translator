@@ -289,4 +289,5 @@ export const ms: Record<string, string> = {
   "Reload this tab to translate its chat.": "Muat semula tab ini untuk menterjemah sembangnya.",
   "Allow access": "Benarkan akses",
   "Reload": "Muat semula",
+  "Access to Kick is temporary in this tab.": "Akses ke Kick dalam tab ini hanya sementara.",
 };

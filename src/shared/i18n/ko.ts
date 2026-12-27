@@ -289,4 +289,5 @@ export const ko: Record<string, string> = {
   "Reload this tab to translate its chat.": "이 탭을 새로고침하면 채팅이 번역됩니다.",
   "Allow access": "접근 허용",
   "Reload": "새로고침",
+  "Access to Kick is temporary in this tab.": "이 탭의 Kick 접근은 일시적입니다.",
 };

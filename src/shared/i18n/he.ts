@@ -289,4 +289,5 @@ export const he: Record<string, string> = {
   "Reload this tab to translate its chat.": "טען את הלשונית מחדש כדי לתרגם את הצ'אט שלה.",
   "Allow access": "אישור גישה",
   "Reload": "טעינה מחדש",
+  "Access to Kick is temporary in this tab.": "הגישה אל Kick זמנית בלשונית הזו.",
 };

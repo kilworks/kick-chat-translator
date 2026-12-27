@@ -99,6 +99,10 @@ const STATES = {
   //   noaccess   the first opening, then the text after a refusal
   //   regained   given back beside the pause card, then the tab whose chat does not answer
   noaccess: { url: undefined, asked: false, paused: true, fresh: true, update: true, access: 'off', needs: ['allow'], bans: ['ask', 'resume', 'openKick'] },
+  // clicked: "on click", the tab opened by the click, its pause card kept.
+  clicked: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'tab', needs: ['allow', 'resume'] },
+  // clickedlangs: the same tab, some of its lines left out by the language list.
+  clickedlangs: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, langBlocked: 4, access: 'tab', needs: ['allow', 'langs'] },
   regained: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, update: true, access: 'regained', needs: ['reload'], bans: ['allow', 'resume'] },
 };
 
@@ -154,9 +158,11 @@ function shim([locale, st, defaults]) {
     }
   };
   let open = !st.access;
-  // The popup asks a silent tab ten times, 300 ms apart: the same ten, without the wait.
+  // The popup asks a silent tab ten times, 300 ms apart: held until the height is read, then without the wait.
+  let held = [];
+  globalThis.__ktGiveUp = () => { const fs = held; held = undefined; for (const f of fs) f(); };
   const later = globalThis.setTimeout;
-  if (st.access) globalThis.setTimeout = (f, ms, ...a) => later(f, ms === 300 ? 30 : ms, ...a);
+  if (st.access) globalThis.setTimeout = (f, ms, ...a) => (ms === 300 && held ? held.push(f) : later(f, ms === 300 ? 30 : ms, ...a));
   const onAdded = [];
   // The access is given back by the script below, once the popup has mounted without it.
   globalThis.__ktGiveBack = () => { open = true; for (const l of onAdded) l({}); };
@@ -202,10 +208,12 @@ async function measure([name, st, locale]) {
     let h = await height();
     const button = page.locator('[aria-live] button.kt-btn');
     if (st.access === 'off') await button.click();
+    if (st.access === 'tab') await button.waitFor({ timeout: 5000 });
     if (st.access === 'regained') {
       await page.evaluate(() => globalThis.__ktGiveBack());
       if (!(await page.locator('section[role="status"] button').waitFor({ timeout: 5000 }).then(() => true, () => false))) muettes.push(`${name}/${locale} (pause card)`);
       h = await height();
+      await page.evaluate(() => globalThis.__ktGiveUp());
       await button.waitFor({ timeout: 10000 });
     }
     if (st.access) {

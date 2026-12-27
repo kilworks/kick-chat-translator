@@ -289,4 +289,5 @@ export const bg: Record<string, string> = {
   "Reload this tab to translate its chat.": "Презареди този раздел, за да се превежда чатът му.",
   "Allow access": "Разреши достъпа",
   "Reload": "Презареди",
+  "Access to Kick is temporary in this tab.": "Достъпът до Kick в този раздел е временен.",
 };

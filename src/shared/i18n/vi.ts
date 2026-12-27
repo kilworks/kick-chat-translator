@@ -289,4 +289,5 @@ export const vi: Record<string, string> = {
   "Reload this tab to translate its chat.": "Tải lại tab này để dịch chat.",
   "Allow access": "Cho phép truy cập",
   "Reload": "Tải lại",
+  "Access to Kick is temporary in this tab.": "Quyền truy cập Kick trong tab này chỉ là tạm thời.",
 };

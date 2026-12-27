@@ -289,4 +289,5 @@ export const da: Record<string, string> = {
   "Reload this tab to translate its chat.": "Genindlæs denne fane for at oversætte dens chat.",
   "Allow access": "Tillad adgang",
   "Reload": "Genindlæs",
+  "Access to Kick is temporary in this tab.": "Adgangen til Kick er midlertidig i denne fane.",
 };

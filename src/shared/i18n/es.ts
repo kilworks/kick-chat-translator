@@ -289,4 +289,5 @@ export const es: Record<string, string> = {
   "Reload this tab to translate its chat.": "Recarga esta pestaña para traducir su chat.",
   "Allow access": "Permitir acceso",
   "Reload": "Recargar",
+  "Access to Kick is temporary in this tab.": "El acceso a Kick es temporal en esta pestaña.",
 };

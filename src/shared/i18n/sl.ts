@@ -289,4 +289,5 @@ export const sl: Record<string, string> = {
   "Reload this tab to translate its chat.": "Osveži ta zavihek, da se njegov klepet prevede.",
   "Allow access": "Dovoli dostop",
   "Reload": "Osveži",
+  "Access to Kick is temporary in this tab.": "Dostop do mesta Kick je v tem zavihku začasen.",
 };

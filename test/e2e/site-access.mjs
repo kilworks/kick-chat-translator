@@ -29,6 +29,7 @@ const ROW = '#channel-chatroom div[data-index]';
 const TR = '.kt-translation, .kt-translation-inline, .kt-translation-replace';
 const PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body><div id="channel-chatroom"><div class="no-scrollbar" data-which="decoy"></div><div class="no-scrollbar" data-which="messages" style="height:600px;overflow:auto"><div data-index="0"><div class="w-full min-w-0 shrink-0"><button class="font-bold" style="color: rgb(1,2,3)">pseudo0</button><span class="font-normal">hola amigos como estan todos hoy</span></div></div></div><div contenteditable="true" role="textbox" data-testid="chat-input" class="editor-input" style="min-height:38px"></div></div></body></html>`;
 const OFF = 'Access to Kick is turned off.';
+const TAB = 'Access to Kick is temporary in this tab.';
 const BACK = 'Access to Kick is back on.';
 
 const results = [];
@@ -49,7 +50,11 @@ async function attach(port, url) {
   let target;
   await until(async () => (target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.url === url)), 8000);
   if (!target) throw new Error('the popup did not open');
-  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  return connect(target.webSocketDebuggerUrl);
+}
+
+async function connect(socket) {
+  const ws = new WebSocket(socket);
   await within(new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; }), 'popup socket');
   const waiting = new Map();
   let n = 0;
@@ -57,11 +62,13 @@ async function attach(port, url) {
     const m = JSON.parse(data);
     const answer = waiting.get(m.id);
     waiting.delete(m.id);
+    if (m.error) console.log('     refused:', m.error.message);
     if (typeof answer === 'function') answer(m.result);
   };
   const call = (method, params = {}) => within(new Promise((ok) => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); }), `${method} ${params.expression ?? ''}`.slice(0, 80));
   const read = async (expression) => (await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }))?.result?.value;
   return {
+    call,
     read,
     text: () => read('document.body.innerText'),
     async key(key, code, text) {
@@ -84,7 +91,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-access-'));
 const ctx = await chromium.launchPersistentContext(profile, {
   headless: false,
   viewport: { width: 1200, height: 800 },
-  args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=-2400,-2400', '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check'],
+  args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=-2400,-2400', '--remote-debugging-port=0', '--enable-unsafe-extension-debugging', '--no-first-run', '--no-default-browser-check'],
 });
 try {
   await ctx.route(/^https?:/, (r) => r.abort());
@@ -116,11 +123,26 @@ try {
   const allow = () => within(admin.evaluate(([id, host]) => new Promise((ok) => chrome.developerPrivate.addHostPermission(id, host, ok)), [id, SITE]), 'allow the site');
   const popup = async (front) => {
     await front.bringToFront();
-    await within(sw.evaluate(() => chrome.action.openPopup()), 'openPopup');
+    await within(sw.evaluate(() => chrome.action.openPopup().catch(() => undefined)), 'openPopup'); // refused when the press already opened it
     const p = await attach(port, `chrome-extension://${id}/src/popup/index.html`);
     await until(async () => (await p.text())?.includes('Options'), 5000);
     await sleep(500);
     return p;
+  };
+  // The reader's own press on the icon: unlike openPopup, it opens the tab to the extension.
+  // Headless does not always show the popup for it: `popup` opens it when it is missing.
+  const browser = await connect((await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl);
+  const press = async (page) => {
+    await page.bringToFront();
+    const { targetInfos } = await browser.call('Target.getTargets', { filter: [{ type: 'tab' }] });
+    await browser.call('Extensions.triggerAction', { id, targetId: targetInfos.find((x) => x.url === page.url()).targetId });
+    return popup(page);
+  };
+  const away = async (html = '<p>another site</p>') => {
+    const page = await ctx.newPage();
+    await page.route('https://example.com/', (r) => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
+    await page.goto('https://example.com/', { waitUntil: 'domcontentloaded' });
+    return page;
   };
   const translated = (p) => within(p.evaluate(({ ROW, TR }) => [...document.querySelectorAll(ROW)].some((r) => r.querySelector(TR)?.textContent.includes('ZZTRADUIT')), { ROW, TR }), 'read the chat');
 
@@ -142,6 +164,30 @@ try {
   await one.bringToFront();
   await sleep(4000);
   check('control: without the access, neither chat is translated', !(await translated(one)) && !(await translated(two)));
+
+  const pressed = await ctx.newPage();
+  await pressed.goto(`${PAGE_URL}?pressed`, { waitUntil: 'domcontentloaded' });
+  p = await press(pressed);
+  check('"on click", icon pressed: the popup says the access is temporary', await until(async () => (await p.text())?.includes(TAB), 5000));
+  await p.shot('tab');
+  check('control: its chat is translated', await until(() => translated(pressed)));
+  check('and the popup does not call it untranslatable', !(await p.text()).includes(OFF));
+  void p.read('window.close()').catch(() => undefined);
+  await pressed.close();
+
+  // Before the browser's question: once it is on screen, no other popup opens.
+  await allow();
+  const other = await away();
+  p = await press(other);
+  await sleep(1500);
+  check('with the chat site open, the popup says nothing of it on another page', (await p.text()).includes('Options') && !(await p.text()).includes('Access to'));
+  await p.shot('other-page');
+  void p.read('window.close()').catch(() => undefined);
+  await onClick();
+  await two.reload({ waitUntil: 'domcontentloaded' });
+  await one.reload({ waitUntil: 'domcontentloaded' });
+  await one.bringToFront();
+  await sleep(1000);
 
   p = await popup(one);
   await p.shot('off');

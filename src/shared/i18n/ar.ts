@@ -289,4 +289,5 @@ export const ar: Record<string, string> = {
   "Reload this tab to translate its chat.": "أعد تحميل علامة التبويب هذه لترجمة دردشتها.",
   "Allow access": "السماح بالوصول",
   "Reload": "إعادة التحميل",
+  "Access to Kick is temporary in this tab.": "الوصول إلى Kick مؤقت في علامة التبويب هذه.",
 };

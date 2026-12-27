@@ -289,4 +289,5 @@ export const uk: Record<string, string> = {
   "Reload this tab to translate its chat.": "Перезавантажте цю вкладку, щоб її чат перекладався.",
   "Allow access": "Дозволити доступ",
   "Reload": "Перезавантажити",
+  "Access to Kick is temporary in this tab.": "Доступ до Kick на цій вкладці тимчасовий.",
 };

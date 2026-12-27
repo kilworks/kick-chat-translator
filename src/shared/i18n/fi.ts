@@ -289,4 +289,5 @@ export const fi: Record<string, string> = {
   "Reload this tab to translate its chat.": "Lataa tämä välilehti uudelleen, jotta sen chat käännetään.",
   "Allow access": "Salli pääsy",
   "Reload": "Lataa uudelleen",
+  "Access to Kick is temporary in this tab.": "Pääsy Kick-sivustolle on tilapäinen tässä välilehdessä.",
 };

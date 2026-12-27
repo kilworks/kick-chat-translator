@@ -289,4 +289,5 @@ export const th: Record<string, string> = {
   "Reload this tab to translate its chat.": "โหลดแท็บนี้ใหม่เพื่อแปลแชต",
   "Allow access": "อนุญาตการเข้าถึง",
   "Reload": "โหลดใหม่",
+  "Access to Kick is temporary in this tab.": "การเข้าถึง Kick ในแท็บนี้เป็นแบบชั่วคราว",
 };

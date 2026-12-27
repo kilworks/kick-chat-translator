@@ -324,4 +324,5 @@ export const sk: Record<string, string> = {
   "Reload this tab to translate its chat.": "Načítaj túto kartu znova, aby sa jej čet prekladal.",
   "Allow access": "Povoliť prístup",
   "Reload": "Načítať znova",
+  "Access to Kick is temporary in this tab.": "Prístup k webu Kick je na tejto karte dočasný.",
 };

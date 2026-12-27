@@ -289,4 +289,5 @@ export const fa: Record<string, string> = {
   "Reload this tab to translate its chat.": "برای ترجمهٔ چت، این زبانه را دوباره بارگیری کنید.",
   "Allow access": "اجازهٔ دسترسی",
   "Reload": "بارگیری دوباره",
+  "Access to Kick is temporary in this tab.": "دسترسی به Kick در این زبانه موقتی است.",
 };

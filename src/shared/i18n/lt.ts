@@ -289,4 +289,5 @@ export const lt: Record<string, string> = {
   "Reload this tab to translate its chat.": "Įkelk šį skirtuką iš naujo, kad jo pokalbis būtų verčiamas.",
   "Allow access": "Leisti prieigą",
   "Reload": "Įkelti iš naujo",
+  "Access to Kick is temporary in this tab.": "Prieiga prie Kick šiame skirtuke laikina.",
 };

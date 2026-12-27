@@ -53,9 +53,15 @@ export function App() {
   const [tabId, setTabId] = useState<number>();
   const [waiting, setWaiting] = useState(false);
   // The browser keeps the extension out of the site. 'refused': asked, and still out.
+  // 'tab': still out, but the click on the icon opened this tab, and its chat is translated.
   // Then 'back', or 'reload' when the tab's chat does not answer once the access is back.
-  const [access, setAccess] = useState<'off' | 'refused' | 'back' | 'reload' | undefined>(undefined);
+  const [access, setAccess] = useState<'off' | 'refused' | 'tab' | 'back' | 'reload' | undefined>(undefined);
   const wasOff = useRef(false);
+  // Given back, and the tab has not answered yet. Only the last reading of the tab may speak.
+  const unanswered = useRef(false);
+  const lastRun = useRef(0);
+  // The browser hides the address again when the access goes while the popup is open.
+  const lastUrl = useRef<string | undefined>(undefined);
   // Counts the times the tab's script came back, to ask it again what it was asked while absent.
   const [returns, setReturns] = useState(0);
 
@@ -79,30 +85,45 @@ export function App() {
     };
   }, []);
 
-  async function readTab(): Promise<void> {
+  // `wait`: how many times, 300 ms apart, a script on its way is asked.
+  async function readTab(wait = 10): Promise<void> {
+    const run = ++lastRun.current;
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true }).catch(() => []);
-    const off = await siteAccessOff(tab?.url);
-    const regained = wasOff.current && !off;
+    lastUrl.current = tab?.url ?? lastUrl.current;
+    const off = await siteAccessOff(lastUrl.current);
+    if (run !== lastRun.current) return; // a newer reading took over
+    if (wasOff.current && !off) unanswered.current = true;
+    if (off) unanswered.current = false;
+    const regained = unanswered.current;
     wasOff.current = off;
-    if (off) setAccess((a) => (a === 'refused' ? a : 'off'));
-    else if (regained) setAccess('back');
+    const sayOff = () => setAccess((a) => (a === 'refused' ? a : 'off'));
+    if (regained) setAccess('back');
+    if (off && !tab?.url) sayOff();
     if (!tab?.url) return;
     const url = new URL(tab.url);
-    if (!/(^|\.)kick\.com$/.test(url.hostname)) return;
+    if (!/(^|\.)kick\.com$/.test(url.hostname)) return off ? sayOff() : undefined;
     setOnKick(true);
     setChannel(extractChannelSlug(url.pathname));
-    if (tab.id === undefined) return;
+    if (tab.id === undefined) return off ? sayOff() : undefined;
     const id = tab.id;
     setTabId(id);
     const ask = () => chrome.tabs.sendMessage(id, { type: LANG_BLOCKED_ASK }) as Promise<{ count?: number } | undefined>;
-    // The worker puts the script back in the open tabs (background/index.ts): up to 3 s for it to answer.
-    for (let tries = regained ? 10 : 1; tries > 0; tries--) {
+    // Up to 3 s for a script on its way: put back by the worker (background/index.ts), or let in by the click.
+    const coming = regained || off;
+    for (let tries = coming ? wait : 1; tries > 0; tries--) {
       try {
         setLangBlocked((await ask())?.count ?? 0);
-        if (regained) setReturns((n) => n + 1);
+        if (coming) setReturns((n) => n + 1);
+        if (run !== lastRun.current) return;
+        unanswered.current = false;
+        if (off) setAccess('tab');
         return;
       } catch {
-        if (regained) await new Promise((r) => setTimeout(r, 300));
+        // The click's script answers in about 150 ms: past 600, the chat is taken as closed.
+        if (run !== lastRun.current) return;
+        if (off && tries === wait - 2) sayOff();
+        if (coming) await new Promise((r) => setTimeout(r, 300));
+        if (run !== lastRun.current) return;
       }
     }
     // No content script in that tab (not reloaded since an update): say nothing, unless the access just came back.
@@ -110,10 +131,9 @@ export function App() {
   }
 
   async function allowAccess(): Promise<void> {
-    const allowed = await requestAccess();
-    await readTab();
     // Only over 'off': the site may have been opened elsewhere while the question was on screen.
-    if (!allowed) setAccess((a) => (a === 'off' ? 'refused' : a));
+    if (!(await requestAccess())) setAccess((a) => (a === 'off' ? 'refused' : a));
+    await readTab();
   }
 
   // Manual start only: auto mode has nothing to ask. Frame 0 is the page itself, not an embed that also runs the script.
@@ -173,7 +193,7 @@ export function App() {
   }
 
   // Nothing on the site can work until this one card is dealt with: it stands alone.
-  const noAccess = !!access && access !== 'back';
+  const noAccess = !!access && access !== 'back' && access !== 'tab';
   const waitingHere = settings.enabled && !noAccess && !!channel && settings.startMode === 'manual' && waiting;
   const pausedHere = settings.enabled && !noAccess && !!channel && settings.pausedChannels.includes(channel);
   // Paused, or waiting for the reader's start: one card, and the stats card steps aside to keep the popup under 600px.
@@ -186,7 +206,7 @@ export function App() {
   // the line too. A line, not a card: the allowlist is doing what was asked of
   // it, where a blocked channel translates nothing.
   const langBlockedHere =
-    settings.enabled && !access && !!channel && !heldHere && !blockedHere && settings.sourceLangAllowlist.length > 0 && langBlocked > 0;
+    settings.enabled && !noAccess && !!channel && !heldHere && !blockedHere && settings.sourceLangAllowlist.length > 0 && langBlocked > 0;
   // Quelqu'un qui n'a encore rien traduit, et qui ouvre le popup ailleurs que
   // sur Kick : des reglages ne lui disent pas quoi faire. Un historique vide
   // distingue un nouvel installe d'un habitue un jour calme.
@@ -252,12 +272,14 @@ export function App() {
               <span class="text-xs text-kick-text">
                 {access === 'back' || access === 'reload'
                   ? t('Access to Kick is back on.')
-                  : access === 'refused' || !canRequestAccess()
+                  : access === 'tab'
+                    ? t('Access to Kick is temporary in this tab.')
+                    : access === 'refused' || !canRequestAccess()
                     ? t("Access to Kick is off. It can be turned on in the browser's extension settings.")
                     : t('Access to Kick is turned off. The chat cannot be translated without it.')}
                 {access === 'reload' && ` ${t('Reload this tab to translate its chat.')}`}
               </span>
-              {(access === 'off' || access === 'refused') && canRequestAccess() && (
+              {(access === 'off' || access === 'refused' || access === 'tab') && canRequestAccess() && (
                 <button type="button" class="kt-btn shrink-0" onClick={() => void allowAccess()}>
                   {t('Allow access')}
                 </button>
@@ -267,8 +289,9 @@ export function App() {
                   type="button"
                   class="kt-btn shrink-0"
                   onClick={() => {
-                    void chrome.tabs.reload(tabId);
                     setAccess('back');
+                    // 12 s: a whole page to load, not a script put back in an open one.
+                    void chrome.tabs.reload(tabId).then(() => readTab(40), () => setAccess('reload'));
                   }}
                 >
                   {t('Reload')}

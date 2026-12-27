@@ -318,4 +318,5 @@ export const yue: Record<string, string> = {
   "Reload this tab to translate its chat.": "重新載入呢個分頁就可以翻譯聊天室。",
   "Allow access": "允許存取",
   "Reload": "重新載入",
+  "Access to Kick is temporary in this tab.": "呢個分頁對 Kick 嘅存取權係暫時嘅。",
 };

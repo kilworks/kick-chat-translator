@@ -289,4 +289,5 @@ export const no: Record<string, string> = {
   "Reload this tab to translate its chat.": "Last inn denne fanen på nytt for å oversette chatten.",
   "Allow access": "Gi tilgang",
   "Reload": "Last inn på nytt",
+  "Access to Kick is temporary in this tab.": "Tilgangen til Kick er midlertidig i denne fanen.",
 };

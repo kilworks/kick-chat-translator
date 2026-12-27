@@ -289,4 +289,5 @@ export const bn: Record<string, string> = {
   "Reload this tab to translate its chat.": "চ্যাট অনুবাদ করতে এই ট্যাবটি আবার লোড করুন।",
   "Allow access": "অ্যাক্সেস দিন",
   "Reload": "আবার লোড করুন",
+  "Access to Kick is temporary in this tab.": "এই ট্যাবে Kick-এ অ্যাক্সেস সাময়িক।",
 };

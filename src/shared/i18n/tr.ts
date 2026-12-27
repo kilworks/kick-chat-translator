@@ -289,4 +289,5 @@ export const tr: Record<string, string> = {
   "Reload this tab to translate its chat.": "Sohbetinin çevrilmesi için bu sekmeyi yenile.",
   "Allow access": "Erişime izin ver",
   "Reload": "Yenile",
+  "Access to Kick is temporary in this tab.": "Kick erişimi bu sekmede geçici.",
 };

@@ -289,4 +289,5 @@ export const el: Record<string, string> = {
   "Reload this tab to translate its chat.": "Φόρτωσε ξανά την καρτέλα για να μεταφραστεί η συνομιλία της.",
   "Allow access": "Να επιτραπεί",
   "Reload": "Επαναφόρτωση",
+  "Access to Kick is temporary in this tab.": "Προσωρινή πρόσβαση στο Kick σε αυτή την καρτέλα.",
 };

@@ -289,4 +289,5 @@ export const hi: Record<string, string> = {
   "Reload this tab to translate its chat.": "इस टैब की चैट का अनुवाद करने के लिए इसे फिर से लोड करें।",
   "Allow access": "एक्सेस दें",
   "Reload": "फिर से लोड करें",
+  "Access to Kick is temporary in this tab.": "इस टैब में Kick का एक्सेस अस्थायी है।",
 };

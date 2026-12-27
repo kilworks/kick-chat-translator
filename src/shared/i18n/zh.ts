@@ -318,4 +318,5 @@ export const zh: Record<string, string> = {
   "Reload this tab to translate its chat.": "重新加载此标签页即可翻译聊天。",
   "Allow access": "允许访问",
   "Reload": "重新加载",
+  "Access to Kick is temporary in this tab.": "此标签页对 Kick 的访问权限是临时的。",
 };

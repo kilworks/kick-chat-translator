@@ -287,6 +287,7 @@ export const hu: Record<string, string> = {
   "Access to Kick is off. It can be turned on in the browser's extension settings.": "A Kick elérése ki van kapcsolva. A böngésző bővítménybeállításaiban kapcsolható be.",
   "Access to Kick is back on.": "A Kick elérése újra be van kapcsolva.",
   "Reload this tab to translate its chat.": "Töltsd újra ezt a lapot a csevegés fordításához.",
-  "Allow access": "Hozzáférés engedélyezése",
+  "Allow access": "Engedélyezés",
   "Reload": "Újratöltés",
+  "Access to Kick is temporary in this tab.": "A Kick elérése ezen a lapon ideiglenes.",
 };
