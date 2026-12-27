@@ -112,7 +112,7 @@
 2. **高度不对称的误判代价。** 静默丢弃一条观众想看的消息（误判为“它本来就是你的语言”而跳过），其代价远高于将不确定行交由云端自动检测（预注册代价模型中为 `10` 比 `0.5`）。现成的通用语言识别库优化的是宏平均准确率，而非这种不对称的误删代价。
 3. **翻译服务商的错误语言判定。** 公共云端接口有时会返回准确的译文，却附带灾难性的源语言元数据：在一次 780 句受控探针测试中，Google Translate（`sl=auto`）将 **98.7%** 的无标点/无标记繁体中文（`148/150`）和 **66.7%** 的无标记粤语（`40/60`）标为英语（`en`）。在引入判定防护之前，这导致英语读者的 **1,133 条聊天消息中有 329 条被静默删除**。
 4. **虚拟化且持续变化的宿主 DOM。** Kick 在 2026 年 12 月的聊天改版中切换为内联版 TanStack Virtual 列表，从 300 条消息存储中仅挂载 **26 至 27 行**，持续重排 `data-index`，在既有行增高时从不自动滚动到底部，并且每次 DOM 变更都会经由 `:root[data-theme="next"]:has(...)` 使约 `17` 个元素样式失效。缺少贴底守护器时，在高速聊天场景的 Chrome 中，最新消息有 **40.5%** 的时间被截断在视口下方（初始 180 秒测试中达 **56.2%**）。
-5. **零服务器、零账号、跨浏览器 MV3 约束边界。** 所有逻辑均在 Manifest V3 客户端运行，覆盖 Chrome、Brave、Edge（111+）与 Firefox（121+），零后端服务器、零 `web_accessible_resources`，严格隔离密钥（`storage.local` + Chromium `TRUSTED_CONTEXTS`），并在 MV3 Service Worker 被回收后仍能无缝恢复。
+5. **零服务器、零账号、跨浏览器 MV3 约束边界。** 所有逻辑均在 Manifest V3 客户端运行，覆盖 Chrome、Brave、Edge（111+）与 Firefox（128+），零后端服务器、零 `web_accessible_resources`，严格隔离密钥（`storage.local` + Chromium `TRUSTED_CONTEXTS`），并在 MV3 Service Worker 被回收后仍能无缝恢复。
 
 ### 经实证确立的四层架构
 
@@ -187,7 +187,7 @@ Kick Chat Translator 没有把庞大的第三方库直接糊在朴素的 `Mutati
 - **免刷新频道控制：** 直接在聊天栏暂停单个频道，不影响其他标签页；可选开启**仅在我于工具栏开启后才翻译频道**，让新打开的频道默认保持静默直至手动启用；单页应用（SPA）切换频道及扩展升级时，通过 `chrome.scripting` 自动保持已开标签页继续翻译。
 - **高速聊天清洁机制：** 发送到翻译服务前先剔除或保护 7TV 表情、链接与 `@提及`；全大写喊话（`>= 2` 词）先转小写以获得自然译文；**术语表**保护易被引擎译错的主播或游戏专有名词；72 小时 IndexedDB 缓存（`15,000` 条）消除重复调用。
 - **细粒度筛选：** 忽略常见 Kick 机器人（`BotRix`、`Fossabot`、`KickBot`、`Sery_Bot`、`Kicklet`），拉黑指定用户或频道，隐藏匹配整词关键词的消息，或通过**源语言白名单**限定仅翻译特定语言（当最近 `10` 行中有 `>= 3` 行被白名单拦截时，聊天栏会显示筛选提示标记）。
-- **兼容浏览器：** Chrome、Brave、Edge（`>= 111`，需要支持 Tailwind 4 的 `color-mix()` / `lab()`）与 Firefox（`>= 121`，需要支持 ES 模块后台脚本与 `storage.session`）。
+- **兼容浏览器：** Chrome、Brave、Edge（`>= 111`，需要支持 Tailwind 4 的 `color-mix()` / `lab()`）与 Firefox（`>= 128`：更早的版本会拒绝清单中的数据收集声明）。
 
 ### 设置参考（6 个标签页与快捷键）
 
@@ -218,7 +218,7 @@ Kick Chat Translator 没有把庞大的第三方库直接糊在朴素的 `Mutati
 - **推荐（自动更新）：** [Chrome、Brave、Edge（Chrome 应用商店）](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) | [Firefox（Mozilla 附加组件）](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
 - **从 GitHub Releases 手动安装压缩包：** 在 [Releases](https://github.com/kilworks/kick-chat-translator/releases/latest) 下载 `kick-chat-translator-*-chromium.zip` 或 `*-firefox.zip` 并解压。
   - **Chrome / Brave / Edge (111+)：** 打开 `chrome://extensions`，启用“开发者模式”，点击**加载已解压的扩展程序**，选择解压后的文件夹。
-  - **Firefox (121+)：** 打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件**，选中其中的 `manifest.json`（Firefox 重启后会清除临时附加组件）。
+  - **Firefox (128+)：** 打开 `about:debugging#/runtime/this-firefox`，点击**临时载入附加组件**，选中其中的 `manifest.json`（Firefox 重启后会清除临时附加组件）。
   - *注意：* 运行本地解压版时请先禁用商店版，避免同一条消息被翻译两次。手动安装包不会自动更新，最多每 6 小时查询一次 GitHub Releases 以在工具栏图标显示更新角标。
 
 ---
@@ -505,8 +505,8 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 
 | 公开仓库 (`kilworks/...`) | 平台 | 版本 | 商店状态 | 平台专属架构特点 |
 |---|---|---|---|---|
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *（本仓库）* | Kick (`kick.com`) | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | 直播与 VOD 回放；TanStack Virtual `keepAtBottom` + `2 s` 保护；7TV 表情；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 121`；自愿 GA4。 |
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 种页面形态（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（带 429 缓存容灾）；房管删消息同步清除；Tab 让位于 7TV/BTTV；`Alt+Shift+T`；Firefox `>= 121`；自愿 GA4。 |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *（本仓库）* | Kick (`kick.com`) | **3.9.2** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | 直播与 VOD 回放；TanStack Virtual `keepAtBottom` + `2 s` 保护；7TV 表情；`Alt+T` / `Alt+W`；`all_frames: false`；Firefox `>= 128`；自愿 GA4。 |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 种页面形态（`all_frames: true`）；`gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` API（带 429 缓存容灾）；房管删消息同步清除；Tab 让位于 7TV/BTTV；`Alt+Shift+T`；Firefox `>= 128`；自愿 GA4。 |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | 抖音 (`live.douyin.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO 审核中 | 虚拟列表（`~20` 行）；避开哈希类名；跳过礼物/关注通知；固定中文房间语言；`followBottom.ts`；无遥测；Firefox `>= 128`。 |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili (`live.bilibili.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO 审核中 | 普通 `#chat-items` 列表（`300` 行上限）；跳过 `.gift-item`/`.chat-emoticon`；固定中文房间语言；`followBottom.ts`；无遥测；Firefox `>= 128`。 |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP (`play.sooplive.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO 审核中 | `#chat_area`（`200` 行上限）；默认韩语房间语言；`followBottom.ts` 消除 `>60 px` 底部截断；忽略 SOOP 原生翻译器；无遥测；Firefox `>= 128`。 |

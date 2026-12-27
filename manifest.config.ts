@@ -89,9 +89,10 @@ export default defineManifest({
     browser_specific_settings: {
       gecko: {
         id: 'kick-translator@pkkls.dev',
-        // FF 121+ : ES-module background scripts (`background.type: module`) and
-        // storage.session both require it.
-        strict_min_version: '121.0',
+        // FF 128+: Firefox 121 to 127 rejects the whole manifest over
+        // data_collection_permissions below instead of ignoring it, so the add-on
+        // did not install there (src/shared/firefox.min.test.ts).
+        strict_min_version: '128.0',
         // Required by AMO for new submissions/versions. The extension transmits chat
         // message text (website content) to the user-selected translation provider —
         // nothing else; no analytics, no accounts. On-device mode transmits nothing.
