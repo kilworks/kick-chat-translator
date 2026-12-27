@@ -37,6 +37,8 @@ const check = (name, ok) => {
   console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}`);
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// A browser call that never answers fails by its name, instead of holding the whole run.
+const within = (promise, what, ms = 20000) => Promise.race([promise, sleep(ms).then(() => { throw new Error(`no answer: ${what}`); })]);
 async function until(fn, ms = 15000) {
   for (const end = Date.now() + ms; Date.now() < end; await sleep(200)) if (await fn()) return true;
   return false;
@@ -48,11 +50,16 @@ async function attach(port, url) {
   await until(async () => (target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.url === url)), 8000);
   if (!target) throw new Error('the popup did not open');
   const ws = new WebSocket(target.webSocketDebuggerUrl);
-  await new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; });
+  await within(new Promise((ok, ko) => { ws.onopen = ok; ws.onerror = ko; }), 'popup socket');
   const waiting = new Map();
   let n = 0;
-  ws.onmessage = ({ data }) => { const m = JSON.parse(data); waiting.get(m.id)?.(m.result); waiting.delete(m.id); };
-  const call = (method, params = {}) => new Promise((ok) => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); });
+  ws.onmessage = ({ data }) => {
+    const m = JSON.parse(data);
+    const answer = waiting.get(m.id);
+    waiting.delete(m.id);
+    if (typeof answer === 'function') answer(m.result);
+  };
+  const call = (method, params = {}) => within(new Promise((ok) => { waiting.set(++n, ok); ws.send(JSON.stringify({ id: n, method, params })); }), `${method} ${params.expression ?? ''}`.slice(0, 80));
   const read = async (expression) => (await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }))?.result?.value;
   return {
     read,
@@ -69,6 +76,9 @@ async function attach(port, url) {
     },
   };
 }
+
+// Last resort, whatever is stuck: the output above says after which step.
+setTimeout(() => { console.error('FAIL stuck for 3 minutes'); process.exit(1); }, 180_000).unref();
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-access-'));
 const ctx = await chromium.launchPersistentContext(profile, {
@@ -98,21 +108,21 @@ try {
   await admin.goto('chrome://extensions');
   const set = await ctx.newPage();
   await set.goto(`chrome-extension://${id}/src/options/index.html`);
-  await set.evaluate((m) => chrome.runtime.sendMessage(m), { type: 'settings.set', payload: { targetLang: 'en', uiLang: 'en', usageStatsAsked: true } });
+  await within(set.evaluate((m) => chrome.runtime.sendMessage(m), { type: 'settings.set', payload: { targetLang: 'en', uiLang: 'en', usageStatsAsked: true } }), 'settings');
   await set.close();
 
   // What the browser's own pages do: "on click", then one site allowed.
-  const onClick = () => admin.evaluate((id) => new Promise((ok) => chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, hostAccess: 'ON_CLICK' }, ok)), id);
-  const allow = () => admin.evaluate(([id, host]) => new Promise((ok) => chrome.developerPrivate.addHostPermission(id, host, ok)), [id, SITE]);
+  const onClick = () => within(admin.evaluate((id) => new Promise((ok) => chrome.developerPrivate.updateExtensionConfiguration({ extensionId: id, hostAccess: 'ON_CLICK' }, ok)), id), 'set on click');
+  const allow = () => within(admin.evaluate(([id, host]) => new Promise((ok) => chrome.developerPrivate.addHostPermission(id, host, ok)), [id, SITE]), 'allow the site');
   const popup = async (front) => {
     await front.bringToFront();
-    await sw.evaluate(() => chrome.action.openPopup());
+    await within(sw.evaluate(() => chrome.action.openPopup()), 'openPopup');
     const p = await attach(port, `chrome-extension://${id}/src/popup/index.html`);
     await until(async () => (await p.text())?.includes('Options'), 5000);
     await sleep(500);
     return p;
   };
-  const translated = (p) => p.evaluate(({ ROW, TR }) => [...document.querySelectorAll(ROW)].some((r) => r.querySelector(TR)?.textContent.includes('ZZTRADUIT')), { ROW, TR });
+  const translated = (p) => within(p.evaluate(({ ROW, TR }) => [...document.querySelectorAll(ROW)].some((r) => r.querySelector(TR)?.textContent.includes('ZZTRADUIT')), { ROW, TR }), 'read the chat');
 
   const one = await ctx.newPage();
   await one.goto(PAGE_URL, { waitUntil: 'domcontentloaded' });
@@ -123,7 +133,8 @@ try {
   await onClick();
   check('taken away while the popup is open: it says so', await until(async () => (await p.text())?.includes(OFF), 5000));
   await p.shot('off-while-open');
-  await p.read('window.close()');
+  // Not awaited: the page that would answer is the one going away.
+  void p.read('window.close()').catch(() => undefined);
 
   const two = await ctx.newPage();
   await two.goto(PAGE_URL, { waitUntil: 'domcontentloaded' });
