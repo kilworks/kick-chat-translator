@@ -80,6 +80,15 @@ All release blockers from the earlier audit were resolved before merging to `mas
    - Firefox: `0.4723 -> 0.2680` (-43.3%, 95% CI `[-0.2303, -0.1788]`, wrong deletions `555 -> 307`)
 5. **Research tooling kept out of `master`.** Only the runtime binary, decoder (`src/shared/lid/model.ts`), and worker wrapper (`src/background/lid.ts`) live in the product repository.
 
+## A lone word (2026-12-28)
+
+On one word in plain Latin letters the classifier is no longer believed: `confidentLanguage` answers nothing and `detectLanguage`
+keeps only English. Neighbours share such words, and its confidence does not tell: on the lines of test2 where both annotators
+agree, it was right on 86 and wrong on 91, 42 and 23 at 0.995 and above. It stays believed on a word with an accent (10 and 2),
+on one word in another script (37 and 5) and on two words (274 and 26). On about 6,700 chat lines read live on Kick and Twitch,
+lines named after a language that was neither the channel's nor English fell from 131 to about 35. The price is one request for a
+lone word already in the reader's language, and 9 of 4,755 right answers on Tatoeba.
+
 ## Laughter and romaji (2026-12-24, sure answers measured again 2026-12-25)
 
 Measured on every corpus of the repository, 10,860 lines, the 34 mixed lines apart. "Service" counts the lines whose

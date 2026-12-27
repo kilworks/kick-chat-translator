@@ -735,12 +735,13 @@ describe('a line the phrase table answers', () => {
     expect(reason()).toMatch(/already read/);
   });
 
-  it('does not drop by the allowlist a line a detector already named and let through', async () => {
-    expect(detectLanguage('yatta')).toBe('tr');
+  // The classifier alone called it Turkish, which let it through a list of Turkish only.
+  it('drops by the allowlist a lone word whose row is in another language', async () => {
+    expect(detectLanguage('yatta')).toBeUndefined();
     table('やった', 'ja');
     await new TranslationPipeline(settings({ targetLang: 'ko', sourceLangAllowlist: ['tr'] })).onDomMessage(line('yatta'));
     await flush();
-    expect(inject).toHaveBeenCalledTimes(1);
+    expect(inject).not.toHaveBeenCalled();
   });
 
   it('shows the kana of a Japanese word typed in Latin letters to a reader of Japanese', async () => {
