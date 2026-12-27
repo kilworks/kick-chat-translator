@@ -135,7 +135,7 @@ function shim([locale, st, defaults]) {
       case 'settings.get': return { type: 'settings', payload: settings };
       case 'settings.set':
         if (m.payload && 'usageStatsAsked' in m.payload) seen.push('ask');
-        if (m.payload && 'pausedChannels' in m.payload) seen.push('resume');
+        if (m.pause) seen.push('resume');
         return { type: 'ok' };
       case 'providers.status': return { type: 'providers', payload: [
         { id: 'google', available: true }, { id: 'mymemory', available: true }, { id: 'lingva', available: false, lastError: 'cooldown' }] };
