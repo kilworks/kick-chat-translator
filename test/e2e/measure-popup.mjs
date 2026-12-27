@@ -94,6 +94,12 @@ const STATES = {
   // An update is offered: its link takes the place of the day's numbers (the
   // engines stay), and the stats question waits (both on top: 612 to 642px).
   update: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, update: true, needs: [], bans: ['ask'] },
+  // A saved DeepL key: its quota adds a row under the engines (up to 624px).
+  deepl: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, deepl: true, needs: ['quota'] },
+  // Another site, after the first run: the line that says so comes on top of the cards (up to 668px).
+  offsite: { url: 'https://example.com/', asked: true, paused: false, fresh: false, needs: [] },
+  offsitedeepl: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, needs: [] },
+  offsiteupdate: { url: 'https://example.com/', asked: true, paused: false, fresh: false, deepl: true, update: true, needs: ['quota'] },
   // The site taken away from the extension: one card, over a pause and an offered update.
   // Two texts per page, the taller kept: these 43 languages already run the longest gate.
   //   noaccess   the first opening, then the text after a refusal
@@ -127,8 +133,8 @@ function shim([locale, st, defaults]) {
     showSourceBadge: true, showProviderBadge: false, showFloatingBar: true,
     showComposerChip: true, composeEnabled: true, composeTargetLang: 'auto',
     composeInsertMode: 'insert', popupShowsStats: true, uiLang: locale,
-    providerOrder: ['google', 'mymemory', 'lingva'], favoriteLangs: [],
-    deeplApiKey: '', deeplPlan: 'free',
+    providerOrder: st.deepl ? ['google', 'deepl', 'mymemory', 'lingva'] : ['google', 'mymemory', 'lingva'], favoriteLangs: [],
+    deeplApiKey: st.deepl ? 'kt:fx' : '', deeplPlan: 'free',
     usageStats: false, usageStatsAsked: st.asked,
     sourceLangAllowlist: st.langBlocked ? ['ko'] : [],
     pausedChannels: st.paused ? ['kt-pause'] : [],
@@ -150,7 +156,8 @@ function shim([locale, st, defaults]) {
       case 'providers.status': return { type: 'providers', payload: [
         { id: 'google', available: true }, { id: 'mymemory', available: true }, { id: 'lingva', available: false, lastError: 'cooldown' }] };
       case 'stats.get': return { type: 'stats', payload: stats };
-      case 'deepl.usage': return { type: 'deepl', payload: { configured: false, count: 0, limit: 0 } };
+      case 'deepl.usage': return { type: 'deepl.usage', payload: st.deepl
+        ? { configured: true, count: 487654, limit: 500000 } : { configured: false, count: 0, limit: 0 } };
       case 'update.status': return st.update
         ? { type: 'update.info', payload: { current: '3.6.0', latest: '3.6.1', updateAvailable: true, releaseUrl: 'https://example.com/r' } }
         : { type: 'ok' };
@@ -206,6 +213,8 @@ async function measure([name, st, locale]) {
     await page.waitForTimeout(1300);
     const height = () => page.evaluate(() => document.body.scrollHeight);
     let h = await height();
+    // The quota has no button to press: its bar on screen is the proof the state was measured.
+    if (await page.locator('.h-1\\.5').count()) await page.evaluate(() => globalThis.__ktSeen.push('quota'));
     const button = page.locator('[aria-live] button.kt-btn');
     if (st.access === 'off') await button.click();
     if (st.access === 'tab') await button.waitFor({ timeout: 5000 });
