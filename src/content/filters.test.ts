@@ -11,6 +11,7 @@ import {
   isNoise,
   isReadLang,
   isSameLanguageAsTarget,
+  readsTheSame,
   shouldDropBySourceLang,
   shouldDropByUserOrChannel,
   skipOnHintForStream,
@@ -694,4 +695,18 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
   it('forgets the characters nobody sees in a word copied from the chat', () => {
     expect(hides('ca\u00ADsino\u200B', 'best casino')).toBe(true);
   });
+});
+
+describe('letters whose mark is not an accent for Unicode', () => {
+  it.each([['latwo', 'łatwo'], ['zolw', 'żółw'], ['KIZ', 'kız'], ['isik', 'ışık'], ['nasilsin', 'nasılsın'], ['smor', 'smør']])(
+    'reads "%s" and "%s" as the same line',
+    (typed, back) => expect(readsTheSame(back, typed)).toBe(true),
+  );
+  it.each([['kız', 'kaz'], ['łatwo', 'ładno'], ['соль', 'соло']])('tells "%s" from "%s"', (a, b) => expect(readsTheSame(a, b)).toBe(false));
+
+  it.each([['lodz', 'jadę do łodz'], ['sikici', 'çok sıkıcı'], ['wloski', 'Włoski stream']])('finds the blocked word "%s" in "%s"', (word, line) =>
+    expect(hasBlockedKeyword(line, { ...defaultSettings(), blockedKeywords: [word] })).toBe(true),
+  );
+  it('leaves a short word to its exact letters', () =>
+    expect(hasBlockedKeyword('kız geldi', { ...defaultSettings(), blockedKeywords: ['kiz'] })).toBe(false));
 });

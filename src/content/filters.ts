@@ -2,7 +2,7 @@ import { readsAsRomaji } from '~/shared/romaji';
 import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
 import { isSupportedLang } from '~/shared/languages';
-import { asRead, foldCase, nameFromAddress, splitWords } from '~/shared/normalize';
+import { asRead, foldCase, nameFromAddress, splitWords, withoutAccents } from '~/shared/normalize';
 import { NON_LATIN_TARGETS } from '~/shared/languages';
 import type { Settings } from '~/shared/settings';
 import { familyOf, type Family } from './streamPrior';
@@ -114,7 +114,7 @@ for (let c = 0xc0; c < 0x1f00; c++) {
   // Latin letters only: the two Latin blocks, then the additional one.
   if (c === 0x250) c = 0x1e00;
   const ch = String.fromCodePoint(c);
-  const base = ch.normalize('NFD')[0] ?? '';
+  const base = ch === foldCase(ch) ? (withoutAccents(ch)[0] ?? '') : '';
   if (/[a-z]/.test(base)) ACCENTED.set(base, (ACCENTED.get(base) ?? base) + ch);
 }
 
@@ -329,7 +329,7 @@ const CYRILLIC = new Set(['ru', 'uk', 'bg']);
 /** Case, accents, spacing and stretched letters aside, the reader would read the same line twice. */
 export function readsTheSame(translated: string, original: string): boolean {
   const bare = (s: string) =>
-    s.normalize('NFD').toLowerCase().replace(/[\u0300-\u036f]|[^\p{L}\p{M}\p{N}]/gu, '').replace(/(\p{L})\1{2,}/gu, '$1');
+    withoutAccents(s).replace(/[^\p{L}\p{M}\p{N}]/gu, '').replace(/(\p{L})\1{2,}/gu, '$1');
   return /^[\s.…]*$/u.test(translated) || translated.trim() === original.trim() || (bare(translated) !== '' && bare(translated) === bare(original));
 }
 
