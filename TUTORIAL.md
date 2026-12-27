@@ -35,7 +35,7 @@ You'll load it as an "unpacked extension" (it's not on the Web Store yet).
 
 Open a Kick stream and you're ready.
 
-### Firefox (121+)
+### Firefox (128+)
 
 1. Unzip `kick-chat-translator-…-firefox.zip`.
 2. Open **`about:debugging#/runtime/this-firefox`**.
@@ -43,7 +43,7 @@ Open a Kick stream and you're ready.
 4. Open a Kick stream — you're ready.
 
 > **Temporary install:** Firefox removes it when you restart the browser (until the
-> add-on is published on Mozilla Add-ons). Requires **Firefox 121+**.
+> add-on is published on Mozilla Add-ons). Requires **Firefox 128+**.
 
 ---
 

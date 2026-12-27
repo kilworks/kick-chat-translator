@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
 - A line MyMemory reads as Traditional Chinese is badged as such, and no longer as Simplified Chinese.
 - The lines of the channel you just left, still on screen, are no longer taken for those of a paused channel you open, when you change a setting or stop scrolling in the same half second. They were translated, as if said there, once you resumed it.

@@ -299,11 +299,11 @@ in worker memory must merge with storage rather than overwrite it. That was item
 
 **AMO validation warnings on 2.7.0, all three deliberate. Do not "fix" them.**
 
-Two say `strict_min_version` 121 predates the Firefox 140 (142 on Android) that
-introduced `data_collection_permissions`, so that field is ignored on 121 to 139.
-Raising the minimum to 140 silences both warnings and drops every Firefox user
-below it. The declaration exists for the reviewer, which is what AMO asks, and the
-`websiteContent` permission is visible to those users regardless. Keep 121.
+Two said `strict_min_version` 121 predates the Firefox 140 (142 on Android) that
+introduced `data_collection_permissions`. The note here used to say the field was
+ignored below 140 and to keep 121. That was wrong for 121 to 127: they reject the
+whole manifest, so the add-on did not install. The minimum is now 128, which
+ignores the field up to 139 (`src/shared/firefox.min.test.ts`). The warnings stay.
 
 The third reports an unsafe `innerHTML` assignment in the i18n chunk. It is Preact's
 own diffing code, the branch that handles a `dangerouslySetInnerHTML` prop, present
