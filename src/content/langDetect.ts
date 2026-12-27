@@ -2768,13 +2768,17 @@ const lidText = (trimmed: string): string => (wordsOf(trimmed).join(' ') || trim
  * at every confidence, against 10 and 2 with an accent, 37 and 5 in another script, 274 and 26 on two
  * words. Unnamed, the service detects it, and the channel's language is asked when its answer is doubtful.
  */
-function lonePlainWord(trimmed: string): boolean {
+function lonePlainWord(trimmed: string): string | undefined {
   const words = new Set(lidText(trimmed).normalize('NFC').replace(MENTION_OR_URL, ' ').match(/[\p{L}\p{N}]*\p{L}[\p{L}\p{N}]*/gu));
-  return words.size === 1 && /^[a-z0-9]+$/.test([...words][0]!);
+  const [word] = words;
+  return words.size === 1 && /^[a-z0-9]+$/.test(word!) ? word : undefined;
 }
 
+/** What the classifier is asked: a lone word bare, as marks and repeats blur it ("Vamos!!" gets no answer, "vamos" does). */
+const lidKey = (trimmed: string): string => lonePlainWord(trimmed) ?? lidText(trimmed);
+
 function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
-  const key = lidText(trimmed);
+  const key = lidKey(trimmed);
   if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (!syncLidPredictor) return undefined;
   const pred = syncLidPredictor(key);
@@ -2794,7 +2798,7 @@ export async function ensureLid(text: string): Promise<LidPrediction | undefined
   if (detectByLookup(trimmed) || estHinglish(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) {
     return undefined;
   }
-  const key = lidText(trimmed);
+  const key = lidKey(trimmed);
   if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (syncLidPredictor) return getCachedOrSyncLid(trimmed);
   if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return undefined;
@@ -2834,8 +2838,7 @@ function detectConfident(trimmed: string): string | undefined {
 export function guessedLoneWord(text: string): string | undefined {
   const trimmed = text.trim();
   if (!trimmed || detectConfident(trimmed) || !lonePlainWord(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) return undefined;
-  // The marks around the word blur the classifier: "Vamos!!" gets no answer, "Vamos" does.
-  const lid = getCachedOrSyncLid(trimmed.replace(/^\P{L}+|\P{L}+$/gu, ''));
+  const lid = getCachedOrSyncLid(trimmed);
   return lid && lid.p >= LID_SL_THRESHOLD ? normalizeLang(lid.lang) : undefined;
 }
 

@@ -609,7 +609,8 @@ export class TranslationPipeline {
     // the guess as before.
     // A guess naming a language the reader already reads goes to the cloud too: its answer can say so, ours cannot.
     // So does one the stream alone suggests.
-    const localSource = localOnly ? ((suggested !== sure && this.outside(suggested) ? sure : suggested) ?? detected) : this.modelSource(detected, hint);
+    const alone = localOnly ? guessedLoneWord(real) : undefined;
+    const localSource = localOnly ? ((suggested !== sure && this.outside(suggested) ? sure : suggested) ?? detected ?? (this.outside(alone) ? undefined : alone)) : this.modelSource(detected, hint);
     if (
       this.settings.localEnabled &&
       this.settings.engineMode !== 'cloud-first' &&

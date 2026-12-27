@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { confidentLanguage, detectLanguage, ensureLid, setSyncLidPredictor } from './langDetect';
+import { confidentLanguage, detectLanguage, ensureLid, guessedLoneWord, setSyncLidPredictor } from './langDetect';
 
 describe('detectLanguage', () => {
   it('returns en for short chat tokens like lol/gg', () => {
@@ -663,4 +663,19 @@ it('hands the classifier the words without the laugh', async () => {
   setSyncLidPredictor(predictor);
   await ensureLid('Abi ne bu KKKKK');
   expect(predictor).toHaveBeenCalledWith('abi ne bu');
+});
+
+// As in the extension, where the content script has no model and asks the worker once for the whole line.
+it.each(['Vamos!!', '(vamos)', 'vamos vamos', 'VAMOS \u{1F525}'])('guesses the lone word of "%s" from the one answer the worker gave', async (line) => {
+  setSyncLidPredictor(undefined);
+  const asked = vi.fn((m: { text?: string }, reply?: (r: unknown) => void) => {
+    const answer = { type: 'lid.result', payload: m.text === 'vamos' ? { lang: 'pt', p: 0.99 } : { lang: 'pt', p: 0.4 } };
+    reply?.(answer);
+    return Promise.resolve(answer);
+  });
+  vi.stubGlobal('chrome', { runtime: { sendMessage: asked } });
+  await ensureLid(line);
+  expect(asked).toHaveBeenCalledTimes(1);
+  expect(guessedLoneWord(line)).toBe('pt');
+  vi.unstubAllGlobals();
 });
