@@ -314,53 +314,51 @@ function inFull(text: string, lang: string, shouted: boolean): string {
 }
 
 /**
- * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅈㅅ해요", "ㅇㅈ하는", "ㅊㅋ드려요") and the word
- * said alone. Measured 2026-12-28, into English and French: "형 ㄱㅅ" left as typed, "승급 ㅊㅋ" "Promotion lol", "늦어서 ㅈㅅ"
- * "It's late, damn it", "다들 ㅎㅇ" "Everyone haha". Not ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
+ * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅇㅈ하는", "ㅊㅋ드려요") and the word
+ * said alone. Measured 2026-12-28, into English and French: "승급 ㅊㅋ" "Promotion lol",
+ * "다들 ㅎㅇ" "Everyone haha". Not ㄱㅅ and ㅅㄱ (thanks and well done, or breasts), ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
  */
 const INITIALS: Record<string, { stem?: string; said: string }> = {
-  'ㄱㅅ': { stem: '감사', said: '감사합니다' },
   'ㅊㅋ': { stem: '축하', said: '축하해요' },
-  'ㅈㅅ': { stem: '죄송', said: '죄송합니다' },
   'ㅇㅈ': { stem: '인정', said: '인정' },
-  'ㅅㄱ': { stem: '수고', said: '수고했어요' },
   'ㅎㅇ': { said: '안녕하세요' },
   'ㅇㅋ': { said: '오케이' },
   'ㄹㅇ': { said: '진짜' },
   'ㅎㄷㄷ': { said: '후덜덜' },
 };
-/** Twice counts once ("ㄱㅅㄱㅅ"). No other consonant touches them, but a laugh or tears may: a laugh before ㅊㅋ, ㅎㅇ or ㅇㅋ is one long laugh. */
+/** Twice counts once ("ㅊㅋㅊㅋ"). No other consonant touches them, but a laugh or tears may: a laugh before ㅊㅋ, ㅎㅇ or ㅇㅋ is one long laugh. */
 const INITIALS_RULE = new RegExp(
-  String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㄱㅅ|ㅈㅅ|ㅇㅈ|ㅅㄱ|ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
+  String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㅇㅈ|ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
   'gu',
 );
-/** ㅈㅅ is also "suicide" (자살). An apology for sure: alone, as "sorry" is conjugated, or after its reason ("늦어서 ㅈㅅ"). */
-function isApology(before: string, after: string): boolean {
-  const ends = /^[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(after);
-  return /^(?:합니다|해요|해여|함(?!\p{L}))/u.test(after) || (ends && (/^[\s\p{P}\p{S}ㅋㅎ]*$/u.test(before) || /서\s*$/u.test(before)));
-}
+/**
+ * ㅈㅅ is "sorry" (죄송) and also "suicide" (자살): "한강에서 ㅈㅅ", "걔 ㅈㅅ해요?". Said in full only for these whole lines, a laugh
+ * or punctuation behind, never a question. A missed apology comes back as typed; the other mistake must not happen, so
+ * this list is not to be loosened into a rule.
+ */
+const APOLOGY = /^\s*(?:(?:늦어서|못해서|몰라서)\s*)?(?:ㅈㅅㅈㅅ|ㅈㅅ(?:합니다|해요|해여|함)?)[\s!！.,。、~～…ㅋㅎ]*$/u;
 function initialsInFull(text: string): string {
   // Alone, Google reads it as "agreed", and the full word as "admit". Twice, it reads nothing.
   if (/^[\s\p{P}\p{S}]*(?:ㅇㅈ)+[\s\p{P}\p{S}ㅋㅎ]*$/u.test(text)) return text.replace(/(?:ㅇㅈ)+/u, 'ㅇㅈ');
   return text.replace(INITIALS_RULE, (typed, one: string | undefined, two: string | undefined, _polite, at: number) => {
     const { stem, said } = INITIALS[(one ?? two)!]!;
     const next = text[at + typed.length] ?? '';
-    if (one === 'ㅈㅅ' && !isApology(text.slice(0, at), text.slice(at + typed.length))) return typed;
     const before = /[가-힣ㅋㅎㅠㅜ]/u.test(text[at - 1] ?? '') ? ' ' : '';
-    if (stem && (/[하합해한함했할]/u.test(next) || (/^[ㄱㅊ]/u.test(typed) && /[드들]/u.test(next)))) return before + stem;
-    // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㄱㅅ형".
+    if (stem && (/[하합해한함했할]/u.test(next) || (typed.startsWith('ㅊㅋ') && /[드들]/u.test(next)))) return before + stem;
+    // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㅎㅇ형".
     return before + said + (one !== 'ㄹㅇ' && /[가-힣]/u.test(next) ? ' ' : '');
   });
 }
 
-/** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. */
-export function saySlangWords(text: string, language: string | undefined, shouted = false): string {
+/** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. `line` is the message before anything was trimmed off it. */
+export function saySlangWords(text: string, language: string | undefined, shouted = false, line = text): string {
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
   const said = !rule ? text : text.replace(rule, (word, at: number) => {
     const full = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
     return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
+  if (lang === 'ko' && APOLOGY.test(line)) return said.replace(/(?:ㅈㅅ)+(합|해|함)?/u, (_, next?: string) => (next ? `죄송${next}` : '죄송합니다'));
   const plain = lang === 'ko' ? initialsInFull(said) : inFull(said, lang, shouted);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }

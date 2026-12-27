@@ -724,6 +724,20 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await flush();
     expect(sentText()).toBe("mais ne t'inquiète pas je suis là demain pour la suite");
   });
+
+  // ㅈㅅ is "sorry" and "suicide": judged on the line as typed, before a name, an emoji or a mark is trimmed off it.
+  it.each([
+    ['ㅈㅅ합니다', '죄송합니다'],
+    ['@user1 ㅈㅅ', 'ㅈㅅ'],
+    ['ㅈㅅ 💀', 'ㅈㅅ'],
+    ['한강에서 ㅈㅅ', '한강에서 ㅈㅅ'],
+    ['ㅈㅅ함?', 'ㅈㅅ함?'],
+  ])('sends %s as %s', async (line, sent) => {
+    await reader('en').onDomMessage(lineMsg(line));
+    await flush();
+    expect(sentText()).toContain(sent);
+    expect(sentText()).not.toContain(sent.startsWith('죄송') ? 'ㅈㅅ' : '죄송');
+  });
 });
 
 describe('TranslationPipeline, the browser detector behind the raw answer', () => {
