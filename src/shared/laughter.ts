@@ -156,7 +156,7 @@ const FORMES: FormeDeRire[] = [
   { motif: /^а*х+а+х+[ха]*0*$/i },
   { motif: /^[ах]*пх(?:[ах]|пх)*п?$/i },
   { motif: /^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}$/i },
-  { motif: /^(?=(?:[авп]*х){2})(?=(?:[хвп]*а){2})[хавп]{6,}$/i },
+  { motif: /^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})[хавпы]{6,}$/i },
   { motif: /^бг{2,}$/i },
   { motif: /^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$/i },
   { motif: /^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)*)$/i },
@@ -322,7 +322,7 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Russian pkhakha, the laugh bursting out',
   '^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}$':
     'Russian vakhakha, mkhakha, and a long laugh with a slipped end',
-  '^(?=(?:[авп]*х){2})(?=(?:[хвп]*а){2})[хавп]{6,}$':
+  '^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})[хавпы]{6,}$':
     'Russian laugh mashed across the neighbouring keys; a shape rule, no source lists it',
   '^бг{2,}$':
     'Russian bgg, a smirk',
