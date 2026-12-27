@@ -283,4 +283,11 @@ export const ta: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh, fiiish ஆகியவற்றையும் கண்டறியும். இறுதியில் நட்சத்திரக் குறி இட்டால் அதேபோல் தொடங்கும் எல்லாச் சொற்களையும் கண்டறியும்: viewbot*",
   "The exported file contains channel names: check it before you share it.": "ஏற்றுமதி செய்யப்பட்ட கோப்பில் சேனல் பெயர்கள் உள்ளன: அதைப் பகிர்வதற்கு முன் அதைச் சரிபார்க்கவும்.",
   "characters used": "பயன்படுத்திய எழுத்துகள்",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Kick அணுகல் முடக்கப்பட்டுள்ளது. அது இல்லாமல் அரட்டையை மொழிபெயர்க்க முடியாது.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Kick அணுகல் முடக்கப்பட்டுள்ளது. உலாவியின் நீட்டிப்பு அமைப்புகளில் இயக்கலாம்.",
+  "Access to Kick is back on.": "Kick அணுகல் மீண்டும் இயங்குகிறது.",
+  "Reload this tab to translate its chat.": "அரட்டையை மொழிபெயர்க்க இந்தத் தாவலை மீண்டும் ஏற்றவும்.",
+  "Allow access": "அனுமதி",
+  "Reload": "மீண்டும் ஏற்று",
+  "Access to Kick is temporary in this tab.": "இந்தத் தாவலில் Kick அணுகல் தற்காலிகமானது.",
 };

@@ -283,4 +283,11 @@ export const hu: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Az f1sh és a fiiish alakot is megtalálja. A végére tett csillag minden ugyanígy kezdődő szót megtalál: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Az exportált fájl csatornaneveket tartalmaz: ellenőrizze, mielőtt megosztja.",
   "characters used": "felhasznált karakterek",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "A Kick elérése ki van kapcsolva. Enélkül a csevegés nem fordítható.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "A Kick elérése ki van kapcsolva. A böngésző bővítménybeállításaiban kapcsolható be.",
+  "Access to Kick is back on.": "A Kick elérése újra be van kapcsolva.",
+  "Reload this tab to translate its chat.": "Töltsd újra ezt a lapot a csevegés fordításához.",
+  "Allow access": "Engedélyezés",
+  "Reload": "Újratöltés",
+  "Access to Kick is temporary in this tab.": "A Kick elérése ezen a lapon ideiglenes.",
 };

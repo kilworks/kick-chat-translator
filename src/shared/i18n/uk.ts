@@ -283,4 +283,11 @@ export const uk: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Знаходить і f1sh, і fiiish. Зірочка в кінці знаходить усі слова з таким самим початком: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Експортований файл містить назви каналів: перевірте його, перш ніж надавати доступ до нього.",
   "characters used": "використано символів",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Доступ до Kick вимкнено. Без нього чат не можна перекласти.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Доступ до Kick вимкнено. Його можна ввімкнути в налаштуваннях розширень браузера.",
+  "Access to Kick is back on.": "Доступ до Kick знову ввімкнено.",
+  "Reload this tab to translate its chat.": "Перезавантажте цю вкладку, щоб її чат перекладався.",
+  "Allow access": "Дозволити доступ",
+  "Reload": "Перезавантажити",
+  "Access to Kick is temporary in this tab.": "Доступ до Kick на цій вкладці тимчасовий.",
 };

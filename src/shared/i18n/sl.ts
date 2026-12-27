@@ -283,4 +283,11 @@ export const sl: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Najde tudi f1sh in fiiish. Zvezdica na koncu najde vse besede z enakim začetkom: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Izvožena datoteka vsebuje imena kanalov: preverite jo, preden jo daste v skupno rabo.",
   "characters used": "porabljeni znaki",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Dostop do mesta Kick je izklopljen. Brez njega klepeta ni mogoče prevajati.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Dostop do mesta Kick je izklopljen. Vklopiš ga v nastavitvah razširitev brskalnika.",
+  "Access to Kick is back on.": "Dostop do mesta Kick je spet vklopljen.",
+  "Reload this tab to translate its chat.": "Osveži ta zavihek, da se njegov klepet prevede.",
+  "Allow access": "Dovoli dostop",
+  "Reload": "Osveži",
+  "Access to Kick is temporary in this tab.": "Dostop do mesta Kick je v tem zavihku začasen.",
 };

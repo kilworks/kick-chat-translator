@@ -283,4 +283,11 @@ export const vi: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Nhận ra cả f1sh và fiiish. Dấu sao ở cuối nhận ra mọi từ có phần đầu giống vậy: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Tệp đã xuất chứa tên kênh: hãy kiểm tra tệp trước khi chia sẻ.",
   "characters used": "số ký tự đã dùng",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Quyền truy cập Kick đang tắt. Không có quyền này thì không dịch được chat.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Quyền truy cập Kick đang tắt. Có thể bật trong phần cài đặt tiện ích của trình duyệt.",
+  "Access to Kick is back on.": "Quyền truy cập Kick đã bật lại.",
+  "Reload this tab to translate its chat.": "Tải lại tab này để dịch chat.",
+  "Allow access": "Cho phép truy cập",
+  "Reload": "Tải lại",
+  "Access to Kick is temporary in this tab.": "Quyền truy cập Kick trong tab này chỉ là tạm thời.",
 };

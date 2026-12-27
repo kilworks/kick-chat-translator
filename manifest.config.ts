@@ -66,7 +66,7 @@ export default defineManifest({
     },
   },
   // `scripting` : reinjecter le script de contenu dans les onglets Kick deja
-  // ouverts a l'installation et a chaque mise a jour. Sans lui, une mise a jour
+  // ouverts a l'installation, a chaque mise a jour et quand l'acces au site est rendu. Sans lui, une mise a jour
   // laissait chaque onglet ouvert muet jusqu'a un rechargement que rien ne
   // demandait. Pas d'avertissement de plus : l'acces a kick.com est deja accorde.
   permissions: ['storage', 'alarms', 'scripting'],

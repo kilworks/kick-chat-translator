@@ -283,4 +283,11 @@ export const ms: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "Turut mengesan f1sh dan fiiish. Tanda bintang di hujung mengesan semua perkataan yang bermula sama: viewbot*",
   "The exported file contains channel names: check it before you share it.": "Fail yang dieksport mengandungi nama saluran: semak ia sebelum anda berkongsinya.",
   "characters used": "aksara digunakan",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "Akses ke Kick dimatikan. Tanpanya, sembang tidak boleh diterjemahkan.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "Akses ke Kick dimatikan. Ia boleh dihidupkan dalam tetapan sambungan pelayar.",
+  "Access to Kick is back on.": "Akses ke Kick dihidupkan semula.",
+  "Reload this tab to translate its chat.": "Muat semula tab ini untuk menterjemah sembangnya.",
+  "Allow access": "Benarkan akses",
+  "Reload": "Muat semula",
+  "Access to Kick is temporary in this tab.": "Akses ke Kick dalam tab ini hanya sementara.",
 };

@@ -283,4 +283,11 @@ export const fa: Record<string, string> = {
   "Also catches f1sh and fiiish. A star at the end catches every word that starts the same: viewbot*": "f1sh و fiiish را هم می‌گیرد. ستاره در انتها هر کلمه‌ای را که همان‌طور شروع شود می‌گیرد: viewbot*",
   "The exported file contains channel names: check it before you share it.": "فایل صادر شده حاوی نام کانال است: قبل از اشتراک گذاری آن را بررسی کنید.",
   "characters used": "نویسه‌های مصرف‌شده",
+  "Access to Kick is turned off. The chat cannot be translated without it.": "دسترسی به Kick خاموش است. بدون آن چت ترجمه نمی‌شود.",
+  "Access to Kick is off. It can be turned on in the browser's extension settings.": "دسترسی به Kick خاموش است. می‌توان آن را در تنظیمات افزونه‌های مرورگر روشن کرد.",
+  "Access to Kick is back on.": "دسترسی به Kick دوباره روشن شد.",
+  "Reload this tab to translate its chat.": "برای ترجمهٔ چت، این زبانه را دوباره بارگیری کنید.",
+  "Allow access": "اجازهٔ دسترسی",
+  "Reload": "بارگیری دوباره",
+  "Access to Kick is temporary in this tab.": "دسترسی به Kick در این زبانه موقتی است.",
 };
