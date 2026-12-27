@@ -233,9 +233,21 @@ const CACHE_PRUNE_ALARM = 'kt.cachePrune';
 let settingsLoaded: () => void = () => undefined;
 const settingsReady = new Promise<void>((r) => (settingsLoaded = r));
 
+/** Tried again: after one failed read, the factory settings stayed for the worker's life, cloud engines included. */
+async function readSettings(): Promise<Settings> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await loadSettings();
+    } catch (err: unknown) {
+      if (attempt >= 3) throw err;
+      await new Promise((r) => setTimeout(r, 200 * attempt));
+    }
+  }
+}
+
 async function init(): Promise<void> {
   try {
-    settings = await loadSettings();
+    settings = await readSettings();
     applySettings(settings);
   } finally {
     settingsLoaded();

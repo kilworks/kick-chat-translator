@@ -41,6 +41,7 @@ scripts/stores/languages.mjs
 scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 sister.txt
+src/background/index.coldStart.test.ts
 src/background/lid.test.ts
 src/background/lid.ts
 src/background/queue.test.ts
