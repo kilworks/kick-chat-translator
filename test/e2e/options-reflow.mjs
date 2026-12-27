@@ -21,7 +21,9 @@ const TYPES = { '.js': 'text/javascript', '.css': 'text/css', '.html': 'text/htm
 
 const srv = http.createServer((q, r) => {
   if (q.url === '/favicon.ico') { r.writeHead(204); r.end(); return; }
-  const f = path.join(DIST, decodeURIComponent(q.url.split(/[?#]/)[0]));
+  const f = path.resolve(DIST, `.${decodeURIComponent(q.url.split(/[?#]/)[0])}`);
+  // Only what the build holds: the path comes from the request.
+  if (!f.startsWith(DIST + path.sep)) { r.writeHead(404); r.end(); return; }
   fs.readFile(f, (e, d) => {
     if (e) { r.writeHead(404); r.end(); return; }
     r.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' });
