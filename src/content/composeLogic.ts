@@ -36,7 +36,7 @@ export type ComposeAction =
 // punctuation, begins; what follows holds no path, query, fragment or sign-in. A "/" between digits ("24/7") or a
 // "?" that ends a question is the sentence's. In doubt, or past 500 characters, the address stays whole.
 const NAME_PART = String.raw`[\p{Script=Latin}\p{M}0-9-]`;
-const MORE_THAN_WORDS = String.raw`[@＠\\／＃＝#=&＆]|/(?!\d)|(?<!\d)/|\?(?=[^\s?!？！。])|？(?=[\w%-])|%[\dA-F]{2}|[.。．｡][a-z0-9]`;
+const MORE_THAN_WORDS = String.raw`[@＠\\／＃＝#=&＆]|/(?!\d)|(?<!\d)/|\?(?=[^\s?!？！。])|？(?=[\w%-])|%[\dA-F]{2}|[.．｡][\p{L}\p{N}]|。[a-z0-9]`;
 const BARE_WWW_AND_WORDS = String.raw`(?:${NAME_PART}+\.)+[\p{Script=Latin}\p{M}]{2,}(?=[${GLUED}${WIDE_STOP}])(?:(?!${MORE_THAN_WORDS})\S){0,500}(?!\S)`;
 
 // Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed

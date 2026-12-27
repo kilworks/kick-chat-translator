@@ -286,6 +286,7 @@ describe('maskProtected / unmaskProtected', () => {
     'www.my.siteカ.com',
     'www.site.中国',
     'www.例え.テスト',
+    'www.sub.abcニュース.みんな',
   ])('keeps whole what is more than a bare name with words: %s', (link) => {
     expect(maskProtected(link).tokens).toEqual([link]);
   });
