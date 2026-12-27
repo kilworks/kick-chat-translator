@@ -78,10 +78,11 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   if (!translated) throw new ProviderError('mymemory', 'empty', 'MyMemory: empty');
 
   const detected = data.matches?.[0]?.language ?? data.responseData.detectedLanguage ?? 'auto';
+  const base = detected.toLowerCase().split('-')[0] ?? detected.toLowerCase();
   return {
     translatedText: translated,
-    // Not cut at the hyphen: `zh-TW` is Traditional, and `zh` alone reads as Simplified.
-    detectedLang: normalizeLang(detected),
+    // Chinese is not cut at the hyphen: `zh-TW` is Traditional, and `zh` alone reads as Simplified.
+    detectedLang: base === 'zh' ? normalizeLang(detected) : base,
   };
 }
 
