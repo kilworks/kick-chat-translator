@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
 - A list changed on another device is no longer overwritten when you come back to its field without typing, or after a save the browser refused.
 - A switch in the options or the popup stays on what is really saved when the browser refuses the change several times in a row.
+- When Google answers a whole group of lines with nothing while it still translates them one by one, as seen from Japanese to French, the lines are asked alone and Google is no longer set aside for every language.
 - A MyMemory address typed with spaces around it, or a DeepL key that cannot be read, no longer stays in the browser's sync. The address is kept on this device, without the spaces.
 - Two tabs that pause or resume their channels at the same moment both keep their change, and resuming from the popup no longer undoes a pause made in a tab.
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
