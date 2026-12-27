@@ -48,14 +48,14 @@ function copy(i) {
   if (!existsSync(dir)) {
     mkdirSync(dir, { recursive: true });
     for (const f of ['src', 'scripts', 'public', 'package.json', 'tsconfig.json', 'vite.config.ts', 'manifest.config.ts']) cpSync(join(ROOT, f), join(dir, f), { recursive: true });
-    symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'));
+    symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'junction');
   }
   cpSync(join(ROOT, 'src'), join(dir, 'src'), { recursive: true });
   return dir;
 }
 const run = (dir) =>
   new Promise((ok) =>
-    execFile('npx', ['vitest', 'run', '--bail=1', '--maxWorkers=2', ...tests], { cwd: dir, timeout: 180_000, maxBuffer: 1 << 26 }, (err) => ok(!err)),
+    execFile(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '--bail=1', '--maxWorkers=2', ...tests], { cwd: dir, timeout: 180_000, maxBuffer: 1 << 26 }, (err) => ok(!err)),
   );
 
 const survivors = [];

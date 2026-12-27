@@ -9,7 +9,8 @@ export const ROOT = resolve(import.meta.dirname, '../..');
 
 export async function loadModules(names) {
   const dir = mkdtempSync(join(tmpdir(), 'kt-heavy-'));
-  const src = join(ROOT, 'src');
+  // An import path takes forward slashes, on Windows too.
+  const src = join(ROOT, 'src').replaceAll('\\', '/');
   const contents = Object.entries(names)
     .filter(([, f]) => existsSync(join(src, f)))
     .map(([n, f]) => `export * as ${n} from '${src}/${f}';`)

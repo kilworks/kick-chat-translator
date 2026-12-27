@@ -75,6 +75,10 @@ while (done < N) {
         if (lost.length) fail('a damaged field erases others', JSON.stringify({ damaged: damaged[0], value: stored[damaged[0]] }));
       }
       await settings.saveSettings({ showOriginal: true });
+      const after = JSON.parse(chrome.data.sync.get('kt.settings.v2'));
+      // What was not read is still there; the key and the address never are, and a load sets the engine mark.
+      const dropped = damaged.filter((k) => !['deeplApiKey', 'myMemoryEmail', 'engineModeMoved', 'showOriginal', 'engineMode', 'localEnabled'].includes(k) && raw.includes('pausedChannels') && !same(after[k], JSON.parse(raw)[k]));
+      if (dropped.length) fail('a save drops a stored value it did not change', JSON.stringify({ key: dropped[0], value: JSON.parse(raw)[dropped[0]] }));
       if ((await settings.loadSettings()).showOriginal !== true) fail('save after damage does not hold', raw);
     } catch (e) {
       fail(`settings throw: ${e.constructor.name}`, `${e.message.slice(0, 80)} ${JSON.stringify(damaged)} ${JSON.stringify(damaged.map((k) => stored[k]))}`);

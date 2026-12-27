@@ -20,7 +20,9 @@ let seed = Number(process.argv[3] ?? 20261227);
 const rnd = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 
-async function bundle(src, out, zod3) {
+async function bundle(dir, out, zod3) {
+  // An import path takes forward slashes, on Windows too.
+  const src = dir.replaceAll('\\', '/');
   const has = (f) => existsSync(join(src, f));
   const parts = [`export * as settings from '${src}/shared/settings.ts';`];
   if (has('background/stats.ts')) parts.push(`export * as stats from '${src}/background/stats.ts';`);
@@ -128,7 +130,8 @@ for (const tag of tags) {
   const dir = join(WORK, tag);
   mkdirSync(dir);
   const tar = git('archive', tag, 'src');
-  execFileSync('tar', ['-x', '-C', dir], { input: tar });
+  // From inside: GNU tar on Windows takes the C: of a path for a host.
+  execFileSync('tar', ['-x'], { cwd: dir, input: tar });
   const zod = JSON.parse(String(git('show', `${tag}:package.json`))).dependencies.zod;
   await bundle(join(dir, 'src'), join(dir, 'old.mjs'), /^\D*3\./.test(zod));
   const chrome = fakeChrome();
