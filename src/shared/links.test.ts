@@ -391,3 +391,10 @@ describe('a site name typed as an @name', () => {
     expect(maskLinks('thanks @bob.it was great').links).toEqual([]);
   });
 });
+
+describe('placeLinks, when the glossary leaves no word', () => {
+  // Shown with the link alone, the line would replace the message with the address the reader already sees.
+  it('shows nothing beside a link', () => {
+    expect(placeLinks('spam ⟦2⟧', 'spam x.com/a', ['x.com/a'], (t) => t.replace('spam', ''))).toEqual({ text: '', words: '' });
+  });
+});

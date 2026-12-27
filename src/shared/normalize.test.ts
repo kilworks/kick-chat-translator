@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cacheKey, lowerShouted, normalizeForKey, nameFromAddress } from './normalize';
+import { cacheKey, lowerShouted, normalizeForKey, nameFromAddress, splitWords } from './normalize';
 
 describe('lowerShouted', () => {
   it('lowers a line of several words typed all in capitals, and nothing else', () => {
@@ -114,4 +114,12 @@ describe('nameFromAddress', () => {
     '%s is nobody',
     (entry) => expect(nameFromAddress(entry)).toBe(''),
   );
+});
+
+describe('splitWords, a comma between two digits', () => {
+  // It cuts only when both sides are words: "bet365,1xbet" is two, a number after a name is one.
+  it('keeps one word when a side has no letter', () => {
+    expect(splitWords('win10,50')).toEqual(['win10,50']);
+    expect(splitWords('50,2win')).toEqual(['50,2win']);
+  });
 });
