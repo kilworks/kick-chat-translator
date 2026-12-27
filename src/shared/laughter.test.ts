@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isNoise } from '~/content/filters';
 import { isLaughter, laughterLanguage, LAUGHTER_FORMS, LAUGHTER_NOTES } from './laughter';
 
 describe('isLaughter', () => {
@@ -119,5 +120,27 @@ describe('la table elle-meme', () => {
         expect(performance.now() - t0, `${f.motif.source} sur ${l}`).toBeLessThan(100);
       }
     }
+  });
+});
+
+// Russian, Bulgarian, Arabic, Persian and Chinese laughs that were sent to the engine. Invented lines.
+describe('laughter typed in Cyrillic, Arabic and Han', () => {
+  it.each([
+    'хах', 'ххах', 'пхах', 'пхахаха', 'пхпхпх', 'ахпхпхп', 'вхахаха', 'вахахаха', 'уахаха', 'мхаха', 'бгг', 'бгггг',
+    'хаааха', 'хахахаххахв', 'ахахаъ', 'ахвхавхав', 'ихихи', 'хихи', 'хехе', 'хехехе', 'хе-хе', 'эхехе', 'гыгы', 'лол', 'лолл', 'кек',
+    'ахаха)0', 'кек)))', 'ПХАХАХ',
+    'اههههه', 'ههههههاي', 'هخخخ', 'هاهاي', 'خخخهههه',
+    '哈哈哈啊', '哈哈哈哈啊啊', '噗哈哈', '哈哈哈啊！',
+  ])('is skipped: "%s"', (text) => {
+    expect(isNoise(text)).toBe(true);
+  });
+
+  it.each([
+    'аха', 'ах', 'ха', 'хай', 'пах', 'запах', 'похвала', 'хохол', 'ору', 'ржу', 'лола', 'кекс', 'вах', 'бг', 'гг вп',
+    'ха ха смешно', 'хехе ну ты даешь', 'ахаха что это',
+    'اها', 'هاه', 'هي', 'هيا', 'هنا', 'اه والله', 'خخخ عالي',
+    '啊哈', '哈尔滨', '哈哈哈太好了', '噗',
+  ])('stays a line to translate: "%s"', (text) => {
+    expect(isNoise(text)).toBe(false);
   });
 });

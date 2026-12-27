@@ -153,6 +153,16 @@ const FORMES: FormeDeRire[] = [
 
   // ── Non-Latin scripts. The script check resolves the language already, so
   //    these earn their place by being recognised as laughter, not as marks.
+  { motif: /^а*х+а+х+[ха]*0*$/i },
+  { motif: /^[ах]*пх(?:[ах]|пх)*п?$/i },
+  { motif: /^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}$/i },
+  { motif: /^(?=(?:[авп]*х){2})(?=(?:[хвп]*а){2})[хавп]{6,}$/i },
+  { motif: /^бг{2,}$/i },
+  { motif: /^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$/i },
+  { motif: /^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)*)$/i },
+  { motif: /^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$/ },
+  { motif: /^(?=.*خخ)[هخ]{3,}$/ },
+  { motif: /^噗?(?:哈){2,}啊*$/ },
   { motif: /^[ха]*(?:ах|ха){2,}[ха]*$/i },
   { motif: /^х{3,}$/i },
   { motif: /^г{3,}$/i },
@@ -306,6 +316,26 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Indonesian xixixi',
   '^(?:ha3)+$':
     'Malay ha3, the 3 standing for a third ha',
+  '^а*х+а+х+[ха]*0*$':
+    'Cyrillic khakh, a held vowel (хаааха) and the smile typed after it, )0',
+  '^[ах]*пх(?:[ах]|пх)*п?$':
+    'Russian pkhakha, the laugh bursting out',
+  '^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}$':
+    'Russian vakhakha, mkhakha, and a long laugh with a slipped end',
+  '^(?=(?:[авп]*х){2})(?=(?:[хвп]*а){2})[хавп]{6,}$':
+    'Russian laugh mashed across the neighbouring keys; a shape rule, no source lists it',
+  '^бг{2,}$':
+    'Russian bgg, a smirk',
+  '^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$':
+    'Cyrillic hihi, hehe and gygy, with or without the hyphen',
+  '^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)*)$':
+    'lol and kek typed in Cyrillic',
+  '^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$':
+    'Arabic and Persian haha, with the alef before it or the hay after it',
+  '^(?=.*خخ)[هخ]{3,}$':
+    'Persian and Arabic khkhkh mixed with h',
+  '^噗?(?:哈){2,}啊*$':
+    'Mandarin haha trailing into a, or starting with pu, the snort',
   '^[ха]*(?:ах|ха){2,}[ха]*$':
     'Cyrillic hahaha and ahahaha',
   '^х{3,}$':
