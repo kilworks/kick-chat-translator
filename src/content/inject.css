@@ -422,7 +422,7 @@ html[data-kt-scheme='light'] .kt-translation-replace {
 .kt-toast {
   position: fixed;
   bottom: 20px;
-  right: 20px; /* the chat's side, whatever the direction of the notice */
+  inset-inline-end: 20px;
   padding: 8px 16px;
   background: var(--kt-veil-strong);
   border: 1px solid rgb(var(--kt-green-rgb) / 0.3);
