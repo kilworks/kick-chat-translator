@@ -2449,8 +2449,30 @@ function isKanaMark(c: number): boolean {
   return c === 0x30fb || c === 0x30fc || c === 0x30a0 || (c >= 0x3099 && c <= 0x309c) || c === 0xff70;
 }
 
+/** Letters of another script than Latin, in one piece: 사랑해, アニメ. */
+const FOREIGN_RUN = /(?:(?!\p{Script=Latin})[\p{L}\p{M}])+/gu;
+/** Words that tie two names together, so the line is Japanese: "league of legends より valorant". */
+const JA_LINK = /^(?:の|は|が|を|に|で|と|も|へ|や|から|まで|より|って|とか|だけ|しか|でも|なら|または|そして|じゃなくて|のほうが|の方が)$/;
+
+/**
+ * The words around a foreign word that a sentence in Latin letters quotes: "how do you say 사랑해 in korean".
+ * The script of that word names the word, not the sentence. Only one quoted piece, set apart, with Latin
+ * words on both sides and three of them in lower case: a verb at the end ("league of legends 하자"), a glued
+ * particle ("valorant에서") or titles in capitals leave the line to its script.
+ */
+function aroundQuotedWord(text: string): string | undefined {
+  const [run, second] = text.match(FOREIGN_RUN) ?? [];
+  if (!run || second || JA_LINK.test(run)) return undefined;
+  const [before = '', after = ''] = text.split(run);
+  if (/[\p{L}\p{N}]$/u.test(before) || /^[\p{L}\p{N}]/u.test(after) || !/\p{L}/u.test(before) || !/\p{L}/u.test(after)) return undefined;
+  const words = `${before} ${after}`.match(/\p{Script=Latin}+/gu) ?? [];
+  if (words.filter((w) => w.length > 1 && w === w.toLowerCase()).length < 3 || words.join('').length < 2 * run.length) return undefined;
+  return `${before} ${after}`.replace(/\s+/g, ' ').trim();
+}
+
 function detectByScript(input: string): string | undefined {
   const text = input.replace(MENTION_OR_URL, ' ');
+  if (aroundQuotedWord(text)) return undefined;
   let kanaMarks = 0;
   // Count non-ASCII, non-space chars by script range.
   let han = 0; // CJK ideographs — ambiguous between Chinese and Japanese
@@ -2758,9 +2780,12 @@ const detectByLaughter = (trimmed: string): string | undefined =>
 
 /**
  * What the classifier reads, and the key of its verdict: the words without that laughter ("le modo dort
- * jajajaja" was Spanish). Lowercased, as the model does itself, so a shouted line shares the verdict.
+ * jajajaja" was Spanish), and without a foreign word it quotes. Lowercased, as the model does itself, so a shouted line shares the verdict.
  */
-const lidText = (trimmed: string): string => (wordsOf(trimmed).join(' ') || trimmed).toLowerCase();
+const lidText = (trimmed: string): string => {
+  const words = wordsOf(trimmed).join(' ') || trimmed;
+  return (aroundQuotedWord(words) ?? words).toLowerCase();
+};
 
 function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
   const key = lidText(trimmed);
