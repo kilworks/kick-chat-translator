@@ -196,7 +196,7 @@ describe('nothing of a name or an address goes out', () => {
       list.remove();
     }
     clock.mockRestore();
-    const out = w.log.sent.filter((q) => !q.url.includes('github')).map((q) => decodeURIComponent((q.url + ' ' + q.body).replaceAll('+', ' ')));
+    const out = w.log.sent.filter((q) => new URL(q.url).hostname !== 'api.github.com').map((q) => decodeURIComponent((q.url + ' ' + q.body).replaceAll('+', ' ')));
     const leaked = out.flatMap((s) => s.match(/@zq\w*|zq[a-z]{6}\.(?:com|net|gg)\S*|zq[a-z]{6}@\S+|token=zq\w*|zqauthor\w*|zqchannelname/g) ?? []);
     console.info(`incoming: ${M} rows, ${out.length} provider requests, ${thrown} rejected, leaked ${leaked.length}`, JSON.stringify(leaked.slice(0, 8)));
     expect(thrown).toBe(0);

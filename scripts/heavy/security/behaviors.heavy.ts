@@ -16,6 +16,7 @@ const secrets = {
 /** Requests that could carry chat: the update check of a zip copy carries nothing. */
 const chatty = (l: Sent[]) => l.filter((s) => new URL(s.url).hostname !== 'api.github.com');
 const hosts = (l: Sent[]) => [...new Set(l.map((s) => new URL(s.url).hostname))];
+const hostOf = (url: string) => new URL(url).hostname;
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 
 afterEach(() => {
@@ -230,7 +231,7 @@ describe('life of the worker', () => {
     for (let i = 0; i < 8; i++) void on.ask(req({ text: `frase ${i} distinta` }), tab);
     on.onAlarm.fire({ name: 'kt-usage' });
     await tick(600);
-    const ga = on.log.sent.filter((s) => s.url.includes('google-analytics'));
+    const ga = on.log.sent.filter((s) => hostOf(s.url) === 'www.google-analytics.com');
     expect(ga).toHaveLength(1);
     expect(ga[0]!.credentials).toBe('omit');
     const body = JSON.parse(ga[0]!.body) as { events: { params: Record<string, unknown> }[] };
@@ -243,8 +244,8 @@ describe('life of the worker', () => {
   });
 
   it('41 42 43 a store copy never asks GitHub; a zip copy asks again only after six hours', async () => {
-    const latest = (r: Sent) => (r.url.includes('api.github.com') ? new Response('{"tag_name":"v99.0.0"}') : translator(r));
-    const asks = (l: Sent[]) => l.filter((s) => s.url.includes('github')).length;
+    const latest = (r: Sent) => (hostOf(r.url) === 'api.github.com' ? new Response('{"tag_name":"v99.0.0"}') : translator(r));
+    const asks = (l: Sent[]) => l.filter((s) => hostOf(s.url) === 'api.github.com').length;
     const { CHROME_STORE_ID } = await import('../../../src/shared/constants');
     const store = await boot(manifest, { answer: latest, id: String(CHROME_STORE_ID) });
     for (let i = 0; i < 3; i++) await store.ask({ type: 'update.status', force: i === 2 }, extensionPage);
@@ -345,7 +346,7 @@ describe('what leaves the device', () => {
 
   it('79 80 the DeepL gauge never shows another key, and a corrected key starts clean', async () => {
     const answer = (r: Sent) => {
-      if (!r.url.includes('deepl.com')) return translator(r);
+      if (hostOf(r.url) !== 'api-free.deepl.com') return translator(r);
       if (r.headers.Authorization?.includes('BAD')) return new Response('', { status: 403 });
       return r.url.endsWith('usage') ? new Response(JSON.stringify({ character_count: r.headers.Authorization!.includes('ONE') ? 1 : 2, character_limit: 9 })) : translator(r);
     };
@@ -369,7 +370,9 @@ describe('manifest and package', () => {
     expect(manifest.web_accessible_resources ?? []).toEqual([]);
     expect(manifest.host_permissions!.join()).not.toMatch(/all_urls|\*:\/\/\*\/|https:\/\/\*\//);
     const site = manifest.content_scripts!.flatMap((c) => c.matches ?? []);
-    expect(site.every((m) => m.includes(PAGE_URL.includes('kick') ? 'kick.com' : 'twitch.tv'))).toBe(true);
+    // The same site as the page, subdomains included: kick.com or twitch.tv.
+    const domain = hostOf(PAGE_URL).split('.').slice(-2).join('.');
+    expect(site.map((m) => hostOf(m.replace(/\*$/, '')).split('.').slice(-2).join('.'))).toEqual(site.map(() => domain));
     expect((manifest as { content_security_policy?: unknown }).content_security_policy).toBeUndefined();
   });
 

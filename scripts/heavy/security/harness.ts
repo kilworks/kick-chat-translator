@@ -65,7 +65,7 @@ export function translator(r: Sent): Response {
     const q = u.searchParams.get('q') ?? new URLSearchParams(r.body).get('q') ?? '';
     return json([[[`T:${q}`, q]], null, 'es']);
   }
-  if (u.hostname.endsWith('deepl.com')) {
+  if (u.hostname === 'api.deepl.com' || u.hostname === 'api-free.deepl.com') {
     if (u.pathname.endsWith('/usage')) return json({ character_count: 1, character_limit: 500000 });
     return json({ translations: new URLSearchParams(r.body).getAll('text').map((t) => ({ text: `T:${t}`, detected_source_language: 'ES' })) });
   }
