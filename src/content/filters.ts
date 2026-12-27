@@ -405,11 +405,11 @@ export function isKeyboardSmash(text: string): boolean {
   // Le rire est teste avant celui-ci dans `isNoise`, donc `jajaja` et `wkwkwk`
   // n'arrivent jamais ici.
   const distinctes = new Set(lettres).size;
-  // The middle row alone, Turkish "dksjdksjd": no word has six of its letters and no vowel, and with an a it takes two j.
+  // The middle row alone, Turkish "dksjdksjd": no word has six of its letters and no vowel, and with an a it takes two j and eight letters ("dajjal").
   if (/^[asdfghjkl]+$/.test(lettres)) {
     const count = (c: string): number => lettres.split(c).length - 1;
     if (distinctes >= 3 && count('a') === 0) return true;
-    if (distinctes >= 4 && count('j') >= 2 && count('a') / lettres.length <= 0.4) return true;
+    if (lettres.length >= 8 && distinctes >= 4 && count('j') >= 2 && count('a') / lettres.length <= 0.4) return true;
   }
   const groupeRepete = /^(.{2,4})\1{2,}$/.test(lettres);
   if (distinctes < 6 && !groupeRepete) return false;

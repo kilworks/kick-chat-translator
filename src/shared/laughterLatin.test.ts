@@ -19,9 +19,11 @@ describe('laughter as chats in Latin letters type it', () => {
   );
 
   it.each([
-    'jojo', 'maharaja', 'hajjah', 'hajjaj', 'jajka', 'jajanan', 'alaska', 'flasks', 'salads', 'fjells', 'dallas', 'mahal', 'bahasa', 'sjakk',
+    'jojo', 'maharaja', 'hajjah', 'hajjaj', 'dajjal', 'ajaja', 'ajajan', 'ajajat', 'jajka', 'jajanan', 'alaska', 'flasks', 'salads', 'fjells', 'dallas', 'mahal', 'bahasa', 'sjakk',
     'hé', 'moua', 'hoho', 'xaxa', 'sjs', 'js', 'mdr non', 'xd nie', 'haha no', 'lol what',
   ])('keeps %s', (words) => expect(isNoise(words)).toBe(false));
+
+  it('leaves a Finnish driver in the sentence', () => expect(trimForEngine('hyv\u00e4 ajaja')).toBe('hyv\u00e4 ajaja'));
 
   it('gives no language to a laugh several languages type', () => {
     for (const laugh of ['sjsj', 'muahaha', 'jojojo', 'bahahaha']) expect(laughterLanguage(laugh)).toBeUndefined();

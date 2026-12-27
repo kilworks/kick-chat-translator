@@ -196,7 +196,9 @@ const FORMES: FormeDeRire[] = [
   { motif: /^(?=(?:.*h){2})(?=(?:.*a){2})[has]{6,}$/i },
   { motif: /^k(?:sk){2,}s?$/i },
   { motif: /^a?(?=(?:.*s){2})(?=(?:.*j){2})[sj]{4,}a?$/i },
-  { motif: /^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah|jaja|ajaj))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$/i },
+  { motif: /^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$/i },
+  // One letter more on j alone: "ajaja", "ajajan" and "ajajat" are a driver in Finnish.
+  { motif: /^(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{6,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}$/i },
   { motif: /^(?:jo){3,}j?o?$/i },
   { motif: /^(?:xa){3,}x?d*$/i },
   { motif: /^x+d{3,}([a-z])\1*$/i },
@@ -368,7 +370,9 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'ksksk, Brazilian and Turkish chat laughter; marks no language because both use it',
   '^a?(?=(?:.*s){2})(?=(?:.*j){2})[sj]{4,}a?$':
     'Turkish sjsj and the Spanish jsjs typed unevenly; both write it, so no mark. Seen on live chat (2026-12-28)',
-  '^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah|jaja|ajaj))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$':
+  '^(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{6,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}$':
+    'the same on j (wajaja, jajahahah), from six letters when none opens it: ajaja, ajajan and ajajat are Finnish words',
+  '^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$':
     'bahahaha, muahaha, wajaja, hahahasdh: a long laugh with an opening or a slipped end. The end takes no vowel, "jajajano" says no. Live chat, 2026-12-28',
   '^(?:jo){3,}j?o?$':
     'Spanish jojojo, the same laugh. Three times: jojo is a name',
