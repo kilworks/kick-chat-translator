@@ -32,13 +32,14 @@ export type ComposeAction =
   | 'skip-unchanged';
 
 // Links and @handles the translator must leave untouched in YOUR outgoing message. A link typed
-// without https or www. is one where the chat reads one (LINK_RE). With them, it runs to the next space, as it
-// always did here: the chat's rule ends "https://example.com/a，太好笑了" at the wide comma.
+// without https or www. is one where the chat reads one (LINK_RE). With https, it runs to the next space, as it
+// always did here: the chat's rule ends "https://example.com/a，太好笑了" at the wide comma. So does one with www.
+// that has a path, a query or a value: a bare "www.site.comで見て" ends at its name, or "で見て" was sent untranslated.
 // A Japanese laugh typed "www..." keeps itself alone: what follows it is read as if it stood by itself, and a name that
 // is not in plain letters, which NAME_RE does not know, still stays home behind it.
 const TYPED_LINK_RE = new RegExp(
   [
-    String.raw`(?:https?://|\bwww\.(?=[\p{L}\p{N}]))\S+`,
+    String.raw`(?:https?://|\bwww\.(?=[\p{L}\p{N}])(?=[\p{Script=Latin}\p{M}0-9.:-]*[/?#]\S|\S*(?:[?&#=][\w%-]|%(?:2[36F]|3[DF]))))\S+`,
     String.raw`\bwww(?=\.+(?:https?://|[^\s/?#=]{0,200}?@|(?!\p{Script=Latin})[^\x00-\x7F]))`,
     String.raw`(?<=\bwww\.\S{0,200})@(?!\w)[\p{L}\p{M}\p{N}_]+`,
     LINK_RE.source,

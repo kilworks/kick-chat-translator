@@ -256,6 +256,20 @@ describe('maskProtected / unmaskProtected', () => {
       expect(maskProtected(`${link} 見て`).tokens, link).toEqual([link]);
     }
   });
+  // No path, no query: the name ends where the sentence starts, as in the chat. Kept up to the space, "で配信してる" was sent untranslated.
+  it.each([
+    ['これ見て www.youtube.comで配信してる', 'www.youtube.com'],
+    ['看www.bilibili.com很好看', 'www.bilibili.com'],
+    ['www.twitch.tvの配信見た', 'www.twitch.tv'],
+    ['www.example.com。よろしく', 'www.example.com'],
+    ['www.twitch.tvの配信見た?', 'www.twitch.tv'],
+    ['www.twitch.tvで24/7配信してる', 'www.twitch.tv'],
+  ])('leaves the words glued behind a www name to the engine: %s', (line, link) => {
+    expect(maskProtected(line).tokens).toEqual([link]);
+  });
+  it('keeps a value glued behind a www name at home', () => {
+    expect(maskProtected('www.example.com，看?token=abc').tokens).toEqual(['www.example.com，看?token=abc']);
+  });
   it('leaves the question mark of an Arabic sentence to the engine', () => {
     const { masked, tokens } = maskProtected('هل رأيت discord.gg/abc؟');
     expect(tokens).toEqual(['discord.gg/abc']);
