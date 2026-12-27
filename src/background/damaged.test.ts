@@ -39,6 +39,15 @@ describe('damaged counters', () => {
   });
 });
 
+describe('counters that lost their day', () => {
+  it('are not shown as today, nor archived', async () => {
+    local.set(STORAGE_KEY_STATS, { ...good, todayKey: 42 });
+    const t = new StatsTracker();
+    await t.load();
+    expect(t.current()).toMatchObject({ totalRequests: 0, history: [] });
+  });
+});
+
 describe('damaged remembered languages', () => {
   it('skips what is not a pair', async () => {
     local.set('kt.lastlang.v2', [null, ['alpha', 'ja'], 7]);

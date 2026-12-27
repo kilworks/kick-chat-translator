@@ -28,7 +28,7 @@ function empty(): UsageStats {
  */
 export function archiveDay(prev: UsageStats, keep: number = HISTORY_DAYS): DayStat[] {
   const prior = (prev.history ?? []).filter((d) => d.day !== prev.todayKey);
-  if (prev.totalRequests <= 0) return prior.slice(-keep);
+  if (prev.totalRequests <= 0 || !prev.todayKey) return prior.slice(-keep);
   const entry: DayStat = {
     day: prev.todayKey,
     requests: prev.totalRequests,
@@ -77,7 +77,8 @@ function readable(stored: unknown): UsageStats {
     byChannel: counts(v.byChannel),
     charsSent: count(v.charsSent),
     ...(typeof v.throttled === 'number' ? { throttled: count(v.throttled) } : {}),
-    ...(typeof v.todayKey === 'string' ? { todayKey: v.todayKey } : {}),
+    // Without its day, a count is of no day: not today's, and not one for the history.
+    todayKey: typeof v.todayKey === 'string' ? v.todayKey : '',
     history: days
       .filter((d) => typeof d.day === 'string')
       .map((d) => ({ day: d.day as string, requests: count(d.requests), cacheHits: count(d.cacheHits) })),

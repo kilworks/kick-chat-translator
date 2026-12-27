@@ -243,10 +243,12 @@ function readStored(candidate: unknown): Settings | undefined {
   const readable = Object.entries(candidate).flatMap(([key, value]: [string, unknown]) => {
     if (!Object.hasOwn(SettingsSchema.shape, key)) return [];
     // An engine added by a newer version: the others stay, and none the reader removed comes back.
-    const kept =
-      key === 'providerOrder' && Array.isArray(value)
-        ? value.filter((id) => ProviderOrderSchema.element.safeParse(id).success)
-        : value;
+    let kept = value;
+    if (key === 'providerOrder' && Array.isArray(value)) {
+      kept = value.filter((id) => ProviderOrderSchema.element.safeParse(id).success);
+      // Only unknown engines: an empty chain would stop every translation, so the default stays.
+      if (value.length > 0 && (kept as unknown[]).length === 0) return [];
+    }
     return SettingsSchema.shape[key as keyof Settings].safeParse(kept).success ? [[key, kept] as const] : [];
   });
   return SettingsSchema.parse(Object.fromEntries(readable));
@@ -302,6 +304,8 @@ export async function loadSettings(): Promise<Settings> {
     stored &&
     !base.lingvaInstance &&
     base.providerOrder.length === 3 &&
+    // As stored: a longer chain with an engine unknown here is not the old default.
+    (candidate as { providerOrder?: unknown[] }).providerOrder?.length === 3 &&
     base.providerOrder[0] === 'google' &&
     base.providerOrder[1] === 'mymemory' &&
     base.providerOrder[2] === 'lingva'

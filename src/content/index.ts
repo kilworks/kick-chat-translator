@@ -224,6 +224,9 @@ async function main(): Promise<void> {
    * pause sur un stream eteignait le produit sur tous les autres, dans tous les
    * onglets, et durablement.
    *
+   * Seule exception : allumer depuis le bandeau pendant que l'interrupteur
+   * general est eteint le rallume aussi, sinon le bouton ne fait rien.
+   *
    * Tout ce qui lit `enabled` recoit cette vue : le pipeline, la composition et
    * le bandeau. Aucun de ces modules n'a eu a changer. La langue retenue pour
    * la chaine y remplace `targetLang` de la meme facon, sans rien ecrire.

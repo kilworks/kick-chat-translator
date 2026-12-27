@@ -51,6 +51,16 @@ describe('a stored value this build cannot read', () => {
     expect((await loadSettings()).providerOrder).toEqual(['google']);
   });
 
+  it('keeps the default engines when every stored one is unknown', async () => {
+    stored({ providerOrder: ['newengine'] });
+    expect((await loadSettings()).providerOrder).toEqual(defaultSettings().providerOrder);
+  });
+
+  it('does not take a longer chain for the old default one', async () => {
+    stored({ providerOrder: ['google', 'mymemory', 'lingva', 'newengine'] });
+    expect((await loadSettings()).providerOrder).toEqual(['google', 'mymemory', 'lingva']);
+  });
+
   it('a record that is not an object reads as the defaults', async () => {
     sync.set(STORAGE_KEY_SETTINGS, 'garbage');
     expect(await loadSettings()).toEqual(defaultSettings());
