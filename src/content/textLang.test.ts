@@ -4,6 +4,7 @@ import { setUiLocale } from '~/shared/languages';
 import { defaultSettings } from '~/shared/settings';
 import { mountComposePreview, setComposeTargetLang, unmountComposePreview, updateComposePreview } from './composeUi';
 import { inject, mountFloatingBar, showToast, unmountFloatingBar } from './injector';
+import { KeptLines, translateKept } from './kept';
 import { setChatTable } from './msg';
 import { openReport } from './report';
 
@@ -53,6 +54,24 @@ describe.each(['ja', 'ko'])('text in %s', (lang) => {
     showToast('x');
     openReport({ ...line });
     for (const box of ['.kt-toast > div', '#kt-report', '.kt-float', '#kt-float-lang-menu']) expect(document.querySelector(box)!.getAttribute('lang'), box).toBe(lang);
+  });
+
+  it('says it on the translation kept of a deleted line, drawn before the deletion or after', () => {
+    document.body.innerHTML = '<div id="a"></div><div id="b"></div>';
+    const [a, b] = [document.querySelector('#a')!, document.querySelector('#b')!];
+    inject(a, { messageId: 'm', translatedText: 'x', detectedLang: 'en', provider: 'google', cached: false }, { ...defaultSettings(), targetLang: lang });
+    const kept = new KeptLines();
+    kept.setEnabled(true);
+    for (const row of [a, b]) {
+      kept.remember(row, row, 'hello', 'viewer');
+      kept.keepHere(row, row);
+    }
+    translateKept(b, 'hello', 'y', lang);
+    for (const row of [a, b]) {
+      expect(row.querySelector('.kt-kept-tr')!.getAttribute('lang')).toBe(lang);
+      expect(row.querySelector('.kt-kept-mark')!.getAttribute('lang')).toBe(lang);
+      expect(row.querySelector('.kt-kept-text')!.hasAttribute('lang')).toBe(false);
+    }
   });
 
   it('says English while the catalogue has not come', () => {
