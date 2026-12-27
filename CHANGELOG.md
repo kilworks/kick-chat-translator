@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
+- A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
 - A screen reader hears which interface language is chosen.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
