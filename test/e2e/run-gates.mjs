@@ -33,6 +33,7 @@ const GATES = [
   ['chat-live', 'node', ['test/e2e/chat-live.mjs']],
   ['flag-surfaces', 'node', ['test/e2e/flag-surfaces.mjs']],
   ['measure-popup', 'node', ['test/e2e/measure-popup.mjs']],
+  ['options-reflow', 'node', ['test/e2e/options-reflow.mjs']],
   ['emote-survival', 'node', ['test/e2e/emote-survival.mjs']],
   ['bar-live', 'node', ['test/e2e/bar-live.mjs']],
   ['compose-live', 'node', ['test/e2e/compose-live.mjs']],

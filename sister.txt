@@ -159,9 +159,11 @@ src/content/langChatNonLatin.ts
 src/content/langChatPaire.test.ts
 src/content/langChatPaireCorpus.ts
 src/content/langChatPaireReglageCorpus.ts
+src/content/countContrast.test.ts
 src/content/langChip.focus.test.ts
 src/content/langChip.harness.test.ts
 src/content/langChip.i18n.test.ts
+src/content/langChip.onemenu.test.ts
 src/content/langCorpus.ts
 src/content/langDetect.dix.test.ts
 src/content/langDetect.han.test.ts
@@ -171,7 +173,9 @@ src/content/langDetect.ts
 src/content/langDetect.yue.test.ts
 src/content/langMatrix.test.ts
 src/content/langMatrix.ts
+src/content/langMenu.keys.test.ts
 src/content/langMenu.test.ts
+src/content/langMenu.arrows.test.ts
 src/content/langMenu.ts
 src/content/langMixed.test.ts
 src/content/langMixedCorpus.ts
@@ -332,6 +336,7 @@ test/e2e/long-content.mjs
 test/e2e/metrics-offline.mjs
 test/e2e/mot-ablation.mjs
 test/e2e/names.mjs
+test/e2e/options-reflow.mjs
 test/e2e/nav-course.mjs
 test/e2e/nav-recon.mjs
 test/e2e/nav-routeur.mjs
@@ -368,6 +373,8 @@ vite.config.ts
 src/shared/report.ts
 src/shared/report.test.ts
 src/content/report.ts
+src/content/rtlBoxes.test.ts
+src/content/report.a11y.test.ts
 src/content/report.test.ts
 src/options/sections/HelpSection.tsx
 scripts/heavy/README.md
@@ -379,6 +386,7 @@ scripts/heavy/pairwise.mjs
 scripts/heavy/security/behaviors.heavy.ts
 scripts/heavy/security/fuzz.heavy.ts
 scripts/heavy/security/harness.ts
+scripts/heavy/ui-fuzz.heavy.ts
 scripts/heavy/upgrade.mjs
 scripts/heavy/vitest.config.ts
 src/background/stats.counts.test.ts
