@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
+- Writing Korean or Japanese: a pause before the last word closes no longer asks for the same translation a second time, and a click on the preview right after inserts it.
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A screen reader hears which interface language is chosen.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
