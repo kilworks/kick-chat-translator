@@ -18,6 +18,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
+- More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
+- The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
+- When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
+- The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
+- Damaged counters no longer stop translations: what cannot be read counts from zero.
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
 - A line MyMemory reads as Traditional Chinese is badged as such, and no longer as Simplified Chinese.

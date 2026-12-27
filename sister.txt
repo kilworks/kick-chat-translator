@@ -362,3 +362,16 @@ src/shared/report.test.ts
 src/content/report.ts
 src/content/report.test.ts
 src/options/sections/HelpSection.tsx
+scripts/heavy/README.md
+scripts/heavy/bundle.mjs
+scripts/heavy/chrome-store.mjs
+scripts/heavy/fuzz-storage.mjs
+scripts/heavy/mutate.mjs
+scripts/heavy/pairwise.mjs
+scripts/heavy/upgrade.mjs
+scripts/heavy/vitest.config.ts
+src/background/stats.counts.test.ts
+src/shared/settings.damaged.test.ts
+src/shared/settings.edges.test.ts
+src/options/App.elsewhere.test.tsx
+src/options/sections/ListField.test.tsx
