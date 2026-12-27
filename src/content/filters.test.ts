@@ -695,3 +695,7 @@ describe('hasBlockedKeyword, the same letters written otherwise', () => {
     expect(hides('ca\u00ADsino\u200B', 'best casino')).toBe(true);
   });
 });
+
+it.each([['es-419', 'es'], ['zh-CN', 'zh'], ['zh-Hant', 'zh-tw'], ['en-GB', 'en'], ['pt_BR', 'pt']])('counts a line in %s as already read when the list says it another way', (listed, said) =>
+  expect(isReadLang(said, { ...defaultSettings(), readLangs: [listed] })).toBe(true),
+);

@@ -76,3 +76,13 @@ describe('defaultSettings', () => {
     expect(b.providerOrder).not.toContain('deepl');
   });
 });
+
+describe('a language setting written another way', () => {
+  it.each([['pt-BR', 'pt-br'], ['pt_BR', 'pt-br'], ['pt-PT', 'pt'], ['pt', 'pt'], ['es-419', 'es'], ['es-MX', 'es'], ['zh-CN', 'zh'], ['zh-TW', 'zh-tw'], ['zh-Hant', 'zh-tw'], ['FR', 'fr'], ['en-GB', 'en'], ['auto', 'auto'], ['klingon', 'auto']])(
+    'keeps %s as %s',
+    (typed, code) => {
+      const s = SettingsSchema.parse({ targetLang: typed, composeTargetLang: typed });
+      expect([s.targetLang, s.composeTargetLang]).toEqual([code, code]);
+    },
+  );
+});

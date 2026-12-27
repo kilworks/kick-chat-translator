@@ -1,14 +1,18 @@
 import { z } from 'zod';
 import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { withPause, type ChannelPause } from './channelLang';
-import { AUTO, isSupportedLang } from './languages';
+import { AUTO, isSupportedLang, normalizeLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
 // (stale value from an older build, hand-edited storage) is coerced back to 'auto'.
+// Written another way ("pt-BR", "zh-CN", "es-419"), it is still that language.
 const langSetting = z
   .string()
   .default(AUTO)
-  .transform((v) => (v === AUTO || isSupportedLang(v) ? v : AUTO));
+  .transform((v) => {
+    const code = normalizeLang(v);
+    return isSupportedLang(code) ? code : AUTO;
+  });
 
 export const ProviderOrderSchema = z.array(
   z.enum(['google', 'deepl', 'mymemory', 'lingva']),
