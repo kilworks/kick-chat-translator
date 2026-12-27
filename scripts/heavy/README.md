@@ -7,5 +7,6 @@ Run by hand, not by CI. `npm ci` first; the upgrade test needs the tags (`git fe
 | `node scripts/heavy/upgrade.mjs [rounds] [seed]` | Each published version writes random choices, this tree reads them. |
 | `node scripts/heavy/fuzz-storage.mjs [n] [seed]` | Damages every stored record at random. |
 | `node scripts/heavy/pairwise.mjs` | Every value of every setting with every value of every other one. |
-| `npx vitest run --config scripts/heavy/vitest.config.ts` | Random lines under random settings (`HEAVY_LINES`, `HEAVY_SEED`). |
+| `npx vitest run --config scripts/heavy/vitest.config.ts settings-pipeline` | Random lines under random settings (`HEAVY_LINES`, `HEAVY_SEED`). |
 | `node scripts/heavy/mutate.mjs <work dir> <file> <tests>` | Mutation testing of one file. |
+| `npm run build && npx vitest run --config scripts/heavy/vitest.config.ts security` | The worker on a browser of its own: rights, messages from a tab, what leaves the device, and 100,000 random ones (`KT_N`, `KT_SEED`). |

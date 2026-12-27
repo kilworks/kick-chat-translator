@@ -42,6 +42,9 @@ scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 sister.txt
 src/background/index.coldStart.test.ts
+src/background/usage.consent.test.ts
+src/background/index.wiring.test.ts
+src/background/keepalive.hooks.test.ts
 src/background/lid.test.ts
 src/background/lid.ts
 src/background/queue.test.ts
@@ -373,6 +376,9 @@ scripts/heavy/chrome-store.mjs
 scripts/heavy/fuzz-storage.mjs
 scripts/heavy/mutate.mjs
 scripts/heavy/pairwise.mjs
+scripts/heavy/security/behaviors.heavy.ts
+scripts/heavy/security/fuzz.heavy.ts
+scripts/heavy/security/harness.ts
 scripts/heavy/upgrade.mjs
 scripts/heavy/vitest.config.ts
 src/background/stats.counts.test.ts
