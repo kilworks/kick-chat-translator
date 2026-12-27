@@ -349,10 +349,21 @@ async function main(): Promise<void> {
             // Hors d'une chaine il n'y a rien a mettre en pause localement, donc
             // le bouton retombe sur l'interrupteur general.
             if (!slug) return void patchSettings({ enabled });
+            // Switched off for every channel (popup, shortcut): on here means on again, or the
+            // bar read "Translating" over a chat nothing reads.
+            const general = enabled && !settings.enabled ? { enabled } : {};
             // Manual start: the bar switches the open channel on or off for this tab. Nothing is written to the settings.
-            if (settings.startMode === 'manual') return void startHere(slug, enabled);
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
+            if (settings.startMode === 'manual') {
+              startHere(slug, enabled);
+              // Paused before manual start was chosen: starting it here lifts that too.
+              const resume = enabled && settings.pausedChannels.includes(slug) ? { pausedChannels: sansElle } : {};
+              const patch = { ...general, ...resume };
+              if (Object.keys(patch).length > 0) void patchSettings(patch);
+              return;
+            }
             void patchSettings({
+              ...general,
               pausedChannels: enabled
                 ? sansElle
                 : [slug, ...sansElle].slice(0, PAUSED_CHANNELS_MAX),
