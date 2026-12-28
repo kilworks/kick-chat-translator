@@ -425,3 +425,9 @@ test/e2e/options-typing.mjs
 src/options/App.typedKey.test.tsx
 src/options/App.early.test.tsx
 src/options/useOnLeave.ts
+scripts/heavy/compose/rig.ts
+scripts/heavy/compose/behaviors.heavy.ts
+scripts/heavy/compose/fuzz.heavy.ts
+scripts/heavy/compose/sequences.heavy.ts
+scripts/heavy/compose/live.mjs
+scripts/heavy/compose/panel.heavy.ts
