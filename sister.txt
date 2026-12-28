@@ -411,3 +411,4 @@ src/options/sections/ListField.test.tsx
 test/e2e/options-typing.mjs
 src/options/App.typedKey.test.tsx
 src/options/App.early.test.tsx
+src/options/useOnLeave.ts
