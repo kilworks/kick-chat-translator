@@ -28,4 +28,4 @@ Wofür welche Berechtigung da ist: Speicher für deine Einstellungen und den Üb
 
 KOSTENLOS, QUELLCODE EINSEHBAR
 
-Der Code ist öffentlich, unter der MITNC-1.0-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten; die Releases-Seite listet, was sich in jeder Version geändert hat.
+Der Code ist öffentlich, unter der MIT-Lizenz, auf github.com/kilworks/kick-chat-translator. Dort kannst du Fehler melden oder um eine Sprache bitten; die Releases-Seite listet, was sich in jeder Version geändert hat.

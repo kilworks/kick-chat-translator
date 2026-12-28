@@ -28,4 +28,4 @@ Waar elk recht voor dient: opslag voor je instellingen en de vertaalcache; kick.
 
 GRATIS, BRONCODE BESCHIKBAAR
 
-De code is openbaar onder de MITNC-1.0-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal; op de releasepagina staat wat er in elke versie is veranderd.
+De code is openbaar onder de MIT-licentie op github.com/kilworks/kick-chat-translator. Meld daar bugs of vraag om een taal; op de releasepagina staat wat er in elke versie is veranderd.

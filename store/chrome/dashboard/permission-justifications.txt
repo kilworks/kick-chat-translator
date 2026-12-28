@@ -21,7 +21,8 @@ and only on a copy installed from a release zip: a store copy skips it.
 scripting
 Used in two places, always with the extension's own packaged code and on
 kick.com only.
-First, once, when the extension is installed or updated, to load its own packaged
+First, when the extension is installed or updated, and when the user gives back
+the site access they had removed, to load its own packaged
 content script into kick.com tabs that were already open. Chrome only injects a
 content script into pages loaded after an install, and an update cuts off the
 copy in pages already open, so without it a Kick tab open at that moment shows

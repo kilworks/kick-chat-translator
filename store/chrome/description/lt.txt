@@ -28,4 +28,4 @@ Kam skirtas kiekvienas leidimas: saugykla tavo nustatymams ir vertimų talpyklai
 
 NEMOKAMA IR PRIEINAMO PIRMINIO KODO
 
-Kodas viešas pagal MITNC-1.0 licenciją adresu github.com/kilworks/kick-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje.
+Kodas viešas pagal MIT licenciją adresu github.com/kilworks/kick-chat-translator. Apie klaidas ir norimas kalbas rašyk ten; leidimų puslapyje matyti, kas pasikeitė kiekvienoje versijoje.

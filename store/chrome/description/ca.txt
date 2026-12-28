@@ -28,4 +28,4 @@ Per a què serveix cada permís: emmagatzematge, per a la teva configuració i l
 
 GRATUÏT I AMB EL CODI DISPONIBLE
 
-El codi és públic, amb llicència MITNC-1.0, a github.com/kilworks/kick-chat-translator. Allà pots informar d'errors o demanar un idioma; la pàgina de versions recull què ha canviat en cadascuna.
+El codi és públic, amb llicència MIT, a github.com/kilworks/kick-chat-translator. Allà pots informar d'errors o demanar un idioma; la pàgina de versions recull què ha canviat en cadascuna.

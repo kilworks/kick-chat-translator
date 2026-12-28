@@ -28,4 +28,4 @@ Hvad hver tilladelse bruges til: lager til dine indstillinger og oversættelsesc
 
 GRATIS MED TILGÆNGELIG KILDEKODE
 
-Koden er offentlig under MITNC-1.0-licensen på github.com/kilworks/kick-chat-translator. Meld fejl eller bed om et sprog dér; udgivelsessiden viser, hvad der er ændret i hver version.
+Koden er offentlig under MIT-licensen på github.com/kilworks/kick-chat-translator. Meld fejl eller bed om et sprog dér; udgivelsessiden viser, hvad der er ændret i hver version.

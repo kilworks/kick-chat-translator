@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.11.0] - 2026-12-28
+
 ### Added
 
 - Chat spelling of five more languages is understood: some fifty words such as "vcs", "vdd" (Portuguese), "mtn", "jsuis" (French), "gwn", "idd" (Dutch), "knk", "geliyo" (Turkish) and "nush", "bn" (Romanian) are written in full before the translation. Only in a message surely in that language, and never in a name, a link or a command. The message on screen stays as typed.
@@ -32,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
 - A screen reader hears which interface language is chosen.
+- A message deleted or replaced while translation is off or paused no longer leaves its translation on screen, and a line that takes the place of another never keeps the old one. A deleted line kept on request keeps its words and its translation.
 - Switching translation off no longer leaves "Translation failed" on a line that arrived at that very moment. It stays as typed, and is translated when translation is back on.
 - The "Verbose console logs" box now decides whether debug messages are written to the console: they were written with it off as well.
 - When the first read of the settings failed, the background worker ran on the factory settings until the next change, online engines included. It now reads them again.

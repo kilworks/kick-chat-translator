@@ -28,4 +28,4 @@ Kegunaan setiap kebenaran: storan, untuk tetapan dan cache terjemahan; kick.com,
 
 PERCUMA DAN KOD SUMBER TERSEDIA
 
-Kod ini terbuka kepada umum di bawah lesen MITNC-1.0 di github.com/kilworks/kick-chat-translator. Laporkan pepijat atau minta bahasa di sana; halaman keluaran menyenaraikan perubahan dalam setiap versi.
+Kod ini terbuka kepada umum di bawah lesen MIT di github.com/kilworks/kick-chat-translator. Laporkan pepijat atau minta bahasa di sana; halaman keluaran menyenaraikan perubahan dalam setiap versi.

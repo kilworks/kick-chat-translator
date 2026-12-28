@@ -28,4 +28,4 @@ Za kaj je vsako dovoljenje: shramba za vaše nastavitve in predpomnilnik prevodo
 
 BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 
-Koda je javna pod licenco MITNC-1.0 na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici.
+Koda je javna pod licenco MIT na github.com/kilworks/kick-chat-translator. Napake in želje po novih jezikih prijavite tam; stran z izdajami navaja, kaj se je spremenilo v posamezni različici.

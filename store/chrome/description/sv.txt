@@ -28,4 +28,4 @@ Vad varje behörighet är till för: lagring för dina inställningar och övers
 
 GRATIS MED TILLGÄNGLIG KÄLLKOD
 
-Koden är tillgänglig under MITNC-1.0-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där; releasesidan listar vad som ändrats i varje version.
+Koden är tillgänglig under MIT-licensen på github.com/kilworks/kick-chat-translator. Rapportera fel eller be om ett språk där; releasesidan listar vad som ändrats i varje version.

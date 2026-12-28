@@ -28,4 +28,4 @@ Milleks iga luba on: salvestusruum sinu seadetele ja tõlkevahemälule; kick.com
 
 TASUTA JA SAADAOLEVA LÄHTEKOODIGA
 
-Kood on avalik MITNC-1.0-litsentsi all aadressil github.com/kilworks/kick-chat-translator. Seal saad teatada vigadest või paluda keelt; väljalaskelehel on kirjas, mis igas versioonis muutus.
+Kood on avalik MIT-litsentsi all aadressil github.com/kilworks/kick-chat-translator. Seal saad teatada vigadest või paluda keelt; väljalaskelehel on kirjas, mis igas versioonis muutus.

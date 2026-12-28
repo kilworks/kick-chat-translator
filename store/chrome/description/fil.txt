@@ -28,4 +28,4 @@ Para saan ang bawat permiso: storage para sa mga setting mo at sa translation ca
 
 LIBRE, AVAILABLE ANG SOURCE CODE
 
-Pampubliko ang code sa ilalim ng MITNC-1.0 license sa github.com/kilworks/kick-chat-translator. Doon ka mag-ulat ng bug o humiling ng wika; nasa releases page ang listahan ng nagbago sa bawat bersyon.
+Pampubliko ang code sa ilalim ng MIT license sa github.com/kilworks/kick-chat-translator. Doon ka mag-ulat ng bug o humiling ng wika; nasa releases page ang listahan ng nagbago sa bawat bersyon.
