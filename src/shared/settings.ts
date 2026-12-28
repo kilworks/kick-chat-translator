@@ -5,10 +5,14 @@ import { AUTO, isSupportedLang, normalizeLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
 // (stale value from an older build, hand-edited storage) is coerced back to 'auto'.
+// Written another way ("pt-BR", "zh-CN", "es-419"), it is still that language.
 const langSetting = z
   .string()
   .default(AUTO)
-  .transform((v) => (v === AUTO || isSupportedLang(v) ? v : AUTO));
+  .transform((v) => {
+    const code = normalizeLang(v);
+    return isSupportedLang(code) ? code : AUTO;
+  });
 
 export const ProviderOrderSchema = z.array(
   z.enum(['google', 'deepl', 'mymemory', 'lingva']),
@@ -201,7 +205,7 @@ export const SettingsSchema = z.object({
   favoriteLangs: z
     .array(z.string())
     .default([])
-    .transform((v) => v.filter((c) => isSupportedLang(c)).slice(0, FAVORITE_LANGS_MAX)),
+    .transform((v) => [...new Set(v.map(normalizeLang))].filter((c) => isSupportedLang(c)).slice(0, FAVORITE_LANGS_MAX)),
   // The chip is anchored in the message box on purpose: changing the language
   // you write in must never mean travelling to the top of the chat.
   showComposerChip: z.boolean().default(true),
