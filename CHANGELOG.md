@@ -26,7 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
-- More laughter is left alone instead of being sent to be translated: in Cyrillic ("пхахах", "вхахаха", "хе-хе", "ихихи", "гыгы", "лол"), in Arabic and Persian ("اههههه", "ههههاي", "هخخخ") and in Chinese ("哈哈哈啊", "噗哈哈").
 - Writing Korean or Japanese: a pause before the last word closes no longer asks for the same translation a second time, and a click on the preview right after inserts it.
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
@@ -48,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - When Google answers a whole group of lines with nothing while it still translates them one by one, as seen from Japanese to French, the lines are asked alone and Google is no longer set aside for every language.
 - A MyMemory address typed with spaces around it, or a DeepL key that cannot be read, no longer stays in the browser's sync. The address is kept on this device, without the spaces.
 - Two tabs that pause or resume their channels at the same moment both keep their change, and resuming from the popup no longer undoes a pause made in a tab.
+- More laughter is left alone instead of being sent to be translated: in Cyrillic ("пхахах", "вхахаха", "хе-хе", "ихихи", "гыгы", "лол"), in Arabic and Persian ("اههههه", "ههههاي", "هخخخ") and in Chinese ("哈哈哈啊", "噗哈哈").
 - A Japanese, Korean or Chinese line that holds a name in Latin letters ending like a Portuguese word ("joaozinho") is read by its own script. It was sent as Portuguese and came back untranslated.
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
