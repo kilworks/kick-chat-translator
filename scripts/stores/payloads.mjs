@@ -13,14 +13,14 @@
  * Fails on: an em or en dash; a paragraph of 120+ characters without a single
  * accent in a Latin-script language (quoted English set aside); a Cyrillic
  * letter in a Latin-script text; a version number in a description; an AMO
- * summary over 250 characters; a missing file or zip; a placeholder left over.
+ * summary over 250 characters; a reviewer note over 3000; a missing file or zip; a placeholder left over.
  */
 import { execSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { LISTINGS } from './languages.mjs';
+import { LISTINGS, REVIEWER_NOTE_MAX } from './languages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const STORE = path.join(ROOT, 'store');
@@ -135,6 +135,8 @@ const rev = read('amo/reviewer-notes.txt')
   .replace('{{CHECKSUMS}}', lines.join('\n'))
   .replace('{{TOOLCHAIN}}', toolchain);
 if (/\{\{[A-Z]+\}\}/.test(rev)) fails.push(`notes relecteurs: ${rev.match(/\{\{[A-Z]+\}\}/)[0]} non rempli`);
+// AMO refuses it after the version is created, which leaves a version without its notes.
+if (rev.length > REVIEWER_NOTE_MAX) fails.push(`notes relecteurs: ${rev.length} caracteres, ${REVIEWER_NOTE_MAX} max`);
 check('notes relecteurs', 'en', rev);
 
 if (fails.length) {
