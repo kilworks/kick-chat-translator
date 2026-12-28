@@ -65,3 +65,16 @@ describe('the scroll-stop sweep on a chat that follows its newest line', () => {
     expect(asked).toEqual(['hola amigo que tal estas']);
   });
 });
+
+describe('"pause when hidden" turned off while the tab is hidden', () => {
+  it('translates from then on, without waiting for the tab to be shown', async () => {
+    await open('kt-hidden', 'hola amigo que tal estas');
+    await wait(1000);
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    announce({ ...settings(), pauseWhenHidden: false });
+    await wait(50);
+    list().insertAdjacentHTML('beforeend', row('buenas noches a todos los amigos', 1));
+    await vi.waitFor(() => expect(asked).toContain('buenas noches a todos los amigos'));
+  });
+});

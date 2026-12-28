@@ -909,6 +909,16 @@ async function main(): Promise<void> {
       retryUntranslated(document, 'filters changed');
     }
 
+    // "Pause when hidden" turned off from the popup or the options while this tab is hidden: its chat is wanted now.
+    if (vue.enabled && wasEnabled && document.hidden && prev.pauseWhenHidden && !vue.pauseWhenHidden) {
+      const handled = handledRows(document);
+      if (handled) {
+        offWatch.disconnect();
+        forgetUntranslated(handled);
+        readAgain();
+      }
+    }
+
     if (vue.enabled && !wasEnabled) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
