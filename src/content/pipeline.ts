@@ -509,12 +509,14 @@ export class TranslationPipeline {
     const shouted = lowerShouted(realText, hint) !== realText;
     // One word held to its end ("bravoOOOO") is lowered too, but only a whole line in capitals hides the names in it.
     const allCaps = shouted && realText === realText.toUpperCase();
+    // The text leaves an emote out: said here, "ㅈㅅ" beside a skull must not read as "ㅈㅅ" alone.
+    const asTyped = [rawText, ...extractEmoteNames(meta.rowElement)].join(' ');
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
-          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps),
+          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps, asTyped),
       );
     };
     const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;
@@ -1176,7 +1178,7 @@ export class TranslationPipeline {
     const { text: tt, words: said } = this.shown(msg, real, result);
     const typed = linkFree(real);
     if (!tt || this.handedBack(msg, said, typed) || readsTheSame(said, this.slangIn.get(msg)?.typed ?? restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
-    translateKept(msg.rowElement, msg.text, tt);
+    translateKept(msg.rowElement, msg.text, tt, this.effTarget);
   }
 
   /** The error and its retry, unless the row went to another message while the answer was on its way. */
