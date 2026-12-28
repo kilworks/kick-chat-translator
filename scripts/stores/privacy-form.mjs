@@ -1,8 +1,31 @@
 /**
  * What the Chrome dashboard's Privacy tab says, read the same way by
- * cws-listing.mjs in the page and by cws-selftest.mjs outside it. Both functions
- * are sent into the page as text: each one stands alone, no import, no closure.
+ * cws-listing.mjs in the page and by cws-selftest.mjs outside it. justificationField
+ * and saveConfirmed are sent into the page as text: each one stands alone, no import,
+ * no closure.
  */
+
+/**
+ * The text of each justification field, from permission-justifications.txt: one per
+ * permission, and one for all host permissions together, as the dashboard has them.
+ */
+export function justificationTexts(raw) {
+  const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
+  const body = (b) => b.split('\n').slice(1).join(' ').replace(/\s+/g, ' ').trim();
+  const byName = {};
+  const hosts = [];
+  for (const b of blocks) {
+    const head = b.split('\n')[0].trim();
+    if (/^host permissions?:/i.test(head)) hosts.push(`${head.replace(/^host permissions?:\s*/i, '')}: ${body(b)}`);
+    else if (/^[a-z][A-Za-z.]*$/.test(head)) byName[head] = body(b);
+  }
+  return { byName, host: hosts.join('\n\n') };
+}
+
+/** The names of `want` that the reloaded page (`after`) does not hold: a text, or true for a ticked box. */
+export function notKept(want, after) {
+  return Object.keys(want).filter((n) => (typeof want[n] === 'string' ? (after[n] ?? '').trim() !== want[n].trim() : after[n] !== want[n]));
+}
 
 /**
  * The permission a justification field belongs to: a name of `names`, 'host', or
@@ -16,7 +39,7 @@ export function justificationField(label, names) {
   const after = /(?:justification de l.autorisation|permission justification)\s+(.*)/is.exec(label)?.[1];
   if (!after) return undefined;
   if (/^(?:autorisation d.acc[eè]s [aà] l.h[oô]te|host)/i.test(after)) return 'host';
-  return names.find((n) => after.toLowerCase().startsWith(n));
+  return names.find((n) => after.toLowerCase().startsWith(n.toLowerCase()));
 }
 
 /**

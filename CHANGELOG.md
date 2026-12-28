@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
+- A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
+
 ## [3.11.0] - 2026-12-28
 
 ### Added
