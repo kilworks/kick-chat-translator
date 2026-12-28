@@ -43,6 +43,8 @@ interface FormeDeRire {
   motif: RegExp;
   /** ISO-2 code when the form marks a language on its own, else undefined. */
   langue?: string;
+  /** Read in one word only: with its spaces taken out, Polish "ma jaja" is a "majaja". */
+  motSeul?: true;
 }
 
 const FORMES: FormeDeRire[] = [
@@ -95,9 +97,9 @@ const FORMES: FormeDeRire[] = [
     motif: /^(?:hue){2,}h?u?e?$/i,
     langue: 'pt',
   },
-  { motif: /^m+d+r+(?:d+r+)*$/i, langue: 'fr' },
-  { motif: /^x?p+t+d+r+$/i, langue: 'fr' },
-  { motif: /^(?=.*é)(?:h[eé]){2,}h?[eé]?$/i, langue: 'fr' },
+  { motif: /^m+d+r+(?:d+r+)*$/i, langue: 'fr', motSeul: true },
+  { motif: /^x?p+t+d+r+$/i, langue: 'fr', motSeul: true },
+  { motif: /^(?=.*é)(?:h[eé]){2,}h?[eé]?$/i, langue: 'fr', motSeul: true },
   {
     motif: /^m+o?u+ha(?:ha)+h?a?$/i,
     langue: 'fr',
@@ -195,13 +197,13 @@ const FORMES: FormeDeRire[] = [
   { motif: /^(?=(?:.*j){2})(?=(?:.*a){2})[jas]{6,}$/i },
   { motif: /^(?=(?:.*h){2})(?=(?:.*a){2})[has]{6,}$/i },
   { motif: /^k(?:sk){2,}s?$/i },
-  { motif: /^a?(?=(?:.*s){2})(?=(?:.*j){2})[sj]{4,}a?$/i },
-  { motif: /^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$/i },
-  // One letter more on j alone: "ajaja", "ajajan" and "ajajat" are a driver in Finnish.
-  { motif: /^(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{6,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}$/i },
-  { motif: /^(?:jo){3,}j?o?$/i },
-  { motif: /^(?:xa){3,}x?d*$/i },
-  { motif: /^x+d{3,}([a-z])\1*$/i },
+  { motif: /^a?(?=(?:.*s){2})(?=(?:.*j){2})[sj]{4,}a?$/i, motSeul: true },
+  { motif: /^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$/i, motSeul: true },
+  // One letter more on j alone, two with an end: "ajaja" and "ajajan" are a driver in Finnish, "jajahan" a colony in Malay.
+  { motif: /^(?:(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{7,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}|(?=.*(?:jaja|ajaj))[haj]{6})$/i, motSeul: true },
+  { motif: /^(?:jo){3,}j?o?$/i, motSeul: true },
+  { motif: /^(?:xa){3,}x?d*$/i, motSeul: true },
+  { motif: /^x+d{3,}([a-z])\1*$/i, motSeul: true },
   { motif: /^k{3,}j+k*$/i },
   { motif: /^(?:hau|hua){2,}h?$/i },
   { motif: /^(?:kw){2,}k?$/i },
@@ -221,11 +223,11 @@ const bare = (text: string): string => text.normalize('NFC').trim().replace(/^[\
 export const isAmount = (token: string, line: string): boolean =>
   /^\d+$/.test(bare(token)) && !/[\p{Script=Thai}\p{Script=Han}]/u.test(line);
 
-/** Every message that is nothing but laughter, in any of the forms above. */
-export function isLaughter(text: string): boolean {
+/** Every message that is nothing but laughter, in any of the forms above. `joined`: the text is a line whose spaces were taken out. */
+export function isLaughter(text: string, joined = false): boolean {
   const t = bare(text);
   if (!t) return false;
-  return FORMES.some((f) => f.motif.test(t));
+  return FORMES.some((f) => !(joined && f.motSeul) && f.motif.test(t));
 }
 
 /**
@@ -370,8 +372,8 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'ksksk, Brazilian and Turkish chat laughter; marks no language because both use it',
   '^a?(?=(?:.*s){2})(?=(?:.*j){2})[sj]{4,}a?$':
     'Turkish sjsj and the Spanish jsjs typed unevenly; both write it, so no mark. Seen on live chat (2026-12-28)',
-  '^(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{6,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}$':
-    'the same on j (wajaja, jajahahah), from six letters when none opens it: ajaja, ajajan and ajajat are Finnish words',
+  '^(?:(?:(?:[b-ik-z]|mo?u|bu|bw|mw)[haj]{5,}|[haj]{7,})(?<=(?:jaja|ajaj)[haj]*)[b-df-hj-np-tv-xz]{0,3}|(?=.*(?:jaja|ajaj))[haj]{6})$':
+    'the same on j (wajaja, jajahahah), longer when no letter opens it: ajaja and ajajat are Finnish words, jajahan is Indonesian',
   '^(?:[a-z]|mo?u|bu|bw|mw)?(?=[haj]*(?:haha|ahah))[haj]{5,}[b-df-hj-np-tv-xz]{0,3}$':
     'bahahaha, muahaha, wajaja, hahahasdh: a long laugh with an opening or a slipped end. The end takes no vowel, "jajajano" says no. Live chat, 2026-12-28',
   '^(?:jo){3,}j?o?$':
