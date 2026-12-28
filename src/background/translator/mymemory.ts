@@ -72,6 +72,10 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   if (status === 429) {
     throw new ProviderError('mymemory', 'rate_limit', 'MyMemory: rate-limited');
   }
+  // It takes 500 bytes a request: a longer line says nothing about the service (mostly non-Latin scripts).
+  if (/QUERY LENGTH LIMIT EXCEEDED/i.test(details)) {
+    throw new ProviderError('mymemory', 'unsupported', 'MyMemory: line too long');
+  }
   // Its answer when the line is already in the reader's language (403 in a 200 body):
   // a verdict, not a failure. Thrown, it cooled MyMemory down after every such line,
   // and the lines behind it fell through to an error (137 of 399 on a French chat, 2026-12-03).

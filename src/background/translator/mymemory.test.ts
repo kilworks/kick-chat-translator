@@ -89,4 +89,10 @@ describe('myMemoryProvider', () => {
     vi.stubGlobal('fetch', async () => new Response('Too Many Requests', { status: 429 }));
     await expect(ask()).rejects.toMatchObject({ code: 'rate_limit' });
   });
+
+  // 500 bytes a request (mymemory.translated.net/doc/spec.php): a fact about that line, not about the service.
+  it('passes on a line too long for it without counting a failure', async () => {
+    refusal('QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS', '403', 200);
+    await expect(ask()).rejects.toMatchObject({ code: 'unsupported' });
+  });
 });
