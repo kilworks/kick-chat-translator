@@ -1,5 +1,5 @@
 /**
- * The options page at 320 px, which is 400% zoom on a 1280 px window (WCAG 1.4.10).
+ * The options page at 320 px, which is 400% zoom on a 1280 px window (WCAG 1.4.10), and at 640 px, 200%.
  *
  * Nothing measured it, and three things broke there: an engine's name squeezed
  * to one letter by its three buttons, every language chip cut to a letter or
@@ -69,12 +69,14 @@ const TABS = ['display', 'providers', 'filters', 'advanced', 'activity', 'about'
 /** What must stay whole, per tab. */
 const WHOLE = { providers: '#panel-providers li span[title]', filters: '#panel-filters button[aria-pressed] span.truncate' };
 
+const WIDTHS = [320, 640];
+
 const browser = await chromium.launch();
 const failures = [];
 const empty = [];
-for (const uiLang of LOCALES) {
-  const page = await browser.newPage({ viewport: { width: 320, height: 800 }, colorScheme: 'dark' });
-  page.on('pageerror', (e) => empty.push(`${uiLang}: ${e.message}`));
+for (const [uiLang, width] of LOCALES.flatMap((l) => WIDTHS.map((w) => [l, w]))) {
+  const page = await browser.newPage({ viewport: { width, height: 800 }, colorScheme: 'dark' });
+  page.on('pageerror', (e) => empty.push(`${uiLang}/${width}: ${e.message}`));
   await page.addInitScript(shim, [{ ...DEFAULTS, uiLang, providerOrder: ['google', 'deepl', 'mymemory', 'lingva'] }]);
   await page.goto(`http://localhost:${srv.address().port}/src/options/index.html`);
   for (const tab of TABS) {
@@ -89,8 +91,11 @@ for (const uiLang of LOCALES) {
         const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n; (n = texts.nextNode()); ) {
           if (!n.parentElement.checkVisibility()) continue;
-          // A Korean word, or the Japanese name on the language button.
-          for (const word of n.data.matchAll(n.parentElement.closest('[aria-haspopup=listbox]') ? /\S+/g : /[\uAC00-\uD7A3]+/g)) {
+          // A Korean word, the Japanese name on the language button, or any word of a name that must stay whole.
+          const name = selector && n.parentElement.matches(selector);
+          for (const word of n.data.matchAll(n.parentElement.closest('[aria-haspopup=listbox]') ? /\S+/g : name ? /[\p{L}\p{M}]+/gu : /[\uAC00-\uD7A3]+/g)) {
+            // Written without spaces, these break anywhere.
+            if (name && /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(word[0])) continue;
             const at = document.createRange();
             at.setStart(n, word.index);
             at.setEnd(n, word.index + word[0].length);
@@ -100,11 +105,11 @@ for (const uiLang of LOCALES) {
         return found;
       })(),
     }), WHOLE[tab] ?? null);
-    if (!seen.cards || (seen.names && !seen.names.length)) empty.push(`${uiLang}/${tab}`);
-    if (seen.over > 0) failures.push(`${uiLang}/${tab} scrolls sideways by ${seen.over}px`);
-    if (seen.broken.length) failures.push(`${uiLang}/${tab} breaks ${seen.broken.length} word(s) in the middle, first "${seen.broken[0]}"`);
+    if (!seen.cards || (seen.names && !seen.names.length)) empty.push(`${uiLang}/${width}/${tab}`);
+    if (seen.over > 0) failures.push(`${uiLang}/${width}/${tab} scrolls sideways by ${seen.over}px`);
+    if (seen.broken.length) failures.push(`${uiLang}/${width}/${tab} breaks ${seen.broken.length} word(s) in the middle, first "${seen.broken[0]}"`);
     const cut = (seen.names ?? []).filter((n) => n.cut);
-    if (cut.length) failures.push(`${uiLang}/${tab} cuts ${cut.length} name(s), first "${cut[0].text}"`);
+    if (cut.length) failures.push(`${uiLang}/${width}/${tab} cuts ${cut.length} name(s), first "${cut[0].text}"`);
   }
   await page.close();
 }
@@ -119,4 +124,4 @@ if (failures.length) {
   console.error(`options-reflow: ${failures.length} failure(s)\n  ${failures.join('\n  ')}`);
   process.exit(1);
 }
-console.log(`options-reflow: OK, ${LOCALES.length} languages x ${TABS.length} tabs at 320px.`);
+console.log(`options-reflow: OK, ${LOCALES.length} languages x ${TABS.length} tabs at ${WIDTHS.join(' and ')}px.`);
