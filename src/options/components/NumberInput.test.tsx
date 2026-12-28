@@ -116,4 +116,17 @@ describe('NumberInput', () => {
   it('does not flag a saved number above the limit before it is touched', () => {
     expect(mount(vi.fn(), 30000).hasAttribute('aria-invalid')).toBe(false);
   });
+
+  it('follows the saved number again once the reader has typed it back', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit, 15000);
+    await type(input, '16000');
+    await type(input, '15000');
+    // The text is the one the field was entered with: a browser sends no change event.
+    await act(() => void input.dispatchEvent(new Event('blur')));
+    await act(() => render(<NumberInput label="Cache" min={100} max={20000} value={5000} onCommit={onCommit} />, host!));
+    expect(input.value).toBe('5000');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(onCommit).not.toHaveBeenCalled();
+  });
 });

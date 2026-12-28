@@ -55,7 +55,7 @@ export function NumberInput({ label, value, min, max, step, onCommit }: Props) {
       }}
       onChange={() => void save()}
       onBlur={() => {
-        if (!valid) setDraft(undefined);
+        if (!valid || n === value) setDraft(undefined);
       }}
     />
   );
