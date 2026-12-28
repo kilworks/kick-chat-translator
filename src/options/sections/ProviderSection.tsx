@@ -27,7 +27,8 @@ function statusText(t: (k: string) => string, s: ProviderStatus, hasKey: boolean
 interface Props {
   settings: Settings;
   providers: ProviderStatus[];
-  onPatch: (p: Partial<Settings>) => void;
+  /** The promise it may give settles once the worker has answered. */
+  onPatch: (p: Partial<Settings>) => unknown;
 }
 
 /**
@@ -102,6 +103,21 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
   const [myMemoryEmail, setMyMemoryEmail] = useState(settings.myMemoryEmail);
   useEffect(() => setMyMemoryEmail(settings.myMemoryEmail), [settings.myMemoryEmail]);
   const [emailErr, setEmailErr] = useState(false);
+  // Saved at every letter, shown from here: an answer to an earlier letter wrote over the later ones.
+  const [key, setKey] = useState(settings.deeplApiKey);
+  const unanswered = useRef(0);
+  const [answers, setAnswers] = useState(0);
+  // Once every letter is answered, the saved key shows: a refused save or a change from elsewhere too.
+  useEffect(() => {
+    if (unanswered.current === 0 && key.trim() !== settings.deeplApiKey) setKey(settings.deeplApiKey);
+  }, [settings.deeplApiKey, answers]);
+  async function saveKey(typed: string): Promise<void> {
+    setKey(typed);
+    unanswered.current++;
+    await onPatch({ deeplApiKey: typed.trim() });
+    unanswered.current--;
+    setAnswers((n) => n + 1);
+  }
   const [lingva, setLingva] = useState(settings.lingvaInstance);
   useEffect(() => setLingva(settings.lingvaInstance), [settings.lingvaInstance]);
   const list = useRef<HTMLUListElement>(null);
@@ -271,9 +287,9 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
               autocomplete="off"
               dir="ltr"
               aria-describedby={keyHintId}
-              value={settings.deeplApiKey}
+              value={key}
             placeholder="••••••••-••••-••••-••••-••••••••••••:fx"
-              onInput={(e) => onPatch({ deeplApiKey: (e.target as HTMLInputElement).value.trim() })}
+              onInput={(e) => void saveKey((e.target as HTMLInputElement).value)}
             />
             {/* Text, not an eye glyph: the kit's icons.js has no eye or eye-off.
                 The label says what a press does, so no aria-pressed on top: a
