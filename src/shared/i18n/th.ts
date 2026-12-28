@@ -191,7 +191,7 @@ export const th: Record<string, string> = {
   'Paused on this channel': 'หยุดชั่วคราวในช่องนี้',
   'Resume': 'ทำต่อ',
   'Open a Kick channel: its chat is translated as it arrives.': 'เปิดช่อง Kick แล้วแชทจะถูกแปลตามที่เข้ามา',
-  'Open Kick': 'เปิด Kick',
+  'Open Kick': 'ทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบทดสอบ',
   "Free keys end with :fx.": "คีย์ฟรีลงท้ายด้วย :fx",
   'Get a key:': 'รับคีย์:',
   "Help improve Kick Chat Translator?": "ช่วยปรับปรุง Kick Chat Translator ไหม?",
