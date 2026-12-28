@@ -206,7 +206,7 @@ Version `3.11.0` is dated 2026-12-28. On 2026-12-19 the two stores counted `380`
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` lines + `963` lines + `5,248` lines) are stratified by declared stream language (`>=30` lines/language where available). They prove per-language behavior and error cost, not the natural global traffic distribution of Kick.
 2. **Model-only judges and annotators.** All MQM translation scores and chat-language labels were produced by pairs of independent blind LLM judges/annotators (inter-annotator kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human speakers. Declared streamer channel languages themselves disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
-3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL's translation quality was never scored on the MQM grid (no API key in the bench runner; only request batching/backoff was verified). All 46 automated Playwright gates run on Chromium; Firefox is tested via `web-ext`, dedicated headless scroll/pullback Python harnesses (`firefox-bas.py`, `firefox-remonte.py`), and manual checks rather than full Playwright parity.
+3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL's translation quality was never scored on the MQM grid (no API key in the bench runner; only request batching/backoff was verified). All automated Playwright gates run on Chromium; Firefox is tested via `web-ext`, dedicated headless scroll/pullback Python harnesses (`firefox-bas.py`, `firefox-remonte.py`), and manual checks rather than full Playwright parity.
 4. **Confounded on-device latency ratio.** The `22 ms` vs `1,618 ms` live latency comparison (`n=8` `en->fr` on-device vs `n=200` all pairs cloud) is confounded by pair and sample size (`p95 = 210 ms` on `n=8` is effectively the max). The architectural advantage (zero network RTT) holds, but the exact multiplier is not a controlled apples-to-apples benchmark.
 5. **QWERTY keyboard-smash assumption.** The keyboard-smash row-adjacency heuristic assumes a QWERTY physical layout and has not been audited against AZERTY, QWERTZ, Turkish F, Dvorak, or mobile keyboards.
 6. **Deferred per-channel LID adaptation.** Adding causal per-channel adaptation to `st3all-lin` dropped `test2` cost further from `0.263 -> 0.188` on Brave, but was deliberately held back after a `313,989`-line drift audit showed long-channel contradiction rates climbing monotonically from `0.09%` (`<10` lines) to `7.17%` (`>1,000` lines).
@@ -490,7 +490,7 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 ### 8.1 The 6 sister extensions (`sister.txt`)
 
-**413 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, the 43 `src/content/i18n/*` chat tables, provider clients, parts of the options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform.ts`:
+**Byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, the 43 `src/content/i18n/*` chat tables, provider clients, parts of the options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform.ts`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -731,7 +731,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `test/e2e/` & `test/audits/`: `47` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`413` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Open questions
 
@@ -745,7 +745,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### Community, research and sister repositories
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (413 shared files).
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).
