@@ -64,13 +64,15 @@ beforeEach(() => {
 });
 afterEach(() => void vi.useRealTimers());
 
-/** happy-dom keeps every query ever made on its document until the document itself changes: its leak, not ours. */
+/** happy-dom keeps every query ever made on a node until that node itself changes: its leak, not ours. */
 function forgetQueries(): void {
-  for (const key of Object.getOwnPropertySymbols(document)) {
-    if (key.description !== 'affectsCache') continue;
-    const queries = (document as unknown as Record<symbol, { result: unknown }[]>)[key]!;
-    for (const query of queries) query.result = null;
-    queries.length = 0;
+  for (const node of [document, ...document.querySelectorAll('*')]) {
+    for (const key of Object.getOwnPropertySymbols(node)) {
+      if (key.description !== 'affectsCache' && key.description !== 'affectsComputedStyleCache') continue;
+      const queries = (node as unknown as Record<symbol, { result: unknown }[]>)[key]!;
+      for (const query of queries) query.result = null;
+      queries.length = 0;
+    }
   }
 }
 
