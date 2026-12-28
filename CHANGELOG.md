@@ -18,15 +18,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A browser set to Traditional Chinese with its script and region ("zh-Hant-TW") gets Traditional, not Simplified, and a language written another way in a settings file ("es-419", "pt-BR", "zh-CN") is kept instead of going back to automatic.
 - The popup looked normal when the browser no longer gave the extension access to Kick (removed in the Firefox add-on manager, or Chrome set to "on click"), and nothing was translated. It now says so, with a button that asks the browser for the access again. Once it is back, the Kick tabs already open are translated again without a reload. With "on click", where the press on the icon opens one tab only, it says the access is temporary there.
 - A Japanese or Korean face such as "(*^^*)" no longer changes the language of the line it is in: "nice one ヽ(´▽`)ノ" is translated for a Japanese reader, and a face alone, a laugh with tears ("ㅋㅋㅠㅠ") or typed two ways ("wｗw") is not sent to be translated.
 - The popup no longer scrolls when a DeepL key is saved, or when it is opened on another site: it reached 668 px for a 600 px limit. On another site the engines give up their card, and a "Not saved." message gets two lines.
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
+- Writing Korean or Japanese: a pause before the last word closes no longer asks for the same translation a second time, and a click on the preview right after inserts it.
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
 - A screen reader hears which interface language is chosen.
+- An Arabic, Persian or Hebrew translation that starts with a Latin name ("Valorant …", "GG …") was drawn left to right, its punctuation on the wrong side. It now reads right to left when its words do.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
@@ -50,16 +53,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
 - An address with an apostrophe or a quote in it ("https://example.com/a'b?token=abc") stays whole, and so does one without https when more of it follows wide punctuation ("x.com/a，b?token=abc"). Their end was sent to the translation service. A sentence around a site is still translated.
 - In the writing preview, a name or an address right behind a laugh typed "www..." stays as typed ("www...@별빛"). It was sent to the translation service.
+- Korean typed by its first consonants ("승급 ㅊㅋㅊㅋ", "다들 ㅎㅇ") is translated, where it came back as "lol" or "haha". "ㅈㅅ" is said as an apology only alone or behind a few set reasons: it is also short for suicide. About thirty Japanese and five Korean chat lines are too: "おつです", "それは草", "こんちゃ", "킹받네", also with a laugh glued behind.
 - An address followed by wide punctuation and by another https glued behind a letter ("https://example.com/a，seehttps://example.com/b?token=abc") stays whole. Its end was sent to the translation service.
 - In the writing preview, a Japanese laugh typed "www..." is no longer taken for an address: the sentence behind it is translated.
 - A Chinese or Japanese sentence right behind an address that starts with https or www is translated: in "https://example.com/a，太好笑了", everything up to the next space was taken for the address. Wide punctuation such as "，" "。" "！" now ends it, unless the address already has a "?" or a "#", or a "/", "?", "&", "=" or "#" follows before the next space or the next https: then it stays whole, and nothing of it is sent. A title in a pair of wide brackets, such as "C（言語）", stays in the address too.
 - In the writing preview, an address that starts with www is kept up to the next space, as one with https is. The one exception: words in Chinese, Japanese, Korean or another script written without spaces, glued behind a bare name in Latin letters ("www.example.comで見て"), are translated. With a path, a query, a fragment or a sign-in, nothing of it is sent.
 - A link typed without https stays whole and in its place in the writing preview. "rejoins discord.gg/abcXYZ pour jouer avec nous" lost "abcXYZ", which came back at the end of the sentence. A message that is only such a link gets no preview, as with https.
+- Our Japanese and Korean text says its language to the browser: Japanese keeps the Japanese shape of its characters and a screen reader its voice, and a Korean word is no longer cut in the middle at the end of a line.
 - The writing preview keeps every @name and link when MyMemory answers in place of Google. "@some_user no vas a ganar hoy" came back as "⟧ you won't win today ⟦0", or without the name, and a link was glued to the next word. A name whose place is lost now goes in front, a link at the end.
 - "amig@s" is a word for the writing preview too, no longer an "@s" to keep apart. "merci@Rose" still keeps the name.
 - The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does. Laughter in one character ("草", "哈") is still left alone.
+- Korean typed in Latin letters is translated when it is a line of its own: "annyeonghaseyo", "gamsahamnida", "daebak". Google handed it back as typed, or read "hwaiting" as "waiting".
 - The question mark, comma or full stop that ends an Arabic, Urdu or Hindi sentence is no longer taken for the end of a link, in the chat and in the writing preview alike. "discord.gg/abc؟" opened a wrong address.
 - FACEIT stays FACEIT in the writing preview, as in the chat. "i hate faceit so much" was sent as it was, and Portuguese made "encarar" of the name.
+- A Japanese word typed in Latin letters on a line of its own ("yabai", "omedetou", "daijoubu") is translated: "yabai" came back as "thank you" and the others as typed.
 - A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
 - A shouted "no" at the start of a sentence no longer turns it into its opposite. "nooo se me ha cortado el wifi" (my wifi went down) could be asked a second time as "no se me ha cortado el wifi" (it did not). The same goes for "nãooo", "nieee", "nuuu", "neiiin", "nooon" and the others. When nothing else in the line is stretched, a line the service hands back now stays untranslated.
 
