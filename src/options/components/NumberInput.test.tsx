@@ -49,4 +49,19 @@ describe('NumberInput', () => {
     // Put back to what is saved, not left showing a number that is not.
     expect(input.value).toBe('100');
   });
+
+  it('saves the number being typed when the page closes, only when it is a new one in range', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit);
+    const close = () => window.dispatchEvent(new Event('pagehide'));
+    close();
+    await type(input, '5');
+    close();
+    await type(input, '');
+    close();
+    expect(onCommit).not.toHaveBeenCalled();
+    await type(input, '15000');
+    close();
+    expect(onCommit.mock.calls).toEqual([[15000]]);
+  });
 });

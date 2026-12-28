@@ -1,6 +1,6 @@
 /**
  * Typing in the options page of the real built extension: what is typed just before the tab is
- * closed is kept (a list, the MyMemory email, the Lingva address, only when valid), a list typed in
+ * closed is kept (a list, the MyMemory email, the Lingva address, a number, only when valid), a list typed in
  * before the settings are read does not replace the saved one, and a DeepL key typed fast keeps
  * every character.
  *
@@ -90,9 +90,9 @@ try {
   await slow.close();
 
   await reader.evaluate(() => chrome.runtime.sendMessage({ type: 'settings.set', payload: { providerOrder: ['google', 'deepl', 'mymemory', 'lingva'] } }));
-  const leave = async (selector, text, setting) => {
-    const page = await open('#providers');
-    const field = page.locator(selector);
+  const leave = async (selector, text, setting, tab = '#providers') => {
+    const page = await open(tab);
+    const field = page.locator(selector).first();
     await field.waitFor({ timeout: 20000 });
     // The saved value is in: typing starts from it, not from an empty field about to change.
     await page.waitForTimeout(500);
@@ -112,6 +112,16 @@ try {
     check(`a ${name} typed just before the tab closes is kept (${JSON.stringify(kept1)})`, kept1 === good);
     const kept2 = await leave(selector, bad, setting);
     check(`an unfinished ${name} is not saved over the good one (${JSON.stringify(kept2)})`, kept2 === kept1);
+  }
+
+  for (const [name, tab, setting, good, bad] of [
+    ['minimum message length', '#filters', 'minTextLength', 7, 99],
+    ['cache size', '#advanced', 'cacheMaxEntries', 4200, 5],
+  ]) {
+    const kept1 = await leave('input[type="number"]', String(good), setting, tab);
+    check(`a ${name} typed just before the tab closes is kept (${kept1})`, kept1 === good);
+    const kept2 = await leave('input[type="number"]', String(bad), setting, tab);
+    check(`a ${name} out of range is not saved (${kept2})`, kept2 === kept1);
   }
 
   let whole = 0;
