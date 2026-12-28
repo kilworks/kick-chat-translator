@@ -118,6 +118,8 @@
   const NAMES = { kick: 'Kick Chat Translator', twitch: 'Twitch Chat Translator' };
   const TEXTS = JSON.parse(document.getElementById('texts').textContent);
   const $ = (id) => document.getElementById(id);
+  // GitHub Pages sends no frame policy: inside somebody else's page, a click would not be an answer.
+  if (window.top !== window.self) document.documentElement.hidden = true;
 
   // After "#": the browser never sends it. It leaves with an answer, or not at all.
   const from = new URLSearchParams(location.hash.slice(1));
