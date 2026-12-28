@@ -40,7 +40,7 @@ Each message in a Kick chat gets its translation underneath, in your browser's l
 
 It works as soon as it is installed. Google Translate does the work by default, without a key; you can put another service first, or on Chrome and Edge 138 or later let the browser translate on your device.
 
-The extension has no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. The details are in [PRIVACY.md](PRIVACY.md).
+The extension talks to no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. Once you remove it, one page on my server asks why, and you can close it without answering. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Chat, translated as it scrolls | The toolbar popup |
 |---|---|
@@ -733,6 +733,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
 - `test/e2e/` & `test/audits/`: `48` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
+- `site/uninstall/`: the page that asks why the extension was removed, its nginx site and `deploy.sh`.
 - `store/`: `42` localized store listings, release notes, and keyword tables.
 - Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
