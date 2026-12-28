@@ -408,3 +408,4 @@ src/shared/settings.damaged.test.ts
 src/shared/settings.edges.test.ts
 src/options/App.elsewhere.test.tsx
 src/options/sections/ListField.test.tsx
+test/e2e/options-typing.mjs
