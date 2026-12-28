@@ -10,4 +10,5 @@ Run by hand, not by CI. `npm ci` first; the upgrade test needs the tags (`git fe
 | `npx vitest run --config scripts/heavy/vitest.config.ts settings-pipeline` | Random lines under random settings (`HEAVY_LINES`, `HEAVY_SEED`). |
 | `node scripts/heavy/mutate.mjs <work dir> <file> <tests>` | Mutation testing of one file. |
 | `npm run build && npx vitest run --config scripts/heavy/vitest.config.ts security` | The worker on a browser of its own: rights, messages from a tab, what leaves the device, and 100,000 random ones (`KT_N`, `KT_SEED`). |
+| `npx vitest run --config scripts/heavy/vitest.config.ts network` | 100,000 random lines through the worker while every translation host fails at random (`KT_N`, `KT_SEED`). |
 | `npx vitest run --config scripts/heavy/vitest.config.ts ui-fuzz` | Random input against the interface rules (`UI_N`, `UI_SEED`): lists typed, panel placement, grid arrows, interface language, translations shown as text. |
