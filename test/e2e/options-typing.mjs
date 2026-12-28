@@ -1,6 +1,8 @@
 /**
- * Typing in the options page of the real built extension: a word typed just before the tab is
- * closed is kept, and a DeepL key typed fast keeps every character.
+ * Typing in the options page of the real built extension: what is typed just before the tab is
+ * closed is kept (a list, the MyMemory email, the Lingva address, only when valid), a list typed in
+ * before the settings are read does not replace the saved one, and a DeepL key typed fast keeps
+ * every character.
  *
  * Unit tests hold both with a fake worker. What only a browser can say: a message sent while the
  * page closes does reach the worker, and the real answers come back in the middle of the typing.
@@ -61,7 +63,52 @@ try {
   }
   check(`a word typed just before the tab closes is kept (${kept}/${ROUNDS})`, kept === ROUNDS);
 
-  await reader.evaluate(() => chrome.runtime.sendMessage({ type: 'settings.set', payload: { providerOrder: ['google', 'deepl'] } }));
+  // A worker slow to answer: the page is on screen before it knows the saved list.
+  const slow = await ctx.newPage();
+  await slow.addInitScript(() => {
+    const now = chrome.runtime.sendMessage.bind(chrome.runtime);
+    chrome.runtime.sendMessage = (m, cb) => (m.type === 'settings.get' ? void setTimeout(() => now(m, cb), 2000) : now(m, cb));
+  });
+  const before = (await stored()).blockedKeywords;
+  if (before.length === 0) {
+    before.push('kept');
+    await reader.evaluate((blockedKeywords) => chrome.runtime.sendMessage({ type: 'settings.set', payload: { blockedKeywords } }), before);
+  }
+  await slow.goto(`chrome-extension://${id}/src/options/index.html#filters`);
+  const early = slow.locator('#kt-blocked-keywords');
+  if (await early.waitFor({ timeout: 1000 }).then(() => true, () => false)) await early.pressSequentially('early');
+  await slow.waitForTimeout(3500);
+  const after = (await stored()).blockedKeywords;
+  check(`a list typed in too early does not replace the saved one (${JSON.stringify(before)} then ${JSON.stringify(after)})`, before.every((w) => after.includes(w)));
+  const shown = await early.inputValue();
+  check('the saved list shows once it is read', before.every((w) => shown.includes(w)));
+  await slow.close();
+
+  await reader.evaluate(() => chrome.runtime.sendMessage({ type: 'settings.set', payload: { providerOrder: ['google', 'deepl', 'mymemory', 'lingva'] } }));
+  const leave = async (selector, text, setting) => {
+    const page = await open('#providers');
+    const field = page.locator(selector);
+    await field.waitFor({ timeout: 20000 });
+    // The saved value is in: typing starts from it, not from an empty field about to change.
+    await page.waitForTimeout(500);
+    await field.press('Control+A');
+    await field.pressSequentially(text);
+    const closed = page.waitForEvent('close');
+    await page.close({ runBeforeUnload: true });
+    await closed;
+    await reader.waitForTimeout(700);
+    return (await stored())[setting];
+  };
+  for (const [name, selector, setting, good, bad] of [
+    ['MyMemory email', 'input[type="email"]', 'myMemoryEmail', 'name@example.com', 'other@'],
+    ['Lingva address', 'input[type="url"]', 'lingvaInstance', 'https://lingva.example.com', 'lingva.example'],
+  ]) {
+    const kept1 = await leave(selector, good, setting);
+    check(`a ${name} typed just before the tab closes is kept (${JSON.stringify(kept1)})`, kept1 === good);
+    const kept2 = await leave(selector, bad, setting);
+    check(`an unfinished ${name} is not saved over the good one (${JSON.stringify(kept2)})`, kept2 === kept1);
+  }
+
   let whole = 0;
   for (let i = 0; i < 2; i++) {
     const page = await open('#providers');
