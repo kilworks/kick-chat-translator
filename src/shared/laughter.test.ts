@@ -129,7 +129,7 @@ describe('laughter typed in Cyrillic, Arabic and Han', () => {
     'хах', 'ххах', 'пхах', 'пхахаха', 'пхпхпх', 'ахпхпхп', 'вхахаха', 'вахахаха', 'уахаха', 'мхаха', 'бгг', 'бгггг',
     'хаааха', 'хахахаххахв', 'ахахаъ', 'ахвхавхав', 'ихихи', 'хихи', 'вхаыхаывхахв', 'авхахвыхавыхав', 'хвахывах', 'АХЫВХАЫХАХ', 'ывахвыха', 'аъхъаъаъхахъъаъ', 'ХПАВПАВХЪХВВПАХ', 'АЪВЪАЪВАЪВАВАХЗВАА', 'ъаъаъъаъаъаъа', 'ХАХАХАХАЗ', 'ЗПАЪХПЗЪХАВПА', 'хехе', 'хехехе', 'хе-хе', 'эхехе', 'гыгы', 'лол', 'лолл',
     'ахаха)0', 'лол)))', 'кекек', 'ПХАХАХ', 'хахаха, пхаха', 'ههه هههه',
-    'اههههه', 'ههههههاي', 'هخخخ', 'هاهاي', 'خخخهههه',
+    'ههههه', 'ههههههاي', 'هخخخ', 'هاهاي', 'خخخهههه',
     '哈哈哈啊', '哈哈哈哈啊啊', '噗哈哈', '哇哈哈哈', 'ههههههخ', 'خههه', '哈哈哈啊！',
   ])('is skipped: "%s"', (text) => {
     expect(isNoise(text)).toBe(true);
@@ -153,6 +153,19 @@ describe('words spelled with the letters of a laugh', () => {
     for (const line of [`${word} го от отбора`, `той го ${word}`]) expect(trimForEngine(line)).toBe(line);
   });
   it.each(['папа хаха', 'вы хаха', 'а вы, ахах', 'ах ах вы', 'ма хаха', 'в папахах', 'в пах ахах', 'ههه هي', 'ههه اها'])('does not read "%s" as one laugh', (line) => expect(isNoise(line)).toBe(false));
+});
+
+// "лол" is League of Legends too, "бгг" a board game site, "вахаха" and "哇哈哈" a brand of drinks. Alone, each is a laugh.
+describe('a laugh that is also a name', () => {
+  it.each(['го в лол', 'ты играешь в лол', 'лол или дота', 'стрим по ЛОЛ!', 'граю в лол', 'рейтинг на бгг', 'купил вахаха', '我想喝 哇哈哈'])('stays at the edge of "%s"', (line) => expect(trimForEngine(line)).toBe(line));
+  it.each(['лол', 'ЛОЛ)))', 'лол лол', 'бгг', 'вахаха', '哇哈哈'])('is skipped alone: "%s"', (line) => expect(isNoise(line)).toBe(true));
+  it('leaves the other laughs to be cut', () => expect(trimForEngine('ахаха го в лол пхахах')).toBe('го в лол'));
+});
+
+// A sigh or a cry of pain: in doubt, it is translated.
+it.each(['اههه', 'اههههه', 'اههه بطني يوجعني', 'اههه چقدر بد', 'بطني يوجعني اههه'])('sends the sigh in "%s"', (line) => {
+  expect(isNoise(line)).toBe(false);
+  expect(trimForEngine(line)).toBe(line);
 });
 
 it('stays quick on a long laugh in Cyrillic or Arabic that ends badly', () => {

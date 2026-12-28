@@ -164,7 +164,7 @@ const FORMES: FormeDeRire[] = [
   { motif: /^(?=[хавпыз]*ъ)(?=(?:[авпыз]*[хъ]){2})(?=.{10}|(?:[хавпыз]*ъ){3}.*$(?<=.{9}))[хавпыъз]+$/i, motSeul: true },
   { motif: /^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$/i, motSeul: true },
   { motif: /^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)+)$/i, motSeul: true },
-  { motif: /^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$/, motSeul: true },
+  { motif: /^(?:(?:ها){2,}ي?|ه{3,}[اه]{0,4}ي?)$/, motSeul: true },
   { motif: /^(?=.*(?:خخ|ههه))[هخ]{3,}$/, motSeul: true },
   { motif: /^[噗哇]?(?:哈){2,}啊*$/, motSeul: true },
   { motif: /^(?=[ха]*(?:ахах|ахха|хаах|хаха))[ха]+$/i },
@@ -371,8 +371,8 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Cyrillic hihi, hehe and gygy, with or without the hyphen',
   '^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)+)$':
     'lol typed in Cyrillic, and kek repeated: once, кек is also a word in Bulgarian subtitles',
-  '^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$':
-    'Arabic and Persian haha, with the alef before it or the hay after it',
+  '^(?:(?:ها){2,}ي?|ه{3,}[اه]{0,4}ي?)$':
+    'Arabic and Persian haha, with the hay after it. Never the alef before it: اههه is a sigh',
   '^(?=.*(?:خخ|ههه))[هخ]{3,}$':
     'Persian and Arabic khkhkh mixed with h',
   '^[噗哇]?(?:哈){2,}啊*$':
