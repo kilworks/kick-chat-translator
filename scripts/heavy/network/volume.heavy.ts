@@ -36,7 +36,7 @@ function line(): string {
 }
 const FAULTS: Mode[] = ['403', '429', '500', '503', '404', '456', 'offline', 'hang', 'html', 'empty', 'blank', 'truncated', 'object', 'null', 'short', 'long', 'mmquota', 'mmbadmail', 'same', 'nullfields'];
 const TL = ['fr', 'de', 'es', 'it', 'ko', 'pl'];
-const CODES = new Set(['rate_limit', 'network', 'quota', 'auth', 'api', 'empty', 'unsupported', 'count_mismatch', 'unknown', 'saturated', 'channel_budget', 'no_provider', 'no_key', 'http_403', 'http_404', 'http_500', 'http_503', 'http_456', 'http_400']);
+const CODES = new Set(['rate_limit', 'network', 'quota', 'daily_cap', 'auth', 'api', 'empty', 'unsupported', 'count_mismatch', 'unknown', 'saturated', 'channel_budget', 'no_provider', 'no_key', 'http_403', 'http_404', 'http_500', 'http_503', 'http_456', 'http_400']);
 
 beforeEach(() => {
   vi.useFakeTimers({ now: 9_000_000 });
