@@ -250,6 +250,9 @@ describe('Korean typed by its first consonants', () => {
     ['ㄹㅇ로 잘함', '진짜로 잘함'],
     ['ㅋㅋㅋㄹㅇ 웃기다', 'ㅋㅋㅋ 진짜 웃기다'],
     ['ㅊㅋ드려요', '축하드려요'],
+    ['ㅊㅋ', '축하해요'],
+    ['ㅊㅋ!!', '축하해요!!'],
+    ['승급 ㅊㅋ해요', '승급 축하해요'],
     ['승급 ㅊㅋ드립니다', '승급 축하드립니다'],
   ])('%s is said in full', (typed, full) => expect(saySlangWords(typed, 'ko')).toBe(full));
 
@@ -344,7 +347,7 @@ describe('Korean typed by its first consonants', () => {
   // Each has a second meaning that is not for a guess: breasts, "gay" thrown at someone, a woman wanted, panting, chicken, a coarse word.
   it.each([
     'ㄱㅅ', '형 ㄱㅅ', 'ㄱㅅ 크다', 'ㅅㄱ', '오늘도 ㅅㄱ', 'ㅅㄱㅇ', 'ㄱㅇㅇ', '아 ㄱㅇㅇ', '20 ㅇㅈ', 'ㅇㅈ구함', 'ㅇㅈㅇㅈ', '그건 ㅇㅈ', '누나 다리 ㅎㅇㅎㅇ', 'ㅎㅇㅎㅇ', 'ㅎㅇ ㅎㅇ', 'ㅎㅇㅎㅇㅎㅇ',
-    'ㅊㅋ 먹고싶다', 'ㅊㅋ하나 시킴', 'ㅊㅋ한마리', 'ㅊㅋ들', '오늘 ㅊㅋ 땡긴다', 'ㅊㅋ 형', 'ㅁㅊ', 'ㅁㅊㄷ', '와 ㅁㅊ',
+    'ㅊㅋ 먹고싶다', 'ㅊㅋ하나 시킴', 'ㅊㅋ한마리', 'ㅊㅋ들', '오늘 ㅊㅋ 땡긴다', 'ㅊㅋ 형', '승급 ㅊㅋ', '피자 ㅊㅋ', '양념 ㅊㅋ!', '배달 ㅊㅋㅋㅋ', '시켜먹자 ㅊㅋ', '먹고싶다 ㅊㅋ ㅠㅠ', 'ㅊㅋ?', 'ㅊㅋㅊㅋ?', '승급 ㅊㅋㅊㅋ？', 'ㅊㅋ드려요?', 'ㅁㅊ', 'ㅁㅊㄷ', '와 ㅁㅊ',
   ])('%s stays as typed, it has two meanings', (line) => {
     expect(saySlangWords(line, 'ko')).toBe(line);
     expect(asSent(line)).toBe(trimForEngine(line));

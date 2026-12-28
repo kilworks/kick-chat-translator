@@ -315,7 +315,7 @@ function inFull(text: string, lang: string, shouted: boolean): string {
 
 /**
  * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅊㅋ드려요") and the word
- * said alone. Measured 2026-12-28, into English and French: "승급 ㅊㅋ" "Promotion lol",
+ * said alone. Measured 2026-12-28, into English and French: "승급 ㅊㅋㅊㅋ" "Promotion haha",
  * "다들 ㅎㅇ" "Everyone haha". Not ㄱㅅ and ㅅㄱ (thanks and well done, or breasts), ㄱㅇㅇ (cute, or "gay"),
  * ㅇㅈ (agreed, or a woman), ㅁㅊ (coarse), ㅎㅇㅎㅇ (hi, or panting), ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
  */
@@ -339,12 +339,14 @@ const INITIALS_RULE = new RegExp(
 const APOLOGY = /^\s*(?:(?:늦어서|못해서|몰라서)\s*)?(?:ㅈㅅㅈㅅ|ㅈㅅ(?:합니다|해요|해여|함)?)[\s!！.,。、~～…ㅋㅎ]*$/u;
 function initialsInFull(text: string, line: string): string {
   const panting = /ㅎㅇ\P{L}*ㅎㅇ/u.test(line);
+  // ㅊㅋ is chicken too ("피자 ㅊㅋ", "ㅊㅋ 먹고싶다"): congratulations alone on its line, typed twice, or with an ending of the word.
+  const congratulates = /ㅊㅋㅊㅋ/u.test(line) || /^[\s\p{P}\p{S}]*ㅊㅋ[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(line);
   return text.replace(INITIALS_RULE, (typed, one: string | undefined, two: string | undefined, _polite, at: number) => {
     const { stem, said } = INITIALS[(one ?? two)!]!;
     const next = text[at + typed.length] ?? '';
-    // ㅊㅋ is chicken too: "ㅊㅋ 먹고싶다", "ㅊㅋ하나". Behind it, the end of the line or an ending of "congratulate".
-    const chicken = two === 'ㅊㅋ' && !/^(?:드려|드립|드림|합니다|해요|[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$)/u.test(text.slice(at + typed.length));
-    if (chicken || (panting && two === 'ㅎㅇ')) return typed;
+    const ended = /^(?:드려|드립|드림|합니다|해요)/u.test(text.slice(at + typed.length));
+    if (two === 'ㅊㅋ' && (/[?？]/u.test(line) || !(congratulates || ended))) return typed;
+    if (panting && two === 'ㅎㅇ') return typed;
     const before = /[가-힣ㅋㅎㅠㅜ]/u.test(text[at - 1] ?? '') ? ' ' : '';
     if (stem && /[합해드]/u.test(next)) return before + stem;
     // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㅎㅇ형".
