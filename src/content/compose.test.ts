@@ -975,3 +975,24 @@ describe('a key that sends, pressed while the translation is still being written
     expect(press({})).toBe(false);
   });
 });
+
+// Both held by nothing until a mutation pass: the code could lose them with every test green.
+describe('what is dropped with the preview', () => {
+  it('hides it the moment the translation is inserted', async () => {
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(ui.state).toBe('hidden');
+  });
+
+  it('never shows the language left behind when the new one needs no translation', async () => {
+    let release = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (release = ok));
+    typeInto(composer(), 'hola amigo como estas');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'es', showComposerChip: false });
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    release();
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+  });
+});

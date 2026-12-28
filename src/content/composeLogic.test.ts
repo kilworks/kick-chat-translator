@@ -553,3 +553,40 @@ describe('decideComposeAction, the longest message it previews', () => {
     expect(decideComposeAction(words(COMPOSE_MAX_LEN + 1), undefined, undefined, 'en')).toBe('skip-long');
   });
 });
+
+// Each boundary, on the line itself and one step past it: a mutation pass found nothing held them.
+describe('the limits, at their exact value', () => {
+  const VIEW = { innerWidth: 1000, innerHeight: 800, keyboardInset: 0 };
+
+  it('translates a message of exactly the longest length', () => {
+    const longest = 'bonjour '.repeat(70).slice(0, COMPOSE_MAX_LEN - 1) + 's';
+    expect(decideComposeAction(longest, undefined, undefined, 'en')).toBe('translate');
+  });
+
+  it('keeps the panel inside the window on the sides, the top and above a keyboard', () => {
+    expect(computePanelGeom({ left: 990, top: 600, width: 300 }, VIEW).left).toBe(696);
+    expect(computePanelGeom({ left: 10, top: 600, width: 2000 }, VIEW).left).toBe(4);
+    expect(computePanelGeom({ left: 10, top: 5, width: 300 }, VIEW).bottom).toBe(800 - COMPOSE_PANEL_TOP_MARGIN);
+    expect(computePanelGeom({ left: 10, top: 600, width: 300 }, { ...VIEW, keyboardInset: 300 }).bottom).toBe(304);
+    expect(computePanelGeom({ left: 10, top: 790, width: 300 }, { ...VIEW, keyboardInset: -50 }).bottom).toBe(16);
+  });
+
+  it('dodges only what stands above the box, over its width', () => {
+    const box = { left: 100, top: 600, width: 300 };
+    const popup = { left: 100, right: 400, top: 300, bottom: 600 };
+    const covers = (patch: Partial<typeof popup>): boolean => overlayCoversPanel({ ...popup, ...patch }, box, 550);
+    expect(covers({})).toBe(true);
+    expect([covers({ bottom: 608 }), covers({ bottom: 609 })]).toEqual([true, false]);
+    expect([covers({ top: 600 }), covers({ bottom: 550 })]).toEqual([false, false]);
+    expect([covers({ left: 400, right: 500 }), covers({ left: 0, right: 100 })]).toEqual([false, false]);
+  });
+
+  it('leaves room for the chat list only up to half of it', () => {
+    expect([chatReserve(300, 500, 400), chatReserve(299, 500, 400)]).toEqual([200, 0]);
+  });
+
+  it('frees a slot once the window has passed, not before', () => {
+    const limiter = new RateLimiter(1, 1_000);
+    expect([limiter.tryAcquire(5_000), limiter.tryAcquire(5_999), limiter.tryAcquire(6_000)]).toEqual([true, false, true]);
+  });
+});
