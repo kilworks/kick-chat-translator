@@ -43,6 +43,7 @@ scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 scripts/stores/privacy-form.mjs
 sister.txt
+site/uninstall/deploy.sh
 site/uninstall/index.html
 site/uninstall/nginx.conf
 src/background/bounds.test.ts

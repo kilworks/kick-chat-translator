@@ -1,6 +1,7 @@
 import { EXT_NAME } from '~/shared/constants';
 
-const PAGE = 'https://feedback.kicknosubviewer.duckdns.org/';
+/** The only place the address is written: the gate, the release preflight and site/uninstall/deploy.sh read it here. */
+const PAGE = 'https://chat-translator-feedback.duckdns.org/';
 
 /**
  * The page the browser opens once the extension is removed: one optional question (site/uninstall).

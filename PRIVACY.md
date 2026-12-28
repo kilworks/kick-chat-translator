@@ -65,7 +65,7 @@ sends to any HTTP endpoint), or any other metadata.
 ### The question asked after you remove the extension
 
 When you remove the extension, the browser opens a page on our server
-(`feedback.kicknosubviewer.duckdns.org`) that asks why. Answering is optional, and
+(its address is in [`uninstall.ts`](src/background/uninstall.ts)) that asks why. Answering is optional, and
 you can close the page.
 
 - **Opening it** tells the server nothing about the extension: its name, version
@@ -73,7 +73,7 @@ you can close the page.
   to itself.
 - **If you click an answer**, the server stores the day, the extension's name and
   version, the language of the page, the reason you picked and the text you add,
-  if any.
+  if any. The answers are deleted after about a year.
 - **Never:** an identifier, a username, a channel, a message from the chat or your
   history. Your IP address is used to deliver the page, as for any website, and
   held in memory for a few minutes to stop floods. It is not written down. The page

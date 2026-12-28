@@ -26,7 +26,7 @@
   [hidden] { display: none !important; }
   body { margin: 0; background: var(--surface); color: var(--text); font: 1rem/1.5 var(--font); }
   main { max-width: 34rem; margin: 0 auto; padding: var(--s4) var(--s3); }
-  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 var(--s1); outline: none; }
+  h1 { font-size: clamp(1.5rem, 7vw, 1.75rem); line-height: 1.25; margin: 0 0 var(--s2); outline: none; word-break: auto-phrase; overflow-wrap: anywhere; }
   p { margin: 0 0 var(--s3); }
   .note { color: var(--muted); font-size: 0.875rem; margin-top: var(--s3); }
   #fail { color: var(--danger); }
@@ -140,7 +140,8 @@
   document.documentElement.lang = { tl: 'fil', zh: 'zh-Hans', 'zh-tw': 'zh-Hant' }[lang] ?? lang;
   document.documentElement.dir = ['ar', 'he', 'fa'].includes(lang) ? 'rtl' : 'ltr';
   document.title = q;
-  for (const [id, text] of Object.entries({ q, lead, note, thanks, more, send })) $(id).textContent = text;
+  const oneName = q.replace(/(Kick |Twitch )?Chat Translator/, (n) => n.replaceAll(' ', '\u00a0'));
+  for (const [id, text] of Object.entries({ q: oneName, lead, note, thanks, more, send })) $(id).textContent = text;
 
   let reason;
   async function answer(text) {
@@ -176,7 +177,8 @@
   $('form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const text = $('text').value.trim();
-    if (!text || !(await answer(text))) return;
+    if (!text) return $('text').focus();
+    if (!(await answer(text))) return;
     $('form').hidden = true;
     $('thanks').focus();
   });

@@ -39,7 +39,7 @@ describe('the page opened once the extension is removed', () => {
 
   it('offers the reasons the server keeps', () => {
     const list = /const REASONS = \[(.*?)\]/.exec(html)![1]!.replace(/[' ]/g, '').split(',');
-    const kept = /"~\^\((broken[^)]*)\)\$"/.exec(readFileSync('site/uninstall/nginx.conf', 'utf8'))![1]!.split('|');
+    const kept = / w=\((broken[^)]*)\)\$"/.exec(readFileSync('site/uninstall/nginx.conf', 'utf8'))![1]!.split('|');
     expect(kept).toEqual(list);
   });
 });

@@ -34,7 +34,7 @@ const check = (name, ok, seen = '') => {
 };
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'kt-uninstall-'));
-const HOST = 'feedback.kicknosubviewer.duckdns.org';
+const HOST = /const PAGE = 'https:\/\/([^/]+)\/'/.exec(fs.readFileSync(path.resolve(HERE, '../../src/background/uninstall.ts'), 'utf8'))[1];
 const asked = [];
 let down = false;
 const [key, cert] = ['key.pem', 'cert.pem'].map((f) => path.join(profile, f));
