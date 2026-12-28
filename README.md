@@ -383,7 +383,7 @@ Because individual 2-to-4-character Han-only lines remain inherently ambiguous a
 
 ### 5.1 Order, quotas, timeouts and recovery
 
-Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. A single call stalls out at **8 seconds**, a coalesced batch at **12 seconds**, and the page-side wait at **20 seconds**. When a provider errors or rate-limits (`429`), exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands traffic immediately to the next engine and retries the primary order after **60 seconds**:
+Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. A single call stalls out at **8 seconds**, a coalesced batch at **12 seconds**, and the page-side wait at **20 seconds**. When a provider errors or rate-limits (`429`), exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands traffic immediately to the next engine and retries the primary order after **60 seconds**: A refused key or a spent quota, DeepL's or MyMemory's daily allowance, rests that provider for **5 minutes**.
 
 | Provider | Key / Config | Quota & Cost | What was measured |
 |---|---|---|---|

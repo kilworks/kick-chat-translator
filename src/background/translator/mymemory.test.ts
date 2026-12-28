@@ -67,4 +67,26 @@ describe('myMemoryProvider', () => {
     const ctx = { deeplApiKey: '', deeplPlan: 'free' as const, lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
     await expect(myMemoryProvider.translate({ text: 'hei', targetLang: 'fr' } as never, ctx)).resolves.toMatchObject({ detectedLang: 'nb' });
   });
+
+  // Both answers as the service sends them (the first seen live on 2026-12-28, with HTTP 429 and `retry-after: 86400`).
+  const refusal = (words: string, status: number | string, http: number): void => {
+    vi.stubGlobal('fetch', async () =>
+      new Response(JSON.stringify({ responseData: { translatedText: words }, responseStatus: status, responseDetails: words }), { status: http }),
+    );
+  };
+  const ask = (): Promise<unknown> =>
+    myMemoryProvider.translate({ messageId: '1', text: 'hola', targetLang: 'fr' }, { deeplApiKey: '', deeplPlan: 'free', lingvaInstance: '', myMemoryEmail: '', concurrency: 1 });
+  const cap = 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY. NEXT AVAILABLE IN  24 HOURS 00 MINUTES 00 SECONDS';
+
+  it('reads the daily cap as a spent quota, whatever the HTTP status', async () => {
+    for (const http of [429, 200]) {
+      refusal(cap, 429, http);
+      await expect(ask()).rejects.toMatchObject({ code: 'quota' });
+    }
+  });
+
+  it('reads any other 429 as a passing throttle', async () => {
+    vi.stubGlobal('fetch', async () => new Response('Too Many Requests', { status: 429 }));
+    await expect(ask()).rejects.toMatchObject({ code: 'rate_limit' });
+  });
 });
