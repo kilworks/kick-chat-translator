@@ -401,6 +401,9 @@ scripts/heavy/bundle.mjs
 scripts/heavy/chrome-store.mjs
 scripts/heavy/fuzz-storage.mjs
 scripts/heavy/mutate.mjs
+scripts/heavy/network/idb.ts
+scripts/heavy/network/net.ts
+scripts/heavy/network/volume.heavy.ts
 scripts/heavy/pairwise.mjs
 scripts/heavy/security/behaviors.heavy.ts
 scripts/heavy/security/fuzz.heavy.ts
