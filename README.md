@@ -5,7 +5,7 @@
 # Kick Chat Translator: Empirical Architecture, On-Device Language Identification, and Real-Time Chat Translation
 
 **Read any Kick chat in your own language, and reply in the channel's.**<br>
-Free, no account, zero server of its own. 43 languages in the chat and in the interface, backed by 20+ empirical studies, 2,550 unit tests, and 45 automated browser gates.
+Free, no account, zero server of its own. 43 languages in the chat and in the interface, backed by 20+ empirical studies, 5,300+ unit tests, and 46 automated browser gates.
 
 [![Add to Chrome, Brave or Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![Add to Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -95,9 +95,9 @@ Live daily chart auto-updated from `origin/stats` (store totals count every inst
 6. [Translation Engines, MQM Quality Evaluations, and Provider Failure Modes](#6-translation-engines-mqm-quality-evaluations-and-provider-failure-modes)
 7. [Live Chat Linguistics: Brevity, Transliteration, Laughter, Keyboard Smash, and Emote Noise](#7-live-chat-linguistics-brevity-transliteration-laughter-keyboard-smash-and-emote-noise)
 8. [Runtime Performance, Heap Stability, and Kick's December 2026 Virtual Chat Overhaul](#8-runtime-performance-heap-stability-and-kicks-december-2026-virtual-chat-overhaul)
-9. [Bundle Engineering, Release Chronology (v2.0.0 to v3.10.1), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v200-to-v3101-and-the-6-platform-sister-family)
+9. [Bundle Engineering, Release Chronology (v2.0.0 to v3.11.0), and the 6-Platform Sister Family](#9-bundle-engineering-release-chronology-v200-to-v3110-and-the-6-platform-sister-family)
 10. [Privacy, Security Surface, Secret Isolation, and Supply-Chain Provenance](#10-privacy-security-surface-secret-isolation-and-supply-chain-provenance)
-11. [Verification Engineering: 2,550 Unit Tests, 45 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-2550-unit-tests-45-offline-browser-gates-and-live-usage-telemetry)
+11. [Verification Engineering: 5,300+ Unit Tests, 46 Offline Browser Gates, and Live Usage Telemetry](#11-verification-engineering-5300-unit-tests-46-offline-browser-gates-and-live-usage-telemetry)
 12. [Complete Catalog of Rejected Hypotheses, Dead Ends, and Bugs Caught by Witnesses](#12-complete-catalog-of-rejected-hypotheses-dead-ends-and-bugs-caught-by-witnesses)
 13. [FAQ and Troubleshooting](#13-faq-and-troubleshooting)
 14. [Complete Reproduction Guide, Repository Map, Open Questions, Related Research, and License](#14-complete-reproduction-guide-repository-map-open-questions-related-research-and-license)
@@ -120,7 +120,7 @@ Translating live stream chat inside a browser extension is not a standard docume
 
 Rather than bolting a monolithic library onto a naive `MutationObserver`, Kick Chat Translator separates four distinct layers, each validated by held-out corpora and red-witness browser gates:
 
-- **Deterministic pre-model rules in `content.js` (`161.0 KB` uncompressed, down `-55.8%` from `364.6 KB`):** exclusive script checks, data-driven OpenCC Han tables (`506` Traditional, `592` Simplified, `151` Japan-only), exponential-decay stream priors (`0.014 us/line`), Cantonese stream counter, `45`-form written laughter lexicon, combined keyboard-smash filter, and emote/URL/mention protection.
+- **Deterministic pre-model rules in `content.js` (`300.0 KB` uncompressed in `v3.11.0`; `161.0 KB` in `v3.9.2`, before the chat slang, spelling and link rules):** exclusive script checks, data-driven OpenCC Han tables (`506` Traditional, `592` Simplified, `151` Japan-only), exponential-decay stream priors (`0.014 us/line`), Cantonese stream counter, `45`-form written laughter lexicon, combined keyboard-smash filter, and emote/URL/mention protection.
 - **Lazy-loaded on-device linear classifier in the service worker (`public/lid/st3all-lin.bin`, `3.01 MB` int8, FNV-1a checksum verified):** trained on `4,098,036` rows (`2.30M` augmented Tatoeba + `~360k` pseudo-labelled Kick & Twitch lines x5), running in **0.013 ms p50** (`0.044 ms p95`) with scalar temperature scaling (`T = 0.533974`) and strict `0.90` confidence gates before falling back to `chrome.i18n.detectLanguage`.
 - **Cloud-first 4-provider cascade with on-device fallback:** Google Translate -> DeepL (optional key of your own, device-only) -> MyMemory (optional local contact email raising cap `5,000 -> 50,000` words/day) -> custom HTTPS Lingva, plus Chromium's built-in `Translator` API (`22 ms` p50 live vs `1,618 ms` cloud, defaulted to fallback because blind MQM judges scored Google `0.90` vs Chrome Translator `1.38`).
 - **Virtualized-list-safe DOM pipeline (`0.2 ms` p50 per row, `55x` below the 16.7 ms frame budget):** `40 ms` batch coalescer (`2.5x` burst call savings), `keepAtBottom` `ResizeObserver` with a 2-second scroll-up guard (`0/317` pullbacks across Firefox and Chromium), `1,000 ms` waiting-placeholder delay (`-91%` ellipsis churn), and a 2-tier cache (in-tab + 72 h IndexedDB absorbing **38%** of real-world KCT volume).
@@ -133,17 +133,17 @@ Rather than bolting a monolithic library onto a naive `MutationObserver`, Kick C
 | **Han-Script & Cantonese Disambiguation** | `45` Trad / `45` Simp hand tables, no verdict guard (`v3.6.3`) | `506` Trad / `592` Simp / `151` JP-only OpenCC tables + stream prior + Yue counter | EN-reader deletions **329 -> 0** (`35.5% -> 0.5%`); Mainland recall **+44.6 pp** (`37.8 -> 82.4%`); Taiwan **+18.5 pp** (`59.3 -> 77.8%`); Yue skips **36.7% -> 0.1%** | `~340,000` Han lines, `83` Twitch channels, `100 x 300` Yue streams, `ds3`/`ds4` | `+3.8 KB` gzip in `content.js`; Cantonese lines read as `zh-tw` rose `25.1% -> 36.6%`; prior is blind during first `30` sure lines of a room |
 | **Kick Dec 2026 Virtual Chat Scroll** | `v3.9.1` on TanStack Virtual (`26-27` mounted rows) | `keepAtBottom` `ResizeObserver` + `2 s` wheel guard + `1 s` `"..."` delay | Off-bottom samples **40.5% -> 2.7%** (Chrome fast), **32.7% -> 0.5%** (slow), **25.8% -> 9.7%** (Firefox); `"..."` inserts **516 -> 45 (-91%)** | Side-by-side live runs (`600+` samples) + `317` smooth wheel-up pullback trials (`0/317` fail) | Firefox still sees `8.4% to 10.9%` transient off-bottom samples; `+30%` more row remounts with ~0% net CPU change (`~5%` of 1 core at `480` lines/min) |
 | **Translation Engine Cascade** | `local-first` default (`v3.4.0`), `lingva.ml` / `lunar.icu` | `cloud-first` default (Google -> DeepL -> MyMemory -> custom Lingva) + on-device fallback | MQM error penalty **0.90** (Google) vs **1.38** (Chrome Translator) vs **2.34** (MyMemory) vs **2.82** (Gemini Nano); unnecessary retries **598 -> 310** (`-48%`) | Blind MQM judges (`454` to `686` outputs, kappa `0.73 to 0.81`); `2,900` real lines | Cloud median latency (`450 to 1,618 ms`) is much slower than on-device (`22 ms` p50, `n=8`); DeepL remains unmeasured in MQM (no key) |
-| **Bundle Weight & Startup** | `364.6 KB` `content.js` (`v3.2.0`), `1,006 KB` `popup.js` (`v3.6.2`) | `161.0 KB` `content.js`, `164.3 KB` `popup.js` (lazy 1-locale), zero `zod` in content | `content.js` **-55.8%** (and **-40.4%** from `v3.8.0`); `popup.js` **-84.0%**; cold-start first paint **278 ms** p50; warm **44 to 47 ms** | `audit-poids`, `cold-start.mjs`, `row-cost.mjs`, `worker-eviction.mjs` | First LID call incurs a one-time `37 ms` decode in the service worker (`+15 MB` SW heap) |
+| **Bundle Weight & Startup** | `364.6 KB` `content.js` (`v3.2.0`), `1,006 KB` `popup.js` (`v3.6.2`) | `161.0 KB` `content.js`, `164.3 KB` `popup.js` (lazy 1-locale) in `v3.9.2`; `content.js` `300.0 KB` in `v3.11.0`; zero `zod` in content | `content.js` **-55.8%** (and **-40.4%** from `v3.8.0`); `popup.js` **-84.0%**; cold-start first paint **278 ms** p50; warm **44 to 47 ms** | `audit-poids`, `cold-start.mjs`, `row-cost.mjs`, `worker-eviction.mjs` | First LID call incurs a one-time `37 ms` decode in the service worker (`+15 MB` SW heap) |
 | **Runtime Cost & Memory** | Uncapped observer / no delayed placeholder | `0.2 ms` p50/row, `40 ms` batcher, bounded caches + daily prune | **55x** headroom below `16.7 ms` frame; `1,200`-msg heap slope decays **0.582 -> 0.051 KB/msg** (ratio `0.09`, plateaus `2,464-2,484 KB`) | `row-cost.mjs` (`600` rows), `probe-long-session.mjs` (`1,200` msgs after forced GC) | Kick's own `:has()` theme invalidations still add ~`+40%` total main-thread task time (`12-13 s` per `240 s` at `480` lines/min) |
 | **Security & Privacy Surface** | DeepL key synced in 1 missed site (`v2.10`), `lingva.ml` active | `storage.local` secrets, Chromium `TRUSTED_CONTEXTS`, `9`-type SW allowlist, `0` WAR | **0** untrusted `innerHTML` sinks; **0** prod `npm audit` advisories; **2/2** byte-identical reproducible zips; signed provenance | `probe-key-storage`, `probe-render-sinks`, `probe-archive`, OpenSSF Scorecard | Firefox lacks Chromium's `TRUSTED_CONTEXTS` storage isolation (enforced via SW message allowlist instead); 6 DOM IDs remain page-queryable |
 
 ### Production Status and Honest Caveats
 
-`Kick Chat Translator v3.10.1` is live on both the Chrome Web Store and Mozilla Add-ons (`380` total store users on 2026-12-19, `252.4k` opt-in chat lines translated over 7 days). To keep claims strictly falsifiable, six known limits are stated upfront:
+`Kick Chat Translator v3.11.0` is live on both the Chrome Web Store and Mozilla Add-ons (`380` total store users on 2026-12-19, `252.4k` opt-in chat lines translated over 7 days). To keep claims strictly falsifiable, six known limits are stated upfront:
 
 1. **Stratified vs natural language mix.** The primary multilingual chat benchmarks (`2,000` lines + `963` lines + `5,248` lines) are stratified by declared stream language (`>=30` lines/language where available). They prove per-language behavior and error cost, not the natural global traffic distribution of Kick.
 2. **Model-only judges and annotators.** All MQM translation scores and chat-language labels were produced by pairs of independent blind LLM judges/annotators (inter-annotator kappa `0.95 to 0.96` on language, `0.73 to 0.81` on MQM), not paid native human speakers. Declared streamer channel languages themselves disagreed with annotators on **11.0%** of Japanese and **4.5%** of Chinese Han-only lines.
-3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL's translation quality was never scored on the MQM grid (no API key in the bench runner; only request batching/backoff was verified). All 45 automated Playwright gates run on Chromium; Firefox is tested via `web-ext`, dedicated headless scroll/pullback Python harnesses (`firefox-bas.py`, `firefox-remonte.py`), and manual checks rather than full Playwright parity.
+3. **Unmeasured DeepL MQM and Gecko E2E.** DeepL's translation quality was never scored on the MQM grid (no API key in the bench runner; only request batching/backoff was verified). All 46 automated Playwright gates run on Chromium; Firefox is tested via `web-ext`, dedicated headless scroll/pullback Python harnesses (`firefox-bas.py`, `firefox-remonte.py`), and manual checks rather than full Playwright parity.
 4. **Confounded on-device latency ratio.** The `22 ms` vs `1,618 ms` live latency comparison (`n=8` `en->fr` on-device vs `n=200` all pairs cloud) is confounded by pair and sample size (`p95 = 210 ms` on `n=8` is effectively the max). The architectural advantage (zero network RTT) holds, but the exact multiplier is not a controlled apples-to-apples benchmark.
 5. **QWERTY keyboard-smash assumption.** The keyboard-smash row-adjacency heuristic assumes a QWERTY physical layout and has not been audited against AZERTY, QWERTZ, Turkish F, Dvorak, or mobile keyboards.
 6. **Deferred per-channel LID adaptation.** Adding causal per-channel adaptation to `st3all-lin` dropped `test2` cost further from `0.263 -> 0.188` on Brave, but was deliberately held back after a `313,989`-line drift audit showed long-channel contradiction rates climbing monotonically from `0.09%` (`<10` lines) to `7.17%` (`>1,000` lines).
@@ -500,28 +500,29 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 ---
 
-## 9. Bundle Engineering, Release Chronology (v2.0.0 to v3.10.1), and the 6-Platform Sister Family
+## 9. Bundle Engineering, Release Chronology (v2.0.0 to v3.11.0), and the 6-Platform Sister Family
 
 ![Bundle Weight Trajectory and Verification Growth (KCT v2.0.0 to v3.9.2)](figures/fig7_bundle_and_engineering_evolution.png)
 *Figure 7: (a) Three structural weight reductions cut `content.js` from `364.6 KB -> 161.0 KB` (`-55.8%`) and `popup.js` from `1,006.2 KB -> 164.3 KB` (`-84.0%`). (b) Passing Vitest unit tests grew 45x from `57` (`11` files) in `v2.0.0` to `2,550` (`143` files) in `v3.9.2`, alongside `43` offline Playwright browser gates and `43` full UI locales.*
 
 ### 9.1 The 6-Extension Public `kilworks` Chat Translator Family (`sister.txt`)
 
-**376 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform/`:
+**402 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform/`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
-| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *(this repo)* | Kick (`kick.com`) | **3.10.1** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | Live & VOD replays; TanStack Virtual `keepAtBottom` + `2 s` guard; 7TV emotes; `Alt+T` / `Alt+W`; `all_frames: false`; Firefox `>= 128`; opt-in GA4. |
-| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.4.1** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 surfaces (`all_frames: true`); `gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` APIs w/ 429 cache fallback; mod deletion sync; Tab defers to 7TV/BTTV; `Alt+Shift+T`; Firefox `>= 128`; opt-in GA4. |
+| **[kick-chat-translator](https://github.com/kilworks/kick-chat-translator)** *(this repo)* | Kick (`kick.com`) | **3.11.0** | [CWS](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni) & [AMO](https://addons.mozilla.org/firefox/addon/kick-chat-translator/) | Live & VOD replays; TanStack Virtual `keepAtBottom` + `2 s` guard; 7TV emotes; `Alt+T` / `Alt+W`; `all_frames: false`; Firefox `>= 128`; opt-in GA4. |
+| **[twitch-chat-translator](https://github.com/kilworks/twitch-chat-translator)** | Twitch (`www`/`m`/`dashboard.twitch.tv`) | **1.6.0** | [CWS](https://chromewebstore.google.com/detail/twitch-chat-translator/cbfmiinjkceibkpdodaegnmpbeiempib) & [AMO](https://addons.mozilla.org/firefox/addon/twitch-chat-translator-pkkls/) | 7 surfaces (`all_frames: true`); `gql.twitch.tv` + `7tv.io`/`BTTV`/`FFZ` APIs w/ 429 cache fallback; mod deletion sync; Tab defers to 7TV/BTTV; `Alt+Shift+T`; Firefox `>= 128`; opt-in GA4. |
 | **[douyin-chat-translator](https://github.com/kilworks/douyin-chat-translator)** | Douyin (`live.douyin.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/douyin-chat-translator-by/djahhidpfdeeppcjcpmmbkjhfdkhjmia) / AMO review | Virtual list (`~20` rows); avoids hashed classes; skips gift/follow notices; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[bilibili-chat-translator](https://github.com/kilworks/bilibili-chat-translator)** | Bilibili (`live.bilibili.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/bilibili-chat-translator/eafomclgcpopmplgmhkhfbdljffolmnf) / AMO review | Plain `#chat-items` list (`300`-row cap); skips `.gift-item`/`.chat-emoticon`; fixed Chinese room lang; `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 | **[soop-chat-translator](https://github.com/kilworks/soop-chat-translator)** | SOOP (`play.sooplive.com`) | **1.0.0** | [CWS](https://chromewebstore.google.com/detail/soop-chat-translator-by-k/gadeogiimembkjpkgdbnnokgcabfcohc) / AMO review | `#chat_area` (`200`-row cap); Korean default room lang; `followBottom.ts` counters `>60 px` cutoff; ignores SOOP native translator; no telemetry; Firefox `>= 128`. |
 | **[youtube-chat-translator](https://github.com/kilworks/youtube-chat-translator)** | YouTube (`youtube.com/live_chat*`) | **1.0.0** | Manual zip release | Polymer light DOM (`yt-live-chat-text-message-renderer` & Super Chats); `#chatframe` + popout (`all_frames: true`); `followBottom.ts`; no telemetry; Firefox `>= 128`. |
 
-### 9.2 Release Chronology (`v2.0.0` to `v3.10.1`: 1,411 Commits, 42 Releases)
+### 9.2 Release Chronology (`v2.0.0` to `v3.11.0`: 1,688 Commits, 43 Releases)
 
 | Version (Date) | Headline Architectural Changes & Exact Measured Gains |
 |---|---|
+| **3.11.0** (`2026-12-28`) | Greek and Bulgarian typed in Latin letters, Hungarian and Czech typed without accents, written as spelled before the engine reads them (prototype, `473` real lines, two blind judges: `265` better, `43` worse); some `50` chat abbreviations in Portuguese, French, Dutch, Turkish and Romanian; Korean initials and Japanese chat slang; a shouted `nooo` no longer negates its sentence; links, names and FACEIT kept whole in the writing preview; the popup says when Kick access was removed; the translation of a deleted message goes with it while paused; Firefox `>= 128`. |
 | **3.10.1** (`2026-12-25`) | A chatter's name in two words no longer blocks the ordinary word: `honeycomb`, `matchmaking` (compound words still mistaken for a name: `5,159` to `1,995` of `7,928`); names ending with a digit (`Shadow7`) and the game beside them kept as typed; `1v1` read as a word. |
 | **3.10.0** (`2026-12-25`) | Report a wrong translation from the chat (flag, then Discord); filters for languages already read, blocked users' messages and messages deleted by a moderator; blocked words found in disguise (`f1sh`), on both sides of a comma and as emotes; names, games, links and `@names` kept as typed in their place; about `110` slang expressions in `12` languages; `196` of `225` lines ending in a foreign laugh read right (`161` before); romaji sent to Google in kana; MIT license. |
 | **3.9.3** (`2026-12-22`) | Fixes from a full review of `v3.6.3` to `v3.9.2`: the shared ceiling (`800` lines/min by default) is charged after each channel's own budget, so refused lines of one chat no longer starve the others; repeated lines in flight are free again; Google rests `1.5 s` to `10 s` when it refuses lines asked one by one; channel languages outside the `43` of the interface are remembered; popup says "Not started on this channel" under manual start. |
@@ -571,14 +572,14 @@ No account, no proprietary backend server, and zero analytics by default. Full l
 
 ---
 
-## 11. Verification Engineering: 2,550 Unit Tests, 45 Offline Browser Gates, and Live Usage Telemetry
+## 11. Verification Engineering: 5,300+ Unit Tests, 46 Offline Browser Gates, and Live Usage Telemetry
 
-### 11.1 The 45 Offline Browser Gates (`test/e2e/run-gates.mjs`)
+### 11.1 The 46 Offline Browser Gates (`test/e2e/run-gates.mjs`)
 
 Unit tests alone missed real integration failures (a truncated fallback chain passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR now runs **3 parallel GitHub Actions jobs** (`typecheck + lint + test`, `build (chrome + firefox)`, and `browser gates (Playwright, headless)`):
 
 - **Core functional gates (19):** `extension-load`, `manual-start`, `site-access` (site access removed, then restored), `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
-- **UI, layout, RTL, and accessibility gates (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifies `<= 600 px` height and 0 scrollbars across **all 43 UI locales x 13 states**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
+- **UI, layout, RTL, and accessibility gates (18):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `options-reflow` (options at 400% zoom), `measure-popup` (verifies `<= 600 px` height and 0 scrollbars across **all 43 UI locales x 13 states**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (catches dead harness selectors), `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
 - **Runner scaling:** parallel worker pooling cuts wall time from `61.7 s` serial to `16.8 s` on 6 cores (knee exactly at core count; `measure-popup` sets the single-gate floor), running cleanly in `--headless=new` with Playwright `1.62.1` pinned outside the repo via `UX_KIT`.
 
@@ -687,7 +688,7 @@ No. It is an independent open source project (`MIT`), not affiliated with Kick.
 git clone https://github.com/kilworks/kick-chat-translator.git
 cd kick-chat-translator
 npm ci
-npm run release:check    # typecheck (TS 7 native), eslint (--max-warnings 0), 2,550 vitest tests, build
+npm run release:check    # typecheck (TS 7 native), eslint (--max-warnings 0), 5,300+ vitest tests, build
 npm run build:firefox    # Firefox MV3 build into dist/
 npm run package:all      # deterministic chromium & firefox zips in release/
 npm run dev              # local HMR dev build
@@ -699,12 +700,12 @@ Verify release build provenance against GitHub Actions:
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### Run the 45 Offline Browser Gates & Store Screenshot Harness
+### Run the 46 Offline Browser Gates & Store Screenshot Harness
 
 Playwright (`1.62.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # all 45 offline gates, pooled across CPU cores
+node test/e2e/run-gates.mjs --headless                  # all 46 offline gates, pooled across CPU cores
 node test/e2e/run-gates.mjs --headless --jobs 8         # lower memory footprint on constrained machines
 node test/e2e/store-shots-fixture.mjs --lang=ja         # store screenshots in one listing language
 node test/e2e/store-shots-fixture.mjs --gif             # English store shots, 4 README PNGs, and demo.gif
@@ -751,10 +752,10 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [translation-quality.md](docs/translation-quality.md) (how a change to translations is judged), [translation-variants.md](docs/translation-variants.md) (the changes to be tried, and the words they touch), [ROADMAP.md](docs/ROADMAP.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` & `test/audits/`: `45` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
+- `test/e2e/` & `test/audits/`: `46` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`376` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (`402` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Remaining Open Questions
 
@@ -768,7 +769,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### Community, Related Public Research & Sister Repositories
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (376 shared files).
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (402 shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).

@@ -30,7 +30,8 @@ network calls are the translation engines the user selects and kick.com. The
 update notice is skipped on a store install, so this copy never calls GitHub.
 
 scripting is used in two places, always with the extension's own packaged code
-and on kick.com only. First, in background/index.ts on runtime.onInstalled: it
+and on kick.com only. First, in background/index.ts on runtime.onInstalled, and on
+permissions.onAdded when the user gives the site access back: it
 calls scripting.executeScript with the extension's own content script file,
 read from the manifest, on kick.com tabs that were already open. Without it an
 update leaves those tabs with a disconnected script that stops translating
@@ -50,4 +51,4 @@ no obfuscation step.
 
 The source archive attached to this version is `git archive v{{VERSION}}` of that tag.
 
-The three UNSAFE_VAR_ASSIGNMENT warnings: two are the same line, src/content/langMenu.ts:95, which writes one of the fixed SVG strings of the ICONS constant declared in that file (line 80). No remote or user text reaches it. The third is the dangerouslySetInnerHTML path inside Preact's own renderer, which this code never uses.
+The three UNSAFE_VAR_ASSIGNMENT warnings: two are the same line, src/content/langMenu.ts:150, which writes one of the fixed SVG strings of the ICONS constant declared in that file (line 135). No remote or user text reaches it. The third is the dangerouslySetInnerHTML path inside Preact's own renderer, which this code never uses.

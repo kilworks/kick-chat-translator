@@ -1,5 +1,15 @@
-Ordinary words are no longer mistaken for the name of a chatter. With someone called "HoneyComb" or "MatchMaking" in the chat, "honeycomb" and "matchmaking" stayed in English. Out of about 7,900 English words made of two shorter ones, 1,995 can still be mistaken for a name, 5,159 before.
+Greek and Bulgarian typed in Latin letters, and Hungarian and Czech typed without accents, are translated much better. On 473 real chat lines, a test version did better on 265 and worse on 43.
 
-A name that ends with a digit, like "Shadow7", now stays as typed in the translation, and so does the name of the game beside it.
+About fifty short forms such as "vdd", "mtn", "gwn", "knk" and "nush" are understood in Portuguese, French, Dutch, Turkish and Romanian. So is more Korean and Japanese slang.
 
-"1v1" is always read as a word.
+A drawn-out "nooo" no longer turns a sentence into its opposite.
+
+Links, names and FACEIT stay as you typed them in the writing preview.
+
+The popup says when the browser has cut access to Kick, and lets you ask for it back.
+
+When a message is deleted while translation is paused, its translation goes too.
+
+Firefox 128 or later is needed: older versions could not install the add-on.
+
+More than 50 other fixes.
