@@ -113,6 +113,18 @@ describe('extractMessageText on the live Kick layout', () => {
     document.body.appendChild(host);
     expect(extractMessageText(host.querySelector('div[data-index]')!)).toBe('hello there');
   });
+
+  // Kick draws an address as <a class="underline"> inside the words (live, 2026-12-28). Read as a picture,
+  // it left the line: "donate at https://..." reached the reader as "donate at".
+  it('reads an address Kick drew as a link, where it was typed', () => {
+    const link = '<a class="underline" href="https://example.com/a">https://example.com/a</a>';
+    expect(extractMessageText(liveRow(`donate at ${link} thank you`))).toBe('donate at https://example.com/a thank you');
+    expect(extractMessageText(liveRow(`${link}`))).toBe('https://example.com/a');
+  });
+
+  it('leaves out an anchor the parser does not know for a link, which would reach an engine as words', () => {
+    expect(extractMessageText(liveRow('visit <a class="underline">example.dev</a> today'))).toBe('visit today');
+  });
 });
 
 describe('row and container selectors', () => {
