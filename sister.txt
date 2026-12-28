@@ -297,12 +297,11 @@ src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
 src/test/gateCaptures.test.ts
-src/test/stopTimersSetup.ts
-src/test/trackTimers.test.ts
-src/test/trackTimers.ts
 src/test/leavePage.test.tsx
 src/test/leavePage.ts
 src/test/lidSetup.ts
+src/test/pageTimers.test.ts
+src/test/pageTimers.ts
 test/audits/audit_content_strings.py
 test/audits/audit_da.py
 test/audits/audit_i18n.py
