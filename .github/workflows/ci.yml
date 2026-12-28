@@ -79,7 +79,7 @@ jobs:
       # Playwright is not a dependency of the project (see test/e2e/playwright.mjs):
       # a copy outside the checkout, found through UX_KIT, installed from the
       # lockfile in .github/uxkit so every package is pinned by hash. Playwright
-      # stays at 1.62.1, the version the gates are run with by hand: 1.56 does not
+      # stays at 1.66.1, the version the gates are run with by hand: 1.56 does not
       # route requests made by the service worker, so every gate that fakes a
       # translation engine reached the real one and failed.
       - name: Install Playwright outside the repository

@@ -225,6 +225,8 @@ src/options/App.landing.test.tsx
 src/options/App.saveError.test.tsx
 src/options/components/Check.test.tsx
 src/options/components/Check.tsx
+src/options/components/NumberInput.test.tsx
+src/options/components/NumberInput.tsx
 src/options/main.tsx
 src/options/sections/EngineCard.test.tsx
 src/options/sections/EngineCard.tsx
@@ -296,9 +298,12 @@ src/shared/uiLocaleMatch.ts
 src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
+src/test/gateCaptures.test.ts
 src/test/leavePage.test.tsx
 src/test/leavePage.ts
 src/test/lidSetup.ts
+src/test/pageTimers.test.ts
+src/test/pageTimers.ts
 test/audits/audit_content_strings.py
 test/audits/audit_da.py
 test/audits/audit_i18n.py
