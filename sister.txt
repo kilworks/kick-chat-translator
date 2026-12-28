@@ -400,6 +400,7 @@ src/options/sections/HelpSection.tsx
 scripts/heavy/README.md
 scripts/heavy/bundle.mjs
 scripts/heavy/chrome-store.mjs
+scripts/heavy/fast/fast.heavy.ts
 scripts/heavy/fuzz-storage.mjs
 scripts/heavy/mutate.mjs
 scripts/heavy/network/idb.ts

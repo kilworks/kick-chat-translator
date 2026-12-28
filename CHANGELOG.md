@@ -14,6 +14,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- On a very fast chat, lines were left without translation by our own ceiling: it cut one channel at 800 lines a minute, however few requests they left in. At 30 lines a second, three lines in ten were lost. Lines that leave together for Google now count as the one request they are. MyMemory, asked once a line, and DeepL, billed by the letter, keep the ceiling.
+- A long fast chat spent its budget of requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
+- While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.

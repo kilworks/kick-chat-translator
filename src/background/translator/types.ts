@@ -27,6 +27,8 @@ export interface TranslationProvider {
   readonly requiresKey: boolean;
   /** Whether this provider can translate many texts in a single network call. */
   readonly supportsBatch: boolean;
+  /** Whether a group leaves as one request now, free whatever its length. Absent: its lines are counted one by one. */
+  groupIsOneRequest?(): boolean;
   isConfigured(ctx: ProviderContext): boolean;
   translate(req: TranslationRequest, ctx: ProviderContext): Promise<ProviderResult>;
   /**

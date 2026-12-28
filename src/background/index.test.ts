@@ -138,6 +138,13 @@ async function loadWorker(
   return { syncWrites, alarms, levels, told, changed: (area, changes) => onChanged?.(changes, area), ask };
 }
 
+/** Google, one answer per line for a group and segments for a line alone. */
+const googleAnswers = (input: unknown, init?: { body?: unknown }): Promise<Response> => {
+  const asked = new URLSearchParams(init?.body as URLSearchParams | undefined).getAll('q');
+  const alone = new URL(String(input)).searchParams.get('q') ?? '';
+  return Promise.resolve(new Response(JSON.stringify(asked.length > 0 ? asked.map((q) => [`T:${q}`, 'es']) : [[[`T:${alone}`, alone]], null, 'es'])));
+};
+
 const settle = async (): Promise<void> => {
   for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0));
 };
@@ -471,6 +478,124 @@ describe('malformed requests from a Kick tab', () => {
     );
     expect(loud.filter((o) => o.includes('channel_budget'))).toHaveLength(50);
     expect(await tr('calm', 'fr')).not.toContain('channel_budget');
+  });
+
+  // The ceiling counted every line, so one very fast chat was cut at 800 lines a minute with the
+  // default budget, however few requests they left in: at 20 lines a second, one line in seven.
+  it('does not count against the ceiling the lines that leave with a group of their own channel', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 10 } }, {});
+    await settle();
+    const tr = async (text: string, channel: string) =>
+      JSON.stringify(await w.ask({ type: 'translate', payload: { messageId: 'm', text, targetLang: 'fr', channel, noCache: true } }, KICK_TAB));
+    vi.stubGlobal('fetch', googleAnswers);
+    // Ceiling 40: three groups of 35 lines are three requests.
+    for (let g = 0; g < 3; g++) {
+      const out = await Promise.all(Array.from({ length: 35 }, (_, i) => tr(`group ${g} line ${i}`, 'busy')));
+      expect(out.filter((o) => o.includes('channel_budget')), `group ${g}`).toHaveLength(0);
+    }
+  });
+
+  // Only a group Google takes whole is one request. Anywhere else the ceiling on lines is what
+  // keeps a free service, or a DeepL quota billed by the letter, from a very fast chat.
+  const myMemory = () => new Response(JSON.stringify({ responseData: { translatedText: 'une ligne' }, responseStatus: 200, matches: [] }));
+  const deepl = (init?: { body?: unknown }) =>
+    new Response(JSON.stringify({ translations: new URLSearchParams(init?.body as string).getAll('text').map((t) => ({ text: `T:${t}`, detected_source_language: 'ES' })) }));
+  it.each([
+    ['MyMemory, asked once a line', ['mymemory'], 'fr', 40],
+    ['DeepL in front of it without the language', ['deepl', 'mymemory'], 'hi', 40],
+    ['DeepL, billed by the letter', ['deepl'], 'fr', 40],
+    // The first group is found split once it has left: from then on lines are counted.
+    ['Google answering groups out of step, asked again line by line', ['google'], 'fr', 76],
+  ])('still counts every line for %s', async (_who, providerOrder, targetLang, most) => {
+    const w = await loadWorker(
+      { [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 10, deeplSmartRouting: false, providerOrder } },
+      { [STORAGE_KEY_DEEPL_KEY]: 'k:fx' },
+    );
+    await settle();
+    let lines = 0;
+    vi.stubGlobal('fetch', (input: unknown, init?: { body?: unknown }) => {
+      const url = String(input);
+      if (url.includes('deepl')) {
+        lines += new URLSearchParams(init?.body as string).getAll('text').length;
+        return Promise.resolve(deepl(init));
+      }
+      if (url.includes('translate_a/t')) return Promise.resolve(new Response('[["one answer","es"]]'));
+      lines++;
+      return url.includes('mymemory') ? Promise.resolve(myMemory()) : googleAnswers(input, init);
+    });
+    for (let g = 0; g < 4; g++) {
+      await Promise.all(Array.from({ length: 35 }, (_, i) =>
+        w.ask({ type: 'translate', payload: { messageId: 'm', text: `group ${g} line ${i}`, targetLang, sourceLangHint: 'es', channel: 'busy', noCache: true } }, KICK_TAB),
+      ));
+    }
+    expect(lines).toBeGreaterThanOrEqual(35);
+    expect(lines).toBeLessThanOrEqual(most);
+  });
+
+  // A draft is asked in its own words, so it leaves alone even beside the same chat line in flight.
+  it('counts a draft that looks like a chat line in flight', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 10 } }, {});
+    await settle();
+    let answer: (r: Response) => void = () => undefined;
+    let asked = 0;
+    vi.stubGlobal('fetch', (input: unknown, init?: { body?: unknown }) => {
+      if (asked++ === 0) return new Promise<Response>((r) => (answer = r));
+      return googleAnswers(input, init);
+    });
+    const say = (extra: object) =>
+      w.ask({ type: 'translate', payload: { messageId: 'm', text: 'hello', targetLang: 'fr', channel: 'c', noCache: true, ...extra } }, KICK_TAB);
+    const slow = say({});
+    await vi.waitFor(() => expect(asked).toBe(1));
+    const out = await Promise.all(Array.from({ length: 60 }, () => say({ formal: true })));
+    expect(out.filter((r) => JSON.stringify(r).includes('channel_budget'))).toHaveLength(21);
+    answer(new Response(JSON.stringify([[['T:hello', 'hello']], null, 'es'])));
+    await slow;
+  });
+
+  // A chat at the edge of its budget spent it a little faster than it came back, and once it was
+  // empty lost the lines that opened a group.
+  it('groups more once the budget runs low, instead of refusing lines', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 200 } }, {});
+    await settle();
+    vi.stubGlobal('fetch', googleAnswers);
+    vi.useFakeTimers();
+    try {
+      const refused: string[] = [];
+      // Eight lines a second: with groups of 180 ms, 240 requests a minute for a budget of 200.
+      for (let i = 0; i < 8 * 60 * 8; i++) {
+        void w
+          .ask({ type: 'translate', payload: { messageId: 'm', text: `steady line ${i}`, targetLang: 'fr', channel: 'steady', noCache: true } }, KICK_TAB)
+          .then((r) => JSON.stringify(r).includes('channel_budget') && refused.push(`line ${i}`));
+        await vi.advanceTimersByTimeAsync(125);
+      }
+      expect(refused).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // Google resting refuses every line before asking anything, yet each one spent the budget: ten
+  // seconds of rest on a fast chat emptied it, and the lines after it were refused too.
+  it('spends no budget on lines no service is asked for', async () => {
+    const w = await loadWorker({ [STORAGE_KEY_SETTINGS]: { engineModeMoved: true, perChannelBudgetPerMin: 10, providerOrder: ['google'] } }, {});
+    await settle();
+    vi.useFakeTimers();
+    try {
+      const tr = async (text: string) => {
+        const r = w.ask({ type: 'translate', payload: { messageId: 'm', text, targetLang: 'fr', channel: 'resting', noCache: true } }, KICK_TAB);
+        await vi.advanceTimersByTimeAsync(400);
+        return JSON.stringify(await r);
+      };
+      vi.stubGlobal('fetch', () => Promise.resolve(new Response('no', { status: 429 })));
+      expect(await tr('refused by the service')).toContain('rate_limit');
+      const resting = await Promise.all(Array.from({ length: 50 }, (_, i) => tr(`while it rests ${i}`)));
+      expect(resting.every((o) => o.includes('saturated'))).toBe(true);
+      await vi.advanceTimersByTimeAsync(3_000);
+      vi.stubGlobal('fetch', googleAnswers);
+      for (let i = 0; i < 5; i++) expect(await tr(`after its rest ${i}`)).toContain('"ok":true');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   // The cap above bounds memory only: a name that is new each time got a full

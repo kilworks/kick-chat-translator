@@ -8,7 +8,7 @@ import { isSupportedLang, resolveTargetLang } from '~/shared/languages';
 import { TokenBucket } from './queue';
 import { StatsTracker } from './stats';
 import { TranslationCoalescer } from './coalescer';
-import { anyProviderReady, getProviderStatus, resetProviderHealth } from './translator';
+import { anyProviderReady, getProviderStatus, groupsAreOneRequest, resetProviderHealth } from './translator';
 import { armKeepalive, installKeepalive, listenKeepalive, onLastTabGone } from './keepalive';
 import { getUpdateStatus, installUpdateCheck } from './updateChecker';
 import { DEEPL_USAGE_FREE, DEEPL_USAGE_PRO, MAX_TEXT_LENGTH } from '~/shared/constants';
@@ -171,15 +171,28 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
     }
   }
 
-  // The global bucket takes every line that gets this far, a missing channel included: the
-  // per-channel bucket is the fair share, this one is the ceiling a hostile page cannot rotate
-  // around. Second, so the lines one loud channel is refused do not use up the other tabs' share.
+  // Skip-silent: if every cloud provider is cooling down, fail fast (no queue buildup).
+  // Before the budgets: a line no service is asked for costs nothing.
+  if (!anyProviderReady(settings)) {
+    return { ok: false, error: { code: 'saturated', message: 'No provider available' } };
+  }
+
   // The channel's own budget counts requests, as its label says: a line that leaves with a
   // group already filling is free. Counted per line, a busy chat lost one line in five.
-  if (
-    (req.channel && !coalescer.joins(key, req.targetLang, req.sourceLangHint) && !bucketFor(req.channel).tryTake()) ||
-    !globalBucket.tryTake()
-  ) {
+  // The global bucket is the ceiling a hostile page cannot rotate around: it takes every line, a
+  // missing channel included, except one that joins a line of its own channel, already counted.
+  // Counted per line there too, one very fast chat was cut at 800 lines a minute. That cut stays
+  // for every engine but Google: MyMemory is asked once a line, DeepL is billed by the letter.
+  // And for a draft, which leaves in its own words whatever it looks like.
+  // Second, so the lines one loud channel is refused do not use up the other tabs' share.
+  const { channel } = req;
+  const joins = coalescer.joins(key, req.targetLang, req.sourceLangHint);
+  const joinsItsOwn =
+    channel !== undefined &&
+    !req.formal &&
+    coalescer.joins(key, req.targetLang, req.sourceLangHint, channel) &&
+    groupsAreOneRequest(settings, req.targetLang);
+  if ((channel && !joins && !bucketFor(channel).tryTake()) || (!joinsItsOwn && !globalBucket.tryTake())) {
     // Compte le refus : sans lui, le reglage qui plafonne ce seau ne peut pas
     // dire s'il a deja servi a quelque chose, et le lecteur regle un nombre a
     // l'aveugle.
@@ -187,12 +200,7 @@ async function handleTranslate(req: TranslationRequest): Promise<TranslationOutc
     return { ok: false, error: { code: 'channel_budget', message: 'Channel budget exhausted' } };
   }
 
-  // Skip-silent: if every cloud provider is cooling down, fail fast (no queue buildup).
-  if (!anyProviderReady(settings)) {
-    return { ok: false, error: { code: 'saturated', message: 'No provider available' } };
-  }
-
-  return coalescer.submit(req, key);
+  return coalescer.submit(req, key, channel !== undefined && !joins && bucketFor(channel).isLow());
 }
 
 interface DeeplUsage {

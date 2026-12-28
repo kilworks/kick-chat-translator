@@ -207,6 +207,11 @@ async function multiWithClient(reqs: TranslationRequest[], client: string, signa
   return out;
 }
 
+/** When a group last had to be asked again line by line. */
+let splitAt = -Infinity;
+/** How long after that a group is not taken for one request. */
+const SPLIT_MEMORY_MS = 60_000;
+
 /** One request for a group of lines, with the client rotation `call` uses. */
 async function multiCall(reqs: TranslationRequest[], ctx: ProviderContext): Promise<ProviderResult[]> {
   if (reqs.length === 1) return [await call(reqs[0]!, ctx)];
@@ -230,6 +235,7 @@ async function multiCall(reqs: TranslationRequest[], ctx: ProviderContext): Prom
     }
   } catch (err: unknown) {
     if (!(err instanceof ShapeError)) throw err;
+    splitAt = Date.now();
     // How often this path is taken at all decides whether it deserves to exist.
     if (__KT_METRICS__) {
       metrics.count('google.batch.fallback');
@@ -284,6 +290,7 @@ export const googleProvider: TranslationProvider = {
   id: 'google',
   requiresKey: false,
   supportsBatch: true,
+  groupIsOneRequest: () => Date.now() - splitAt >= SPLIT_MEMORY_MS,
   isConfigured: () => true,
   translate: async (req, ctx) => asTyped(req, await call(inKana(req), ctx)),
   translateBatch: async (reqs, ctx) => (await batchCall(reqs.map(inKana), ctx)).map((res, i) => asTyped(reqs[i]!, res)),
