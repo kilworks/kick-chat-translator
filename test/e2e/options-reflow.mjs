@@ -3,7 +3,9 @@
  *
  * Nothing measured it, and three things broke there: an engine's name squeezed
  * to one letter by its three buttons, every language chip cut to a letter or
- * two, and the seven days of the cache chart pushing the page sideways.
+ * two, and the seven days of the cache chart pushing the page sideways. In
+ * Korean 95 words were cut in the middle, and the language button wrote its
+ * name one character per line there and in Japanese.
  *
  * After `npm run build`:  node test/e2e/options-reflow.mjs
  * Exit 1 when a tab scrolls sideways or a name is cut, 2 when a tab drew nothing to measure.
@@ -61,8 +63,8 @@ function shim([settings]) {
   };
 }
 
-// The longest names and the right-to-left ones; every language renders the same boxes.
-const LOCALES = ['en', 'ar', 'de', 'el', 'ru', 'ta'];
+// The longest names, the right-to-left ones, and the two that a browser cuts between any two characters.
+const LOCALES = ['en', 'ar', 'de', 'el', 'ru', 'ta', 'ja', 'ko'];
 const TABS = ['display', 'providers', 'filters', 'advanced', 'activity', 'about'];
 /** What must stay whole, per tab. */
 const WHOLE = { providers: '#panel-providers li span[title]', filters: '#panel-filters button[aria-pressed] span.truncate' };
@@ -82,9 +84,25 @@ for (const uiLang of LOCALES) {
       over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       cards: document.querySelectorAll('[role=tabpanel] section').length,
       names: selector ? [...document.querySelectorAll(selector)].map((e) => ({ text: e.textContent, cut: e.scrollWidth > e.clientWidth + 1 })) : null,
+      broken: (() => {
+        const found = [];
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n; (n = texts.nextNode()); ) {
+          if (!n.parentElement.checkVisibility()) continue;
+          // A Korean word, or the Japanese name on the language button.
+          for (const word of n.data.matchAll(n.parentElement.closest('[aria-haspopup=listbox]') ? /\S+/g : /[\uAC00-\uD7A3]+/g)) {
+            const at = document.createRange();
+            at.setStart(n, word.index);
+            at.setEnd(n, word.index + word[0].length);
+            if (new Set([...at.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size > 1) found.push(word[0]);
+          }
+        }
+        return found;
+      })(),
     }), WHOLE[tab] ?? null);
     if (!seen.cards || (seen.names && !seen.names.length)) empty.push(`${uiLang}/${tab}`);
     if (seen.over > 0) failures.push(`${uiLang}/${tab} scrolls sideways by ${seen.over}px`);
+    if (seen.broken.length) failures.push(`${uiLang}/${tab} breaks ${seen.broken.length} word(s) in the middle, first "${seen.broken[0]}"`);
     const cut = (seen.names ?? []).filter((n) => n.cut);
     if (cut.length) failures.push(`${uiLang}/${tab} cuts ${cut.length} name(s), first "${cut[0].text}"`);
   }

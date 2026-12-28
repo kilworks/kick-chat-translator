@@ -1,9 +1,10 @@
 import { hasJaOnlyForm } from './hanJaForms';
 import { isSupportedLang, normalizeLang } from '~/shared/languages';
-import { isAmount, isLaughter, laughterLanguage } from '~/shared/laughter';
+import { isAmount, isLaughter, laughterLanguage, withoutFaces } from '~/shared/laughter';
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
 import { send } from '~/shared/messages';
+import { isSharedCyrillic } from '~/shared/languages';
 import type { LidPrediction } from '~/shared/lid/model';
 
 const COMMON_SHORT_TOKENS = new Set([
@@ -1824,8 +1825,11 @@ function malaisOuIndonesien(text: string): string | undefined {
  */
 const ANGLAIS_DE_CHAT = /(^|[^\p{L}])(wait|bait|lich|fight|night|goodnight)(?=[^\p{L}]|$)/giu;
 
+/** `yyds`, `yysy`: initials of a Chinese phrase, whose double y is not the Finnish one. */
+const INITIALES_PINYIN = /(?<!\p{Script=Latin})(yyds|yysy)(?!\p{Script=Latin})/giu;
+
 function detectByExclusiveLetter(raw: string): string | undefined {
-  const text = raw.replace(/(\p{L})\1{2,}/gu, '$1').replace(ANGLAIS_DE_CHAT, '$1 ');
+  const text = raw.replace(/(\p{L})\1{2,}/gu, '$1').replace(ANGLAIS_DE_CHAT, '$1 ').replace(INITIALES_PINYIN, ' ');
   let vote: string | undefined;
   for (const [lettres, lang] of LETTRES_EXCLUSIVES) {
     if (!lettres.test(text)) continue;
@@ -2755,6 +2759,9 @@ export function setSyncLidPredictor(fn: SyncLidFn | undefined): void {
  *   simplified lines and single characters.
  */
 const NON_LETTER = /[^\p{L}]/gu;
+/** "да", "топ", "чо" came out Bulgarian at full confidence, and a Russian-only list deleted them. */
+const believed = (key: string, pred: LidPrediction | undefined): LidPrediction | undefined =>
+  pred && pred.lang !== 'ru' && isSharedCyrillic(key) ? undefined : pred;
 const KANA_LENGTH_MARKS = /[\u30fc\uff70]/g;
 const HAN_ONLY_LETTERS = /^\p{Script=Han}+$/u;
 
@@ -2821,11 +2828,14 @@ function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
   const key = lidText(trimmed);
   if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (!syncLidPredictor) return undefined;
-  const pred = syncLidPredictor(key);
+  const pred = believed(key, syncLidPredictor(key));
   if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
   LID_MEMO.set(key, pred);
   return pred;
 }
+
+/** What names a language: the line without its faces, or the line itself when it is only that. */
+const wordsToName = (text: string): string => withoutFaces(text).trim() || text.trim();
 
 /**
  * Ensure the service-worker LID prediction is cached for `text` when fast lookup
@@ -2833,7 +2843,7 @@ function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
  * pre-model rules, or guarded scripts (Mongolian Cyrillic, Han-only, < 2 letters).
  */
 export async function ensureLid(text: string): Promise<LidPrediction | undefined> {
-  const trimmed = text.trim();
+  const trimmed = wordsToName(text);
   if (!trimmed) return undefined;
   if (detectByLookup(trimmed) || estHinglish(trimmed) || detectPreModel(trimmed) || shouldSkipLid(trimmed)) {
     return undefined;
@@ -2850,7 +2860,7 @@ export async function ensureLid(text: string): Promise<LidPrediction | undefined
     .then((pred) => {
       INFLIGHT_LID.delete(key);
       if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
-      LID_MEMO.set(key, pred);
+      LID_MEMO.set(key, believed(key, pred));
       // Drop any pre-warm memo so confidentLanguage/detectLanguage pick up the verdict.
       LOOKUP_MEMO.delete(trimmed);
       DETECT_MEMO.delete(trimmed);
@@ -2875,7 +2885,7 @@ function detectConfident(trimmed: string): string | undefined {
 }
 
 export function confidentLanguage(text: string): string | undefined {
-  const trimmed = text.trim();
+  const trimmed = wordsToName(text);
   return trimmed.length === 0 ? undefined : memo(LOOKUP_MEMO, trimmed, detectConfident);
 }
 
@@ -2930,7 +2940,7 @@ function detectByPenchant(text: string): string | undefined {
 }
 
 export function detectLanguage(text: string): string | undefined {
-  const trimmed = text.trim();
+  const trimmed = wordsToName(text);
   return trimmed.length === 0 ? undefined : memo(DETECT_MEMO, trimmed, detectUncached);
 }
 
@@ -2949,7 +2959,7 @@ export function detectLanguage(text: string): string | undefined {
  * would take go from 6 of 620 to 1 and to 11.
  */
 export async function detectLanguageWithBrowser(text: string): Promise<string | undefined> {
-  const trimmed = text.trim();
+  const trimmed = wordsToName(text);
   if (!trimmed) return undefined;
   await ensureLid(trimmed);
   const guess = detectLanguage(trimmed);

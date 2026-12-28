@@ -94,8 +94,19 @@ const LINES: Record<string, Record<string, string>> = {
   ja: {
     'ないす': 'ナイス', 'どんまい': '気にしないで', 'おつ': 'お疲れ様', 'りょ': '了解', 'わろた': '笑った', 'つよ': '強い',
     'それな': '本当にそう',
+    // Measured 2026-12-28, into English and French: "Otsu", "Upotu", "Yaba", "Azasu", "Concha", "Kiccha", "Donmai", "Teetee", "grass".
+    'おつです': 'お疲れ様です', 'おつー': 'お疲れ様', 'うぽつ': 'アップロードお疲れ様', 'わこつ': '配信お疲れ様', 'わこつです': '配信お疲れ様です',
+    'やば': 'やばい', 'あざす': 'ありがとうございます', 'あざっす': 'ありがとうございます', 'おけ': 'オッケー',
+    'こんちゃ': 'こんにちは', 'こんちゃー': 'こんにちは', 'ばんちゃ': 'こんばんは', 'ばんちゃー': 'こんばんは', 'きちゃ': '来た', 'きちゃー': '来た',
+    'ドンマイ': '気にしないで', 'てぇてぇ': '尊い', 'てえてえ': '尊い',
+    '草生える': '笑える', 'それは草': 'それは笑える', 'これは草': 'これは笑える', 'めっちゃ草': 'めっちゃ笑える', 'さすがに草': 'さすがに笑える', '普通に草': '普通に笑える', '草すぎる': '笑いすぎる',
   },
-  ko: { '존버': '끝까지 버티자', '수고': '수고했어요', 'ㄹㅇ': '진짜' },
+  ko: {
+    '존버': '끝까지 버티자', '수고': '수고했어요', 'ㄹㅇ': '진짜',
+    // Measured 2026-12-28: handed back as typed, or "I got king", "super cheap", "Nuclear fun".
+    'ㄴㅇㅅ': '나이스',
+    '갑분싸': '갑자기 분위기 싸해졌네', '킹받네': '열받네', '꿀잼': '정말 재밌어', '핵노잼': '정말 재미없어',
+  },
   ar: { 'كفو': 'عمل رائع', 'والله قوي': 'إنه قوي حقا' },
 };
 
@@ -132,19 +143,23 @@ const lineIndex = (tables: Record<string, Record<string, string>>): Map<string, 
 const ANYWHERE = lineIndex(LINES);
 const AT_HOME = lineIndex(LINES_AT_HOME);
 
+const GLUED_LAUGH = /(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])[wｗ]+$|(?<=\p{Script=Hangul})[ㅋㅎ]{2,}[ㅠㅜ]*$/u;
+
 /**
  * The plain words of a line made of one slang expression, and its language, which the engine is told: alone,
  * "sem som" was read as Slovak. `known` is the looked-up language of the line, then the channel's: the first one
  * known decides, and another language than the table's leaves the line as typed. What stands around the words stays ("que onda?"), and "nossaaaa" is read as "nossa".
  */
 export function saySlangLine(text: string, known: (string | undefined)[]): { text: string; language: string } | undefined {
-  const [, before = '', words = '', after = ''] = /^([\s\p{P}\p{S}]*)([^]*?)([\s\p{P}\p{S}]*)$/u.exec(text) ?? [];
+  const [, before = '', words = '', marks = ''] = /^([\s\p{P}\p{S}]*)([^]*?)([\s\p{P}\p{S}]*)$/u.exec(text) ?? [];
   if (!words || words.length > 40) return undefined;
   const key = plainKey(words);
   const home = known.map(base).find(Boolean);
-  for (const said of [key, key.replace(/(\p{L})\1{2,}/gu, '$1')]) {
+  // "おつwww", "킹받네ㅋㅋ": the laugh is typed against the word.
+  const laugh = GLUED_LAUGH.exec(words)?.[0] ?? '';
+  for (const said of [key, key.replace(/(\p{L})\1{2,}/gu, '$1'), ...(laugh ? [plainKey(words.slice(0, -laugh.length))] : [])]) {
     const found = [...(ANYWHERE.get(said) ?? []), ...(home ? (AT_HOME.get(said) ?? []) : [])].find(([lang]) => !home || lang === home);
-    if (found) return { text: before + found[1] + after, language: found[0] };
+    if (found) return { text: before + found[1] + laugh + marks, language: found[0] };
   }
   return undefined;
 }
@@ -298,14 +313,56 @@ function inFull(text: string, lang: string, shouted: boolean): string {
   });
 }
 
-/** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. */
-export function saySlangWords(text: string, language: string | undefined, shouted = false): string {
+/**
+ * Korean words typed by their first consonants, inside a line: the stem before 하다 and 드리다 ("ㅊㅋ드려요") and the word
+ * said alone. Measured 2026-12-28, into English and French: "승급 ㅊㅋㅊㅋ" "Promotion haha",
+ * "다들 ㅎㅇ" "Everyone haha". Not ㄱㅅ and ㅅㄱ (thanks and well done, or breasts), ㄱㅇㅇ (cute, or "gay"),
+ * ㅇㅈ (agreed, or a woman), ㅁㅊ (coarse), ㅎㅇㅎㅇ (hi, or panting), ㅇㄷ (where, or a video), nor ㅇㅇ, ㄴㄴ and ㄱㄱ, which Google reads.
+ */
+const INITIALS: Record<string, { stem?: string; said: string }> = {
+  'ㅊㅋ': { stem: '축하', said: '축하해요' },
+  'ㅎㅇ': { said: '안녕하세요' },
+  'ㅇㅋ': { said: '오케이' },
+  'ㄹㅇ': { said: '진짜' },
+  'ㅎㄷㄷ': { said: '후덜덜' },
+};
+/** Twice counts once ("ㅊㅋㅊㅋ"). No other consonant touches them, but a laugh or tears may: a laugh before ㅊㅋ, ㅎㅇ or ㅇㅋ is one long laugh. */
+const INITIALS_RULE = new RegExp(
+  String.raw`(?<![\p{Script=Latin}\p{N}@#_ㄱ-ㅊㅌㅍ])${NO_COMMAND}(?:(ㄹㅇ)\1*|(?<![ㅋㅎ])(ㅊㅋ|ㅎㅇ|ㅇㅋ|ㅎㄷㄷ)\2*)(?![\p{Script=Latin}\p{N}_ㄱ-ㅊㅌㅍ])(요(?!\p{L}))?`,
+  'gu',
+);
+/**
+ * ㅈㅅ is "sorry" (죄송) and also "suicide" (자살): "한강에서 ㅈㅅ", "걔 ㅈㅅ해요?". Said in full only for these whole lines, a laugh
+ * or punctuation behind, never a question. A missed apology comes back as typed; the other mistake must not happen, so
+ * this list is not to be loosened into a rule.
+ */
+const APOLOGY = /^\s*(?:(?:늦어서|못해서|몰라서)\s*)?(?:ㅈㅅㅈㅅ|ㅈㅅ(?:합니다|해요|해여|함)?)[\s!！.,。、~～…ㅋㅎ]*$/u;
+function initialsInFull(text: string, line: string): string {
+  const panting = /ㅎㅇ\P{L}*ㅎㅇ/u.test(line);
+  // ㅊㅋ is chicken too ("피자 ㅊㅋ", "ㅊㅋ 먹고싶다"): congratulations alone on its line, typed twice, or with an ending of the word.
+  const congratulates = /ㅊㅋㅊㅋ/u.test(line) || /^[\s\p{P}\p{S}]*ㅊㅋ[\s\p{P}\p{S}ㅋㅎㅠㅜ]*$/u.test(line);
+  return text.replace(INITIALS_RULE, (typed, one: string | undefined, two: string | undefined, _polite, at: number) => {
+    const { stem, said } = INITIALS[(one ?? two)!]!;
+    const next = text[at + typed.length] ?? '';
+    const ended = /^(?:드려|드립|드림|합니다|해요)/u.test(text.slice(at + typed.length));
+    if (two === 'ㅊㅋ' && (/[?？]/u.test(line) || !(congratulates || ended))) return typed;
+    if (panting && two === 'ㅎㅇ') return typed;
+    const before = /[가-힣ㅋㅎㅠㅜ]/u.test(text[at - 1] ?? '') ? ' ' : '';
+    if (stem && /[합해드]/u.test(next)) return before + stem;
+    // "ㄹㅇ임?", "ㄹㅇ로" take their ending; the others are followed by someone: "ㅎㅇ형".
+    return before + said + (one !== 'ㄹㅇ' && /[가-힣]/u.test(next) ? ' ' : '');
+  });
+}
+
+/** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. `line` is the message before anything was trimmed off it. */
+export function saySlangWords(text: string, language: string | undefined, shouted = false, line = text): string {
   const lang = base(language) ?? '';
   const rule = WORD_RULES.get(lang);
   const said = !rule ? text : text.replace(rule, (word, at: number) => {
     const full = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
     return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
-  const plain = inFull(said, lang, shouted);
+  if (lang === 'ko' && APOLOGY.test(line)) return said.replace(/(?:ㅈㅅ)+(합|해|함)?/u, (_, next?: string) => (next ? `죄송${next}` : '죄송합니다'));
+  const plain = lang === 'ko' ? initialsInFull(said, line) : inFull(said, lang, shouted);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }
