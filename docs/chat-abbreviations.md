@@ -50,7 +50,7 @@ What the same letters are elsewhere:
 | `rn` | a Brazilian state in [Portuguese](https://en.wiktionary.org/wiki/RN), a road in French |
 | `fs` | the state railways in [Italian](https://en.wiktionary.org/wiki/FS) |
 
-Measured on 435,319 real chat lines in 41 languages: 164 lines change, and every one of the 100 on channels in another language is written in English or is only
+Measured on 435,319 real chat lines in 38 languages: 164 lines change, and every one of the 100 on channels in another language is written in English or is only
 abbreviations. `ty` first changed nine Czech, Polish and Slovak lines that read as English ("ty nikdy nejsi right"); it is now thanks only at the end of what is said, or
 before someone or "for".
 
