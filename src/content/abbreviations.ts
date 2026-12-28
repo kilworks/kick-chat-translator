@@ -234,8 +234,9 @@ const GOODBYE_AFTER = /^\s+(?=(?:see|cya|cu|bye|talk|good|gn|ttyl|catch|love|hav
 
 /** Around "VC" in capitals: Vice City, or the voice chat. */
 const A_CITY = /(?<!\p{L})(?:gta|vice|mayor|map|missions?|cars?|driv(?:e|es|ing)|police|cops?|heists?|island|rp|rockstar)(?!\p{L})/iu;
-const VOICE_BEFORE = /(?<!\p{L})(?:join(?:s|ed|ing)?|us(?:e|es|ed|ing)|have|has|having|no|the|team|with|add(?:ed|ing)?|enabled?|get in|hop in|hop on)\s+$/iu;
-const A_VOICE = /(?<!\p{L})(?:mics?|listen(?:ing)?|talk(?:s|ing)?|muted?|voices?|teammates?|toxic|flamed|laughing|league|riot|euw|matchmaking|jungl(?:e|er|ers)|top ?lan(?:e|er))(?!\p{L})/iu;
+/** "join VC", "talking to him in VC". Never "the" or "with", which Vice City takes too. */
+const VOICE_BEFORE = /(?<!\p{L})(?:join(?:s|ed|ing)?|us(?:e|es|ed|ing)|enabled?|(?:get|got|getting|hop|hopped) (?:in|on|out of)|(?:talk|listen|speak|laugh|yell)(?:s|ing|ed)?(?: \S+){0,3} (?:in|on|over))(?: the)?\s+$/iu;
+const A_VOICE = /(?<!\p{L})(?:mics?|muted?|teammates?|league|lol ha(?:s|ve)|euw|matchmaking|jungl(?:e|er|ers)|top ?lan(?:e|er))(?!\p{L})/iu;
 
 /** Where one of them is something else in English too. */
 const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
@@ -260,7 +261,7 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
     /^\s+(?:fica|é|eh|e|vai|vem|tem|ta|tá|está|esta|pode|quer|acha|faz|joga|sabe|viu|foi|era|ja|já|nao|não|que|deve)(?!\p{L})/iu.test(after),
   // The part soldered on a board.
   smd: (_, before, after) => /(?<!\p{L})(?:my|the|an?|your|some|with|of)\s+$/iu.test(before) || /^\s+(?:order|components?|parts?|resistors?|capacitors?|leds?|soldering|chips?)(?!\p{L})/iu.test(after),
-  probs: (_, before) => A_PROBLEM.test(before),
+  probs: (_, before, after) => A_PROBLEM.test(before) || (/(?<!\p{L})most\s+$/iu.test(before) && /^\s+(?:are|were|come|came|of|with|in|on|can|get|got|have|start)(?!\p{L})/iu.test(after)),
   fk: (_, before) => /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
   ded: (_, before) => !/(?<!\p{L})(?:im|am|is|are|was|be|so|got|look|looks|almost|he|she|bro|chat|game|stream|['’](?:m|s|re))\s+$/iu.test(before),
   w8: (_, before) => /\d\s*$/.test(before),

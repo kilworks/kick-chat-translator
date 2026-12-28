@@ -150,4 +150,12 @@ describe('what a second reader of 200 lines sent back', () => {
     ['W get the merchant', 'awesome, get the merchant'], ['WW TRUE', 'so true'], ['W them', 'awesome them'],
   ]);
   asTyped(['first mission in VC', 'dash in and out in GTA VC', 'they talk to the police in VC', 'you can sell cars when you get to VC', 'just another day in VC', 'VC here we come!', 'the VC map is huge']);
+
+  asTyped([
+    'the VC soundtrack is the best', 'i grew up with VC', 'i have VC on ps2', 'everyone talks about VC but San Andreas is better', 'the voices of the actors in VC were great',
+    'most probs are fixed now', 'most probs come from the server',
+  ]);
+  it.each(['W get items first', 'w get there fast', 'w him and his brother', 'w her all night'])('%s praises nobody', (line) => {
+    expect(spellOutAbbreviations(line)).not.toContain('awesome');
+  });
 });
