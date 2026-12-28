@@ -9,6 +9,8 @@
  * - a permission or host permission added: its justification goes in the Chrome
  *   dashboard's Privacy tab. 3.0.2 added `scripting`, the tag went out without
  *   it, and Chrome refused the submission with INVALID_ITEM_METADATA.
+ * - a justification whose text changed: the field still holds the old one. 3.11.0
+ *   was tagged with a new `scripting` text and this said nothing about it.
  * - a file of store/chrome/description/ changed: each language is pasted in the
  *   dashboard, since the Chrome API has no listing method.
  *
@@ -22,6 +24,7 @@ import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { justificationTexts } from './privacy-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const git = (cmd) => execSync(`git ${cmd}`, { cwd: ROOT, encoding: 'utf8' }).trim();
@@ -61,9 +64,16 @@ const JUSTIFS = 'store/chrome/dashboard/permission-justifications.txt';
 const justifs = fs.readFileSync(path.join(ROOT, JUSTIFS), 'utf8');
 const privacy = fs.readFileSync(path.join(ROOT, 'PRIVACY.md'), 'utf8');
 const bare = (p) => p.replace('https://', '').replace('/*', '');
+// Field by field, as the dashboard has them: all the hosts share one, and a rewrapped line is no change.
+const fieldsOf = (raw) => {
+  const { byName, host } = justificationTexts(raw);
+  return { ...byName, 'host permissions': host };
+};
+const fields = fieldsOf(justifs);
+const fieldOf = (p) => (p.includes('://') || p === '<all_urls>' ? 'host permissions' : p);
 const errors = [];
 for (const p of now) {
-  if (!justifs.includes(p) && !justifs.includes(bare(p))) errors.push(`${JUSTIFS} has no justification for ${p}`);
+  if (!fields[fieldOf(p)] || (!justifs.includes(p) && !justifs.includes(bare(p)))) errors.push(`${JUSTIFS} has no justification for ${p}`);
   if (!p.includes('://') && !privacy.includes(`\`${p}\``)) errors.push(`PRIVACY.md does not list the \`${p}\` permission`);
 }
 
@@ -71,14 +81,13 @@ const descChanged = git(`diff --name-only ${since} HEAD -- store/chrome/descript
   .split('\n')
   .filter(Boolean);
 
-/** The paragraph of the justification file that belongs to a permission. */
-function justificationOf(p) {
-  const blocks = justifs.split(/\n\s*\n/);
-  return blocks.find((b) => b.split('\n')[0].trim() === p || b.split('\n')[0].includes(bare(p)))?.trim() ?? '';
-}
+const had = git(`ls-tree --name-only ${since} -- ${JUSTIFS}`) ? fieldsOf(git(`show ${since}:${JUSTIFS}`)) : {};
+const isNew = new Set(added.map(fieldOf));
+const rewritten = Object.keys(fields).filter((f) => !isNew.has(f) && fields[f] && fields[f] !== had[f]);
 
 const steps = [];
-for (const p of added) steps.push({ what: `Privacy tab: justification for the new permission \`${p}\``, text: justificationOf(p) });
+for (const f of isNew) steps.push({ what: `Privacy tab: justification for the new permission \`${added.filter((p) => fieldOf(p) === f).join('`, `')}\``, text: fields[f] });
+for (const f of rewritten) steps.push({ what: `Privacy tab: the justification of \`${f}\` changed, paste it again`, text: fields[f] });
 for (const f of descChanged) {
   const lang = path.basename(f, '.txt');
   steps.push({ what: `Store listing, ${lang}: paste the description`, text: fs.readFileSync(path.join(ROOT, f), 'utf8').trim() });
@@ -86,6 +95,7 @@ for (const f of descChanged) {
 
 console.log(`preflight ${version} against ${since}`);
 console.log(`  permissions added: ${added.length ? added.join(', ') : 'none'}`);
+console.log(`  justifications changed: ${rewritten.length ? rewritten.join(', ') : 'none'}`);
 console.log(`  Chrome descriptions changed: ${descChanged.length}`);
 if (errors.length) {
   for (const e of errors) console.error(`  ERROR ${e}`);

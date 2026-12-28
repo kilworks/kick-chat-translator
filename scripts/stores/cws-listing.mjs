@@ -24,7 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LISTINGS, chromeCode } from './languages.mjs';
-import { justificationField, saveConfirmed } from './privacy-form.mjs';
+import { justificationField, justificationTexts, notKept, saveConfirmed } from './privacy-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROFILE = path.join(os.homedir(), '.config', 'kick-chat-translator', 'cws-browser');
@@ -426,24 +426,15 @@ async function why() {
  * empty, overwrote the host justification, and kept Chrome refusing the
  * submission. This writes each field from its own block, only where it differs.
  */
-function justificationTexts() {
-  const raw = fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8');
-  const blocks = raw.split(/\n\s*\n/).map((b) => b.trim()).filter(Boolean);
-  const body = (b) => b.split('\n').slice(1).join(' ').replace(/\s+/g, ' ').trim();
-  const byName = {};
-  const hosts = [];
-  for (const b of blocks) {
-    const head = b.split('\n')[0].trim();
-    if (/^host permissions?:/i.test(head)) hosts.push(`${head.replace(/^host permissions?:\s*/i, '')}: ${body(b)}`);
-    else if (/^[a-z]+$/.test(head)) byName[head] = body(b);
-  }
-  return { byName, host: hosts.join('\n\n') };
+function justificationFile() {
+  const texts = justificationTexts(fs.readFileSync(path.join(ROOT, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8'));
+  for (const [k, v] of Object.entries({ ...texts.byName, host: texts.host }))
+    if (v.length > 1000) throw new Error(`${k}: ${v.length} characters, the field takes 1000`);
+  return texts;
 }
 
 async function justify(dry) {
-  const { byName, host } = justificationTexts();
-  for (const [k, v] of Object.entries({ ...byName, host }))
-    if (v.length > 1000) throw new Error(`${k}: ${v.length} characters, the field takes 1000`);
+  const { byName, host } = justificationFile();
   const cdp = await Cdp.open();
   await cdp.send('Page.navigate', { url: pageUrl('privacy') });
   await sleep(6000);
@@ -520,7 +511,7 @@ async function justify(dry) {
   await click(cdp, await cdp.eval(centre('save')));
   let confirmation = await saved();
   if (!confirmation) {
-    await cdp.eval(`document.querySelector('[data-kt-cws=save]').click()`);
+    await cdp.eval(`document.querySelector('[data-kt-cws=save]')?.click()`);
     confirmation = await saved();
   }
   // The reload below cuts off a request still on its way.
@@ -540,7 +531,8 @@ async function justify(dry) {
     return out;
   })()`);
   cdp.close();
-  const ok = todo.filter((n) => (after[n] ?? '').trim() === want[n].trim());
+  const lost = notKept(Object.fromEntries(todo.map((n) => [n, want[n]])), after);
+  const ok = todo.filter((n) => !lost.includes(n));
   console.log(`saved and read back: ${ok.length}/${todo.length} ${ok.join(' ')}`);
   if (ok.length !== todo.length) process.exit(1);
 }
