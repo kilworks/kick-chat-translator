@@ -299,6 +299,11 @@ export function isSameLanguageAsTarget(detected: string | undefined, target: str
 
 const HAN_LETTER = /[\p{Script=Han}\p{Script=Bopomofo}]/u;
 const WRITES_HAN = new Set(['zh', 'yue', 'ja']);
+const HAN_LETTERS = new RegExp(HAN_LETTER.source, 'gu');
+const OTHER_WORDS = /(?:(?![\p{Script=Han}\p{Script=Bopomofo}\p{Script=Hiragana}\p{Script=Katakana}ー])\p{L})+/gu;
+
+/** Written in Han: more of its characters than words in another script, so a quoted 哈哈 in a French line does not count. */
+const writtenInHan = (text: string): boolean => (text.match(HAN_LETTERS)?.length ?? 0) > (text.match(OTHER_WORDS)?.length ?? 0);
 
 /**
  * A verdict that the line contradicts is not evidence. Asked for much short traditional
@@ -312,7 +317,7 @@ export function trustedVerdict(verdict: string | undefined, text: string): strin
   if (!verdict) return verdict;
   const said = baseLang(verdict);
   if (said === 'en' && hasNonEnglishLetter(text)) return undefined;
-  if (HAN_LETTER.test(text) && !WRITES_HAN.has(said) && !(said === 'ko' && /\p{Script=Hangul}/u.test(text))) return undefined;
+  if (writtenInHan(text) && !WRITES_HAN.has(said) && !(said === 'ko' && /\p{Script=Hangul}/u.test(text))) return undefined;
   return verdict;
 }
 

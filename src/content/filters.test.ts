@@ -335,6 +335,14 @@ describe('trustedVerdict', () => {
     expect(trustedVerdict('es', 'ㄅㄧㄚˋ')).toBeUndefined();
     expect(trustedVerdict('ko', '這個問題很難')).toBeUndefined();
   });
+  it('keeps the verdict of a line that only quotes a character or two', () => {
+    expect(trustedVerdict('fr', "c'est trop bien 哈哈")).toBe('fr');
+    expect(trustedVerdict('es', 'jaja que bueno 草')).toBe('es');
+  });
+  it('still doubts a Chinese line with a Latin word in it', () => {
+    expect(trustedVerdict('fr', '再開echo')).toBeUndefined();
+    expect(trustedVerdict('fr', '鍋子拿了MVP')).toBeUndefined();
+  });
   it('keeps a Korean verdict on Hanja written inside Korean', () => {
     expect(trustedVerdict('ko', '오늘 大박')).toBe('ko');
   });
