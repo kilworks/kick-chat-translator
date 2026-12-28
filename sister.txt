@@ -302,6 +302,7 @@ src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
 src/test/gateCaptures.test.ts
+src/test/gateShards.test.ts
 src/test/leavePage.test.tsx
 src/test/leavePage.ts
 src/test/lidSetup.ts
@@ -390,6 +391,7 @@ test/e2e/translit-reel.mjs
 test/e2e/translit-source.mjs
 test/e2e/unanimite.mjs
 test/e2e/variante.mjs
+test/e2e/verify-live.mjs
 tsconfig.json
 vite.config.ts
 src/shared/report.ts
