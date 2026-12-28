@@ -49,8 +49,7 @@ function translate(masked: string, how: Engine): string {
 }
 
 /** Whether `word` stands in `text` with a space, or an end, on each side. */
-const standsAlone = (word: string, text: string): boolean =>
-  new RegExp(`(?<![^\\s])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![^\\s])`, 'u').test(text);
+const standsAlone = (word: string, text: string): boolean => text.split(/\s+/).includes(word);
 
 const count = (hay: string, needle: string): number => hay.split(needle).length - 1;
 const EMOTE_MARKUP = /\[emote:\d+:[^\]\s]+\]/g;
