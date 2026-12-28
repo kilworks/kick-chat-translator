@@ -9,6 +9,7 @@
  * and adds the class `seventv-chat-observer` to the scroll container.
  */
 
+import { linksIn, trimLink } from '~/shared/links';
 import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
@@ -200,15 +201,27 @@ export function extractEmoteNames(row: Element): string[] {
   return Array.from(row.querySelectorAll(EMOTE_SELECTOR), (img) => img.getAttribute('alt')?.trim() ?? '').filter(Boolean);
 }
 
+/**
+ * An anchor the parser knows for a link from end to end: kept out of what an engine reads, and shown
+ * again. Any other one stays out of the line, as no address may reach an engine as words (PRIVACY.md).
+ */
+function isAddress(node: Node): boolean {
+  if (!(node instanceof HTMLAnchorElement)) return false;
+  const text = node.textContent ?? '';
+  const [found] = linksIn(text);
+  return found !== undefined && trimLink(found[0]) === text;
+}
+
 function joinTexts(els: HTMLElement[]): string {
   const texts = els.map((e) => {
     // Skip elements that are just emote image alt-text containers.
     // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
     if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
-    // Only the text nodes of a mixed span: an emote or a link stands for a space, or
+    // Only the words of a mixed span: an emote stands for a space, or
     // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
     const text = Array.from(e.childNodes)
-      .map((n) => (n.nodeType === Node.TEXT_NODE ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
+      // Kick draws an address as an <a> inside the span.
+      .map((n) => (n.nodeType === Node.TEXT_NODE || isAddress(n) ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
       .join('');
     return text.trim() ? text : (e.textContent ?? '');
   });
