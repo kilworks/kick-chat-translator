@@ -10,7 +10,7 @@ SO FUNKTIONIERT ES
 
 Die Sprache des Kanals übernimmt die Erweiterung von Kick, und du kannst beide Sprachen in den Einstellungen ändern. Sie funktioniert bei Live-Streams und bei VOD-Wiederholungen, lässt 7TV-Emotes unverändert und pausiert sich in Hintergrund-Tabs.
 
-So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+So sieht es in einem echten Chat aus: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 ENGINES UND EINSTELLUNGEN
 

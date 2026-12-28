@@ -22,7 +22,7 @@ Gratuit, fără cont, nimic de configurat. 43 de limbi, în chat și în extensi
 
 <img src="../../screenshots/demo.gif" alt="Mesaje de chat în spaniolă sosesc pe rând, fiecare cu traducerea în engleză dedesubt; apoi se tastează un răspuns în engleză, apare o previzualizare în spaniolă deasupra casetei de chat, iar Tab o pune în locul textului" width="360">
 
-[Vezi-l pe un chat real](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
+[Vezi-l pe un chat real](https://www.youtube.com/watch?v=6SP17cYO1kY)
 
 </div>
 

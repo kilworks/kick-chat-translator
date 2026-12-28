@@ -20,7 +20,7 @@ Gratis, sin cuenta y sin servidor propio. 43 idiomas en el chat y en la interfaz
 
 <img src="../../screenshots/demo.gif" alt="Mensajes de chat en español llegan uno tras otro, cada uno con su traducción al inglés debajo; después se escribe una respuesta en inglés, aparece una vista previa en español encima del cuadro de chat y la tecla Tab la inserta" width="380">
 
-[Míralo en un chat real](https://www.youtube.com/watch?v=Kg1bu-LjDpY) &nbsp;·&nbsp; [Únete a la comunidad de Discord](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; ¿También ves Twitch? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) comparte 325 archivos idénticos byte a byte con este repositorio.
+[Míralo en un chat real](https://www.youtube.com/watch?v=6SP17cYO1kY) &nbsp;·&nbsp; [Únete a la comunidad de Discord](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; ¿También ves Twitch? [Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) comparte 325 archivos idénticos byte a byte con este repositorio.
 
 ¿Conoces bien GitHub Actions, InstaBox o Modal? [Los problemas en los que mis proyectos están atascados](https://discord.gg/jXSfz4sp9c) figuran con sus errores exactos y cualquiera puede responder.
 

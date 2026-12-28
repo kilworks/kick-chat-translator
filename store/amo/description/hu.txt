@@ -10,7 +10,7 @@ HOGYAN MŰKÖDIK
 
 A csatorna nyelvét a Kicktől olvassa ki, és mindkét nyelv módosítható a beállításokban. Működik élő adásokban és VOD-visszajátszásokban is, a 7TV emote-okat érintetlenül hagyja, és a háttérben lévő lapokon magától szünetel.
 
-Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Nézd meg működés közben egy valódi chaten: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTOROK ÉS BEÁLLÍTÁSOK
 

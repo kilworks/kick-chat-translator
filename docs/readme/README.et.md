@@ -22,7 +22,7 @@ Tasuta, kontot pole vaja, midagi pole vaja seadistada. 43 keelt, nii vestluses k
 
 <img src="../../screenshots/demo.gif" alt="Hispaaniakeelsed vestlussõnumid saabuvad ükshaaval, igaühe all inglisekeelne tõlge; seejärel kirjutatakse inglisekeelne vastus, vestlusekasti kohale ilmub hispaaniakeelne eelvaade ja Tab vahetab selle sisse" width="360">
 
-[Vaata seda päris vestluses](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
+[Vaata seda päris vestluses](https://www.youtube.com/watch?v=6SP17cYO1kY)
 
 </div>
 

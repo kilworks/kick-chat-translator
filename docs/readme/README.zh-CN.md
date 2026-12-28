@@ -20,7 +20,7 @@
 
 <img src="../../screenshots/demo.gif" alt="西班牙语聊天消息逐条出现，每条下方附带英语译文；随后输入英语回复，聊天输入框上方显示西班牙语预览，按 Tab 键替换为译文" width="380">
 
-[观看真实聊天室演示](https://www.youtube.com/watch?v=Kg1bu-LjDpY) &nbsp;·&nbsp; [加入 Discord 社区](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; 也看 Twitch 吗？[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) 与本仓库共享 325 个逐字节完全相同的文件。
+[观看真实聊天室演示](https://www.youtube.com/watch?v=6SP17cYO1kY) &nbsp;·&nbsp; [加入 Discord 社区](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; 也看 Twitch 吗？[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) 与本仓库共享 325 个逐字节完全相同的文件。
 
 熟悉 GitHub Actions、InstaBox 或 Modal？[我各项目目前卡住的问题](https://discord.gg/jXSfz4sp9c)已连同精确报错一并列出，任何人都可以直接回复。
 

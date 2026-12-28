@@ -10,7 +10,7 @@ COMO FUNCIONA
 
 O idioma do canal vem da própria Kick, e você pode trocar os dois idiomas nas configurações. A extensão funciona em transmissões ao vivo e em replays VOD, mantém os emotes do 7TV como estão e se pausa em abas em segundo plano.
 
-Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Veja funcionando em um chat de verdade: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTORES E CONFIGURAÇÕES
 

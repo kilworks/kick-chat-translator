@@ -10,7 +10,7 @@ SÅ HÄR FUNGERAR DET
 
 Kanalens språk hämtar tillägget från Kick själv, och du kan ändra båda språken i inställningarna. Det fungerar på livestreamar och VOD-repriser, låter 7TV-emotes vara som de är och pausar i bakgrundsflikar.
 
-Se den i gång i en riktig chatt: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Se den i gång i en riktig chatt: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTORER OCH INSTÄLLNINGAR
 

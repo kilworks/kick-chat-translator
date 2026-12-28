@@ -22,7 +22,7 @@ Gratuït, sense compte, res a configurar. 43 idiomes, al xat i a la mateixa exte
 
 <img src="../../screenshots/demo.gif" alt="Missatges de xat en castellà arriben un a un, cadascun amb la seva traducció a l'anglès a sota; després s'escriu una resposta en anglès, apareix una vista prèvia en castellà sobre la caixa del xat i Tab la substitueix" width="360">
 
-[Mira-la en un xat real](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
+[Mira-la en un xat real](https://www.youtube.com/watch?v=6SP17cYO1kY)
 
 </div>
 

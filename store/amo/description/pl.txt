@@ -10,7 +10,7 @@ JAK TO DZIAŁA
 
 Język kanału jest odczytywany z samego Kick, a oba języki możesz zmienić w ustawieniach. Działa na streamach na żywo i na powtórkach VOD, zostawia emotki 7TV bez zmian i sam się wstrzymuje w kartach w tle.
 
-Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Zobacz, jak działa na prawdziwym czacie: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 SILNIKI I USTAWIENIA
 
