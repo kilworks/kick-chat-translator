@@ -43,6 +43,12 @@ let writingIn = '';
 
 /** Read the plain text currently in the composer (textarea/input value or contenteditable text). */
 export function readComposerText(el: HTMLElement): string {
+  // Lexical keeps a U+200B beside a word an input method still holds and drops it when the word closes:
+  // read as text, it made the same line two lines, and every Korean one was translated twice.
+  return rawComposerText(el).replaceAll('\u200b', '');
+}
+
+function rawComposerText(el: HTMLElement): string {
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) return el.value;
   // innerText preserves line breaks for multi-line messages; textContent collapses them.
   // innerText puts a blank line between Lexical's <p>: one line per paragraph,

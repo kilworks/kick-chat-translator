@@ -19,16 +19,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - The popup looked normal when the browser no longer gave the extension access to Kick (removed in the Firefox add-on manager, or Chrome set to "on click"), and nothing was translated. It now says so, with a button that asks the browser for the access again. Once it is back, the Kick tabs already open are translated again without a reload. With "on click", where the press on the icon opens one tab only, it says the access is temporary there.
+- A Japanese or Korean face such as "(*^^*)" no longer changes the language of the line it is in: "nice one ヽ(´▽`)ノ" is translated for a Japanese reader, and a face alone, a laugh with tears ("ㅋㅋㅠㅠ") or typed two ways ("wｗw") is not sent to be translated.
 - The popup no longer scrolls when a DeepL key is saved, or when it is opened on another site: it reached 668 px for a 600 px limit. On another site the engines give up their card, and a "Not saved." message gets two lines.
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
+- Writing Korean or Japanese: a pause before the last word closes no longer asks for the same translation a second time, and a click on the preview right after inserts it.
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
+- A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
 - A screen reader hears which interface language is chosen.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
 - More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
+- A name in capitals beside Korean, Japanese, Chinese, Arabic or Thai words stays in capitals for the engine: "US 서버" is the US server again, and "IT 회사" an IT company.
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
@@ -40,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Damaged counters no longer stop translations: what cannot be read counts from zero.
 - Firefox 121 to 127 refused to install the add-on, while the store offered it to them. The minimum version announced is now Firefox 128, the first that installs it.
 - The tooltip of a line left for being too short is written in the language of the chat, and no longer in English.
+- A one-syllable word after an emoji is translated with its line in Korean, Japanese and Chinese: "진짜? 😂 네" lost its "yes".
 - A line MyMemory reads as Traditional Chinese is badged as such, and no longer as Simplified Chinese.
 - The lines of the channel you just left, still on screen, are no longer taken for those of a paused channel you open, when you change a setting or stop scrolling in the same half second. They were translated, as if said there, once you resumed it.
 - A chat flooded with emoji costs less again: a message with no sign of an address is no longer searched for one.
@@ -54,8 +59,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The writing preview keeps every @name and link when MyMemory answers in place of Google. "@some_user no vas a ganar hoy" came back as "⟧ you won't win today ⟦0", or without the name, and a link was glued to the next word. A name whose place is lost now goes in front, a link at the end.
 - "amig@s" is a word for the writing preview too, no longer an "@s" to keep apart. "merci@Rose" still keeps the name.
 - The writing preview translates a message of one Chinese or Korean character that is a word, such as "好", "对" or "네", as the chat already does. Laughter in one character ("草", "哈") is still left alone.
+- Korean typed in Latin letters is translated when it is a line of its own: "annyeonghaseyo", "gamsahamnida", "daebak". Google handed it back as typed, or read "hwaiting" as "waiting".
 - The question mark, comma or full stop that ends an Arabic, Urdu or Hindi sentence is no longer taken for the end of a link, in the chat and in the writing preview alike. "discord.gg/abc؟" opened a wrong address.
 - FACEIT stays FACEIT in the writing preview, as in the chat. "i hate faceit so much" was sent as it was, and Portuguese made "encarar" of the name.
+- A Japanese word typed in Latin letters on a line of its own ("yabai", "omedetou", "daijoubu") is translated: "yabai" came back as "thank you" and the others as typed.
 - A click on the writing preview with the right or middle button no longer replaces the message you typed. Only the left button inserts the translation.
 - A shouted "no" at the start of a sentence no longer turns it into its opposite. "nooo se me ha cortado el wifi" (my wifi went down) could be asked a second time as "no se me ha cortado el wifi" (it did not). The same goes for "nãooo", "nieee", "nuuu", "neiiin", "nooon" and the others. When nothing else in the line is stretched, a line the service hands back now stays untranslated.
 
