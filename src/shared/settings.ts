@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, STORAGE_KEY_DEEPL_KEY, STORAGE_KEY_MYMEMORY_EMAIL, STORAGE_KEY_SETTINGS } from './constants';
 import { withPause, type ChannelPause } from './channelLang';
-import { AUTO, isSupportedLang } from './languages';
+import { AUTO, isSupportedLang, normalizeLang } from './languages';
 
 // A language setting is either 'auto' or a supported ISO code; anything else
 // (stale value from an older build, hand-edited storage) is coerced back to 'auto'.
@@ -466,7 +466,9 @@ const CHANNEL_KEYS = ['pausedChannels', 'channelLangs', 'rememberChannelLang'] a
  */
 function ownChannels(json: string, file: Settings, current: Settings): Partial<Settings> {
   const raw = JSON.parse(json) as object;
-  const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
+  const langs = Object.entries(file.channelLangs)
+    .map(([channel, lang]) => [channel, normalizeLang(lang)] as const)
+    .filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
   return {
     channelLangs: Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),
     ...(pick(current, CHANNEL_KEYS.filter((k) => !Object.hasOwn(raw, k))) as Partial<Settings>),

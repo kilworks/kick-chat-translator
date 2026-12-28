@@ -353,6 +353,11 @@ describe('the channels in a settings file', () => {
     expect(s.channelLangs).not.toHaveProperty('odd');
   });
 
+  it('keeps a language the file writes another way', async () => {
+    const s = await importSettings(JSON.stringify({ ...defaultSettings(), channelLangs: { a: 'zh-CN', b: 'zh_TW', c: 'pt-BR', d: 'es-419', e: 'iw' } }));
+    expect(s.channelLangs).toEqual({ a: 'zh', b: 'zh-tw', c: 'pt-br', d: 'es', e: 'he' });
+  });
+
   it('are kept when an older file does not have them, with the switch that uses the languages', async () => {
     await saveSettings({ ...mine, rememberChannelLang: true });
     const { pausedChannels: _p, channelLangs: _c, rememberChannelLang: _r, ...without } = defaultSettings();
