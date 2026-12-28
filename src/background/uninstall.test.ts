@@ -14,7 +14,7 @@ describe('the page opened once the extension is removed', () => {
   it('tells the server nothing by being opened: all it knows sits after "#"', () => {
     const url = new URL(uninstallUrl('fr', '3.12.0'));
     expect(url.search).toBe('');
-    expect(url.pathname).toBe('/');
+    expect(url.origin + url.pathname).toBe('https://kilworks.github.io/kick-chat-translator/uninstall/');
     const e = EXT_NAME.startsWith('Kick') ? 'kick' : 'twitch';
     expect(url.hash).toBe(`#e=${e}&v=3.12.0&l=fr`);
     expect(new URL(uninstallUrl('auto', '3.12.0')).hash).toBe(`#e=${e}&v=3.12.0`);
@@ -35,6 +35,13 @@ describe('the page opened once the extension is removed', () => {
       expect(t[0], lang).toContain('{x}');
       expect(t.join(' '), lang).not.toMatch(/[\u2013\u2014]/);
     }
+  });
+
+  it('may talk to the answers server and to nothing else', () => {
+    const answers = new URL(/const ANSWERS = '([^']+)'/.exec(html)![1]!);
+    expect(/connect-src ([^;]+);/.exec(html)![1]).toBe(answers.origin);
+    const conf = readFileSync('site/uninstall/nginx.conf', 'utf8');
+    expect(conf).toContain(`Access-Control-Allow-Origin "${new URL(uninstallUrl('auto', '1.0.0')).origin}" always`);
   });
 
   it('offers the reasons the server keeps', () => {
