@@ -474,6 +474,63 @@ describe('TranslationPipeline, waiting on the worker', () => {
     await vi.advanceTimersByTimeAsync(10_000);
     expect(hidden()).toBe(1);
   });
+
+  // Seen on a live chat: 11 lines still on screen when a service answered again, and none translated after,
+  // because the chat kept scrolling and only a scroll pause handed them back.
+  describe('lines left without translation while no service answered', () => {
+    const refusal = (code: string) => ({ type: 'translate.result', payload: { ok: false, error: { code, message: code } } });
+    const asked = () => sendMock.mock.calls.map(([m]) => (m as { payload: { text: string } }).payload.text);
+
+    it('asks each one still on screen again, once and one at a time, when a service answers', async () => {
+      const p = reader();
+      const lines = [1, 2, 3, 4].map((n) => line(300 + n));
+      // A line refused before any request, and one whose request failed on every service.
+      sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValue(refusal('saturated'));
+      for (const l of lines) await p.onDomMessage(l);
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(sendMock).toHaveBeenCalledTimes(4);
+      lines[2]!.rowElement.remove();
+      sendMock.mockClear();
+      sendMock.mockResolvedValue(success);
+      const next = line(305);
+      await p.onDomMessage(next);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(asked()).toEqual([next.text]);
+      await vi.advanceTimersByTimeAsync(500);
+      expect(asked()).toEqual([next.text, lines[3]!.text]);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(asked()).toEqual([next.text, lines[3]!.text, lines[1]!.text, lines[0]!.text]);
+      expect(vi.mocked(inject).mock.calls.map(([el]) => el)).toEqual([next, lines[3], lines[1], lines[0]].map((l) => l!.injectionTarget));
+    });
+
+    it('stops at the first refusal, and leaves alone a line the reader asked again', async () => {
+      const p = reader();
+      const lines = [1, 2, 3].map((n) => line(310 + n));
+      sendMock.mockResolvedValue(refusal('network'));
+      for (const l of lines) await p.onDomMessage(l);
+      await vi.advanceTimersByTimeAsync(0);
+      sendMock.mockResolvedValueOnce(success);
+      // The retry button of the first line: the service answers it, then refuses again.
+      (vi.mocked(showError).mock.calls[0]![2] as () => void)();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(asked().slice(3)).toEqual([lines[0]!.text, lines[2]!.text]);
+      sendMock.mockResolvedValue(success);
+      await p.onDomMessage(line(314));
+      await vi.advanceTimersByTimeAsync(30_000);
+      // The third had its one more chance.
+      expect(asked().slice(6)).toEqual([lines[1]!.text]);
+    });
+
+    it('asks nothing for a line no service can take', async () => {
+      const p = reader();
+      sendMock.mockResolvedValueOnce(refusal('unsupported')).mockResolvedValue(success);
+      await p.onDomMessage(line(320));
+      await vi.advanceTimersByTimeAsync(0);
+      await p.onDomMessage(line(321));
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(sendMock).toHaveBeenCalledTimes(2);
+    });
+  });
 });
 
 // A model that never answers left one pending line per message, holding its row,

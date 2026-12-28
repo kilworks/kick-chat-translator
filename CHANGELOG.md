@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - One dropped connection to Google no longer leaves a line without its translation: the request is made once more before Google is set aside. With MyMemory out for the day, the line failed and the chat said every service was down.
 - MyMemory past its daily allowance is left alone for five minutes at a time. It was read as a passing throttle and asked again every few seconds. A new contact email is tried at once.
 - A line too long for MyMemory (500 bytes, about 250 letters in Russian or Greek) no longer sets it aside for the lines that follow.
