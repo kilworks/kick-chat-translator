@@ -120,7 +120,7 @@ describe('what a second reader of 200 lines sent back', () => {
 
   read([
     ['leave the stream dumb ahh', 'leave the stream stupid'], ['shut up smd', 'shut up suck my dick'], ['SMD', 'suck my dick'],
-    ['bro is still salty', 'bro is still upset'], ['still salty lol', 'still upset lol'], ['most probs think you robbed it', 'most probs think you robbed it'],
+    ['bro is still salty', 'bro is still upset'], ['still salty lol', 'still upset lol'], ['most probs think you robbed it', 'most probably think you robbed it'],
     ['ts ass', 'this is terrible'], ['thanks for the sub at 3 am', 'thanks for the subscription at 3 am'],
   ]);
   asTyped(['my SMD order arrived', 'an smd resistor', 'the popcorn is still salty', 'we got a sub at school', 'got a sub in class today', 'the sub teacher']);
@@ -142,4 +142,12 @@ describe('what a second reader of 200 lines sent back', () => {
   it.each(['W You', 'W He', 'W Today', 'W Yapping'])('%s names nobody', (line) => {
     expect(spellOutAbbreviations(line)).not.toContain('is awesome');
   });
+
+  // In capitals it is Vice City until the line speaks of voices, a team or a match.
+  read([
+    ['my team doesnt join VC', 'my team doesnt join voice chat'], ['they can still listen in VC', 'they can still listen in voice chat'], ['he is laughing at you in the VC', 'he is laughing at you in the voice chat'],
+    ['if you arent using VC you are toxic', 'if you arent using voice chat you are toxic'], ['do people even talk on VC', 'do people even talk on voice chat'], ['does LoL have VC', 'does LoL have voice chat'],
+    ['W get the merchant', 'awesome, get the merchant'], ['WW TRUE', 'so true'], ['W them', 'awesome them'],
+  ]);
+  asTyped(['first mission in VC', 'dash in and out in GTA VC', 'they talk to the police in VC', 'you can sell cars when you get to VC', 'just another day in VC', 'VC here we come!', 'the VC map is huge']);
 });

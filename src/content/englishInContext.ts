@@ -191,14 +191,15 @@ const IT_IS = String.raw`(?:that|this|it|shit|song|game|show|movie|stream|food|m
 const GAME = '(?:game|match|round|lead|series|map|set|finals?)';
 
 /** After the W, what is no verdict on what follows: "W or L", "w key", "W he did it". */
-const NO_PRAISE = String.raw`(?!w+(?!\p{L})|l+(?!\p{L})|(?:or|for|in|and|if|by|from|with|on|at|to|the|that|this|today|again|lol|as|is|was|gifted|take|when|because|vs|should|could|would|wasnt|isnt|arent|didnt|dont|thought|think|only|get|gets|got|dis|dat|wit|word|them|him|her|raid|ass|yapping|mogged|mogging|lock|muted|rizz|best|back|everybody|keys?|keybinds?|button|press|tap|spam|held|holding|down|up|no|but|so|i|he|she|we|they|you|u)(?!\p{L}))`;
+const NO_PRAISE = String.raw`(?!w+(?!\p{L})|l+(?!\p{L})|(?:or|for|in|and|if|by|from|with|on|at|to|the|that|this|today|again|lol|as|is|was|gifted|take|when|because|vs|should|could|would|wasnt|isnt|arent|didnt|dont|thought|think|only|get(?! (?:the|him|her|them|it|that))|gets|got|dis|dat|wit|word|raid|ass|yapping|mogged|mogging|lock|muted|rizz|best|back|everybody|keys?|keybinds?|button|press|tap|spam|held|holding|down|up|no|but|so|i|he|she|we|they|you|u)(?!\p{L}))`;
 const PRAISE = String.raw`${START}w{1,6}(?=\s+${NO_PRAISE}\p{L}\S*(?:\s+\S+){0,9}\s*$)`;
 
 /** Words and expressions Google takes for the ordinary ones, where the line shows the chat sense: "I bet 5 bucks" and "piss off the boss" go as typed. */
 const SLANG_WORDS = rules([
   // A verdict on what follows: "W stream" came back as "Gagnez le stream". Not "great", which is a size too: "grand accident".
   // A sentence of its own: "WWW love you".
-  [`${START}w{1,6}(?=\\s+(?:happy (?:birthday|bday|b-day|new year|holidays|christmas|for|to)|love (?:you|u|this|that|it|the)|thanks?|ty|tysm|congrats|congratulations|finally|alright|not (?:bad|gonna|even)|about time|welcome|glad|proud)(?!\\p{L}))`, 'awesome,'],
+  [`${START}w{1,6}(?=\\s+(?:happy (?:birthday|bday|b-day|new year|holidays|christmas|for|to)|love (?:you|u|this|that|it|the)|thanks?|ty|tysm|congrats|congratulations|finally|alright|not (?:bad|gonna|even)|get (?:the|him|her|them|it|that)|about time|welcome|glad|proud)(?!\\p{L}))`, 'awesome,'],
+  [`${START}w{1,6} true${STOP}`, 'so true'],
   [PRAISE, 'awesome'],
   [`${START}(?:alr|alright|aight|ok|okay) bet${STOP}`, 'alright, got it'],
   [`${START}((?:yeah|yea|oh|say less) )?bet${STOP}`, '$1got it'],
