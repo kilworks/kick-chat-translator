@@ -5,6 +5,7 @@ import type { Settings } from '~/shared/settings';
 import { fetchSettings, patchSettings, watchSettings } from '~/shared/settingsClient';
 import { rootLogger } from '~/shared/logger';
 import { TranslationPipeline } from './pipeline';
+import { isAsking } from './asking';
 import {
   HANDLED_SELECTOR,
   applyChatScheme,
@@ -713,6 +714,9 @@ async function main(): Promise<void> {
     for (const row of rows) {
       if (row.style.display === 'none') continue;
       if (row.querySelector(HANDLED_SELECTOR)) continue;
+      // Still waiting for its answer, its "…" not drawn yet: the site's own scroll to a new line is a
+      // scroll too, and the sweep that follows it asked a slow line a second time.
+      if (isAsking(row)) continue;
       if (pickInjectionTarget(row).hasAttribute('title')) continue;
       row.removeAttribute('data-kt-id');
       retried++;

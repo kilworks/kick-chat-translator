@@ -98,6 +98,7 @@ src/content/i18n/he.ts
 src/content/i18n/hi.ts
 src/content/i18n/hu.ts
 src/content/i18n/id.ts
+src/content/asking.ts
 src/content/i18n/index.ts
 src/content/i18n/it.ts
 src/content/i18n/ja.ts
