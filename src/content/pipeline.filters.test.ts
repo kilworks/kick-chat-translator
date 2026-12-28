@@ -840,7 +840,7 @@ describe('"jaja" at the edge of a line', () => {
     return sendMock.mock.calls.map((c) => c[0]).filter((m) => m?.type === 'translate').map((m) => m.payload);
   };
 
-  it.each([['niezłe jaja', 'pl', 'pl'], ['jaja genau', 'de', 'de'], ['ale jaja', 'pl', undefined]])('goes out in "%s", under the language of the line', async (text, channel, hint) =>
+  it.each([['niezłe jaja', 'pl', 'pl'], ['jaja schon gut', 'de', 'de'], ['ale jaja', 'pl', undefined]])('goes out in "%s", under the language of the line', async (text, channel, hint) =>
     expect((await read(text, channel, 'fr'))[0]).toMatchObject({ text, ...(hint && { sourceLangHint: hint }) }));
   it('is cut in Spanish, where it is a laugh', async () => expect((await read('buena jaja', 'es', 'fr'))[0].text).toBe('buena'));
   it.each([['gg jaja', 'es'], ['jaja genau', 'de'], ['niezłe jaja', 'pl']])('costs no request to a reader of the language: %s', async (text, lang) => expect(await read(text, lang, lang)).toHaveLength(0));
