@@ -30,6 +30,7 @@ public/spelling/cs.txt
 public/spelling/el.txt
 public/spelling/hu.txt
 scripts/bundle-content.ts
+scripts/heavy/endurance/endurance.heavy.ts
 scripts/i18n-add.mjs
 scripts/i18n-check.mjs
 scripts/kick-chat-collector.js
@@ -42,7 +43,9 @@ scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 scripts/stores/privacy-form.mjs
 sister.txt
+src/background/bounds.test.ts
 src/background/index.coldStart.test.ts
+src/background/keepalive.armed.test.ts
 src/background/usage.consent.test.ts
 src/background/index.wiring.test.ts
 src/background/keepalive.hooks.test.ts
