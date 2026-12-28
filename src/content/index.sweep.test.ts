@@ -1,8 +1,15 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings, type Settings } from '~/shared/settings';
 
-/** The real pipeline under the sweeps of index.ts, with a worker that answers after `ANSWER_MS`. */
+/** The real pipeline under the sweeps of index.ts, with a worker that answers after `answerMs`. */
 const ANSWER_MS = 900;
+let answerMs = ANSWER_MS;
+/** How long the worker takes to name a language: long when it wakes up and loads its model. */
+let lidMs = 0;
+/** What the service answers instead of a translation, at once. */
+let refused: Record<string, string> = {};
+/** Lines the service hands back as they are. */
+let echoed: string[] = [];
 let asked: string[] = [];
 let announce: (s: Settings) => void = () => undefined;
 const settings = (): Settings => ({ ...defaultSettings(), enabled: true, targetLang: 'fr' });
@@ -10,11 +17,13 @@ const settings = (): Settings => ({ ...defaultSettings(), enabled: true, targetL
 vi.mock('~/shared/messages', async (orig) => ({
   ...(await orig<object>()),
   send: (m: { type: string; payload?: { text: string } }) => {
+    if (m.type === 'lid.detect') return new Promise((ok) => setTimeout(() => ok({ type: 'lid.result', payload: undefined }), lidMs));
     if (m.type !== 'translate') return Promise.resolve({ type: 'ack' });
     const text = m.payload!.text;
     asked.push(text);
+    if (refused[text]) return Promise.resolve({ type: 'translate.result', payload: { ok: false, error: { code: refused[text], message: '' } } });
     return new Promise((ok) =>
-      setTimeout(() => ok({ type: 'translate.result', payload: { ok: true, result: { messageId: 'dom', translatedText: `T:${text}`, detectedLang: 'es', provider: 'google', cached: false } } }), ANSWER_MS),
+      setTimeout(() => ok({ type: 'translate.result', payload: { ok: true, result: { messageId: 'dom', translatedText: echoed.includes(text) ? text : `T:${text}`, detectedLang: 'es', provider: 'google', cached: false } } }), answerMs),
     );
   },
 }));
@@ -38,7 +47,7 @@ const list = (): Element => document.querySelector('#channel-chatroom .no-scroll
 const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 
 async function open(slug: string, ...lines: string[]): Promise<void> {
-  vi.stubGlobal('chrome', { runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p } });
+  vi.stubGlobal('chrome', { runtime: { id: 'kt', sendMessage: () => undefined, onMessage: { addListener: () => undefined }, getURL: (p: string) => p } });
   history.replaceState(null, '', `/${slug}`);
   document.body.innerHTML = `<div id="channel-chatroom"><div class="no-scrollbar">${lines.map(row).join('')}</div></div>`;
   vi.resetModules();
@@ -52,6 +61,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   asked = [];
+  answerMs = ANSWER_MS;
+  lidMs = 0;
+  refused = {};
+  echoed = [];
   history.replaceState(null, '', '/');
 });
 
@@ -63,6 +76,32 @@ describe('the scroll-stop sweep on a chat that follows its newest line', () => {
     list().dispatchEvent(new Event('scroll'));
     await wait(2000);
     expect(asked).toEqual(['hola amigo que tal estas']);
+  });
+});
+
+describe('a line asked again and refused while its first question is still out', () => {
+  // The first answer is thrown away when it comes: it must not keep the line from the sweep until then.
+  it.each([
+    ['the reading language changed', () => announce({ ...settings(), targetLang: 'de' }), 'hola amigo que tal estas'],
+    [
+      'the row holds another message',
+      () => {
+        const words = [...list().querySelectorAll('*')].find((el) => el.children.length === 0 && el.textContent === 'hola amigo que tal estas')!;
+        words.textContent = 'buenas noches a todos los amigos';
+      },
+      'buenas noches a todos los amigos',
+    ],
+  ])('is asked by the next sweep when %s', async (_, change, line) => {
+    answerMs = 5000;
+    await open('kt-stale', 'hola amigo que tal estas');
+    refused = { [line]: 'saturated' };
+    change();
+    await vi.waitFor(() => expect(asked).toEqual(['hola amigo que tal estas', line]));
+    await wait(50);
+    refused = {};
+    list().dispatchEvent(new Event('scroll'));
+    await wait(1000);
+    expect(asked).toEqual(['hola amigo que tal estas', line, line]);
   });
 });
 
