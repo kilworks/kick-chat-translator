@@ -167,7 +167,7 @@ const FORMES: FormeDeRire[] = [
   { motif: /^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$/, motSeul: true },
   { motif: /^(?=.*(?:خخ|ههه))[هخ]{3,}$/, motSeul: true },
   { motif: /^[噗哇]?(?:哈){2,}啊*$/, motSeul: true },
-  { motif: /^[ха]*(?:ах|ха){2,}[ха]*$/i },
+  { motif: /^(?=[ха]*(?:ахах|ахха|хаах|хаха))[ха]+$/i },
   { motif: /^х{3,}$/i },
   { motif: /^г{3,}$/i },
   { motif: /^(?:хα|χα){2,}χ?α?$/i, langue: 'el' },
@@ -351,7 +351,7 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Persian and Arabic khkhkh mixed with h',
   '^[噗哇]?(?:哈){2,}啊*$':
     'Mandarin haha trailing into a, or starting with pu, the snort',
-  '^[ха]*(?:ах|ха){2,}[ха]*$':
+  '^(?=[ха]*(?:ахах|ахха|хаах|хаха))[ха]+$':
     'Cyrillic hahaha and ahahaha',
   '^х{3,}$':
     'Cyrillic khkhkh: the letter repeated on its own, without the vowel',

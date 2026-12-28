@@ -154,3 +154,9 @@ describe('words spelled with the letters of a laugh', () => {
   });
   it.each(['папа хаха', 'вы хаха', 'а вы, ахах', 'ах ах вы', 'ма хаха', 'в папахах', 'в пах ахах', 'ههه هي', 'ههه اها'])('does not read "%s" as one laugh', (line) => expect(isNoise(line)).toBe(false));
 });
+
+it('stays quick on a long laugh in Cyrillic or Arabic that ends badly', () => {
+  const t0 = performance.now();
+  for (const u of ['ха', 'ах', 'хав', 'ъх', 'хы', 'пх', 'хе-', '\u0647\u0627']) isNoise(u.repeat(500) + '!?q');
+  expect(performance.now() - t0).toBeLessThan(200);
+});
