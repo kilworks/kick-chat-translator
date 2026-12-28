@@ -102,3 +102,12 @@ describe('the direction, when a link or a mention is in the way', () => {
     expect(el.hasAttribute('lang')).toBe(false);
   });
 });
+
+// The first letter of the address gave its direction to the whole Arabic sentence.
+describe('a right to left sentence behind an address', () => {
+  it.each(['https://example.com/a شاهد هذا الآن!', '@viewer_23 x.com/abc שלום לכולם', 'x.com/abc Valorant لعبة رائعة'])('reads right to left: "%s"', (text) => {
+    const el = drawn(text);
+    expect(el.dir).toBe('rtl');
+    expect(el.textContent).toBe(text);
+  });
+});
