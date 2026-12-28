@@ -164,6 +164,7 @@ src/content/langCorpus.ts
 src/content/langDetect.dix.test.ts
 src/content/langDetect.han.test.ts
 src/content/langDetect.latin.test.ts
+src/content/langDetect.quoted.test.ts
 src/content/langDetect.test.ts
 src/content/langDetect.ts
 src/content/langDetect.yue.test.ts
