@@ -326,7 +326,7 @@ export const ORDINARY: Record<string, string[]> = {
     tmnt combo
     qna stream
     mts pls
-    tbh gg
+    imo gg
     tbd gg
     vdo clip
     akm meta

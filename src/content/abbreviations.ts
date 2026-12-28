@@ -26,8 +26,11 @@ import { MARK_SOURCE } from '~/shared/links';
  * no letter English does not write. `w` is a preposition in Polish, `l` an
  * article in French and Romanian; measured on 1085 foreign chat lines and 4920
  * Tatoeba lines, that gate rewrites none of them.
+ *
+ * From `idgaf` on: a dictionary page each, compared on Google one by one (2026-12-28), alone and in a sentence.
+ * The pages, the other languages that write the same letters, and the words left out: docs/chat-abbreviations.md.
  */
-const SPELLED_OUT = new Map<string, string>(Object.entries({
+export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(Object.entries({
   ngl: 'not gonna lie',
   icl: "I can't lie",
   fr: 'for real',
@@ -61,7 +64,68 @@ const SPELLED_OUT = new Map<string, string>(Object.entries({
   gl: 'good luck',
   smh: 'disappointing',
   sm: 'so much',
+  idgaf: "I don't give a fuck",
+  idfk: "I don't fucking know",
+  idrc: "I don't really care",
+  idec: "I don't even care",
+  idts: "I don't think so",
+  idgi: "I don't get it",
+  iykyk: 'if you know, you know',
+  ykwim: 'you know what I mean',
+  wbu: 'what about you',
+  wya: 'where are you',
+  wym: 'what do you mean',
+  wtv: 'whatever',
+  wth: 'what the hell',
+  wdyt: 'what do you think',
+  wsp: "what's up",
+  wsg: "what's up",
+  hru: 'how are you',
+  stfu: 'shut the fuck up',
+  sybau: 'shut the fuck up',
+  gtfo: 'get the fuck out',
+  gtfoh: 'get the fuck out of here',
+  ffs: "for fuck's sake",
+  fml: 'my life is fucked',
+  jfc: 'fucking hell',
+  mfs: 'motherfuckers',
+  ikyfl: "you're fucking lying",
+  kys: 'kill yourself',
+  smfh: 'disappointing',
+  ihy: 'I hate you',
+  ily: 'I love you',
+  ilysm: 'I love you so much',
+  oml: 'oh my god',
+  ty: 'thank you',
+  tysm: 'thank you so much',
+  tyvm: 'thank you very much',
+  nty: 'no thank you',
+  np: 'no problem',
+  nbd: 'no big deal',
+  yw: "you're welcome",
+  gn: 'good night',
+  brb: 'be right back',
+  gtg: 'gotta go',
+  ttyl: 'talk to you later',
+  omw: 'on my way',
+  hmu: 'contact me',
+  icymi: 'in case you missed it',
+  tmi: 'too much information',
+  ftw: 'for the win',
+  nvr: 'never',
+  tmr: 'tomorrow',
+  tmrw: 'tomorrow',
 }));
+
+/**
+ * Those that no language of the extension writes for anything else: a line made of them alone is English, on any
+ * channel. The others name nothing alone: `ty` is "you" in Czech and Polish, `hru` a game in Czech, `kys` a kiss in Danish.
+ */
+export const ENGLISH_ANYWHERE: ReadonlySet<string> = new Set([
+  'idgaf', 'idfk', 'idrc', 'idts', 'idgi', 'iykyk', 'ykwim', 'wbu', 'wya', 'wth', 'wdyt', 'stfu', 'sybau', 'gtfo', 'gtfoh', 'ikyfl', 'smfh',
+  'ihy', 'ilysm', 'tysm', 'tyvm', 'nty', 'yw', 'brb', 'gtg', 'ttyl', 'omw', 'hmu', 'icymi',
+  'wdym', 'istg', 'idc', 'idek', 'ikr', 'lmk', 'hbu', 'wyd', 'iirc', 'nvm', 'tbh', 'ofc', 'smh',
+]);
 
 /**
  * Chat shorthand of other languages. Each entry has two independent sources (a
@@ -95,6 +159,29 @@ export function spellOutForLanguage(text: string, language: string | undefined):
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
 const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the)[^\p{L}]+$/iu;
+/** "I'm gtg" is good to go. */
+const TO_BE_BEFORE = /(?:(?<!\p{L})(?:am|is|are|be|all|im|were|hes|shes)|['’](?:m|s|re))\s+$/iu;
+/** "ty nikdy nejsi right" and "a ty vole" read as English too: thanks end what is said, or go to someone or for something. */
+const THANKS_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s'’]|(?:for|so|sm|very|all|bro|man|dude|guys|chat|chief|mods|lol|everyone|again|sir|hbu|wbu)(?!\p{L}))/iu;
+const YOU_BEFORE = /(?<!\p{L})(?:a|i|co|to|jak|ale|kto|kdo|gdzie|kde|nie|ne|ze|że|že|jsi|si|jesteś|jestes)\s+$/iu;
+const WHAT_THE_HELL_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s]|(?:is|are|was|were|do|does|did|happened|just|bro|man|dude|chat|guys|lol)(?!\p{L}))/iu;
+
+/** Where one of them is something else in English too. */
+const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
+  ig: (_, before) => INSTAGRAM_BEFORE.test(before),
+  // "I think Ty won": a first name.
+  ty: (word, before, after) => !THANKS_AFTER.test(after) || YOU_BEFORE.test(before) || (word === 'Ty' && /[\p{L}\p{N}]/u.test(before)),
+  // "playing wth others" is "with".
+  wth: (_, before, after) => /[\p{L}\p{N}]\s+$/u.test(before) && !WHAT_THE_HELL_AFTER.test(after),
+  np: (_, __, after) => /^\s*\?/.test(after),
+  brb: (_, __, after) => /^\s+(?:screen|scene|music|song|overlay|timer)(?!\p{L})/iu.test(after),
+  gtg: (_, before) => TO_BE_BEFORE.test(before),
+};
+/** In a name, a command, a hashtag, a link or a file: "@ngl", "!np", "example.com/idk", "brb.png". Not "nvm.he left" or "idc/idek". */
+const HELD_BEFORE = /(?:[@#_]|(?<![\p{L}\p{N}])[!/]|\p{L}\.\p{L}{2,}\/\S*)$/u;
+const HELD_AFTER = /^(?:_|\.(?:com|net|org|tv|gg|io|co|png|jpe?g|gif|webp|mp[34]|exe|txt)(?![\p{L}\p{N}]))/iu;
+/** "idts he won" doubts it: "I don't think so he won" would say he did. */
+const CLAUSE_AFTER = /^\s+(?:i|u|you|he|she|it|we|they|this|that|the|there|his|her|my|your|their|its|people|anyone)(?!\p{L})/iu;
 
 /** Who the slang is about: "he is cooked" is chat, "the chicken is cooked" is dinner. */
 const WHO = String.raw`(?:i|he|she|we|you|they|u|bro|bruh|chat|dude|streamer|this guy|my guy|this man)`;
@@ -165,8 +252,8 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   ['ate and left no crumbs', 'did it perfectly'],
   [`((?:he|bro)(?:['’]?s| is| thinks he(?:['’]?s| is))) him${END}`, '$1 the best'],
   [`(^|${WHO}${IS}${VERY} )built different${END}`, '$1on another level'],
-  ['^(?:lowkey|low-key|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
-  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key)(?= \p{L})`, 'kind of'],
+  ['^(?:lowkey|low-key|lwk|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
+  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key|lwk)(?= \p{L})`, 'kind of'],
   [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:highkey|high-key)(?= \p{L})`, 'really'],
   [`(${WHO}${IS}${VERY}) tilted${END}`, '$1 angry'],
   [`(${WHO}${IS}${VERY}) trippin(?:g|['’])?${END}`, '$1 talking nonsense'],
@@ -191,7 +278,7 @@ const SAID_PLAINLY: [RegExp, string][] = ([
 
 /** Nearly every line holds none of these: one look instead of forty. */
 const MAYBE_SLANG =
-  /cook|cap|crack|grass|slap|throwing|clapped|fire|banger|mid|wash|take|crumbs|him|built|key|tilted|trippin|salty|glazing|lock|lacking|crazy|goated|tapped|clutch|fumbled/i;
+  /cook|cap|crack|grass|slap|throwing|clapped|fire|banger|mid|wash|take|crumbs|him|built|key|lwk|tilted|trippin|salty|glazing|lock|lacking|crazy|goated|tapped|clutch|fumbled/i;
 
 function sayPlainly(text: string): string {
   if (!MAYBE_SLANG.test(text)) return text;
@@ -202,12 +289,16 @@ function sayPlainly(text: string): string {
 
 export function spellOutAbbreviations(text: string): string {
   const plain = sayPlainly(text).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
-    const lower = word.toLowerCase();
-    if (lower === 'ig' && INSTAGRAM_BEFORE.test(text.slice(0, offset))) return word;
+    const plain = SPELLED_OUT.get(word.toLowerCase());
+    if (!plain) return word;
+    const before = text.slice(0, offset);
+    const after = text.slice(offset + word.length);
+    if (HELD_BEFORE.test(before) || HELD_AFTER.test(after) || NOT_THERE[word.toLowerCase()]?.(word, before, after)) return word;
     // A lone letter against a dot or a slash is an initial or a shorthand:
     // "L.A.", "w/ the boys". Only a free-standing W or L is the verdict.
     if (word.length === 1 && /[./&-]/.test((text[offset - 1] ?? '') + (text[offset + 1] ?? ''))) return word;
-    return SPELLED_OUT.get(lower) ?? word;
+    if (plain === SPELLED_OUT.get('idts') && CLAUSE_AFTER.test(after)) return "I don't think";
+    return plain;
   });
   // The worker refuses a longer text: a wall of "no cap" goes as typed rather than not at all.
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
