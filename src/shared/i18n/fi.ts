@@ -290,4 +290,6 @@ export const fi: Record<string, string> = {
   "Allow access": "Salli pääsy",
   "Reload": "Lataa uudelleen",
   "Access to Kick is temporary in this tab.": "Pääsy Kick-sivustolle on tilapäinen tässä välilehdessä.",
+  "Translate slang": "Käännä slangi",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slangi ja lyhenteet kirjoitetaan ensin selkokielelle: ”tysm for the sub” luetaan ”kiitos paljon tilauksesta”. Kun asetus on pois päältä, viestit käännetään sellaisina kuin ne on kirjoitettu.",
 };

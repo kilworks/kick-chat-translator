@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
+import { spellOutAbbreviations } from './abbreviations';
+
+const read = (cases: readonly (readonly [string, string])[]): void => {
+  it.each(cases)('%s', (typed, plain) => {
+    expect(spellOutAbbreviations(typed)).toBe(plain);
+  });
+};
+const asTyped = (lines: readonly string[]): void => {
+  it.each(lines)('%s goes as typed', (line) => {
+    expect(spellOutAbbreviations(line)).toBe(line);
+  });
+};
+
+describe('short forms that the rest of the line settles', () => {
+  read([
+    ['alr i am here', 'alright i am here'], ['mb i missed it', 'my mistake, i missed it'], ['one more game rq', 'one more game real quick'],
+    ['nt bro', 'nice try bro'], ['gm chat', 'good morning chat'], ['lfg', "let's fucking go"], ['b4 the game', 'before the game'],
+    ['no1 cares', 'no one cares'], ['ion know what he said', "I don't know what he said"], ['i stg he is lying', 'I swear he is lying'],
+    ['wtf is this', 'what the fuck is this'], ['cu tomorrow', 'see you tomorrow'], ['is that your acc', 'is that your account'],
+    ['i fw this song', 'i like this song'], ['ts pmo', 'this pisses me off'], ['wb bro', 'welcome back bro'],
+    ['i am tired atm', 'i am tired right now'], ['otw home', 'on the way home'], ['this is sus', 'this is suspicious'],
+    ['are you afk', 'are you AFK'], ['get in vc', 'get in voice chat'], ['show ure cat', 'show your cat'], ['l8r chat', 'see you later chat'], ['WW SUBS', 'great subscriptions'], ['alr broke it', 'already broke it'], ['any1 here', 'anyone here'],
+  ]);
+  asTyped(['500 mb left', 'it is 5 kms away', 'kms', 'lfg for ranked', 'he rq again', 'where is the atm', 'watch this g2g tip', 'sum went wrong', 'jkkk', 'nice gz']);
+
+  // Lines of another language that the detector takes for English.
+  asTyped(['depois vc fica em vice city mano', 'tnn toli toli', 'ww best of sur la chaine']);
+  read([['w gta vie city jezdzilem lepszymi furami trzeba bylo miec pliki kuzyn', 'win gta vie city jezdzilem lepszymi furami trzeba bylo miec pliki kuzyn'], ['join the vc', 'join the voice chat'], ['how is vc in your elo', 'how is voice chat in your elo'], ['W mentality!!!', 'great mentality!!!']]);
+
+  it('are read with the last letter held down', () => {
+    expect(spellOutAbbreviations('idgaff what he says')).toBe("I don't give a fuck what he says");
+    expect(spellOutAbbreviations('frrr he is right')).toBe('for real he is right');
+    for (const line of ['suss him out', 'a gaff in the chat', 'solo vcc wins', 'WWWW']) expect(spellOutAbbreviations(line)).toBe(line);
+  });
+});
+
+it('starts a line after the name it answers', () => {
+  const name = linkMark(0);
+  for (const [typed, plain] of [['bet', 'got it'], ['based', 'well said'], ['W stream', 'great stream'], ['stg he is lying', 'I swear he is lying'], ['clip that', 'make a clip of that']])
+    expect(spellOutAbbreviations(`${name} ${typed}`)).toBe(`${name} ${plain}`);
+});
+
+describe('the same letters in their ordinary sense', () => {
+  asTyped([
+    'nice mod bro', 'which mod bro', 'he is no1', 'he is more gifted', 'i watched the dub', 'i like sub and i hate the dub', 'we saw 3 bands', 'the lid will pop off',
+    'w key is broken', 'w keys only', 'money from atm', 'where is atm', 'i got probs bro', 'too many probs', 'stg server is down', 'on stg', 'go to b4 now', 'they sus someone', 'WW rizz',
+    'my g key is broken', 'no shot on target', 'he got timed out by the server', 'smoked him a brisket', 'shi tzu', 'bs degree', 'nashville tn', 'the crash out there', 'ts file',
+  ]);
+  read([
+    ['alr done', 'already done'], ['yeah alr seen it', 'yeah already seen it'], ['i will take the L', 'i will accept defeat'], ['mod me pls', 'make me a moderator pls'],
+    ['he lost 3 bands', 'he lost 3 thousand dollars'], ['he is about to pop off', 'he is about to do amazingly well'], ['stg he is lying', 'I swear he is lying'],
+  ]);
+});
+
+describe('subscriptions', () => {
+  read([
+    ['tysm for the sub', 'thank you so much for the subscription'], ['ty for the 5 gifted', 'thank you for the 5 gifted subscriptions'],
+    ['thanks for the gifted subs', 'thanks for the gifted subscriptions'], ['gift me a sub', 'gift me a subscription'],
+    ['whats the sub goal', 'whats the subscription goal'], ['sub count is wrong', 'subscriber count is wrong'], ['i just subbed', 'i just subscribed'],
+    ['tier 2 sub', 'tier 2 subscription'], ['use your prime sub', 'use your Prime subscription'], ['put chat on sub only', 'put chat on subscribers-only mode'],
+  ]);
+  asTyped(['sub or dub', 'is there an eng sub', 'sub him in for the second half', 'i ate a sub from subway', 'he is a gifted player', 'sub 50 seconds', '!sub', '@sub hello']);
+});
+
+describe('the words of a live stream', () => {
+  read([
+    ['thanks for the raid', 'thanks for the RAID'], ['thanks for the follow', 'thanks for following'], ['mods ban him', 'mods ban him from the chat'],
+    ['mod this guy', 'make this guy a moderator'], ['timeout this dude', 'temporarily ban this dude'], ['i am lurking', 'i am watching without chatting'],
+    ['thanks for the lurk', 'thanks for watching without chatting'], ['enjoy the lurk', 'enjoy watching without chatting'], ['have a good lurk', 'enjoy watching without chatting'],
+    ['give a follow to my friend', 'follow my friend'], ['drop a follow', 'follow the channel'], ['drop a follow to get notifications', 'follow the channel to get notifications'],
+    ['clip that', 'make a clip of that'], ['are drops on', 'are the DROPS enabled'],
+  ]);
+  asTyped(['we did the raid boss', 'i modded my game', '!clip that', 'he drops the ball', 'two bits of advice']);
+});
+
+describe('slang in full words, where the line shows the chat sense', () => {
+  read([
+    ['W stream', 'great stream'], ['bet', 'got it'], ['aight bet', 'alright, got it'], ['say less', 'got it'], ['based', 'well said'], ['facts', 'so true'], ['no shot', 'no way'],
+    ['on god he is good', 'I swear he is good'], ['be fr', 'be serious'], ['lmao im dead', "lmao I'm dying of laughter"],
+    ["that's wild", "that's crazy"], ['he took the L', 'he lost'], ['this game is ass', 'this game is terrible'], ['that looks bussin', 'that looks delicious'],
+    ['he got drip', 'he got style'], ['he rizzed her up', 'he charmed her'], ['this show is peak', 'this show is amazing'], ['that song goes hard', 'that song is amazing'],
+    ['stop yapping', 'stop talking nonstop'], ['he is crashing out', 'he is having a meltdown'], ['you are coping', 'you are in denial'],
+    ['bro is tweaking', 'bro is acting crazy'], ['he is flexing on us', 'he is showing off to us'], ['he got mogged', 'he got outclassed'],
+    ['he threw the game', 'he lost the game on purpose'], ['stop griefing', 'stop sabotaging the game'],
+    ['this is his smurf', 'this is his secondary account'], ["that's a dub", "that's a win"], ['my parlay died', 'my combined bet died'],
+    ['he dipped', 'he left'], ['thanks my g', 'thanks my friend'], ['piss off', 'fuck off'],
+  ]);
+  asTyped([
+    'I bet 5 bucks', 'a baseball cap', 'based on a true story', 'these are the facts', 'he has no shot at winning', 'you should trust on god alone',
+    'im dead in the game', 'caught in 4k', 'they should ff', 'he has rizz', 'a wild animal', 'i love your ass', 'the drip of the tap', 'the peak of the mountain', 'he goes hard on the brakes',
+    'the car crashed out of the race', 'how are you coping with it', 'i am tweaking my settings', 'the backseat of the car', 'he threw the ball', 'the clutch pedal',
+    'the smurf movie', 'he smoked a cigarette', 'he dipped his fries', 'my g string broke', 'stop you will piss off the boss', 'the gas is expensive',
+  ]);
+});

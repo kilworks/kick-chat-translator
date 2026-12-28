@@ -436,7 +436,8 @@ export class TranslationPipeline {
 
     // Typed without its alphabet or its accents: two words prove the language, where the detectors guess another one.
     const home = this.channelLang?.slug === meta.channel ? this.channelLang.lang : undefined;
-    const native = hasBrackets(rawText) ? undefined : await nativeSpelling(withoutMarks(kept.text), this.effTarget, home);
+    const plainly = this.settings.translateSlang;
+    const native = hasBrackets(rawText) ? undefined : await nativeSpelling(withoutMarks(kept.text), this.effTarget, home, plainly);
     const detected = native?.language ?? (await detectLanguageWithBrowser(realText));
     // Three exits can end a line for "already readable", and they are not the
     // same event: two of them decide here without asking anyone, the third is
@@ -499,7 +500,7 @@ export class TranslationPipeline {
 
     // A line that is one slang expression ("oh la vache", "que onda") goes out in plain words, its language told.
     // Not for a reader of that language or past the allowlist, nor beside a link, which the words alone would lose.
-    const slang = saySlangLine(realText, [hint, home]);
+    const slang = plainly ? saySlangLine(realText, [hint, home]) : undefined;
     const wanted = slang && !isSameLanguageAsTarget(slang.language, this.effTarget) && !isReadLang(slang.language, this.settings) && !this.outside(slang.language);
     if (wanted && !parseChatContent(rawText).tokens.some((t) => t.kind === 'url')) {
       return { real: slang.text, detected, sure: hint, hint: slang.language, slang: { language: slang.language, typed: realText } };
@@ -521,6 +522,7 @@ export class TranslationPipeline {
     const asTyped = [rawText, ...extractEmoteNames(meta.rowElement)].join(' ');
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
+      if (!plainly) return protectNames(typed);
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)

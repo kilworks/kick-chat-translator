@@ -72,6 +72,8 @@ const GATES = [
   // l'extension n'est pas chargee du tout, et la pousse hors de l'ecran.
   ['extension-load', 'node', ['test/e2e/extension-load.mjs']],
   ['manual-start', 'node', ['test/e2e/manual-start.mjs']],
+  // The slang switch of the real popup and options, and what leaves for the engine in each state.
+  ['slang-switch', 'node', ['test/e2e/slang-switch.mjs']],
   // Typed in the real options page: the last word before the tab closes, and a DeepL key typed fast.
   ['options-typing', 'node', ['test/e2e/options-typing.mjs']],
   // The site taken away in the browser, then given back: said in the real popup, open chats translated again.

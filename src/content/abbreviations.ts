@@ -1,5 +1,5 @@
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
-import { MARK_SOURCE } from '~/shared/links';
+import { END, rules, sayInContext, STOP } from './englishInContext';
 
 /**
  * English chat abbreviations, spelled out before an English line goes to the
@@ -115,6 +115,66 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   nvr: 'never',
   tmr: 'tomorrow',
   tmrw: 'tomorrow',
+  tdy: 'today',
+  tn: 'tonight',
+  g2g: 'gotta go',
+  l8r: 'later',
+  gr8: 'great',
+  w8: 'wait',
+  any1: 'anyone',
+  some1: 'someone',
+  every1: 'everyone',
+  cya: 'see you',
+  otw: 'on the way',
+  atm: 'right now',
+  omds: 'oh my god',
+  yk: 'you know',
+  fym: 'what the fuck do you mean',
+  wtaf: 'what the actual fuck',
+  smd: 'suck my dick',
+  tfw: 'that feeling when',
+  gj: 'good job',
+  gz: 'congratulations',
+  gratz: 'congratulations',
+  ure: "you're",
+  ull: "you'll",
+  bcs: 'because',
+  bouta: 'about to',
+  typa: 'type of',
+  allat: 'all that',
+  gaf: 'give a fuck',
+  smt: 'something',
+  sumn: 'something',
+  gud: 'good',
+  rly: 'really',
+  rlly: 'really',
+  defo: 'definitely',
+  deffo: 'definitely',
+  probs: 'probably',
+  deadass: 'seriously',
+  sus: 'suspicious',
+  ded: 'dead',
+  crine: 'crying',
+  bs: 'bullshit',
+  fk: 'fuck',
+  fuk: 'fuck',
+  fkn: 'fucking',
+  fkin: 'fucking',
+  mfer: 'motherfucker',
+  mfers: 'motherfuckers',
+  pmo: 'pisses me off',
+  dih: 'dick',
+  shi: 'shit',
+  shii: 'shit',
+  cuh: 'bro',
+  bruv: 'bro',
+  blud: 'bro',
+  gng: 'bro',
+  vro: 'bro',
+  unc: 'old man',
+  vc: 'voice chat',
+  // In capitals Google keeps it: "mods are afk" came back as "les mods sont nuls".
+  afk: 'AFK',
 }));
 
 /**
@@ -124,6 +184,7 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
 export const ENGLISH_ANYWHERE: ReadonlySet<string> = new Set([
   'idgaf', 'idfk', 'idrc', 'idts', 'idgi', 'iykyk', 'ykwim', 'wbu', 'wya', 'wth', 'wdyt', 'stfu', 'sybau', 'gtfo', 'gtfoh', 'ikyfl', 'smfh',
   'ihy', 'ilysm', 'tysm', 'tyvm', 'nty', 'yw', 'brb', 'gtg', 'ttyl', 'omw', 'hmu', 'icymi',
+  'fym', 'wtaf', 'omds', 'deadass', 'l8r', 'any1', 'some1', 'every1', 'rlly', 'bruv',
   'wdym', 'istg', 'idc', 'idek', 'ikr', 'lmk', 'hbu', 'wyd', 'iirc', 'nvm', 'tbh', 'ofc', 'smh',
 ]);
 
@@ -165,6 +226,12 @@ const TO_BE_BEFORE = /(?:(?<!\p{L})(?:am|is|are|be|all|im|were|hes|shes)|['’](
 const THANKS_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s'’]|(?:for|so|sm|very|all|bro|man|dude|guys|chat|chief|mods|lol|everyone|again|sir|hbu|wbu)(?!\p{L}))/iu;
 const YOU_BEFORE = /(?<!\p{L})(?:a|i|co|to|jak|ale|kto|kdo|gdzie|kde|nie|ne|ze|że|že|jsi|si|jesteś|jestes)\s+$/iu;
 const WHAT_THE_HELL_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s]|(?:is|are|was|were|do|does|did|happened|just|bro|man|dude|chat|guys|lol)(?!\p{L}))/iu;
+/** "no prob", "a later prob", "99 probs". */
+const A_PROBLEM = /(?<!\p{L})(?:no|a|the|my|your|ur|his|her|their|big|biggest|another|later|other|main|only|got|get|have|has|had|any|many|some|more|these|those|with|of|same|solve|cause|causing|causes|health|money|trust|\d+)\s+$/iu;
+const A_KEY = /^\s+(?:keys?|keybinds?)(?!\p{L})/iu;
+const SENTENCE_END = new RegExp(`^${END}`, 'iu');
+/** "i gtg see you tomorrow": run together it is "I must go see you tomorrow". */
+const GOODBYE_AFTER = /^\s+(?=(?:see|cya|cu|bye|talk|good|gn|ttyl|catch|love|have|thanks|thank|thx|ty|later|peace)(?!\p{L}))/iu;
 
 /** Where one of them is something else in English too. */
 const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
@@ -173,9 +240,35 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   ty: (word, before, after) => !THANKS_AFTER.test(after) || YOU_BEFORE.test(before) || (word === 'Ty' && /[\p{L}\p{N}]/u.test(before)),
   // "playing wth others" is "with".
   wth: (_, before, after) => /[\p{L}\p{N}]\s+$/u.test(before) && !WHAT_THE_HELL_AFTER.test(after),
+  // The key, not the verdict.
+  w: (_, __, after) => A_KEY.test(after),
+  l: (_, __, after) => A_KEY.test(after),
   np: (_, __, after) => /^\s*\?/.test(after),
   brb: (_, __, after) => /^\s+(?:screen|scene|music|song|overlay|timer)(?!\p{L})/iu.test(after),
   gtg: (_, before) => TO_BE_BEFORE.test(before),
+  // A shop for game accounts too.
+  g2g: (_, before) => !/(?:^|(?<!\p{L})(?:i|sorry|sry|ok|okay|but|and|guys|chat))[^\p{L}\p{N}]*$/iu.test(before) || TO_BE_BEFORE.test(before),
+  // The cash machine is robbed in half the games: "right now" ends what is said.
+  atm: (_, before, after) => !SENTENCE_END.test(after) || !/\p{L}/u.test(before) || /(?<!\p{L})(?:an|the|this|that|a|at|to|of|and|rob|robbed|steal|stole|find|hit|use|open|from|in|is|no|any|with|by|robs|robbing|sell|buy|near|nearest|green|bank|or|like|your|every)\s+$/iu.test(before),
+  // "You" in Portuguese, and the Viet Cong.
+  vc: (_, before, after) => /(?<!\p{L})(?:gta|vice city|a|the vietnam|que|se|depois|quando|qnd|como|pra|com|de|e|o|eu|mas|pq|porque|nao|não|só)\s+$/iu.test(before) ||
+    /^\s+(?:fica|é|eh|e|vai|vem|tem|ta|tá|está|esta|pode|quer|acha|faz|joga|sabe|viu|foi|era|ja|já|nao|não|que|deve)(?!\p{L})/iu.test(after),
+  probs: (_, before) => A_PROBLEM.test(before),
+  fk: (_, before) => /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
+  ded: (_, before) => !/(?<!\p{L})(?:im|am|is|are|was|be|so|got|look|looks|almost|he|she|bro|chat|game|stream|['’](?:m|s|re))\s+$/iu.test(before),
+  w8: (_, before) => /\d\s*$/.test(before),
+  // "Nice gz" is not a nice congratulations.
+  gz: (_, before) => /(?<!\p{L})(?:nice|big|huge|massive|many)\s+$/iu.test(before),
+  // "sus someone" is to suspect them, "sus out" to look into it.
+  sus: (_, __, after) => /^\s+(?:someone|somebody|him|her|them|me|out|you|u)(?!\p{L})/iu.test(after),
+  bs: (_, before, after) => /(?<!\p{L})(?:my|his|her|a)\s+$/iu.test(before) || /^\s+degree/iu.test(after),
+  blud: (_, before) => /young\s+$/iu.test(before),
+  tn: (word, before, after) => (word === 'TN' && /\p{L}/u.test(before + after)) || /(?:nashville|memphis|knoxville),?\s+$/iu.test(before),
+  shi: (word, before, after) => (word === 'Shi' && /\p{L}/u.test(before)) || /^(?:-\p{L}| ?tzu)/iu.test(after),
+  shii: (_, __, after) => /^-\p{L}/u.test(after),
+  ure: (_, before) => before.endsWith('-'),
+  // Battlecruisers.
+  bcs: (word) => word === 'BCs',
 };
 /** In a name, a command, a hashtag, a link or a file: "@ngl", "!np", "example.com/idk", "brb.png". Not "nvm.he left" or "idc/idek". */
 const HELD_BEFORE = /(?:[@#_]|(?<![\p{L}\p{N}])[!/]|\p{L}\.\p{L}{2,}\/\S*)$/u;
@@ -189,11 +282,6 @@ const WHO = String.raw`(?:i|he|she|we|you|they|u|bro|bruh|chat|dude|streamer|thi
 const ONE = WHO.replace('they|', '');
 const IS = String.raw`(?:\s+(?:am|is|are|was|were|r|look|looks)|['’](?:m|s|re)|(?<=(?<!\p{L})i)m|(?<=he)s|(?<=they|you)re|(?<=(?<!\p{L})u)r)`;
 const VERY = String.raw`(?:\s+(?:so|absolutely|totally|completely|actually|really|just|too|literally|straight|pure|kinda|pretty|fully|all|always))*`;
-/** The sentence stops here, or goes on with a chat tail: "he is cooked fr", never "he got cooked food". */
-const END = String.raw`(?=\s*(?:$|[^\p{L}\p{N}\s]|(?:fr|frfr|bro|bruh|man|dude|chat|guys|lol|lmao|ngl|tbh|rn|now|today|tonight|again|already|and|but|because|cuz|if|when|after|though|tho)(?![\p{L}\p{N}])))`;
-
-/** The line stops here, at most after a "bro", a name or a link: their marks hold letters. */
-const STOP = String.raw`(?=(?:\s*(?<![\p{L}\p{N}])(?:fr|frfr|bro|bruh|man|dude|chat|guys|lol|lmao|ngl|pls|please)(?![\p{L}\p{N}])|[^\p{L}\p{N}\uE000]*${MARK_SOURCE})*[^\p{L}\p{N}]*$)`;
 /** Words that make "mid" an opinion: "it's mid" alone is as often the lane. */
 const INTENSE = '(?:so|really|absolutely|totally|completely|pretty|kinda|straight|pure|super)';
 /** Before "no cap", what makes it a missing cap or limit: "there is literally no cap", "it came with no cap". */
@@ -218,7 +306,7 @@ const NOUN_NEXT = String.raw`(?<=^|(?<!\p{L})(?:a|an|this|that|what|such|another
  * Left out for having both in a chat: "he fell off", "he choked", "he is cooking", "he sold",
  * "I'm dead", "he is a bot". Same gate as the abbreviations: an English line, another reader.
  */
-const SAID_PLAINLY: [RegExp, string][] = ([
+const SAID_PLAINLY = rules([
   [`(got|get|gets|getting) clapped${END}`, '$1 destroyed'],
   [`(^|${ONE}(?:${IS})?${VERY} )(got|get|gets|getting) cooked(?! and)${END}`, '$1$2 destroyed'],
   [`(${ONE}${IS}${VERY}) cooked(?! and)${END}`, '$1 doomed'],
@@ -252,8 +340,9 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   ['ate and left no crumbs', 'did it perfectly'],
   [`((?:he|bro)(?:['’]?s| is| thinks he(?:['’]?s| is))) him${END}`, '$1 the best'],
   [`(^|${WHO}${IS}${VERY} )built different${END}`, '$1on another level'],
-  ['^(?:lowkey|low-key|lwk|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
-  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key|lwk)(?= \p{L})`, 'kind of'],
+  ['^(?:lowkey|low-key|lwk|lowk|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
+  [String.raw`(?<=^[^\p{L}\p{N}]*)lowk(?= \p{L})`, 'honestly'],
+  [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key|lwk|lowk)(?= \p{L})`, 'kind of'],
   [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:highkey|high-key)(?= \p{L})`, 'really'],
   [`(${WHO}${IS}${VERY}) tilted${END}`, '$1 angry'],
   [`(${WHO}${IS}${VERY}) trippin(?:g|['’])?${END}`, '$1 talking nonsense'],
@@ -274,11 +363,11 @@ const SAID_PLAINLY: [RegExp, string][] = ([
   [`clutch or kick${STOP}`, 'win it or get kicked'],
   [`fumbled the bag${END}`, 'wasted the chance'],
   [`(${WHO}(?: really| just)?) fumbled${END}`, '$1 messed up'],
-] as [string, string][]).map(([re, plain]) => [new RegExp(String.raw`(?<![\p{L}\p{N}])(?:${re})(?![\p{L}\p{N}])`, 'giu'), plain]);
+]);
 
 /** Nearly every line holds none of these: one look instead of forty. */
 const MAYBE_SLANG =
-  /cook|cap|crack|grass|slap|throwing|clapped|fire|banger|mid|wash|take|crumbs|him|built|key|lwk|tilted|trippin|salty|glazing|lock|lacking|crazy|goated|tapped|clutch|fumbled/i;
+  /cook|cap|crack|grass|slap|throwing|clapped|fire|banger|mid|wash|take|crumbs|him|built|key|lwk|lowk|tilted|trippin|salty|glazing|lock|lacking|crazy|goated|tapped|clutch|fumbled/i;
 
 function sayPlainly(text: string): string {
   if (!MAYBE_SLANG.test(text)) return text;
@@ -287,17 +376,26 @@ function sayPlainly(text: string): string {
   return out;
 }
 
+/** "idgaff", "tyyy": the last letter held down. "Suss", "gaff" and "vcc" are words of their own, "jkkk" laughs in Portuguese, and "WWW" is not one W. */
+function tableWord(word: string): string {
+  if (SPELLED_OUT.has(word)) return word;
+  const once = word.replace(/(\p{L})\1+$/u, '$1');
+  return once.length > 1 && !/^(?:sus|gaf|vc|jk|tn)$/.test(once) ? once : word;
+}
+
 export function spellOutAbbreviations(text: string): string {
-  const plain = sayPlainly(text).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
-    const plain = SPELLED_OUT.get(word.toLowerCase());
+  const plain = sayInContext(sayPlainly(text)).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+    const key = tableWord(word.toLowerCase());
+    const plain = SPELLED_OUT.get(key);
     if (!plain) return word;
     const before = text.slice(0, offset);
     const after = text.slice(offset + word.length);
-    if (HELD_BEFORE.test(before) || HELD_AFTER.test(after) || NOT_THERE[word.toLowerCase()]?.(word, before, after)) return word;
+    if (HELD_BEFORE.test(before) || HELD_AFTER.test(after) || NOT_THERE[key]?.(word, before, after)) return word;
     // A lone letter against a dot or a slash is an initial or a shorthand:
     // "L.A.", "w/ the boys". Only a free-standing W or L is the verdict.
     if (word.length === 1 && /[./&-]/.test((text[offset - 1] ?? '') + (text[offset + 1] ?? ''))) return word;
     if (plain === SPELLED_OUT.get('idts') && CLAUSE_AFTER.test(after)) return "I don't think";
+    if (plain === 'gotta go' && GOODBYE_AFTER.test(after)) return 'gotta go,';
     return plain;
   });
   // The worker refuses a longer text: a wall of "no cap" goes as typed rather than not at all.

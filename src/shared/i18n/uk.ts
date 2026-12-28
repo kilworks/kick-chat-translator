@@ -290,4 +290,6 @@ export const uk: Record<string, string> = {
   "Allow access": "Дозволити доступ",
   "Reload": "Перезавантажити",
   "Access to Kick is temporary in this tab.": "Доступ до Kick на цій вкладці тимчасовий.",
+  "Translate slang": "Перекладати сленг",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Сленг і скорочення спершу записуються звичайними словами: «tysm for the sub» читається як «дуже дякую за підписку». Якщо вимкнено, повідомлення перекладаються так, як набрані.",
 };

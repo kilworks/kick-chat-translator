@@ -290,4 +290,6 @@ export const it: Record<string, string> = {
   "Allow access": "Consenti accesso",
   "Reload": "Ricarica",
   "Access to Kick is temporary in this tab.": "L'accesso a Kick è temporaneo in questa scheda.",
+  "Translate slang": "Traduci lo slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang e abbreviazioni vengono prima scritti in parole chiare: «tysm for the sub» si legge «grazie mille per l'abbonamento». Se disattivato, i messaggi vengono tradotti così come sono stati scritti.",
 };

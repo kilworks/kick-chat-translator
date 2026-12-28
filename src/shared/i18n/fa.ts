@@ -290,4 +290,6 @@ export const fa: Record<string, string> = {
   "Allow access": "اجازهٔ دسترسی",
   "Reload": "بارگیری دوباره",
   "Access to Kick is temporary in this tab.": "دسترسی به Kick در این زبانه موقتی است.",
+  "Translate slang": "ترجمهٔ عامیانه",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "اصطلاحات عامیانه و مخفف‌ها اول به زبان ساده نوشته می‌شوند: «tysm for the sub» به‌صورت «خیلی ممنون بابت اشتراک» خوانده می‌شود. وقتی خاموش است، پیام‌ها همان‌طور که نوشته شده‌اند ترجمه می‌شوند.",
 };

@@ -177,7 +177,7 @@ const mostlyIn = (words: readonly string[], lang: string, table: Table, changed:
     : mostly([...new Set(words.map(bare))].filter((w) => !ANYWHERE.has(w)), (w) => table.markers.has(w) || table.known.has(w) || table.written(w) !== undefined);
 
 /** The line in the language of `table`, when it is surely in it and there is something to do for it. */
-export function spelledIn(text: string, lang: string, table: Table): NativeSpelling | undefined {
+export function spelledIn(text: string, lang: string, table: Table, shortForms = true): NativeSpelling | undefined {
   const words = [...wordsOf(text)].map((w) => w.toLowerCase());
   const typed = lang === NAMES_ALONE ? words.map(bare) : words;
   if (new Set(typed.filter((w) => table.markers.has(w))).size < 2) return undefined;
@@ -187,7 +187,7 @@ export function spelledIn(text: string, lang: string, table: Table): NativeSpell
   return {
     language: lang,
     write: (line) => {
-      const { text: out } = rewrite(line, table, lang === 'el');
+      const { text: out } = rewrite(line, table, shortForms && lang === 'el');
       return out.length > MAX_TEXT_LENGTH ? line : out;
     },
   };
@@ -224,9 +224,9 @@ function load(lang: string): Promise<void> {
 
 /**
  * The language and the true spelling of a line typed without its letters, or undefined: nearly every line, after one look
- * at its words. `channel` is the language of the channel. Not for a reader of the language, who reads the line as it is.
+ * at its words. `channel` is the language of the channel; without `shortForms`, the Greek negations typed "dn" and "mn" stay. Not for a reader of the language, who reads the line as it is.
  */
-export async function nativeSpelling(text: string, target: string, channel?: string): Promise<NativeSpelling | undefined> {
+export async function nativeSpelling(text: string, target: string, channel?: string, shortForms = true): Promise<NativeSpelling | undefined> {
   const words = [...wordsOf(text)].map((w) => bare(w.toLowerCase()));
   if (words.length < 2) return undefined;
   for (const [lang, wake] of WAKE) {
@@ -236,7 +236,7 @@ export async function nativeSpelling(text: string, target: string, channel?: str
       await load(lang);
     }
     const table = tables.get(lang);
-    const found = table && spelledIn(text, lang, table);
+    const found = table && spelledIn(text, lang, table, shortForms);
     if (found) return found;
   }
   return undefined;

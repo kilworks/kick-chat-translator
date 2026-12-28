@@ -290,4 +290,6 @@ export const lt: Record<string, string> = {
   "Allow access": "Leisti prieigą",
   "Reload": "Įkelti iš naujo",
   "Access to Kick is temporary in this tab.": "Prieiga prie Kick šiame skirtuke laikina.",
+  "Translate slang": "Versti žargoną",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Žargonas ir santrumpos pirmiausia užrašomi paprastais žodžiais: „tysm for the sub“ skaitoma kaip „labai ačiū už prenumeratą“. Išjungus, žinutės verčiamos taip, kaip parašytos.",
 };
