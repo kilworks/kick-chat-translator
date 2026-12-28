@@ -4,8 +4,9 @@ _Last updated: 2026-12-27_
 
 ## What we collect
 
-**Nothing, unless you say yes.** There is no account, no login and no server of
-ours. The extension does not collect personal data.
+**Nothing, unless you say yes.** There is no account and no login, and the
+extension talks to no server of ours. It does not collect personal data. The one
+page we host is the question asked after you remove it, described below.
 
 ### Optional anonymous usage statistics (off by default)
 
@@ -60,6 +61,26 @@ carries nothing about you. Store copies update themselves and never send it.
 Apart from the optional statistics above (and an optional MyMemory contact email if you enter one), we never send:
 usernames, channel names, badges, timestamps, your IP (beyond what the browser
 sends to any HTTP endpoint), or any other metadata.
+
+### The question asked after you remove the extension
+
+When you remove the extension, the browser opens a page on our server
+(`feedback.kicknosubviewer.duckdns.org`) that asks why. Answering is optional, and
+you can close the page.
+
+- **Opening it** tells the server nothing about the extension: its name, version
+  and interface language sit after the `#` of the address, which a browser keeps
+  to itself.
+- **If you click an answer**, the server stores the day, the extension's name and
+  version, the language of the page, the reason you picked and the text you add,
+  if any.
+- **Never:** an identifier, a username, a channel, a message from the chat or your
+  history. Your IP address is used to deliver the page, as for any website, and
+  held in memory for a few minutes to stop floods. It is not written down. The page
+  has no cookie and no analytics.
+
+Please leave personal details out of the text. The page and the server settings are
+in [`site/uninstall`](site/uninstall).
 
 ### Reports you post on Discord
 
