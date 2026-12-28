@@ -297,14 +297,22 @@ export function isSameLanguageAsTarget(detected: string | undefined, target: str
   return baseLang(detected) === baseLang(target);
 }
 
+const HAN_LETTER = /[\p{Script=Han}\p{Script=Bopomofo}]/u;
+const WRITES_HAN = new Set(['zh', 'yue', 'ja']);
+
 /**
- * An English verdict that the line contradicts is not evidence. The engine answers
- * `en` for much short traditional Chinese, and a line with a letter English does not
- * write cannot be English. Returning undefined lets the caller fall back to `auto`,
- * which only lifts a deletion and never adds one.
+ * A verdict that the line contradicts is not evidence. Asked for much short traditional
+ * Chinese, the engine names the first language of the browser instead: `en`, or `fr` on a
+ * French one, where the line was then dropped as already readable (live, 2026-12-28). A line
+ * with a letter English does not write cannot be English, and one written in Han cannot be in
+ * a language that does not write Han (Korean does, beside Hangul). Returning undefined lets
+ * the caller fall back to `auto`, which only lifts a deletion and never adds one.
  */
 export function trustedVerdict(verdict: string | undefined, text: string): string | undefined {
-  if (verdict && baseLang(verdict) === 'en' && hasNonEnglishLetter(text)) return undefined;
+  if (!verdict) return verdict;
+  const said = baseLang(verdict);
+  if (said === 'en' && hasNonEnglishLetter(text)) return undefined;
+  if (HAN_LETTER.test(text) && !WRITES_HAN.has(said) && !(said === 'ko' && /\p{Script=Hangul}/u.test(text))) return undefined;
   return verdict;
 }
 
