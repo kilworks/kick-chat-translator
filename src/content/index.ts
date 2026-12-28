@@ -180,14 +180,32 @@ async function main(): Promise<void> {
         else for (const inside of findAllRows(node)) rows.add(inside);
       }
     }
+    const { enabled } = vueLocale();
     for (const row of rows) {
       // An answer for the channel just left, landing on a line already handed back.
       if (!row.hasAttribute('data-kt-id')) removeAllArtifacts(pickInjectionTarget(row));
+      else if (!enabled) dropOutdated(row);
       noteOffRow(row, currentSlug);
     }
   });
+  /**
+   * Nobody reads this chat: a line deleted, or whose row went to another message, loses what we wrote for it.
+   * Not in a hidden tab whose chat is on: its lines are read when it is shown, and a deleted one may be kept.
+   */
+  function dropOutdated(row: Element): void {
+    if (holdsMarkedMessage(row)) return;
+    const target = pickInjectionTarget(row);
+    removeAllArtifacts(target);
+    markSkipped(target, '');
+    // Unmarked, it is read once the chat is on again.
+    row.removeAttribute('data-kt-id');
+  }
   function watchOffRows(slug: string): void {
-    for (const row of findAllRows(document)) noteOffRow(row, slug);
+    const { enabled } = vueLocale();
+    for (const row of findAllRows(document)) {
+      if (!enabled && row.hasAttribute('data-kt-id')) dropOutdated(row);
+      noteOffRow(row, slug);
+    }
     offWatch.observe(document.body, { childList: true, characterData: true, subtree: true });
   }
 
@@ -278,6 +296,8 @@ async function main(): Promise<void> {
   kept.setEnabled(settings.keepDeleted);
   const observer = new ChatObserver((msg) => {
     if (estOrphelin()) return;
+    // The row went to this message: what it still shows is the one before. Not once this one is answered, since one left alone never is.
+    removeAllArtifacts(msg.injectionTarget);
     // Les lignes de la nouvelle chaine peuvent arriver avant que le sondage de
     // l'URL ait vu le changement, jusqu'a ROUTE_POLL_MS plus tard. Traitees avec
     // la vue de la chaine quittee, elles etaient traduites sur une chaine en
