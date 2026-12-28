@@ -14,7 +14,7 @@
  *
  * Usage, after `npm run build`:
  *   node test/e2e/measure-popup.mjs
- * Exits 1 if any state x language overflows, 2 if a state's required card
+ * Exits 1 if any state x language overflows, in height or out of a card's side, 2 if a state's required card
  * did not render (that state was not measured).
  *
  * Needs playwright, which lives with the UX kit rather than in this repo:
@@ -86,6 +86,9 @@ const STATES = {
   // to 664px).
   blocked: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, blocked: true, needs: ['filters'], bans: ['ask'] },
   blockedasked: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, blocked: true, needs: ['filters'] },
+  // The other text of those two cards: on the blocked list, and not started yet (manual start).
+  blacklisted: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, blacklisted: true, needs: ['filters'] },
+  waiting: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, waiting: true, needs: ['start'] },
   // The language allowlist left lines of this chat untranslated: one line with
   // a link to its Options card, on top of the usual cards (a working allowlist
   // gives nothing up), and beside the stats question when that is asked.
@@ -141,7 +144,8 @@ function shim([locale, st, defaults]) {
     usageStats: false, usageStatsAsked: st.asked,
     sourceLangAllowlist: st.langBlocked ? ['ko'] : [],
     pausedChannels: st.paused ? ['kt-pause'] : [],
-    whitelistChannels: st.blocked ? ['kt-other'] : [], blacklistChannels: [],
+    whitelistChannels: st.blocked ? ['kt-other'] : [], blacklistChannels: st.blacklisted ? ['kt-pause'] : [],
+    startMode: st.waiting ? 'manual' : defaults.startMode,
   };
   const stats = st.fresh
     ? { totalRequests: 0, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {},
@@ -188,7 +192,7 @@ function shim([locale, st, defaults]) {
     tabs: {
       reload: async () => { seen.push('reload'); },
       query: async () => [{ id: 1, url: st.url }],
-      sendMessage: async (_id, m) => { if (st.access === 'regained') throw new Error('no script'); return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
+      sendMessage: async (_id, m) => { if (st.access === 'regained') throw new Error('no script'); if (m?.type === 'start.set') seen.push('start'); if (m?.type === 'start.state') return { waiting: st.waiting }; return m?.type === 'filter.langBlocked' ? { count: st.langBlocked ?? 0 } : undefined; },
       create: async (o) => {
         if (/kick\.com/.test(o?.url ?? '')) seen.push('openKick');
         if (/#filters$/.test(o?.url ?? '')) seen.push('filters');
@@ -196,6 +200,33 @@ function shim([locale, st, defaults]) {
       },
     },
   };
+}
+
+/** What sticks out sideways: a control out of its card (or of the page's margins), a text out of its control or card. */
+function outside() {
+  const page = document.querySelector('header').parentElement;
+  const found = [];
+  const check = (what, rects, box) => {
+    const b = box.getBoundingClientRect();
+    const css = getComputedStyle(box);
+    // A control holds its text up to its border, a card and the page up to their padding.
+    const inner = box.matches('button, a') ? [0, 0] : [parseFloat(css.paddingLeft), parseFloat(css.paddingRight)];
+    const by = Math.max(...[...rects].map((r) => Math.max(b.left + inner[0] - r.left, r.right - b.right + inner[1])));
+    if (by > 1) found.push(`"${what.trim().slice(0, 30)}" by ${Math.round(by)}px`);
+  };
+  for (const e of page.querySelectorAll('button, a, select, .kt-switch-rail')) {
+    if (e.checkVisibility()) check(e.textContent || e.getAttribute('aria-label') || e.tagName, [e.getBoundingClientRect()], e.parentElement.closest('.kt-card') ?? page);
+  }
+  const texts = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  for (let n; (n = texts.nextNode()); ) {
+    const at = n.parentElement;
+    // An ellipsis and a text for screen readers only are clipped on purpose.
+    if (!n.data.trim() || !at.checkVisibility() || at.closest('select, .truncate, .sr-only')) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    check(n.data, range.getClientRects(), at.closest('button, a, .kt-card') ?? page);
+  }
+  return found;
 }
 
 const browser = await chromium.launch();
@@ -214,7 +245,11 @@ async function measure([name, st, locale]) {
     await page.addInitScript(shim, [locale, st, DEFAULTS]);
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
-    const height = () => page.evaluate(() => document.body.scrollHeight);
+    const sideways = new Set();
+    const height = async () => {
+      for (const o of await page.evaluate(outside)) sideways.add(o);
+      return page.evaluate(() => document.body.scrollHeight);
+    };
     let h = await height();
     // The quota has no button to press: its bar on screen is the proof the state was measured.
     if (await page.locator('.h-1\\.5').count()) await page.evaluate(() => globalThis.__ktSeen.push('quota'));
@@ -247,6 +282,7 @@ async function measure([name, st, locale]) {
     if (missing.length) muettes.push(`${name}/${locale} (${missing.join('+')})`);
     const banned = (st.bans ?? []).filter((n) => seen.includes(n));
     if (banned.length) over.push(`${name}/${locale} shows ${banned.join('+')}`);
+    for (const o of sideways) over.push(`${name}/${locale} lets out ${o}`);
     if (h > BUDGET) over.push(`${name}/${locale} ${h}px`);
     table[name][locale] = h;
     await page.close();
@@ -278,7 +314,7 @@ if (muettes.length) {
   process.exit(2);
 }
 if (over.length) {
-  console.error(`\nFAIL: ${over.length} state/language pair(s) overflow: ${over.join(', ')}`);
+  console.error(`\nFAIL: ${over.length} overflow(s) in height or width:\n  ${over.join('\n  ')}`);
   process.exit(1);
 }
-console.log('\nOK: every state fits without a scrollbar in every interface language.');
+console.log('\nOK: every state fits, without a scrollbar or anything out of its card, in every interface language.');
