@@ -251,3 +251,19 @@ describe('realText, a long emote slug written in small letters', () => {
     expect(parseChatContent('gg abcdefghij12 bien').realText).toBe('gg abcdefghij12 bien');
   });
 });
+
+describe('markers that touch', () => {
+  it('keeps a link glued behind an emote a link', () => {
+    const line = '[emote:1:KEKW]https://example.com hello';
+    expect(parseChatContent(line).tokens.filter((t) => t.kind === 'url')).toHaveLength(1);
+    expect(parseChatContent(line).realText).toBe('hello');
+  });
+
+  it('makes no link of a name inside an emote', () => {
+    expect(parseChatContent('[emote:5:site.com] hello').tokens.filter((t) => t.kind === 'url')).toEqual([]);
+  });
+
+  it('takes a shouted emote name out of a line in small letters', () => {
+    expect(parseChatContent('what a play XQCLOVE').realText).toBe('what a play');
+  });
+});
