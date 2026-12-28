@@ -470,7 +470,9 @@ const CHANNEL_KEYS = ['pausedChannels', 'channelLangs', 'rememberChannelLang'] a
  */
 function ownChannels(json: string, file: Settings, current: Settings): Partial<Settings> {
   const raw = JSON.parse(json) as object;
-  const langs = Object.entries(file.channelLangs).filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
+  const langs = Object.entries(file.channelLangs)
+    .map(([channel, lang]) => [channel, normalizeLang(lang)] as const)
+    .filter(([, lang]) => lang === AUTO || isSupportedLang(lang));
   return {
     channelLangs: Object.fromEntries(langs.slice(-CHANNEL_LANG_MAX)),
     ...(pick(current, CHANNEL_KEYS.filter((k) => !Object.hasOwn(raw, k))) as Partial<Settings>),
