@@ -521,12 +521,52 @@ describe('TranslationPipeline, waiting on the worker', () => {
       expect(asked().slice(6)).toEqual([lines[1]!.text]);
     });
 
-    it('asks nothing for a line no service can take', async () => {
+    it('sends no more than one while the service that answered goes silent', async () => {
       const p = reader();
-      sendMock.mockResolvedValueOnce(refusal('unsupported')).mockResolvedValue(success);
-      await p.onDomMessage(line(320));
+      sendMock.mockResolvedValue(refusal('network'));
+      for (const n of [1, 2, 3]) await p.onDomMessage(line(320 + n));
       await vi.advanceTimersByTimeAsync(0);
-      await p.onDomMessage(line(321));
+      sendMock.mockClear();
+      sendMock.mockResolvedValueOnce(success).mockReturnValue(new Promise(() => undefined));
+      await p.onDomMessage(line(324));
+      await vi.advanceTimersByTimeAsync(15_000);
+      expect(sendMock).toHaveBeenCalledTimes(2);
+    });
+
+    it.each(['channel_budget', 'saturated'])('keeps the chance of a line turned away before any service was asked (%s)', async (code) => {
+      const p = reader();
+      const kept = line(330);
+      sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValueOnce(success).mockResolvedValueOnce(refusal(code)).mockResolvedValue(success);
+      await p.onDomMessage(kept);
+      await p.onDomMessage(line(331));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(asked()).toHaveLength(3);
+      await p.onDomMessage(line(332));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(asked().slice(4)).toEqual([kept.text]);
+    });
+
+    it('still asks a line whose retry button failed too', async () => {
+      const p = reader();
+      const clicked = line(340);
+      sendMock.mockResolvedValue(refusal('network'));
+      await p.onDomMessage(clicked);
+      await vi.advanceTimersByTimeAsync(0);
+      (vi.mocked(showError).mock.calls[0]![2] as () => void)();
+      await vi.advanceTimersByTimeAsync(0);
+      sendMock.mockResolvedValue(success);
+      await p.onDomMessage(line(341));
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(asked().slice(3)).toEqual([clicked.text]);
+    });
+
+    it('sends nothing more once the reader keeps the chat on the device', async () => {
+      const p = reader();
+      sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValue(success);
+      await p.onDomMessage(line(350));
+      await p.onDomMessage(line(351));
+      await vi.advanceTimersByTimeAsync(0);
+      p.updateSettings({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, localEnabled: false, engineMode: 'local-only' });
       await vi.advanceTimersByTimeAsync(10_000);
       expect(sendMock).toHaveBeenCalledTimes(2);
     });
