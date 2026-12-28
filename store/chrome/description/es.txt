@@ -28,4 +28,4 @@ Para qué sirve cada permiso: almacenamiento, para tus ajustes y la caché de tr
 
 GRATIS Y CON EL CÓDIGO DISPONIBLE
 
-El código es público, con licencia MITNC-1.0, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma; la página de versiones recoge lo que cambió en cada una.
+El código es público, con licencia MIT, en github.com/kilworks/kick-chat-translator. Allí puedes informar de errores o pedir un idioma; la página de versiones recoge lo que cambió en cada una.

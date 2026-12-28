@@ -28,4 +28,4 @@ Il n'y a ni compte ni serveur de mon côté. Les statistiques restent désactiv�
 
 GRATUIT, CODE SOURCE DISPONIBLE
 
-Le code est public sous licence MITNC-1.0 : github.com/kilworks/kick-chat-translator. Signales-y les bugs ou demande une langue ; la page des versions liste ce qui a changé dans chaque version.
+Le code est public sous licence MIT : github.com/kilworks/kick-chat-translator. Signales-y les bugs ou demande une langue ; la page des versions liste ce qui a changé dans chaque version.

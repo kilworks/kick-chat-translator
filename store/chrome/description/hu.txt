@@ -28,4 +28,4 @@ Mire való az egyes engedély: tárhely a beállításaidhoz és a fordítási g
 
 INGYENES ÉS ELÉRHETŐ FORRÁSKÓDÚ
 
-A kód nyilvános, MITNC-1.0 licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban.
+A kód nyilvános, MIT licenc alatt, a github.com/kilworks/kick-chat-translator címen. Hibákat és nyelvi kéréseket ott jelezhetsz; a kiadások oldalán olvasható, mi változott az egyes verziókban.

@@ -28,4 +28,4 @@ Her iznin ne işe yaradığı: ayarların ve çeviri önbelleği için depolama;
 
 ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 
-Kod MITNC-1.0 lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin, her sürümde nelerin değiştiği sürümler sayfasında yazıyor.
+Kod MIT lisansıyla herkese açık: github.com/kilworks/kick-chat-translator. Hataları ve dil isteklerini oradan bildirebilirsin, her sürümde nelerin değiştiği sürümler sayfasında yazıyor.

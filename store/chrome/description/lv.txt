@@ -28,4 +28,4 @@ Kam domāta katra atļauja: krātuve taviem iestatījumiem un tulkojumu kešatmi
 
 BEZMAKSAS UN AR PIEEJAMU PIRMKODU
 
-Kods ir publisks ar MITNC-1.0 licenci vietnē github.com/kilworks/kick-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā.
+Kods ir publisks ar MIT licenci vietnē github.com/kilworks/kick-chat-translator. Par kļūdām un jaunām valodām raksti tur; laidienu lapā var redzēt, kas mainījies katrā versijā.

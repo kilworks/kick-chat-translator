@@ -28,4 +28,4 @@ What each permission is for: storage, for your settings and the translation cach
 
 FREE, SOURCE AVAILABLE
 
-The code is public under the MITNC-1.0 licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there; the releases page lists what changed in each version.
+The code is public under the MIT licence at github.com/kilworks/kick-chat-translator. Report bugs or ask for a language there; the releases page lists what changed in each version.

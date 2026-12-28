@@ -28,4 +28,4 @@ Mỗi quyền dùng để làm gì: storage cho cài đặt và bộ nhớ đệ
 
 MIỄN PHÍ VÀ CÓ SẴN MÃ NGUỒN
 
-Mã nguồn công khai theo giấy phép MITNC-1.0 tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases.
+Mã nguồn công khai theo giấy phép MIT tại github.com/kilworks/kick-chat-translator. Báo lỗi hoặc yêu cầu thêm ngôn ngữ ở đó; thay đổi của từng phiên bản nằm ở trang releases.

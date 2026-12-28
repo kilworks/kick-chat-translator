@@ -28,4 +28,4 @@ Untuk apa tiap izin: storage untuk pengaturan dan cache terjemahanmu; akses ke k
 
 GRATIS, KODE SUMBER TERSEDIA
 
-Kodenya terbuka untuk umum dengan lisensi MITNC-1.0 di github.com/kilworks/kick-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis.
+Kodenya terbuka untuk umum dengan lisensi MIT di github.com/kilworks/kick-chat-translator. Laporkan bug atau minta bahasa baru di sana; perubahan di setiap versi ada di halaman rilis.

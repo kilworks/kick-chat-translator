@@ -28,4 +28,4 @@ Mihin kukin käyttöoikeus on tarkoitettu: tallennustila asetuksillesi ja kään
 
 ILMAINEN JA LÄHDEKOODI SAATAVILLA
 
-Koodi on julkinen MITNC-1.0-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut.
+Koodi on julkinen MIT-lisenssillä osoitteessa github.com/kilworks/kick-chat-translator. Siellä voit ilmoittaa virheistä tai pyytää kieltä; julkaisusivulla näkyy, mitä kussakin versiossa on muuttunut.

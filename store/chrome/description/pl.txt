@@ -28,4 +28,4 @@ Do czego służy każde uprawnienie: pamięć na twoje ustawienia i pamięć pod
 
 ZA DARMO I Z DOSTĘPNYM KODEM ŹRÓDŁOWYM
 
-Kod jest publiczny na licencji MITNC-1.0 pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam; strona wydań wymienia, co zmieniło się w każdej wersji.
+Kod jest publiczny na licencji MIT pod adresem github.com/kilworks/kick-chat-translator. Błędy i prośby o nowe języki zgłaszaj tam; strona wydań wymienia, co zmieniło się w każdej wersji.
