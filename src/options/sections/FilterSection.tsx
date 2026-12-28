@@ -5,6 +5,7 @@ import { sortedLanguages } from '~/shared/languages';
 import { resolveUiLocale } from '~/shared/i18n';
 import { useT } from '~/shared/i18nContext';
 import { Check } from '../components/Check';
+import { useOnLeave } from '../useOnLeave';
 import { NumberInput } from '../components/NumberInput';
 import { flagClass } from '~/shared/flags';
 import { nameFromAddress, splitWords, withoutAccents } from '~/shared/normalize';
@@ -401,6 +402,11 @@ function ListField({
       onCommit(next);
     } else edited.current = false;
   };
+  // The page closed inside the pause below: its timer never runs, so what it held goes out now.
+  useOnLeave(() => {
+    clearTimeout(timer.current);
+    if (!sent.current) commit(draft);
+  });
   // No count on an empty list (4 of 6 in a default install), and none on the
   // glossary, whose label is hidden: the count sat alone on its own row there.
   const entries = parse(draft).length;
