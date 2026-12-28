@@ -545,7 +545,7 @@ Total          3,014,974   bytes (3.01 MB 生バイナリ、base64 なし、WAR 
 - **コア機能ゲート（19）：** `extension-load`、`manual-start`、`site-access`（サイトへのアクセスの解除と復帰）、`translate-offline`、`translate-repli`（フォールバック連鎖）、`translate-recyclage`（仮想行の再利用）、`translate-navigation`（SPA 再マウント）、`nav-monde`（チャンネル別一時停止分離）、`mise-a-jour` & `mise-a-jour-firefox`（タブリロードなしライブ更新）、`translate-survol`（ホバー前通信ゼロ）、`translate-reglages`（バーのライブ反映）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（入力欄ポップアップ回避）、`translate-override`（90 件上書きテーブル）。
 - **UI・レイアウト・RTL・アクセシビリティゲート（18）：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`options-reflow`（400% ズームの設定画面）、`measure-popup`（**全 43 UI ロケール x 13 状態**で高さ `<= 600 px`・スクロールバー 0 を検証）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 幅で WCAG 2.5.8 `>= 24x24`）。
 - **静的・アセット・ストア準拠ゲート（9）：** `captures-readme`（README 用 4 枚の画像を再生成・検証）、`audit-strings`、`audit-da`、`audit-rtl`、`audit-surfaces-rtl`、`audit-selecteurs`（死んだハーネスセレクタ検出）、`audit-poids`（`2%` バンドル重量回帰ガード）、`poids-notes`（解説テーブルのツリーシェイク証明）、`audit-fiche`（全 42 ストアロケールの Chrome/AMO 文字数制限検証）。
-- **ランナー並列化：** ワーカープールにより実行時間を直列 `61.7 s` から 6 コア並列 `16.8 s` へ短縮（ちょうどコア数で頭打ち；単一ゲート下限は `measure-popup`）。リポジトリ外の `UX_KIT` に固定した Playwright `1.62.1` 上で `--headless=new` にて安定実行されます。
+- **ランナー並列化：** ワーカープールにより実行時間を直列 `61.7 s` から 6 コア並列 `16.8 s` へ短縮（ちょうどコア数で頭打ち；単一ゲート下限は `measure-popup`）。リポジトリ外の `UX_KIT` に固定した Playwright `1.66.1` 上で `--headless=new` にて安定実行されます。
 
 ### 10.2 本番利用テレメトリ（スナップショットおよび毎日自動更新チャート）
 
@@ -661,7 +661,7 @@ gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/ki
 
 ### 46 個のオフラインブラウザゲートとストアスクリーンショット生成の実行
 
-Playwright（`1.62.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
+Playwright（`1.66.1`）は意図的に `package.json` の外に置いています。`UX_KIT` に Playwright の `node_modules` を含むディレクトリを指定してください（または `npm i -D playwright` を実行）：
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # 全 46 オフラインゲートを CPU コア並列実行

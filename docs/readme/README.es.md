@@ -571,7 +571,7 @@ Las pruebas unitarias por sí solas dejaron pasar fallos reales de integración 
 - **Compuertas funcionales principales (18):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascada de respaldo), `translate-recyclage` (reutilización de filas virtualizadas), `translate-navigation` (remontaje SPA), `nav-monde` (aislamiento de pausa por canal), `mise-a-jour` y `mise-a-jour-firefox` (actualización en vivo sin recargar la pestaña), `translate-survol` (cero llamadas antes de pasar el ratón), `translate-reglages` (actualizaciones en vivo de la barra), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (esquiva de ventana emergente del cuadro de escritura), `translate-override` (tabla de 90 entradas).
 - **Compuertas de interfaz, diseño, RTL y accesibilidad (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifica altura `<= 600 px` y 0 barras de desplazamiento en **los 43 idiomas de interfaz x 6 estados**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` en 10 anchos).
 - **Compuertas estáticas, de recursos y de conformidad de tiendas (9):** `captures-readme` (regenera y comprueba las 4 capturas del README), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (detecta selectores muertos del banco), `audit-poids` (guarda de regresión de peso del `2%`), `poids-notes` (demuestra que las tablas de prosa se descartan con tree-shaking), `audit-fiche` (valida los límites de campos Chrome/AMO en los 42 idiomas de tienda).
-- **Escalado del ejecutor:** el grupo de trabajadores en paralelo reduce el tiempo total de `61.7 s` en serie a `16.8 s` en 6 núcleos (el punto de inflexión coincide con el número de núcleos; `measure-popup` fija el suelo de una sola compuerta), ejecutándose limpiamente en `--headless=new` con Playwright `1.62.1` fijado fuera del repositorio mediante `UX_KIT`.
+- **Escalado del ejecutor:** el grupo de trabajadores en paralelo reduce el tiempo total de `61.7 s` en serie a `16.8 s` en 6 núcleos (el punto de inflexión coincide con el número de núcleos; `measure-popup` fija el suelo de una sola compuerta), ejecutándose limpiamente en `--headless=new` con Playwright `1.66.1` fijado fuera del repositorio mediante `UX_KIT`.
 
 ### 11.2 Telemetría de uso en producción (instantánea y gráfico actualizado a diario)
 
@@ -679,7 +679,7 @@ gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/ki
 
 ### Ejecutar las 44 compuertas de navegador sin conexión y el generador de capturas de tienda
 
-Playwright (`1.62.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
+Playwright (`1.66.1`) se mantiene fuera de `package.json` a propósito; apunta `UX_KIT` a un directorio cuyo `node_modules` contenga Playwright (o ejecuta `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # las 44 compuertas sin conexión en paralelo por núcleos de CPU

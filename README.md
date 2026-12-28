@@ -96,7 +96,8 @@ Click the gear on the chat bar, or right-click the toolbar icon and open Options
 | **Advanced** | IndexedDB cache size (`15,000` default) and TTL (`72 h`), concurrent request cap, per-channel request budget, and JSON backup/restore (without the DeepL key, MyMemory email, Lingva URL, or your choice on usage statistics; paused channels and per-channel languages are in the file). |
 | **Activity** | Live counters (messages translated, cache hits, provider split, languages seen in chat) and **"Read decisions"**, which says why each of the last 50 lines was translated or skipped. |
 | **About** | Installed version, how a message is translated, opt-in anonymous statistics switch, and direct links to the public research repositories. |
-| **Keyboard & Bar** | `Alt+T` toggles chat translation; `Alt+W` toggles compose preview (chosen over `Ctrl+T`/`Cmd+W` to never collide with browser shortcuts). Action-bar language button: single click toggles channel language vs last pick; press-and-hold opens the searchable 43-language grid (`Deutsch`, `日本語`). |
+
+Shortcuts and the bar: `Alt+T` toggles chat translation; `Alt+W` toggles compose preview (chosen over `Ctrl+T`/`Cmd+W` to never collide with browser shortcuts). Action-bar language button: one click opens the searchable 43-language grid (`Deutsch`, `日本語`).
 
 ## The 43 languages
 
@@ -131,7 +132,7 @@ Your channel allowlist or blocklist excludes the current channel. Use the popup'
 Refresh the page. If it recurs, open an [issue](https://github.com/kilworks/kick-chat-translator/issues) noting the browser version and what happened right before.
 
 **How do I get better translations on European languages?**
-Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and is only used for the language pairs where DeepL does better than the free services.
+Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and comes first only for the target languages where DeepL does better than the free services; for the others it is asked last.
 
 **Which display style should I use?**
 **Below the message** is the most tested one. The other three work too.
@@ -185,7 +186,7 @@ The research has its own repositories: [kick-translator-research](https://github
 1. **Rules in the page** (`content.js`, `300.0 KB` in `v3.11.0`) settle what is certain: alphabets, tables of Chinese characters, written laughter, keyboard smash. They also set emotes, links and names aside.
 2. **A small language model** in the service worker (`public/lid/st3all-lin.bin`, `3.01 MB`) names the language when the rules cannot, in `0.013 ms` for a median line. Below `0.90` confidence it says nothing and the browser's own detector is asked.
 3. **The translation services** are tried in the order you set: Google, DeepL with your own key, MyMemory, or a Lingva server of your own. Chrome's built-in translator takes over when they fail, or goes first if you ask for it.
-4. **The page gets the result.** Lines wait `40 ms` so that several travel in one request, the chat stays at the bottom, and the answer goes in the cache. Among people who share statistics, the cache supplied 38% of the translations.
+4. **The page gets the result.** Lines wait `40` to `300 ms`, longer on a faster chat, so that several travel in one request, the chat stays at the bottom, and the answer goes in the cache. Among people who share statistics, the cache supplied 38% of the translations.
 
 ### Main results
 
@@ -383,12 +384,12 @@ Because individual 2-to-4-character Han-only lines remain inherently ambiguous a
 
 ### 5.1 Order, quotas, timeouts and recovery
 
-Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. A single call stalls out at **8 seconds**, a coalesced batch at **12 seconds**, and the page-side wait at **20 seconds**. When a provider errors or rate-limits (`429`), exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands traffic immediately to the next engine and retries the primary order after **60 seconds**:
+Four cloud engines plus Chromium's built-in on-device translator are chained in user-configurable order. A single call stalls out at **8 seconds**, a coalesced batch at **12 seconds**, and the page-side wait at **20 seconds**. When a provider rate-limits (`429`), exponential backoff (`min(10_000, 1500 * 2**(cf - 1))`, floor `6 req/min/provider` or `24 req/min` across 4) hands traffic immediately to the next engine and retries the primary order after **60 seconds** (other errors back off up to `60 s`, quota and key errors `5 min`):
 
 | Provider | Key / Config | Quota & Cost | What was measured |
 |---|---|---|---|
 | **Google Translate** | None (default) | Free, no account | Default primary engine (`cloud-first` since `v3.5.0`). Lowest MQM penalty (`0.90` matched / `1.30` baseline); batch endpoint identical to single on `354/354` paired requests. |
-| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` spends DeepL quota only on pairs where it outperforms free engines. Never synced or exported. |
+| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` asks DeepL first only for the target languages where it outperforms free engines, and last for the others. Never synced or exported. |
 | **MyMemory** | Optional local contact email | `5,000` words/day anonymous -> **`50,000` words/day** with email | Free fallback (`2.34` MQM penalty, `29.3%` serious; Polish hardest at `3.75`). Same-language refusal bug (`137/399` French lines) fixed in `v3.8.0`. |
 | **Lingva** | Self-hosted `https://` URL (off by default) | Depends on host | Public instances `lingva.ml` and `lingva.lunar.icu` were removed (`v3.6.3`, `v3.9.0`) after returning HTTP 500s and leaking chat traffic without disclosure. |
 | **Chrome Built-in Translator** | Chrome / Edge `138+` (1-click model download per pair) | Zero network, zero quota | Fastest (`22 ms` p50 live, `n=8`, vs `1,618 ms` cloud), fully offline, but scored worse than Google on all 6 tested languages (`1.38 vs 0.90`). Ships as automatic fallback under `cloud-first`, or primary if user chooses `on-device first` / `on-device only`. Absent on Firefox. |
@@ -489,7 +490,7 @@ In mid-December 2026, Kick replaced its chat DOM with an inlined **TanStack Virt
 
 ### 8.1 The 6 sister extensions (`sister.txt`)
 
-**409 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, all 43 `src/content/i18n/*` & `src/shared/i18n/*` locales, provider clients, options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform/`:
+**413 byte-identical files** listed in [sister.txt](sister.txt) (`pipeline.ts`, `filters.ts`, `langDetect.ts`, `streamPrior.ts`, `public/lid/st3all-lin.bin`, the 43 `src/content/i18n/*` chat tables, provider clients, parts of the options UI) are shared across the extension family via `node scripts/sister.mjs copy <dir>` and verified automatically on every PR by `.github/workflows/sister.yml`. Platform-specific differences live cleanly in `selectors.ts`, `shared/bots.ts`, and `platform.ts`:
 
 | Public Repository (`kilworks/...`) | Platform | Version | Store Status | Platform-Specific Architecture |
 |---|---|---|---|---|
@@ -559,7 +560,7 @@ Unit tests alone missed real failures (a truncated fallback chain passed `620` u
 - **Core functional gates (19):** `extension-load`, `manual-start`, `site-access` (site access removed, then restored), `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
 - **UI, layout, RTL, and accessibility gates (19):** `options-typing` (a word typed just before the tab closes, a DeepL key typed fast), `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `options-reflow` (options at 400% zoom), `measure-popup` (verifies `<= 600 px` height and 0 scrollbars across **all 43 UI locales x 13 states**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (catches dead harness selectors), `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
-- **Runner scaling:** parallel worker pooling cuts wall time from `61.7 s` serial to `16.8 s` on 6 cores (knee exactly at core count; `measure-popup` sets the single-gate floor), running cleanly in `--headless=new` with Playwright `1.62.1` pinned outside the repo via `UX_KIT`.
+- **Runner scaling:** parallel worker pooling cuts wall time from `61.7 s` serial to `16.8 s` on 6 cores (knee exactly at core count; `measure-popup` sets the single-gate floor), running cleanly in `--headless=new` with Playwright `1.66.1` pinned outside the repo via `UX_KIT`.
 
 Once a day, `kick-dom.yml` also opens live Kick channels signed out and runs the real selectors on them (`test/e2e/kick-drift.mjs`), so a Kick redesign turns CI red before a reader reports it.
 
@@ -677,7 +678,7 @@ gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/ki
 
 ### Run the 47 browser gates and take the screenshots
 
-Playwright (`1.62.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
+Playwright (`1.66.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # all 47 offline gates, pooled across CPU cores
@@ -693,12 +694,12 @@ node test/e2e/store-shots-fixture.mjs --gif             # English store shots, 4
 node test/e2e/charge-chat.mjs --debit 20 --duree 120 --recyclage
 
 # Side-by-side live Kick performance & off-bottom cutoff measurement (read-only)
-node test/e2e/perf-probe.mjs --bas 200
-node test/e2e/perf-trace.mjs
+node test/e2e/perf-probe.mjs <slug> 120 10 none=none ext=dist --bas 200
+node test/e2e/perf-trace.mjs <slug> 30 none=none ext=dist
 
 # Held-out real-chat LID bench & OpenSubtitles exclusivity audit (external corpora)
 KCT_BENCH=/path/to/bench npx vitest run src/content/realBench.test.ts
-node test/e2e/exclusivity-check.mjs
+node --import tsx test/e2e/exclusivity-check.mjs <freq-dir>
 ```
 
 ### Redraw the 11 figures
@@ -730,7 +731,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `test/e2e/` & `test/audits/`: `47` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
 - `store/`: `42` localized store listings, release notes, and keyword tables.
-- Root metadata: [sister.txt](sister.txt) (`409` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
+- Root metadata: [sister.txt](sister.txt) (`413` shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 
 ### Open questions
 
@@ -744,7 +745,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### Community, research and sister repositories
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9):** community support, Kick DOM break reports, release announcements, daily `#stats`, and [`#open-problems`](https://discord.gg/jXSfz4sp9c).
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (409 shared files).
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator):** sister extension for Twitch chat (413 shared files).
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research):** 15-chapter empirical thesis and 32 executable audit probes measuring what limits live stream chat translation.
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue):** on-device language-identification research, `docs/data.json`, calibration curves, and interactive browser demo.
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request):** public user-request research dossiers (Case 001 Han-script detection, Case 002 Taiwan vs Mainland Mandarin, Google `sl` probes).

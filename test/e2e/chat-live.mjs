@@ -168,7 +168,6 @@ for (const scheme of ['dark', 'light']) {
     );
 
     const name = `chat-live-${scheme}${showOriginal ? '' : '-hidden'}`;
-    await page.screenshot({ path: path.join(HERE, `${name}.png`) });
     writeFileSync(path.join(HERE, `${name}.html`), await page.content(), 'utf8');
     await page.close();
     report.push({ name, measured });
