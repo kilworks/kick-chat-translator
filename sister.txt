@@ -161,11 +161,14 @@ src/content/langChip.harness.test.ts
 src/content/langChip.i18n.test.ts
 src/content/langChip.onemenu.test.ts
 src/content/langCorpus.ts
+src/content/langDetect.cyrillic.test.ts
 src/content/langDetect.dix.test.ts
+src/content/langDetect.latinName.test.ts
 src/content/langDetect.han.test.ts
 src/content/langDetect.latin.test.ts
 src/content/langDetect.quoted.test.ts
 src/content/langDetect.test.ts
+src/content/langDetect.pinyin.test.ts
 src/content/langDetect.ts
 src/content/langDetect.yue.test.ts
 src/content/langMatrix.test.ts
@@ -205,6 +208,7 @@ src/content/spellingLetters.ts
 src/content/spellingWake.ts
 src/content/streamPrior.test.ts
 src/content/streamPrior.ts
+src/content/textLang.test.ts
 src/content/trimForEngine.test.ts
 src/env.d.ts
 src/options/App.landing.test.tsx
