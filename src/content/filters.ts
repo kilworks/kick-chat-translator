@@ -115,7 +115,8 @@ for (let c = 0xc0; c < 0x1f00; c++) {
   if (c === 0x250) c = 0x1e00;
   const ch = String.fromCodePoint(c);
   const base = ch === foldCase(ch) ? (withoutAccents(ch)[0] ?? '') : '';
-  if (/[a-z]/.test(base)) ACCENTED.set(base, (ACCENTED.get(base) ?? base) + ch);
+  // Not ı: an i typed for it makes another Turkish word, often an insult.
+  if (/[a-z]/.test(base) && ch !== 'ı') ACCENTED.set(base, (ACCENTED.get(base) ?? base) + ch);
 }
 
 /** Bold or wide letters as the plain ones, and an accent typed as a character of its own with its letter. Signs stay: "™" is not "TM", and so do Korean letters typed one by one, which it would join: "ㅋㅠ" is not "큐". */

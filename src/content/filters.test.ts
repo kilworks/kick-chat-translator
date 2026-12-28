@@ -704,9 +704,16 @@ describe('letters whose mark is not an accent for Unicode', () => {
   );
   it.each([['kız', 'kaz'], ['łatwo', 'ładno'], ['соль', 'соло']])('tells "%s" from "%s"', (a, b) => expect(readsTheSame(a, b)).toBe(false));
 
-  it.each([['lodz', 'jadę do łodz'], ['sikici', 'çok sıkıcı'], ['wloski', 'Włoski stream']])('finds the blocked word "%s" in "%s"', (word, line) =>
+  it.each([['lodz', 'jadę do łodz'], ['wloski', 'Włoski stream']])('finds the blocked word "%s" in "%s"', (word, line) =>
     expect(hasBlockedKeyword(line, { ...defaultSettings(), blockedKeywords: [word] })).toBe(true),
   );
   it('leaves a short word to its exact letters', () =>
     expect(hasBlockedKeyword('kız geldi', { ...defaultSettings(), blockedKeywords: ['kiz'] })).toBe(false));
+});
+
+// Two letters in Turkish, and two words: "sıktı" is "annoyed", with an i it is an insult.
+describe('a blocked word and the Turkish ı', () => {
+  const blocks = (word: string, line: string): boolean => hasBlockedKeyword(line, { ...defaultSettings(), blockedKeywords: [word] });
+  it.each([['sikti', 'canımı sıktı'], ['siktir', 'sıktır onu'], ['sikici', 'çok sıkıcı'], ['sıktı', 'sikti'], ['sıktı', 'SİKTİ']])('"%s" leaves "%s"', (word, line) => expect(blocks(word, line)).toBe(false));
+  it.each([['sikti', 'SİKTİ'], ['Sİktİ', 'sikti'], ['sıktı', 'CANIMI SIKTI'], ['sıktı', 'Canımı Sıktı'], ['sikti', 'SIKTI']])('"%s" still hides "%s"', (word, line) => expect(blocks(word, line)).toBe(true));
 });
