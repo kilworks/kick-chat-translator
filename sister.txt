@@ -164,6 +164,7 @@ src/content/langCorpus.ts
 src/content/langDetect.dix.test.ts
 src/content/langDetect.han.test.ts
 src/content/langDetect.latin.test.ts
+src/content/langDetect.quoted.test.ts
 src/content/langDetect.test.ts
 src/content/langDetect.ts
 src/content/langDetect.yue.test.ts
@@ -204,6 +205,7 @@ src/content/spellingLetters.ts
 src/content/spellingWake.ts
 src/content/streamPrior.test.ts
 src/content/streamPrior.ts
+src/content/textLang.test.ts
 src/content/trimForEngine.test.ts
 src/env.d.ts
 src/options/App.landing.test.tsx
@@ -229,6 +231,7 @@ src/shared/channelLang.test.ts
 src/shared/decode.test.ts
 src/shared/decode.ts
 src/shared/discord.tsx
+src/shared/faces.test.ts
 src/shared/firefox.min.test.ts
 src/shared/flags.css
 src/shared/flags.test.ts
