@@ -354,7 +354,7 @@ const EMOJI_OR_SYMBOL =
  * (wwww, kkkk, jajaja, 草草草, lololol), single repeated character, digits/punct only.
  * Cheap to skip and avoids garbage translations like "WWWW" -> "wwww".
  */
-import { isAmount, isLaughter } from '~/shared/laughter';
+import { isAmount, isLaughter, withoutFaces } from '~/shared/laughter';
 
 /**
  * Une promenade sur une rangee du clavier, pas un mot.
@@ -466,8 +466,11 @@ export function chatLength(text: string): number {
   return text.length + (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}가-힣]/gu)?.length ?? 0);
 }
 
+/** Korean tears, and faces drawn with three letters: ㅇㅅㅇ, ㅠㅁㅠ. */
+const JAMO_FACE = /^(?:[ㅠㅜ]+|([ㅇㅎㅍㅠㅜㅡ])[ㅅㅁㅂㅗㅡ]\1)$/;
+
 export function isNoise(text: string): boolean {
-  const t = text.trim();
+  const t = withoutFaces(text).trim();
   if (!t) return true;
 
   // strip emoji/symbols/punct/space: if nothing meaningful remains, it's noise
@@ -484,7 +487,7 @@ export function isNoise(text: string): boolean {
   // sources, plutot qu'une alternation grossie a la main ici. Elle sert deux
   // fois : reconnaitre un message qui n'est que du rire, et dire de quelle
   // langue une forme releve quand elle en marque une.
-  if (isLaughter(lower)) return true;
+  if (isLaughter(lower) || JAMO_FACE.test(lower)) return true;
   // Sur le texte ORIGINAL, pas sur `lower` : le filtrage ci-dessus retire les
   // espaces, et le martelement se reconnait a ce qu'il est d'un seul mot. Passe
   // la version sans espaces, "hahaha ha que risa" devient un mot de quinze
@@ -689,6 +692,8 @@ function dedupeWords(t: string): string {
 
 const BYPASS_SUFFIX = new RegExp(String.raw`^(.*\p{L}.*?(?:${EMO}))\s+(\p{L}+)$`, 'u');
 const HAS_EMOJI = /\p{Extended_Pictographic}/u;
+/** A word where one sign is a syllable or an idea: 네 (yes), 神, はいはい. Not one kana, nor the same sign three times. */
+const SYLLABLE_WORD = /^(?!(.)\1{2,}$)(?:[\p{Script=Han}\uAC00-\uD7A3]+|[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{2,})$/u;
 
 /**
  * "fala pro salve kosky krlh 👺 qqqq", then "👺 q", "👺 qaqa", "👺 aaaa": the
@@ -698,7 +703,7 @@ const HAS_EMOJI = /\p{Extended_Pictographic}/u;
  *
  * Only the last word after the last emoji, and only junk: at most two different
  * letters, one letter or three and more. Two-letter words ("no", "si", "ok")
- * and real words ("te amo ❤️ mucho") stay.
+ * and real words ("te amo ❤️ mucho") stay, and so does a word of one or two syllables ("진짜? 😂 네").
  */
 function trimBypassSuffix(t: string): string {
   // The pattern backtracks quadratically on a long line without an emoji, and
@@ -707,7 +712,7 @@ function trimBypassSuffix(t: string): string {
   const m = t.match(BYPASS_SUFFIX);
   if (!m) return t;
   const junk = m[2]!;
-  const ok = new Set(junk.toLowerCase()).size <= 2 && (junk.length === 1 || junk.length >= 3);
+  const ok = new Set(junk.toLowerCase()).size <= 2 && (junk.length === 1 || junk.length >= 3) && !SYLLABLE_WORD.test(junk);
   return ok ? m[1]!.trim() : t;
 }
 
@@ -716,7 +721,7 @@ export function trimForEngine(text: string): string {
   // A line that is all noise is isNoise's to skip whole; trimming it first could
   // leave a fragment that no longer looks like noise.
   if (isNoise(text)) return text.trim();
-  let t = text.trim().replace(COMMAND, '').trim();
+  let t = withoutFaces(text.trim().replace(COMMAND, '').trim());
   t = t.replace(EMOJI_RUN, '$1');
   t = dedupeWords(collapseRepeat(trimBypassSuffix(t)));
   return trimEdgeNoise(t);
