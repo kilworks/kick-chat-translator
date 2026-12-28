@@ -1,7 +1,7 @@
 import { readsAsRomaji } from '~/shared/romaji';
 import { COMMAND } from './botCommand';
 import { COMMON_BOTS } from '~/shared/bots';
-import { isSupportedLang } from '~/shared/languages';
+import { isSupportedLang, normalizeLang } from '~/shared/languages';
 import { asRead, foldCase, nameFromAddress, splitWords, withoutAccents } from '~/shared/normalize';
 import { NON_LATIN_TARGETS } from '~/shared/languages';
 import type { Settings } from '~/shared/settings';
@@ -260,7 +260,7 @@ export function shouldDropBySourceLang(detected: string | undefined, settings: S
   if (settings.sourceLangAllowlist.length === 0 || !detected || detected === 'auto') return undefined;
   // By base language: the detector says "pt" and "zh" for lines of every variant.
   const said = baseLang(detected);
-  return settings.sourceLangAllowlist.some((code) => baseLang(code) === said) ? undefined : 'lang_not_allowed';
+  return settings.sourceLangAllowlist.some((code) => baseLang(normalizeLang(code)) === said) ? undefined : 'lang_not_allowed';
 }
 
 /**
@@ -269,11 +269,11 @@ export function shouldDropBySourceLang(detected: string | undefined, settings: S
  */
 export function isReadLang(lang: string | undefined, settings: Settings): boolean {
   if (!lang) return false;
-  const key = (code: string): string => (baseLang(code) === 'pt' ? 'pt' : code.toLowerCase());
+  const key = (code: string): string => (baseLang(code) === 'pt' ? 'pt' : normalizeLang(code));
   return settings.readLangs.some((code) => key(code) === key(lang));
 }
 
-const baseLang = (code: string): string => code.toLowerCase().split('-')[0] ?? code.toLowerCase();
+const baseLang = (code: string): string => code.toLowerCase().split(/[-_]/)[0]!;
 
 /**
  * A letter English does not write: an accented Latin letter or any other
@@ -355,7 +355,7 @@ const EMOJI_OR_SYMBOL =
  * (wwww, kkkk, jajaja, 草草草, lololol), single repeated character, digits/punct only.
  * Cheap to skip and avoids garbage translations like "WWWW" -> "wwww".
  */
-import { isAmount, isLaughter } from '~/shared/laughter';
+import { isAmount, isLaughter, withoutFaces } from '~/shared/laughter';
 
 /**
  * Une promenade sur une rangee du clavier, pas un mot.
@@ -467,8 +467,11 @@ export function chatLength(text: string): number {
   return text.length + (text.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}가-힣]/gu)?.length ?? 0);
 }
 
+/** Korean tears, and faces drawn with three letters: ㅇㅅㅇ, ㅠㅁㅠ. */
+const JAMO_FACE = /^(?:[ㅠㅜ]+|([ㅇㅎㅍㅠㅜㅡ])[ㅅㅁㅂㅗㅡ]\1)$/;
+
 export function isNoise(text: string): boolean {
-  const t = text.trim();
+  const t = withoutFaces(text).trim();
   if (!t) return true;
 
   // strip emoji/symbols/punct/space: if nothing meaningful remains, it's noise
@@ -485,7 +488,7 @@ export function isNoise(text: string): boolean {
   // sources, plutot qu'une alternation grossie a la main ici. Elle sert deux
   // fois : reconnaitre un message qui n'est que du rire, et dire de quelle
   // langue une forme releve quand elle en marque une.
-  if (isLaughter(lower)) return true;
+  if (isLaughter(lower) || JAMO_FACE.test(lower)) return true;
   // Sur le texte ORIGINAL, pas sur `lower` : le filtrage ci-dessus retire les
   // espaces, et le martelement se reconnait a ce qu'il est d'un seul mot. Passe
   // la version sans espaces, "hahaha ha que risa" devient un mot de quinze
@@ -719,7 +722,7 @@ export function trimForEngine(text: string): string {
   // A line that is all noise is isNoise's to skip whole; trimming it first could
   // leave a fragment that no longer looks like noise.
   if (isNoise(text)) return text.trim();
-  let t = text.trim().replace(COMMAND, '').trim();
+  let t = withoutFaces(text.trim().replace(COMMAND, '').trim());
   t = t.replace(EMOJI_RUN, '$1');
   t = dedupeWords(collapseRepeat(trimBypassSuffix(t)));
   return trimEdgeNoise(t);
