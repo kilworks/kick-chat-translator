@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { defaultSettings } from '~/shared/settings';
 
 /**
@@ -53,10 +54,9 @@ beforeEach(() => {
     tabs: { query: vi.fn(async () => [{ url: 'https://kick.com/some-channel' }]) },
   });
 });
-afterEach(() => {
-  document.body.innerHTML = '';
+afterEach(async () => {
   vi.useRealTimers();
-  vi.unstubAllGlobals();
+  await leavePage();
 });
 
 describe('update link', () => {

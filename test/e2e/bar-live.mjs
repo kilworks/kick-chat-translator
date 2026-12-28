@@ -149,7 +149,7 @@ for (const charge of [false, true]) {
     { locale, dir: locale === 'ar' ? 'rtl' : 'ltr', charge },
   );
 
-  await page.screenshot({ path: path.join(HERE, `bar-${locale}${charge ? '-charge' : ''}.png`) });
+  // No capture: nobody read the 90 of them, and a loaded Chrome that refused one failed the gate.
   if (locale === 'ru' || locale === 'en') {
     writeFileSync(
       path.join(HERE, `bar-${locale}${charge ? '-charge' : ''}.html`),

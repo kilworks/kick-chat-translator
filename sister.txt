@@ -291,6 +291,8 @@ src/shared/uiLocaleMatch.ts
 src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
+src/test/leavePage.test.tsx
+src/test/leavePage.ts
 src/test/lidSetup.ts
 test/audits/audit_content_strings.py
 test/audits/audit_da.py

@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 
@@ -57,10 +58,7 @@ describe('popup, language allowlist', () => {
     create.mockClear();
     settings = { ...defaultSettings(), enabled: true, usageStatsAsked: true, sourceLangAllowlist: ['ja'] };
   });
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
 
   it('says so in one line, linked to the allowlist card by its name', async () => {
     stubTab(4);
