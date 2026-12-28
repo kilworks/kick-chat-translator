@@ -21,7 +21,7 @@
  */
 import { LANGUAGES, getLang, localLangName, uiLocale } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
-import { msg } from './msg';
+import { chatLang, msg } from './msg';
 // One search and one row shape for the two pickers of the same 42 languages:
 // the bar's panel found "Deutsch" in a Japanese interface and this one did not.
 import { endonymFor, gridLines, gridMove, imeHasKey, isolated, matchesQuery } from './langMenu';
@@ -592,6 +592,7 @@ export function mountLangChip(composer: HTMLElement, state: ChipState, h: ChipHa
   // inside its own stacking context, and inside Kick's action bar no number
   // wins against a sibling context ranked elsewhere on the page. The compose
   // panel already sits on the body for the same reason and measures clean.
+  menu.lang = chatLang();
   document.body.appendChild(menu);
   cleanup.push(() => menu.remove());
 

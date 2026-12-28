@@ -724,6 +724,32 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     await flush();
     expect(sentText()).toBe("mais ne t'inquiète pas je suis là demain pour la suite");
   });
+
+  it.each(['ㅈㅅ', 'ㅈㅅ함', '늦어서 ㅈㅅ'])('does not make an apology of %s beside an emote drawn as an image', async (line) => {
+    for (const sides of [['prepend'], ['append'], ['prepend', 'append']] as const) {
+      const msg = lineMsg(line);
+      const text = msg.injectionTarget.firstElementChild!;
+      text.setAttribute('data-a-target', 'chat-line-message-body');
+      for (const side of sides) text[side](Object.assign(document.createElement('img'), { alt: 'skull' }));
+      await reader('en').onDomMessage(msg);
+      await flush();
+      expect(sentText()).toBe(line);
+    }
+  });
+
+  // ㅈㅅ is "sorry" and "suicide": judged on the line as typed, before a name, an emoji or a mark is trimmed off it.
+  it.each([
+    ['ㅈㅅ합니다', '죄송합니다'],
+    ['@user1 ㅈㅅ', 'ㅈㅅ'],
+    ['ㅈㅅ 💀', 'ㅈㅅ'],
+    ['한강에서 ㅈㅅ', '한강에서 ㅈㅅ'],
+    ['ㅈㅅ함?', 'ㅈㅅ함?'],
+  ])('sends %s as %s', async (line, sent) => {
+    await reader('en').onDomMessage(lineMsg(line));
+    await flush();
+    expect(sentText()).toContain(sent);
+    expect(sentText()).not.toContain(sent.startsWith('죄송') ? 'ㅈㅅ' : '죄송');
+  });
 });
 
 describe('TranslationPipeline, the browser detector behind the raw answer', () => {
