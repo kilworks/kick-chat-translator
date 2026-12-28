@@ -1,5 +1,15 @@
 # Kick Chat Translator
 
+## Rule 1: never reinvent the wheel
+
+Before creating anything (feature, tool, script, word list, dataset, visual), look for a project that already does it.
+
+1. Prefer a complete, maintained project whose licence lets us modify it, and adapt it. Then a library or a dataset. Write from scratch last.
+2. Look in our own repositories, GitHub, npm or PyPI, Hugging Face and published research, with several wordings. Read the licence, and read code before running it.
+3. Say in the pull request what was reused, or which projects were checked and why none fits.
+
+A fix of a few lines in existing code is exempt.
+
 A browser extension (Manifest V3, Chrome and Firefox) that translates Kick chat live, in the page. Preact, Tailwind 4, TypeScript, Vite, Vitest.
 
 Read before deciding anything: [docs/PRODUCT.md](docs/PRODUCT.md) (what it is for, what it refuses), [docs/DESIGN.md](docs/DESIGN.md) (how it looks), [SECURITY.md](SECURITY.md) and [PRIVACY.md](PRIVACY.md) (what may leave the browser). The code map is at the end of [README.md](README.md).
