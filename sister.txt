@@ -41,6 +41,10 @@ scripts/stores/languages.mjs
 scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 sister.txt
+src/background/index.coldStart.test.ts
+src/background/usage.consent.test.ts
+src/background/index.wiring.test.ts
+src/background/keepalive.hooks.test.ts
 src/background/lid.test.ts
 src/background/lid.ts
 src/background/queue.test.ts
@@ -200,6 +204,7 @@ src/content/pipeline.glossary.test.ts
 src/content/pipeline.links.test.ts
 src/content/pipeline.local.test.ts
 src/content/pipeline.spelling.test.ts
+src/content/pipeline.switchedOff.test.ts
 src/content/pipeline.test.ts
 src/content/pipeline.ts
 src/content/pipeline.usage.test.ts
@@ -260,6 +265,7 @@ src/shared/lid/model.ts
 src/shared/links.test.ts
 src/shared/links.ts
 src/shared/locales.test.ts
+src/shared/logger.test.ts
 src/shared/logger.ts
 src/shared/metrics.persist.test.ts
 src/shared/metrics.test.ts
@@ -383,6 +389,9 @@ scripts/heavy/chrome-store.mjs
 scripts/heavy/fuzz-storage.mjs
 scripts/heavy/mutate.mjs
 scripts/heavy/pairwise.mjs
+scripts/heavy/security/behaviors.heavy.ts
+scripts/heavy/security/fuzz.heavy.ts
+scripts/heavy/security/harness.ts
 scripts/heavy/ui-fuzz.heavy.ts
 scripts/heavy/upgrade.mjs
 scripts/heavy/vitest.config.ts

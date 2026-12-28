@@ -704,6 +704,7 @@ export class TranslationPipeline {
     clearTimeout(loading);
     // The reader changed language or a filter meanwhile: neither this answer nor its error is for this row any more.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     // Again: the model took its time too.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
@@ -836,6 +837,7 @@ export class TranslationPipeline {
     await ensureLid(words);
     const outcome = await this.requestAgain(flat, target, msg.channel, this.slangIn.get(msg)?.language ?? confidentLanguage(words));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
@@ -1197,6 +1199,13 @@ export class TranslationPipeline {
   /** Leave the line bare, under the same rule: what a recycled row shows belongs to its new message. */
   private clearRow(msg: IncomingDomMessage): void {
     if (!this.leaveRecycled(msg)) removeAllArtifacts(msg.injectionTarget);
+  }
+
+  /** Switched off, and this tab not told yet: the reader's choice, not a failure. Unmarked, the line is read when translation is back. */
+  private leaveUnread(msg: IncomingDomMessage): void {
+    if (this.leaveRecycled(msg)) return;
+    removeAllArtifacts(msg.injectionTarget);
+    msg.rowElement.removeAttribute('data-kt-id');
   }
 
   /** True when the row holds another message by now. Only our own "…" is taken back, unless the new message asked since: it is waiting under its own. */
