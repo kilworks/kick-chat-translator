@@ -21,7 +21,7 @@ import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
 /**
  * Words replaced inside a sentence, only when the sentence is sure to be in that language. Not `dsl` (a line
  * to the internet), `jsp` (a web page), `ntp`, `blz` (a game studio), `flw` (a follow), `mds` (a ministry) or `kp` (hit points): alone on a line
- * they are slang, there they may not be.
+ * they are slang, there they may not be. `mds` and `kp` are read in `ABBREVIATED`, where the words beside them settle it.
  */
 const WORDS: Record<string, Record<string, string>> = {
   fr: {
@@ -37,16 +37,44 @@ const WORDS: Record<string, Record<string, string>> = {
 };
 
 /**
- * Chat spelling said in full, under the same condition. Measured by the maintainer on 547 test lines, two blind
- * judges: better on 269, worse on 50, all five languages gain. That judged the languages, not each word (some of those are left out here), so a word
+ * Chat spelling said in full, under the same condition. Portuguese (its first four lines), French, Dutch, Turkish (its first) and
+ * Romanian were measured by the maintainer on 547 test lines, two blind judges: better on 269, worse on 50, all five languages gain. That judged the languages, not each word (some of those are left out here), so a word
  * is here only with two pages that give it and one reading in a chat. The pages, and the words left out and why:
- * docs/chat-abbreviations.md. `tt` and `td` are "tout, toute, toutes" and "tudo, todo": only where the next words tell.
+ * docs/chat-abbreviations.md. The rest (2026-12-28) starts from what the chat writes, was read before and after by two blind
+ * judges on lines drawn at random, and has a page, or a corpus annotated by hand, for each word. `tt` and `td` are "tout, toute, toutes" and "tudo, todo": only where the next words tell.
  */
 const ABBREVIATED: Record<string, Record<string, string>> = {
   pt: {
     tbm: 'também', oq: 'o que', agr: 'agora', hj: 'hoje', mto: 'muito', vcs: 'vocês', vdd: 'verdade', dnv: 'de novo',
     tamo: 'estamos', qm: 'quem', ngm: 'ninguém', qnd: 'quando', krl: 'caralho', carai: 'caralho', mn: 'mano',
     'td bem': 'tudo bem', 'td bom': 'tudo bom', 'td certo': 'tudo certo', 'td isso': 'tudo isso',
+    crl: 'caralho', mlk: 'moleque', mlks: 'moleques', nd: 'nada', msm: 'mesmo', gnt: 'gente', cmg: 'comigo', dms: 'demais',
+    mds: 'meu Deus', vsf: 'vai se foder', tnc: 'vai tomar no cu', pprt: 'sério', sla: 'sei lá',
+    sepa: 'talvez', sdds: 'saudades', ctz: 'com certeza', tlg: 'sabe', vei: 'mano', véi: 'mano', kd: 'cadê',
+    jgr: 'jogar', brabo: 'incrível', resenha: 'diversão', paia: 'ruim', tropa: 'galera',
+  },
+  es: {
+    we: 'bro', wey: 'bro', kbron: 'cabrón', mrd: 'mierda', mrda: 'mierda', vrg: 'verga', vrga: 'verga', alv: 'a la verga',
+    hdp: 'hijo de puta', ptm: 'joder', ctm: 'joder', csm: 'joder', pta: 'puta', pto: 'puto', nms: 'no lo puedo creer', 'no mames': 'no lo puedo creer',
+    'la neta': 'la verdad', vdd: 'verdad', nd: 'nada', ns: 'no sé', esq: 'es que', esque: 'es que', qn: 'quien', dsp: 'después', ps: 'pues',
+    ke: 'que', bn: 'bien', tkm: 'te quiero mucho', manco: 'noob',
+  },
+  de: {
+    eig: 'eigentlich', eigtl: 'eigentlich', jz: 'jetzt', jtz: 'jetzt', nd: 'nicht', ned: 'nicht', ka: 'keine Ahnung', kp: 'keine Ahnung',
+    vll: 'vielleicht', wsl: 'wahrscheinlich', zsm: 'zusammen', iwo: 'irgendwo', iwas: 'irgendwas', iwer: 'irgendwer', iwann: 'irgendwann',
+    mmn: 'meiner Meinung nach', kb: 'kein Bock', wasn: 'was denn', gn8: 'gute Nacht', gz: 'Glückwunsch', digga: 'Bruder', diggah: 'Bruder',
+    digger: 'Bruder', bre: 'Bruder', alda: 'Alter', safe: 'sicher', unnormal: 'extrem',
+  },
+  ru: {
+    мб: 'может быть', хз: 'не знаю', скок: 'сколько', скока: 'сколько', ток: 'только', тока: 'только', прост: 'просто', тож: 'тоже', эт: 'это',
+    ваще: 'вообще', сча: 'сейчас', крч: 'короче', поч: 'почему', лан: 'ладно', пон: 'понятно',
+    всм: 'в смысле', пж: 'пожалуйста', плз: 'пожалуйста', плиз: 'пожалуйста', спс: 'спасибо', ку: 'привет', дароу: 'привет',
+    'с др': 'с днём рождения', офк: 'конечно', бтв: 'кстати', рил: 'реально', рофл: 'шутка', рофлит: 'шутит', збс: 'отлично', ппц: 'пиздец',
+    впадлу: 'лень', анлак: 'невезение', го: 'давай', акк: 'аккаунт', тг: 'телеграм', ии: 'ИИ', лудик: 'лудоман', лудка: 'азартная игра', деп: 'депозит',
+    катка: 'игра', катку: 'игру', катке: 'игре', катки: 'игры', каток: 'игр',
+  },
+  pl: {
+    beka: 'śmieszne', 'beka z': 'śmiech z', rel: 'zgadzam się', wsm: 'w sumie', zw: 'zaraz wracam', nwm: 'nie wiem', okurwa: 'o kurwa', mordo: 'stary',
   },
   fr: {
     bcp: 'beaucoup', mtn: 'maintenant', dcp: 'du coup', ducoup: 'du coup', qd: 'quand', vrm: 'vraiment', msg: 'message',
@@ -60,7 +88,11 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
     gwn: 'gewoon', sws: 'sowieso', idd: 'inderdaad', wrm: 'waarom', vgm: 'volgens mij', eig: 'eigenlijk', ipv: 'in plaats van',
     kheb: 'ik heb', waggie: 'auto', goe: 'goed',
   },
-  tr: { knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor', bişi: 'bir şey' },
+  tr: {
+    knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor', bişi: 'bir şey',
+    sg: 'siktir git',
+    tmm: 'tamam', cnm: 'canım', moruk: 'kanka',
+  },
   ro: { plm: 'pula mea', nush: 'nu știu', bn: 'bine', mn: 'mine' },
 };
 
@@ -122,13 +154,23 @@ const LINES_AT_HOME: Record<string, Record<string, string>> = {
   // "ig" alone may be Instagram, and "goat" the animal.
   en: Object.fromEntries([...SPELLED_OUT.keys(), ...ENGLISH_ALONE].filter((word) => word !== 'ig' && word !== 'goat').map((word) => [word, word])),
   fr: { balek: "je m'en fous", tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
-  es: { 'que onda': 'qué tal', 'que manco': 'qué malo', 'que crack': 'qué bueno', manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
-  pt: { 'que mito': 'que lenda', eita: 'uau', 'manda salve': 'manda um alô', 'sem som': 'está sem som', flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
-  de: { digga: 'Bruder', kp: 'keine Ahnung', moin: 'hallo', servus: 'hallo' },
+  es: { 'que onda': 'qué tal', 'que manco': 'qué malo', 'que crack': 'qué bueno', manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda',
+    mrd: 'mierda', ctm: 'mierda', ptm: 'joder', hdp: 'hijo de puta', nms: 'no lo puedo creer', 'la neta': 'la verdad', 'si we': 'sí, bro', 'no we': 'no, bro', we: 'bro',
+    'a huevo': 'claro que sí', nel: 'no', chale: 'qué mal', 'que fome': 'qué aburrido', mancos: 'qué malos' },
+  pt: { 'que mito': 'que lenda', eita: 'uau', 'manda salve': 'manda um alô', 'sem som': 'está sem som', flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos',
+    salve: 'olá', pprt: 'sério', crl: 'caralho', tnc: 'vai tomar no cu', sla: 'sei lá', ctz: 'com certeza', tlg: 'você sabe', sepa: 'talvez', mlk: 'moleque',
+    resenha: 'que engraçado', 'que resenha': 'que engraçado', paia: 'que ruim', 'mó paia': 'muito ruim', 'bom dia tropa': 'bom dia, galera', 'boa noite tropa': 'boa noite, galera' },
+  de: { digga: 'Bruder', kp: 'keine Ahnung', moin: 'hallo', servus: 'hallo',
+    gz: 'Glückwunsch', gn8: 'gute Nacht', n8: 'gute Nacht', ka: 'keine Ahnung', kb: 'kein Bock', diggah: 'Bruder', 'digga was': 'Bruder, was', alda: 'Alter', bodenlos: 'unfassbar schlecht', ehre: 'Respekt' },
   it: { peccato: 'che peccato', boh: 'non lo so', tvb: 'ti voglio bene' },
-  tr: { slm: 'selam', aga: 'kardeşim', kib: 'kendine iyi bak', nbr: 'ne haber', oha: 'vay canına' },
-  pl: { nara: 'do zobaczenia', masakra: 'to jest straszne', zw: 'zaraz wracam' },
-  ru: { 'красава': 'молодец', 'го': 'давай', 'изи': 'это было легко' },
+  tr: { slm: 'selam', aga: 'kardeşim', kib: 'kendine iyi bak', nbr: 'ne haber', oha: 'vay canına',
+    sa: 'selamün aleyküm', tmm: 'tamam', sg: 'siktir git', amk: 'amına koyayım', cnm: 'canım', dimi: 'değil mi' },
+  pl: { nara: 'do zobaczenia', masakra: 'to jest straszne', zw: 'zaraz wracam',
+    rel: 'zgadzam się', beka: 'śmieszne', 'ale beka': 'ale śmieszne', git: 'w porządku', 'git jest': 'jest w porządku', wsm: 'w sumie', okurwa: 'o kurwa', jprdl: 'ja pierdolę', sztos: 'super', mordo: 'stary' },
+  ru: { 'красава': 'молодец', 'го': 'давай', 'изи': 'это было легко',
+    'с др': 'с днём рождения', 'сдр': 'с днём рождения', 'ку': 'привет', 'ку всем': 'привет всем', 'всем ку': 'всем привет', 'ку чат': 'привет, чат', 'дароу': 'привет', 'го го': 'давай, давай',
+    'пон': 'понятно', 'спс': 'спасибо', 'пж': 'пожалуйста', 'плиз': 'пожалуйста', 'мб': 'может быть', 'хз': 'не знаю', 'крч': 'короче', 'поч': 'почему', 'нзч': 'не за что', 'лан': 'ладно',
+    'ппц': 'пиздец', 'збс': 'отлично', 'офк': 'конечно', 'рил': 'реально', 'рофл': 'шутка', 'анлак': 'не повезло', 'лудик': 'лудоман' },
   id: { semangat: 'tetap semangat', anjir: 'astaga', anjay: 'wow' },
   ja: { '乙': 'お疲れ様' },
 };
@@ -282,6 +324,7 @@ function isGameMusic(before: string, after: string): boolean {
 }
 
 const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
+const rink = (before: string, after: string): boolean => /(?<!\p{L})(?:упал\p{L}*|падал\p{L}*|кататься|катал\p{L}*|катаюсь|катаемся|коньк\p{L}*|л[её]д|льду|хокке\p{L}*|ледов\p{L}*)(?!\p{L})/iu.test(before + ' ' + after);
 /**
  * Where one of them is, or may be, something else: "5 mn" and "2 bn" count, "mtn dew" is a drink, "eig. A. Jansen" an
  * owner, "les msg" a plural and "du msg" a seasoning, "noapte bn" is "bună", "ne vedem mn" tomorrow ("mâine"), "td bom
@@ -301,11 +344,80 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   'nl ipv': isProtocol,
   // A fried dough, eaten at breakfast.
   'tr bişi': (before, after) => /hamur|kahvalt[ıi]|k[ıi]zart|peynir|reçel|tarif|pişir/iu.test(before + ' ' + after),
+  // "We are the champions, amigos": the English word.
+  'es we': (before, after) => /(?<!\p{L})(?:that|when|if|what|how|as|because|here|and|now)\s+$/iu.test(before) || /^\s+(?:are|were|have|had|got|gotta|can|can't|will|would|could|should|must|need|want|wanna|love|like|know|see|go|going|do|did|don't|don|all|just|win|won|lost|up|the|found|came|made|say|play|still|never|be|both|back|out)(?!\p{L})/iu.test(after),
+  // The console, its health points, a score.
+  'es ps': (before, after) => /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|de|en))\s*$/iu.test(before),
+  'es pto': (before) => /(?:\d|(?<!\p{L})(?:un|otro|cada|medio|por|falta|faltan))\s*$/iu.test(before),
+  // A manga.
+  'es csm': (before, after) => /(?<!\p{L})(?:manga|anime|leer|leyendo|cap[ií]tulo|temporada)(?!\p{L})/iu.test(before + ' ' + after),
+  'es ns': (before, after) => /\d\s*$|(?<!\p{L})(?:la|una|mi)\s+$/iu.test(before) || /^\s*\d/.test(after),
+  'pt mds': (before) => /(?<!\p{L})(?:o|do|no|ao|pelo)\s+$/iu.test(before),
+  'pt sla': (before) => /(?<!\p{L})(?:a|da|na|o|do|no|de)\s+$/iu.test(before),
+  // Private messages.
+  'pt dms': (before) => /(?<!\p{L})(?:as|nas|das|minhas|suas|tuas|por|amo|abre|manda|mandou|via|nos|os|meus|seus)\s+$/iu.test(before),
+  // Kills to deaths.
+  'pt kd': (before, after) => !/(?:^|@\S+|[\p{P}\p{S}]|(?<!\p{L})(?:mas|e|ue|ué|mano|chat|gente|galera))\s*$/iu.test(before) || /^\s*(?:$|\d|[\p{P}\p{S}]|(?:alt|baix|bo[mn]|positiv|negativ|ruim|dele|dela|é|eh|t[aá]|está)\p{L}*(?!\p{L}))/iu.test(after),
+  // Angry.
+  'pt brabo': (before) => /(?<!\p{L})(?:fic\p{L}+|t[aá]|est[aá]|estava|tava|deix\p{L}+)\s+(?:muito\s+|mt\s+|mto\s+)?$/iu.test(before),
+  // A review.
+  'pt resenha': (before, after) => /(?<!\p{L})(?:faz\p{L}*|fez|fiz|ler|li|leu|escrev\p{L}+)\s+(?:a|uma|sua|minha)\s+$/iu.test(before) || /^\s+(?:cr[ií]tica|d[oae]s?\s+(?:filme|livro|jogo|s[eé]rie|produto|anime))/iu.test(after),
+  // A sausage: bad only where the line says of something that it is.
+  'pt paia': (before) => !/(?<!\p{L})(?:[eé]|eh|foi|era|t[aá]|est[aá]|m[oó]|mt|mto|muito|bem|t[aã]o|fic\p{L}+|achei|acho|mas|que|q|jogo|meio)\s+$/iu.test(before),
+  // Soldiers, or someone's crew: the chat only when it is spoken to.
+  'pt tropa': (before, after) => /(?<!\p{L})(?:a|à|da|na|uma|minha|nossa|essa|dessa|nessa|toda|pra|com|de)\s+$/iu.test(before) || /^\s+(?:d[aeo]s?|que)(?!\p{L})/iu.test(after),
+  // "Do nada", out of nowhere, or of rank.
+  'pt nd': (before) => /(?<!\p{L})do\s+$/iu.test(before),
+  // An actor.
+  'ru деп': (before) => /(?<!\p{L})(?:дж?он\p{L}*)\s+$/iu.test(before),
+  'de ka': (before) => /\d\s*$/.test(before),
+  'de kp': (before) => /(?:\d|(?<!\p{L})(?:viele?|wenig|wenige|kaum|mehr|volle?|seine?|meine?|deine?|ihre?|alle|die|der|den|null|paar|weniger|genug|pro|auf|an|mit|ohne))\s*$/iu.test(before),
+  'de kb': (before) => /\d\s*$/.test(before),
+  // "vll. hat er": Google reads it with its stop, which said in full would end the sentence.
+  'de vll': (_, after) => /^\./.test(after),
+  'de eig': (_, after) => /^\.\s*\p{L}/u.test(after),
+  'de digger': (before) => /gold\s+$/iu.test(before),
+  // Windows runs Linux in it.
+  'de wsl': (before) => /(?<!\p{L})(?:nutze|nutzt|benutze|in|im|unter|mit|über|per|von|das|die|mein|windows|linux|ubuntu)\s+$/iu.test(before),
+  'de safe': (before, after) => /(?<!\p{L})(?:de[rnms]|das|ein(?:en|em|es)?|'?nen|im|mein(?:en|em)?|dein(?:en|em)?|sein(?:en|em)?|zum|vom|stay|be|is)\s+$/iu.test(before) || /^\s+(?:zone|zones|room|spot|house|space|word|mode)(?!\p{L})/iu.test(after),
+  'ru мб': (before) => /(?:\d|(?<!\p{L})(?:сколько|скок|скока|пару|несколько|много|мало|сто|тысяч\p{L}?))\s*$/iu.test(before),
+  'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^[\s-]*шоу/iu.test(after),
+  'ru тока': (before) => /(?<!\p{L})(?:тик|удар\p{L}*|сила|подач\p{L}|без|от)\s+$/iu.test(before),
+  'ru прост': (before, after) => /(?<!\p{L})(?:не\s+так|очень|слишком|так|он)\s+$/iu.test(before) || (/(?<!\p{L})(?:этот|тот|как|босс|сюжет)\s+(?:\p{L}+\s+)?$/iu.test(before) && /^\s*(?:$|[\p{P}\p{S}]|как|и(?!\p{L}))/iu.test(after)),
+  'ru лан': (before, after) => /(?<!\p{L})(?:на|еб|по|в|\p{L}+(?:ый|ий|ой)|или)\s+$/iu.test(before) || /^\s+(?:или|турнир\p{L}*|финал\p{L}*|сервер\p{L}*|пати|парти|кабель)(?!\p{L})/iu.test(after),
+  'ru го': (before) => /(?<!\p{L})(?:летс|лэтс|вэри|игр\p{L}+\s+в)\s+$/iu.test(before),
+  // "С др. людьми": with other people.
+  'ru с др': (_, after) => /^\.\s*\p{L}|^\s+\p{L}+(?:ами|ями|ьми)(?!\p{L})/iu.test(after),
+  // An ice rink, where one falls and skates.
+  'ru катке': rink,
+  'ru катки': rink,
+  'ru катку': rink,
+  'ru катка': rink,
+  // An ice rink, unless they are counted or wished.
+  'ru каток': (before) => !/(?:\d|(?<!\p{L})(?:\p{L}+[ыи]х|несколько|пару|много|мало|сколько|скок|скока|пять|шесть|десять))\s+$/iu.test(before),
+  'tr sg': (before) => /(?<!\p{L})paris\s+$/iu.test(before),
   'ro bn': (before, after) => /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu.test(before) || /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu.test(after),
   'ro mn': (before) => !/(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+$/iu.test(before),
 };
+/** "ese ctm" is said of someone. */
+const SOMEONE = /(?<!\p{L})(?:el|ese|este|un|al|del|esos|estos|los)\s+$/iu;
+const cursed = (before: string): string | false => (SOMEONE.test(before) ? 'hijo de puta' : /(?<!\p{L})la\s+$/iu.test(before) && 'mierda');
+/** Said another way beside these words: "ese ctm" is someone, "го в пермь" goes somewhere, "tenho ctz" has a certainty. */
+const SAID_THERE: Record<string, (before: string, after: string) => string | false> = {
+  'es ctm': cursed,
+  'es csm': cursed,
+  // "el güey" is a guy, where "el bro" is someone's brother.
+  'es we': (before) => SOMEONE.test(before) && 'güey',
+  'es wey': (before) => SOMEONE.test(before) && 'güey',
+  // "Está de la ptm" praises.
+  'es ptm': (before) => /(?<!\p{L})la\s+$/iu.test(before) && 'puta madre',
+  'pt tlg': (before) => /(?<!\p{L})(?:t[oôaá]|tou|est[aá]|estou|t[aá]s)\s+$/iu.test(before) && 'ligado',
+  'pt ctz': (before) => /(?<!\p{L})(?:t[eê]m|tenho|ter|tinha|tenha|de)\s+$/iu.test(before) && 'certeza',
+  // "Кто го в кс": who is in.
+  'ru го': (before, after) => (/(?<!\p{L})кто\s+$/iu.test(before) ? 'хочет' : /^\s+(?:в|на|к|во|ко)\s/iu.test(after) && 'пошли'),
+};
 /** As often a company, a channel or music in a line all in capitals, where nothing tells them apart. */
-const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn']);
+const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn', 'ps', 'ns', 'ka', 'tnc', 'sla', 'csm', 'nms', 'safe', 'rel']);
 
 function inFull(text: string, lang: string, shouted: boolean): string {
   const rule = ABBREVIATED_RULES.get(lang);
@@ -314,11 +426,13 @@ function inFull(text: string, lang: string, shouted: boolean): string {
     const before = text.slice(0, at);
     // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered
     // before this, and `shouted` says so.
-    if (typed === typed.toUpperCase() || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
+    if (typed === typed.toUpperCase() || typed === 'Ned' || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
     if (shouted && NAMES_SHOUTED.has(word)) return typed;
     const after = text.slice(at + typed.length);
     if (NOT_THERE[`${lang} ${word}`]?.(before, after)) return typed;
+    const other = SAID_THERE[`${lang} ${word}`]?.(before, after);
+    if (other) return other;
     if (word === 'en sah' && TO_BE.test(before) && SAID_OF_SOMEONE.test(after)) return 'sérieux';
     return ABBREVIATED[lang]![word] ?? typed;
   });

@@ -42,6 +42,22 @@ describe('a line made of one slang expression', () => {
     expect(saySlangLine('bora', [undefined, 'pt-BR'])).toEqual({ text: 'vamos', language: 'pt' });
   });
 
+  it.each([
+    ['nel', 'es', 'no'], ['a huevo!', 'es', 'claro que sí!'], ['la neta', 'es', 'la verdad'], ['si we', 'es', 'sí, bro'], ['chale', 'es', 'qué mal'],
+    ['salveee', 'pt', 'olá'], ['que resenha', 'pt', 'que engraçado'], ['boa noite tropa', 'pt', 'boa noite, galera'],
+    ['gz', 'de', 'Glückwunsch'], ['gn8', 'de', 'gute Nacht'], ['bodenlos', 'de', 'unfassbar schlecht'],
+    ['с др!', 'ru', 'с днём рождения!'], ['ку всем', 'ru', 'привет всем'], ['нзч', 'ru', 'не за что'], ['пон', 'ru', 'понятно'], ['лудик', 'ru', 'лудоман'],
+    ['beka', 'pl', 'śmieszne'], ['git', 'pl', 'w porządku'], ['rel', 'pl', 'zgadzam się'],
+    ['sa', 'tr', 'selamün aleyküm'], ['cnm', 'tr', 'canım'], ['dimi?', 'tr', 'değil mi?'],
+  ])('%s on a channel in %s is %s, and as typed on any other', (line, home, plain) => {
+    expect(saySlangLine(line, [undefined, home])).toEqual({ text: plain, language: home });
+    for (const other of [undefined, 'fr']) expect(saySlangLine(line, [undefined, other]), line).toBeUndefined();
+  });
+
+  it('does not read an insult in the letters without their marks', () => {
+    for (const line of ['OC', 'oc', 'TSK', 'tsk']) expect(saySlangLine(line, [undefined, 'tr']), line).toBeUndefined();
+  });
+
   it('leaves alone what is as well said of the thing itself', () => {
     for (const [lang, lines] of Object.entries({
       fr: ['la vache', "n'importe quoi", "c'est mort", 'la folie', 'ça rame', 'mitou', 'mtn', 'NTM', 'tg', 'A plus'],
@@ -111,6 +127,41 @@ const IN_FULL: Record<string, [typed: string, sent: string][]> = {
     ['que susto krl', 'que susto caralho'], ['carai que jogada', 'caralho que jogada'], ['calma mn', 'calma mano'],
     ['td bem com você', 'tudo bem com você'], ['td bom gente', 'tudo bom gente'], ['td certo por aqui', 'tudo certo por aqui'],
     ['pra que td isso', 'pra que tudo isso'],
+    ['que azar do crl', 'que azar do caralho'], ['esse mlk joga bem', 'esse moleque joga bem'], ['os mlks chegaram', 'os moleques chegaram'], ['não entendi nd', 'não entendi nada'],
+    ['é bom msm', 'é bom mesmo'], ['tem muita gnt aqui', 'tem muita gente aqui'], ['joga cmg depois', 'joga comigo depois'], ['ele é bom dms', 'ele é bom demais'],
+    ['mds que jogada', 'meu Deus que jogada'], ['perdi de novo vsf', 'perdi de novo vai se foder'], ['errei tudo tnc', 'errei tudo vai tomar no cu'], ['que jogo chato pprt', 'que jogo chato sério'],
+    ['estranho isso sla', 'estranho isso sei lá'], ['sepa ele volta', 'talvez ele volta'], ['sdds desse jogo', 'saudades desse jogo'], ['ele ganha ctz', 'ele ganha com certeza'],
+    ['tem que ter calma tlg', 'tem que ter calma sabe'], ['caramba vei', 'caramba mano'], ['véi que susto', 'mano que susto'], ['kd o sorteio', 'cadê o sorteio'], ['@ana kd tu', '@ana cadê tu'], ['bora jgr hoje', 'bora jogar hoje'],
+    ['esse time é brabo', 'esse time é incrível'], ['que resenha boa', 'que diversão boa'], ['esse mapa é paia', 'esse mapa é ruim'], ['bom dia tropa', 'bom dia galera'],
+  ],
+  es: [
+    ['que haces we', 'que haces bro'], ['no entiendo wey', 'no entiendo bro'], ['juega bien kbron', 'juega bien cabrón'], ['que juego de mrd', 'que juego de mierda'], ['que mrda de mapa', 'que mierda de mapa'],
+    ['no vale vrg', 'no vale verga'], ['no entiendes ni vrga', 'no entiendes ni verga'], ['ya callate alv', 'ya callate a la verga'], ['me mataste hdp', 'me mataste hijo de puta'], ['ptm que asco', 'joder que asco'],
+    ['me asuste ctm', 'me asuste joder'], ['csm que susto', 'joder que susto'], ['que pta suerte', 'que puta suerte'], ['que pto asco', 'que puto asco'], ['nms que asco', 'no lo puedo creer que asco'],
+    ['no mames que juego', 'no lo puedo creer que juego'], ['la neta juegas bien', 'la verdad juegas bien'], ['tienes suerte la vdd', 'tienes suerte la verdad'], ['no haces nd', 'no haces nada'], ['creo que gana pero ns', 'creo que gana pero no sé'],
+    ['esq no puedo', 'es que no puedo'], ['esque no sirve', 'es que no sirve'], ['no se qn es', 'no se quien es'], ['dsp vuelvo', 'después vuelvo'], ['ps no quiero', 'pues no quiero'], ['ke rico', 'que rico'],
+    ['te quedo muy bn', 'te quedo muy bien'], ['gracias tkm', 'gracias te quiero mucho'], ['eres muy manco', 'eres muy noob'],
+  ],
+  de: [
+    ['schon billig eig', 'schon billig eigentlich'], ['was macht der eigtl', 'was macht der eigentlich'], ['was ist jz los', 'was ist jetzt los'], ['jtz wird es gut', 'jetzt wird es gut'],
+    ['schade dass ich nd dabei bin', 'schade dass ich nicht dabei bin'], ['ich bin ned da', 'ich bin nicht da'], ['ka wie das geht', 'keine Ahnung wie das geht'], ['kp warum', 'keine Ahnung warum'],
+    ['vll morgen', 'vielleicht morgen'], ['das ist wsl besser', 'das ist wahrscheinlich besser'], ['wir spielen zsm', 'wir spielen zusammen'], ['das war da iwo', 'das war da irgendwo'], ['hat iwas gesagt', 'hat irgendwas gesagt'],
+    ['weiß das iwer', 'weiß das irgendwer'], ['iwann klappt es', 'irgendwann klappt es'], ['bester Film mmn', 'bester Film meiner Meinung nach'], ['ich hab kb mehr', 'ich hab kein Bock mehr'], ['wasn da los', 'was denn da los'],
+    ['gn8 an alle', 'gute Nacht an alle'], ['gz zum Sieg', 'Glückwunsch zum Sieg'], ['digga was machst du', 'Bruder was machst du'], ['diggah hör auf', 'Bruder hör auf'], ['digger lass das', 'Bruder lass das'],
+    ['wo ist der bre', 'wo ist der Bruder'], ['geil alda', 'geil Alter'], ['der gewinnt safe', 'der gewinnt sicher'], ['ich freue mich unnormal', 'ich freue mich extrem'],
+  ],
+  ru: [
+    ['это мб он', 'это может быть он'], ['хз что делать', 'не знаю что делать'], ['скок времени', 'сколько времени'], ['а скока осталось', 'а сколько осталось'], ['я ток зашел', 'я только зашел'], ['я тока проснулся', 'я только проснулся'],
+    ['это прост шутка', 'это просто шутка'], ['я тож хочу', 'я тоже хочу'], ['эт как понять', 'это как понять'], ['ваще не понял', 'вообще не понял'], ['сча найду', 'сейчас найду'], ['крч я пошел', 'короче я пошел'],
+    ['а поч он ушел', 'а почему он ушел'], ['ну лан', 'ну ладно'], ['а пон спасибо', 'а понятно спасибо'], ['всм не хватает', 'в смысле не хватает'], ['включи песню пж', 'включи песню пожалуйста'], ['покажи карту плз', 'покажи карту пожалуйста'],
+    ['потише плиз', 'потише пожалуйста'], ['спс за стрим', 'спасибо за стрим'], ['ку как дела', 'привет как дела'], ['дароу всем', 'привет всем'], ['с др брат', 'с днём рождения брат'], ['офк шутка', 'конечно шутка'], ['бтв он прав', 'кстати он прав'],
+    ['марины рил не хватает', 'марины реально не хватает'], ['это рофл да', 'это шутка да'], ['он рофлит над нами', 'он шутит над нами'], ['во збс', 'во отлично'], ['ппц как долго', 'пиздец как долго'], ['впадлу вставать', 'лень вставать'],
+    ['ну анлак', 'ну невезение'], ['го играть', 'давай играть'], ['новый акк', 'новый аккаунт'], ['скинь в тг', 'скинь в телеграм'], ['это ии пишет', 'это ИИ пишет'], ['я не лудик', 'я не лудоман'], ['опять лудка', 'опять азартная игра'], ['деп сто рублей', 'депозит сто рублей'],
+    ['первая катка', 'первая игра'], ['проиграл катку', 'проиграл игру'], ['в этой катке', 'в этой игре'], ['две катки подряд', 'две игры подряд'], ['удачных каток', 'удачных игр'],
+  ],
+  pl: [
+    ['stary dziad beka', 'stary dziad śmieszne'], ['beka z niego', 'śmiech z niego'], ['w sumie rel', 'w sumie zgadzam się'], ['tylko wsm miałem rację', 'tylko w sumie miałem rację'], ['ide jeść zw', 'ide jeść zaraz wracam'],
+    ['nwm kto to', 'nie wiem kto to'], ['okurwa co to', 'o kurwa co to'], ['mordo daj spokój', 'stary daj spokój'],
   ],
   fr: [
     ['merci bcp pour le live', 'merci beaucoup pour le live'], ['il joue mtn', 'il joue maintenant'], ['dcp on fait quoi', 'du coup on fait quoi'],
@@ -134,11 +185,15 @@ const IN_FULL: Record<string, [typed: string, sent: string][]> = {
     ['naber knk nasılsın', 'naber kanka nasılsın'], ['ne yaptın amk', 'ne yaptın amına koyayım'], ['olm ne yapıyorsun', 'oğlum ne yapıyorsun'],
     ['adam geliyo dikkat et', 'adam geliyor dikkat et'], ['ne diyo bu adam', 'ne diyor bu adam'], ['burada ne oluyo', 'burada ne oluyor'],
     ['sana bişi soracağım', 'sana bir şey soracağım'], ['Bişi mi oldu', 'bir şey mi oldu'],
+    ['sg buradan', 'siktir git buradan'], ['tmm geliyorum', 'tamam geliyorum'], ['iyi geceler cnm', 'iyi geceler canım'], ['ne yapıyorsun moruk', 'ne yapıyorsun kanka'],
   ],
   ro: [
     ['ce plm faci acolo', 'ce pula mea faci acolo'], ['nush ce face', 'nu știu ce face'], ['joci foarte bn azi', 'joci foarte bine azi'], ['vino la mn', 'vino la mine'],
   ],
 };
+
+/** Written the same in two of the languages: `mn` in Portuguese and Romanian, `bn` in Spanish and Romanian, `vdd` and `nd` in Portuguese and Spanish, `eig` in Dutch and German. */
+const SHARED = /(?<!\p{L})(?:mn|bn|vdd|nd|eig)(?!\p{L})/u;
 
 describe('chat spelling, said in full', () => {
   it.each(Object.entries(IN_FULL).flatMap(([lang, lines]) => lines.map(([typed, sent]) => [lang, typed, sent] as const)))('%s: %s', (lang, typed, sent) => {
@@ -148,9 +203,9 @@ describe('chat spelling, said in full', () => {
   it('waits for the language: without it, or in another one, the line stays', () => {
     const langs = Object.keys(IN_FULL);
     for (const [lang, lines] of Object.entries(IN_FULL)) {
-      for (const [typed] of lines.filter(([line]) => !/\bmn\b/.test(line))) { // `mn` is Portuguese and Romanian
+      for (const [typed] of lines.filter(([line]) => !SHARED.test(line))) {
         expect(saySlangWords(typed, undefined), typed).toBe(typed);
-        for (const other of ['en', 'es', 'de', 'it', 'pl', 'ca', ...langs.filter((l) => l !== lang)]) expect(saySlangWords(typed, other), `${typed} in ${other}`).toBe(typed);
+        for (const other of ['en', 'it', 'ca', ...langs.filter((l) => l !== lang)]) expect(saySlangWords(typed, other), `${typed} in ${other}`).toBe(typed);
       }
     }
   });
@@ -173,11 +228,24 @@ describe('chat spelling, said in full', () => {
       ['fr', 'une ref à un film'], ['fr', 'les fdp sont offerts'], ['fr', 'il a fait une dinguerie'], ['fr', 'tt les joueurs'],
       ['tr', 'aq raidi bitti'], ['tr', 'mk oynuyoruz'], ['tr', 'olum var olum'], ['tr', 'yeni bide aldık'], ['tr', 'hb kargo geldi'],
       ['ro', 'vb cu tine'],
+      ['pt', 'bom fds pra vocês'], ['ru', 'я так пох на это'], ['tr', 'şampiyon biziz aq'], ['tr', 'yeter artık amq'], ['de', 'das war es net'], ['de', 'spielt hier eig. jemand mit'], ['ru', 'через чип проходит ток'],
+      ['ru', 'играл с др людьми'], ['ru', 'играю с др. игроками'], ['de', 'wie viel kp hat der boss'], ['de', 'der boss hat kaum kp übrig'], ['de', 'die datei hat 50 kb'], ['es', 'tengo ps plus'],
+      ['pt', 'qual seu melhor kd'], ['pt', 'kd alto demais'], ['ru', 'смотрю ток шоу'], ['ru', 'этот босс прост'], ['ru', 'сколько мб весит игра'], ['ru', 'я на катке упал'],
+      ['de', 'Ned Stark ist tot'], ['de', 'ich nutze wsl unter windows'], ['de', 'geh in die safe zone'], ['tr', 'paris sg maçı ne zaman'], ['ru', 'первый лан турнир в году'], ['ru', 'это лан или онлайн'],
+      ['es', 'te falta un pto'], ['es', 'el csm es buen anime'], ['es', 'nose que hacer'], ['ru', 'это спирит бб'],
+      // The English "we", a console, a port, hit points, a review, an army, private messages, kills to deaths.
+      ['es', 'we are the champions amigos'], ['es', 'juego en la ps 5'], ['es', 'van 5 pto'], ['es', 'tengo la ns en casa'],
+      ['pt', 'vou fazer a resenha do filme'], ['pt', 'a tropa chegou ao quartel'], ['pt', 'a tropa do exército'], ['pt', 'me chama nas dms'], ['pt', 'meu kd é bom'], ['pt', 'o kd 2 dele'], ['pt', 'ele ficou brabo'], ['pt', 'o mds cortou o auxílio'], ['pt', 'veio do nd'],
+      ['de', 'der boss hat noch 50 kp'], ['de', 'sie ist ein gold digger'], ['de', 'das geld liegt im safe'], ['de', 'vll. hat er recht'], ['de', 'ich kenne Ned gut'],
+      ['ru', 'файл на 50 мб'], ['ru', 'видел в тик ток'], ['ru', 'его ударил ток'], ['ru', 'пошли на каток'], ['ru', 'джони деп хороший актер'], ['ru', 'какой он прост'], ['ru', 'он еб лан'], ['ru', 'это игра в го'],
     ] as const) expect(saySlangWords(line, lang), line).toBe(line);
   });
 
   // The word stays where it is the thing, and is still said in full right beside.
   it.each([
+    ['es', 'ese ctm me mato', 'ese hijo de puta me mato'], ['es', 'vete a la ctm', 'vete a la mierda'], ['es', 'el wey no sabe', 'el güey no sabe'], ['pt', 'tenho ctz disso', 'tenho certeza disso'],
+    ['es', 'esta de la ptm', 'esta de la puta madre'], ['pt', 'to tlg mano', 'to ligado mano'], ['ru', 'кто го в кс', 'кто хочет в кс'],
+    ['ru', 'го в пермь', 'пошли в пермь'], ['ru', 'сыграл 5 каток', 'сыграл 5 игр'],
     // Serious, after "to be"; "frankly" before what it only strengthens.
     ['fr', 'non mais elle est en sah elle', 'non mais elle est sérieux elle'], ['fr', "attends t'es en sah", "attends t'es sérieux"], ['fr', 'attends t’es en sah ?', 'attends t’es sérieux ?'],
     ['fr', 'jsuis en sah les gars', 'je suis sérieux les gars'], ['fr', 'ils sont pas en sah', 'ils sont pas sérieux'], ['fr', 'tu es en sah là', 'tu es sérieux là'], ['fr', 'je suis en sah', 'je suis sérieux'],
