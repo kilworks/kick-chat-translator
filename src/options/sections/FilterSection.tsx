@@ -290,7 +290,6 @@ function LangPicker({
             <button
               key={l.code}
               type="button"
-              // A name cut short by the three-column grid is read in full on hover.
               title={l.name}
               aria-pressed={checked}
               aria-label={named(l.name)}
@@ -311,7 +310,7 @@ function LangPicker({
               ) : (
                 <span class="shrink-0 font-mono text-xs tracking-wider">{l.code.toUpperCase()}</span>
               )}
-              <span class="truncate">{l.name}</span>
+              <span class="truncate wrap-break-word whitespace-normal">{l.name}</span>
               {/* What this language actually amounted to in the chat. */}
               {(seen[l.code] ?? 0) > 0 && (
                 <span aria-hidden="true" class="ms-auto shrink-0 tabular-nums text-xs text-kick-primary" title={t('languages seen in chat')}>

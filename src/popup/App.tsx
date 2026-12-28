@@ -228,7 +228,8 @@ export function App() {
   // Off the site nothing is being translated, and the line that says so costs 44px: the engines
   // give up their card there (the popup reached 668px). While an update is offered they stay, since
   // the day's numbers have already gone. Never on a first run or beside the two cards below.
-  const showEngines = !firstRun && !asking && !access && !langBlockedHere && (onKick || updating);
+  // Nor for an update on a channel that is held or kept out, where they translate nothing (up to 622px).
+  const showEngines = !firstRun && !asking && !access && !langBlockedHere && (onKick || updating) && !(updating && (heldHere || !!blockedHere));
   // The DeepL quota is a row nothing else gives up: the cards draw closer for it.
   const quota = showEngines && !!deepl?.configured && deepl.limit > 0;
 
