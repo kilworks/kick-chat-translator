@@ -132,7 +132,7 @@ Your channel allowlist or blocklist excludes the current channel. Use the popup'
 Refresh the page. If it recurs, open an [issue](https://github.com/kilworks/kick-chat-translator/issues) noting the browser version and what happened right before.
 
 **How do I get better translations on European languages?**
-Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and comes first only for the target languages where DeepL does better than the free services; for the others it is asked last.
+Add your own [DeepL API key](https://www.deepl.com/pro-api) (DeepL lists its plans and their allowances there) in **Options -> Providers**. Your key stays on your device in `storage.local`, and keeps its place in your provider order for the target languages where DeepL does better than the free services; for the others it is asked last.
 
 **Which display style should I use?**
 **Below the message** is the most tested one. The other three work too.
@@ -389,7 +389,7 @@ Four cloud engines plus Chromium's built-in on-device translator are chained in 
 | Provider | Key / Config | Quota & Cost | What was measured |
 |---|---|---|---|
 | **Google Translate** | None (default) | Free, no account | Default primary engine (`cloud-first` since `v3.5.0`). Lowest MQM penalty (`0.90` matched / `1.30` baseline); batch endpoint identical to single on `354/354` paired requests. |
-| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` asks DeepL first only for the target languages where it outperforms free engines, and last for the others. Never synced or exported. |
+| **DeepL** | Your own API key (`storage.local` only) | Set by your DeepL plan | Optional upgrade for European language pairs; `deeplSmartRouting` keeps DeepL in its place in your order for the target languages where it outperforms free engines, and moves it last for the others. Never synced or exported. |
 | **MyMemory** | Optional local contact email | `5,000` words/day anonymous -> **`50,000` words/day** with email | Free fallback (`2.34` MQM penalty, `29.3%` serious; Polish hardest at `3.75`). Same-language refusal bug (`137/399` French lines) fixed in `v3.8.0`. |
 | **Lingva** | Self-hosted `https://` URL (off by default) | Depends on host | Public instances `lingva.ml` and `lingva.lunar.icu` were removed (`v3.6.3`, `v3.9.0`) after returning HTTP 500s and leaking chat traffic without disclosure. |
 | **Chrome Built-in Translator** | Chrome / Edge `138+` (1-click model download per pair) | Zero network, zero quota | Fastest (`22 ms` p50 live, `n=8`, vs `1,618 ms` cloud), fully offline, but scored worse than Google on all 6 tested languages (`1.38 vs 0.90`). Ships as automatic fallback under `cloud-first`, or primary if user chooses `on-device first` / `on-device only`. Absent on Firefox. |
