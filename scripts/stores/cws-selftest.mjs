@@ -1,18 +1,19 @@
 /**
  * cws.mjs against a fake Google: the token endpoint checks the JWT signature
  * with the public half of a throwaway key, the store endpoints check the
- * bearer token and the bytes of the zip. No network, no real credentials.
+ * bearer token and the bytes of the zip. No network, no real credentials. Then the
+ * Privacy tab's readers, and preflight.mjs in a throwaway repository.
  *
  *   node .claude/skills/publish-stores/cws-selftest.mjs
  */
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { justificationField, saveConfirmed } from './privacy-form.mjs';
+import { justificationField, notKept, saveConfirmed } from './privacy-form.mjs';
 
 const CWS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cws.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cws-selftest-'));
@@ -103,7 +104,7 @@ expect(r.code === 1 && /zip introuvable/.test(r.out), 'zip absent : arret avant 
 
 // The Privacy tab, with labels as the dashboard writes them: the field's own text runs on after the name.
 {
-  const names = ['storage', 'alarms', 'scripting'];
+  const names = ['storage', 'alarms', 'scripting', 'activeTab'];
   const label = (n, text = '') => `Justification de l'autorisation ${n}Justification de l'autorisation ${n}${text}`;
   const found = [
     label('scripting', "Used on the three Twitch hosts below only."),
@@ -113,8 +114,9 @@ expect(r.code === 1 && /zip introuvable/.test(r.out), 'zip absent : arret avant 
     "Description de l'objectif unique",
     'Host permission justificationThe only site',
     'Permission justification scriptingUsed on the hosts below',
+    label('activeTab'),
   ].map((l) => justificationField(l, names));
-  expect(found.join() === 'scripting,storage,alarms,host,,host,scripting', `chaque justification retrouve son champ (${found.join()})`);
+  expect(found.join() === 'scripting,storage,alarms,host,,host,scripting,activeTab', `chaque justification retrouve son champ (${found.join()})`);
   const saved = [
     [["Enregistrement de l'élément…"], false],
     [["Enregistrement de l'élément…"], true],
@@ -128,10 +130,50 @@ expect(r.code === 1 && /zip introuvable/.test(r.out), 'zip absent : arret avant 
   expect(saved.join() === 'false,false,false,false,false,true,true,false', `un enregistrement en cours n est pas un brouillon enregistre (${saved.join()})`);
 }
 
+// What a refused save leaves behind must be named, not counted.
+{
+  const want = { storage: 'kept', alarms: 'lost', url: 'https://x/PRIVACY.md', certified: true, remote: true };
+  const lost = notKept(want, { storage: ' kept\n', alarms: '', certified: false, remote: true });
+  expect(lost.join() === 'alarms,url,certified', `ce que la page rechargee n a pas garde est nomme (${lost.join()})`);
+  expect(notKept(want, want).length === 0, 'tout garde : rien a dire');
+}
+
+// preflight.mjs in a throwaway repository: a justification rewritten since the last tag is a step by hand.
+{
+  const repo = path.join(dir, 'repo');
+  const put = (f, text) => (fs.mkdirSync(path.dirname(path.join(repo, f)), { recursive: true }), fs.writeFileSync(path.join(repo, f), text));
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', '-c', 'core.hooksPath=none', ...a], { cwd: repo, stdio: 'pipe' });
+  const commit = (m) => (git('add', '.'), git('commit', '-q', '-m', m));
+  const preflight = (...a) => execFileSync(process.execPath, ['scripts/stores/preflight.mjs', 'v1.0.0', ...a], { cwd: repo, encoding: 'utf8' });
+  const JUSTIFS = 'store/chrome/dashboard/permission-justifications.txt';
+  const texts = (storage, hosts, more = '') => `Paste each one.\n\nstorage\n${storage}\n\nalarms\nOne alarm.\n\nHost permission: https://a.example/*\n${hosts}\n${more}`;
+  const manifest = (more = '') => `export default { permissions: ['storage', 'alarms'${more}], host_permissions: ['https://a.example/*'] };\n`;
+  for (const f of ['preflight.mjs', 'privacy-form.mjs']) put(`scripts/stores/${f}`, fs.readFileSync(path.join(path.dirname(CWS), f)));
+  put('package.json', '{"version":"1.1.0"}');
+  put('PRIVACY.md', '`storage` `alarms` `scripting` `activeTab`\n');
+  put('store/chrome/description/en.txt', 'text\n');
+  put('manifest.config.ts', manifest());
+  put(JUSTIFS, texts('Keeps the settings.', 'Reads the chat.'));
+  git('init', '-q');
+  commit('one');
+  git('tag', 'v1.0.0');
+  put(JUSTIFS, texts('Keeps the\nsettings.', 'Reads the chat.'));
+  commit('rewrapped');
+  const same = preflight();
+  expect(/the tag can go/.test(same), 'preflight : un simple retour a la ligne ne demande rien');
+  put(JUSTIFS, texts('Keeps the settings and the counters.', 'Reads the chat and the game.', '\nscripting\nRuns one function.\n\nactiveTab\nReads one tab.\n'));
+  put('manifest.config.ts', manifest(", 'scripting', 'activeTab'"));
+  commit('rewritten');
+  const out = preflight('--html', 'by-hand.html');
+  const html = fs.readFileSync(path.join(repo, 'by-hand.html'), 'utf8');
+  expect(/justification of `storage` changed/.test(out) && /justification of `host permissions` changed/.test(out) && !/of `alarms`/.test(out), 'preflight : les justifications reecrites sont a recoller, pas les autres');
+  expect(/new permission `scripting`/.test(out) && !/of `scripting` changed/.test(out) && /new permission `activeTab`/.test(out) && />Reads one tab\.</.test(html), 'preflight : une permission ajoutee est annoncee une seule fois, avec son texte');
+}
+
 srv.close();
 fs.rmSync(dir, { recursive: true, force: true });
 if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('cws-selftest : 8/8');
+console.log('cws-selftest : 13/13');
