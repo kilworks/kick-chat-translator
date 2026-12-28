@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
 - A name in capitals beside Korean, Japanese, Chinese, Arabic or Thai words stays in capitals for the engine: "US 서버" is the US server again, and "IT 회사" an IT company.
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
+- Letters such as the Polish "ł" and the Turkish "ı" may be left unmarked like any accent: "wloski" and "fransizca" find their language in the lists, "lodz" blocks "łodz" (not the Turkish "ı", which makes another word), and a line handed back with only those marks added is no longer shown as a translation.
 - The Chinese chat initials "yyds" and "yysy" were read as Finnish because of their double y: a Finnish reader did not get the line translated.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
