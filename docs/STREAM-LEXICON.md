@@ -12,7 +12,7 @@ Chat text is half words, half stream language. What the engine receives today:
   Kept, Google mangles an emote name 44% of the time (`peepoJoyeux`).
 - **Slang**: `glossary.ts` `SLANG`, about 90 hand-picked words, used only to
   skip lines made of slang.
-- **Abbreviations**: `abbreviations.ts` spells out English ones (`ngl`, `idc`)
+- **Abbreviations**: `abbreviations.ts` spells out English ones (`ngl`, `idgaf`)
   before translation, and **only English**. The audience is international
   (GA, 28 days: US 18%, then Japan, Türkiye, Poland, Mexico, Russia, Brazil):
   `vc`, `pq`, `xq` reach the engine as they are. `chatSlang.ts` says about 110

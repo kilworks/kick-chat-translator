@@ -1,6 +1,7 @@
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
+import { SPELLED_OUT } from './abbreviations';
 
 /**
  * Chat slang of languages other than English, said plainly in the same language before the line goes to
@@ -115,6 +116,8 @@ const LINES: Record<string, Record<string, string>> = {
  * first name, "que mito" Spanish too): read only when the line or the channel is known to be in that language.
  */
 const LINES_AT_HOME: Record<string, Record<string, string>> = {
+  // "ig" alone may be Instagram, and "goat" the animal.
+  en: Object.fromEntries([...SPELLED_OUT].filter(([word]) => word !== 'ig' && word !== 'goat')),
   fr: { balek: "je m'en fous", tkt: "ne t'inquiète pas", jsp: 'je ne sais pas', slt: 'salut', bsr: 'bonsoir', dsl: 'désolé', ptn: 'putain', frr: 'mon frère', nan: 'non', poto: 'mon ami', wesh: 'salut' },
   es: { 'que onda': 'qué tal', 'que manco': 'qué malo', 'que crack': 'qué bueno', manco: 'qué malo', dale: 'vamos', hostia: 'joder', ostia: 'joder', wey: 'amigo', ntp: 'no te preocupes', tqm: 'te quiero mucho', alv: 'a la mierda' },
   pt: { 'que mito': 'que lenda', eita: 'uau', 'manda salve': 'manda um alô', 'sem som': 'está sem som', flw: 'tchau', blz: 'tudo bem', tmj: 'estamos juntos', mds: 'meu Deus', sqn: 'só que não', bora: 'vamos' },
