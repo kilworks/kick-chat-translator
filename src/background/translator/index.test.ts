@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaultSettings } from '~/shared/settings';
 import { translateGroup } from './index';
 
@@ -437,5 +437,64 @@ describe('translateGroup, links', () => {
 
     const batch = await translateGroup([one, two], s, 1);
     expect(batch.map((o) => o.ok && o.result.translatedText)).toEqual(['sígueme en x.com/someone', 've a www.example.com/path now']);
+  });
+});
+
+/** How long each kind of failure rests a provider, read from the status the popup shows. */
+describe('the rest after a failure', () => {
+  const originalFetch = globalThis.fetch;
+  beforeEach(() => vi.useFakeTimers({ now: 50_000_000 }));
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.useRealTimers();
+  });
+
+  async function rests(response: () => Response, times: number): Promise<number[]> {
+    vi.resetModules();
+    const { translateGroup: fresh, getProviderStatus } = await import('./index');
+    globalThis.fetch = vi.fn(async () => response()) as unknown as typeof fetch;
+    const s = { ...settings(['mymemory']), concurrency: 1 };
+    const out: number[] = [];
+    for (let i = 0; i < times; i++) {
+      await fresh([{ messageId: 'm', text: `linea ${i}`, targetLang: 'fr' }], s, 1);
+      out.push(getProviderStatus(s)[0]!.cooldownLeftSec!);
+      vi.advanceTimersByTime(11_000);
+    }
+    return out;
+  }
+
+  it('grows from 1.5 s to 10 s on a throttle', async () => {
+    expect(await rests(() => new Response('', { status: 429 }), 5)).toEqual([2, 3, 6, 10, 10]);
+  });
+
+  it('is five minutes on a spent quota', async () => {
+    const cap = 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY.';
+    const [first] = await rests(() => new Response(JSON.stringify({ responseStatus: 429, responseDetails: cap }), { status: 429 }), 1);
+    expect(first).toBe(300);
+  });
+});
+
+/** A group that hangs uses up most of the page's 20 s: one more engine is asked, not two. */
+describe('the chain under the page deadline', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.useRealTimers();
+  });
+
+  it('asks the next engine after a hung group, and none after that one hangs too', async () => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    const { translateGroup: fresh } = await import('./index');
+    const asked = new Set<string>();
+    globalThis.fetch = vi.fn((url: string, init?: RequestInit) => {
+      asked.add(new URL(url).host);
+      return new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
+    }) as unknown as typeof fetch;
+    const s = { ...settings(['google', 'deepl', 'mymemory']), deeplApiKey: 'k:fx', concurrency: 4 };
+    const done = fresh([{ messageId: '1', text: 'uno', targetLang: 'fr' }, { messageId: '2', text: 'dos', targetLang: 'fr' }], s, 4);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect((await done).map((o) => o.ok)).toEqual([false, false]);
+    expect([...asked]).toEqual(['translate.googleapis.com', 'api-free.deepl.com']);
   });
 });

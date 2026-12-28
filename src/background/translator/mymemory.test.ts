@@ -96,3 +96,39 @@ describe('myMemoryProvider', () => {
     await expect(ask()).rejects.toMatchObject({ code: 'unsupported' });
   });
 });
+
+describe('myMemoryProvider on what is not a translation', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const base = { deeplApiKey: '', deeplPlan: 'free' as const, lingvaInstance: '', myMemoryEmail: '', concurrency: 1 };
+  const line = { messageId: '1', text: 'hola', targetLang: 'fr' };
+  const answers = (body: unknown, status = 200): string[] => {
+    const urls: string[] = [];
+    vi.stubGlobal('fetch', async (url: string) => {
+      urls.push(url);
+      return new Response(JSON.stringify(body), { status });
+    });
+    return urls;
+  };
+
+  it('keeps the words of an error as the error, never as the line', async () => {
+    answers({ responseStatus: '403', responseDetails: 'INVALID EMAIL PROVIDED', responseData: { translatedText: 'INVALID EMAIL PROVIDED' } });
+    await expect(myMemoryProvider.translate(line, base)).rejects.toMatchObject({ code: 'api', message: 'INVALID EMAIL PROVIDED' });
+  });
+
+  it('reads an HTTP error and an empty translation as failures', async () => {
+    answers({}, 500);
+    await expect(myMemoryProvider.translate(line, base)).rejects.toMatchObject({ code: 'http_500' });
+    answers({ responseStatus: 200, responseData: { translatedText: '' } });
+    await expect(myMemoryProvider.translate(line, base)).rejects.toMatchObject({ code: 'empty' });
+  });
+
+  it('sends the contact email trimmed, and only when there is one', async () => {
+    const good = { responseStatus: 200, responseData: { translatedText: 'salut' } };
+    const without = answers(good);
+    await myMemoryProvider.translate(line, { ...base, myMemoryEmail: '   ' });
+    expect(new URL(without[0]!).searchParams.has('de')).toBe(false);
+    const withIt = answers(good);
+    await myMemoryProvider.translate(line, { ...base, myMemoryEmail: ' a@example.com ' });
+    expect(new URL(withIt[0]!).searchParams.get('de')).toBe('a@example.com');
+  });
+});

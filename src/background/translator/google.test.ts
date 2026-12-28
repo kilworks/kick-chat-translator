@@ -368,3 +368,34 @@ describe('googleProvider on a dropped connection', () => {
     expect(clients).toHaveLength(1);
   });
 });
+
+/** A 200 that is no translation is Google pushing back: the chain must read it as a throttle, not crash on it. */
+describe('googleProvider on an answer that is no translation', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+  const answers = (body: string): void => {
+    globalThis.fetch = vi.fn(async () => new Response(body, { status: 200 })) as unknown as typeof fetch;
+  };
+
+  it.each(['<html>unusual traffic</html>', '{"error":1}', 'null', '[null,null,"es"]', '[[],null,"es"]', '[[[null]],null,"es"]', '[[["  "]],null,"es"]'])(
+    'reads %s as a throttle',
+    async (body) => {
+      answers(body);
+      await expect(googleProvider.translate(req('1', 'hola'), ctx)).rejects.toMatchObject({ code: 'rate_limit' });
+    },
+  );
+
+  it('names no language when Google names none', async () => {
+    answers('[[["salut"]]]');
+    await expect(googleProvider.translate(req('1', 'hola'), ctx)).resolves.toEqual({ translatedText: 'salut', detectedLang: 'auto' });
+  });
+
+  it('fails a group whose every line is refused when asked alone', async () => {
+    globalThis.fetch = vi.fn(async (url: unknown) =>
+      new URL(String(url)).pathname.endsWith('/t') ? new Response('[["a","es"]]') : new Response('', { status: 403 }),
+    ) as unknown as typeof fetch;
+    await expect(googleProvider.translateBatch!([req('1', 'uno'), req('2', 'dos')], ctx)).rejects.toMatchObject({ code: 'http_403' });
+  });
+});
