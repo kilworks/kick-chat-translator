@@ -22,22 +22,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The popup looked normal when the browser no longer gave the extension access to Kick (removed in the Firefox add-on manager, or Chrome set to "on click"), and nothing was translated. It now says so, with a button that asks the browser for the access again. Once it is back, the Kick tabs already open are translated again without a reload. With "on click", where the press on the icon opens one tab only, it says the access is temporary there.
 - An everyday Russian word on its own, such as "да", "топ", "ок" or "ясно", was taken for Bulgarian or Ukrainian: a reader who only allows Russian lost the line. It is no longer named from that word alone.
 - A Japanese or Korean face such as "(*^^*)" no longer changes the language of the line it is in: "nice one ヽ(´▽`)ノ" is translated for a Japanese reader, and a face alone, a laugh with tears ("ㅋㅋㅠㅠ") or typed two ways ("wｗw") is not sent to be translated.
+- The options page writes its dates and counts the way the interface language does: 11 December was "12/11" in every language, and "48,213" in a French page when the browser is in English.
 - The popup no longer scrolls when a DeepL key is saved, or when it is opened on another site: it reached 668 px for a 600 px limit. On another site the engines give up their card, and a "Not saved." message gets two lines.
 - At 400% zoom the options page showed an engine's name as one letter, cut every language button to a letter or two, and scrolled sideways on the Activity and Advanced tabs.
 - In Arabic, Hebrew and Persian, the lists in the options no longer show "!fish" as "fish!", and the report box, the notices and the questions under the bar are written right to left.
 - Arrow Down from "Auto" in the bar's language list goes to the first language, not the third, and Arrow Up from any language of the first row reaches "Auto".
+- A single word is no longer given a wrong language: words shared by neighbouring languages ("vamos", "mano") could be named after a third one, then hidden or sent under the wrong name. The service now names it, and nothing is asked when the word, the channel and you share one language.
 - Writing Korean or Japanese: a pause before the last word closes no longer asks for the same translation a second time, and a click on the preview right after inserts it.
 - The list of the button under the message box closes when the bar's list opens, instead of staying open across it.
 - A foreign word quoted in a sentence no longer names the whole line: "how do you say 사랑해 in korean please" is English, so a Korean reader sees it translated, and an English reader is not given it again. Invisible Korean fillers no longer make a French line Korean.
 - A screen reader hears which interface language is chosen.
+- Switching translation off no longer leaves "Translation failed" on a line that arrived at that very moment. It stays as typed, and is translated when translation is back on.
+- The "Verbose console logs" box now decides whether debug messages are written to the console: they were written with it off as well.
+- When the first read of the settings failed, the background worker ran on the factory settings until the next change, online engines included. It now reads them again.
 - An Arabic, Persian or Hebrew translation that starts with a Latin name ("Valorant …", "GG …") was drawn left to right, its punctuation on the wrong side. It now reads right to left when its words do.
 - The counter on the bar is easier to read: it was under the 4.5 to 1 contrast text holds.
 - A name typed with two "@" in a block list matches again, and "click again to confirm" no longer gives up early on a second use.
 - One stored setting this version cannot read, written by a newer version on another synced device or damaged, no longer resets all the others. It stays in sync as it was until you change that setting, and a list loses only the entries that cannot be read.
+- More laughter is recognised and no longer sent to be translated: "sjsj", "dksjdksjd" (Turkish), "héhéhé", "mouahaha", "xptdr" (French), "muahaha", "bahahaha", "jojojo", and two kinds side by side such as "mdr xd". In Polish, "ale jaja" goes out whole instead of as "ale" ("but").
 - In Arabic, Hebrew and Persian, the sample chat line of the style preview showed the viewer name on the wrong side, with its sentence wrapped around it. It is now laid out left to right, as the chat is.
 - More than 50 paused channels, as a newer version could store, all stay paused. At 50, pausing one more is refused with a message, where the oldest one used to be turned back on.
 - A name in capitals beside Korean, Japanese, Chinese, Arabic or Thai words stays in capitals for the engine: "US 서버" is the US server again, and "IT 회사" an IT company.
 - The bar's power button works while translation is off for every channel, and says that it turns it on for all of them. Channels you paused stay paused. In manual start it also turns on a channel you had paused before.
+- Letters such as the Polish "ł" and the Turkish "ı" may be left unmarked like any accent: "wloski" and "fransizca" find their language in the lists, "lodz" blocks "łodz" (not the Turkish "ı", which makes another word), and a line handed back with only those marks added is no longer shown as a translation.
 - The Chinese chat initials "yyds" and "yysy" were read as Finnish because of their double y: a Finnish reader did not get the line translated.
 - When the browser refuses to save a change made on the bar, the bar shows what is really on, and no longer "Translating".
 - The options page shows what another tab or device changed while it is open, and leaving a list you did not edit no longer writes its old content back.
