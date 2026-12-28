@@ -56,14 +56,20 @@ jobs:
             release/
           retention-days: 14
 
-  # The 41 offline browser gates: the built extension loaded in Chromium, with
+  # The offline browser gates: the built extension loaded in Chromium, with
   # every network call routed to a fake. They were run by hand only, and bugs
   # shipped in the gap. `--headless` passes Chromium's own headless mode, the
   # one that still loads an MV3 extension and starts its service worker.
-  browser-gates:
-    name: browser gates (Playwright, headless)
+  # Split over several machines: run-gates.mjs --shard says who runs what, and
+  # takes the number of shards from the size of the matrix.
+  gates:
+    name: gates ${{ matrix.shard }}/${{ strategy.job-total }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -93,4 +99,19 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ms-playwright-${{ runner.os }}-${{ hashFiles('.github/uxkit/package-lock.json') }}
       - run: $UX_KIT/node_modules/.bin/playwright install --with-deps chromium
-      - run: node test/e2e/run-gates.mjs --headless
+      - run: node test/e2e/run-gates.mjs --headless --shard ${{ matrix.shard }}/${{ strategy.job-total }}
+
+  # One verdict under one stable name, whatever the number of shards. It runs even
+  # when a shard failed: a skipped job would read as a pass.
+  browser-gates:
+    name: browser gates (Playwright, headless)
+    needs: gates
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every shard passed
+        env:
+          RESULT: ${{ needs.gates.result }}
+        run: |
+          echo "gates: $RESULT"
+          test "$RESULT" = success
