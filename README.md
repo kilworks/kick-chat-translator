@@ -564,6 +564,8 @@ Unit tests alone missed real failures (a truncated fallback chain passed `620` u
 
 Once a day, `kick-dom.yml` also opens live Kick channels signed out and runs the real selectors on them (`test/e2e/kick-drift.mjs`), so a Kick redesign turns CI red before a reader reports it.
 
+`node test/e2e/verify-live.mjs` runs the built extension on a real live chat, signed out and posting nothing, then switches it off and on, reloads, changes channel and refuses the engines; [.claude/skills/verify](.claude/skills/verify/SKILL.md) says how to read it.
+
 ### 10.2 Usage snapshot of 2026-12-19
 
 ![Live Production Telemetry Snapshot (2026-12-19): Store Totals, Cache Absorption, and Browsers](figures/fig9_production_telemetry_and_ecosystem.png)

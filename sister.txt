@@ -389,6 +389,7 @@ test/e2e/translit-reel.mjs
 test/e2e/translit-source.mjs
 test/e2e/unanimite.mjs
 test/e2e/variante.mjs
+test/e2e/verify-live.mjs
 tsconfig.json
 vite.config.ts
 src/shared/report.ts
