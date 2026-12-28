@@ -43,6 +43,9 @@ scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 scripts/stores/privacy-form.mjs
 sister.txt
+site/uninstall/deploy.sh
+site/uninstall/index.html
+site/uninstall/nginx.conf
 src/background/bounds.test.ts
 src/background/index.coldStart.test.ts
 src/background/keepalive.armed.test.ts
@@ -66,6 +69,8 @@ src/background/translator/lingva.ts
 src/background/translator/mymemory.test.ts
 src/background/translator/mymemory.ts
 src/background/translator/types.ts
+src/background/uninstall.test.ts
+src/background/uninstall.ts
 src/content/abbreviations.test.ts
 src/content/abbreviations.ts
 src/content/bidi.test.ts
@@ -433,3 +438,4 @@ scripts/heavy/compose/fuzz.heavy.ts
 scripts/heavy/compose/sequences.heavy.ts
 scripts/heavy/compose/live.mjs
 scripts/heavy/compose/panel.heavy.ts
+test/e2e/uninstall-page.mjs

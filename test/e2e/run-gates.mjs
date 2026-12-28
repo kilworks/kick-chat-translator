@@ -79,6 +79,8 @@ const GATES = [
   ['options-typing', 'node', ['test/e2e/options-typing.mjs']],
   // The site taken away in the browser, then given back: said in the real popup, open chats translated again.
   ['site-access', 'node', ['test/e2e/site-access.mjs']],
+  // The real extension removed: its question opens, says nothing by itself, and sends one answer.
+  ['uninstall-page', 'node', ['test/e2e/uninstall-page.mjs']],
   // Le produit fait une seule chose et rien hors ligne ne la verifiait : un
   // message arrive, sa traduction apparait dessous. Meme fenetre hors ecran.
   ['translate-offline', 'node', ['test/e2e/translate-offline.mjs']],
