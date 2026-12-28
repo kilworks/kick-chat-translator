@@ -226,7 +226,7 @@ const THANKS_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s'’]|(?:for|so|sm|very|all|bro|man
 const YOU_BEFORE = /(?<!\p{L})(?:a|i|co|to|jak|ale|kto|kdo|gdzie|kde|nie|ne|ze|że|že|jsi|si|jesteś|jestes)\s+$/iu;
 const WHAT_THE_HELL_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s]|(?:is|are|was|were|do|does|did|happened|just|bro|man|dude|chat|guys|lol)(?!\p{L}))/iu;
 /** "no prob", "a later prob", "99 probs". */
-const A_PROBLEM = /(?<!\p{L})(?:no|a|the|my|your|ur|his|her|their|big|biggest|another|later|other|main|only|got|get|have|has|had|any|many|some|more|these|those|with|of|same|solve|cause|causing|causes|health|money|trust|\d+)\s+$/iu;
+const A_PROBLEM = /(?<!\p{L})(?:no|a|the|my|your|ur|his|her|their|most|big|biggest|another|later|other|main|only|got|get|have|has|had|any|many|some|more|these|those|with|of|same|solve|cause|causing|causes|health|money|trust|\d+)\s+$/iu;
 const A_KEY = /^\s+(?:keys?|keybinds?)(?!\p{L})/iu;
 const SENTENCE_END = new RegExp(`^${END}`, 'iu');
 /** "i gtg see you tomorrow": run together it is "I must go see you tomorrow". */
@@ -248,10 +248,12 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   // A shop for game accounts too.
   g2g: (_, before) => !/(?:^|(?<!\p{L})(?:i|sorry|sry|ok|okay|but|and|guys|chat))[^\p{L}\p{N}]*$/iu.test(before) || TO_BE_BEFORE.test(before),
   // The cash machine is robbed in half the games: "right now" ends what is said.
-  atm: (_, before, after) => !SENTENCE_END.test(after) || !/\p{L}/u.test(before) || /(?<!\p{L})(?:an|the|this|that|a|at|to|of|and|rob|robbed|steal|stole|find|hit|use|open|from|in|is|no|any|with|by|robs|robbing|sell|buy|near|nearest|green|bank|or|like|your|every)\s+$/iu.test(before),
-  // "You" in Portuguese, and the Viet Cong.
-  vc: (_, before, after) => /(?<!\p{L})(?:gta|vice city|a|the vietnam|que|se|depois|quando|qnd|como|pra|com|de|e|o|eu|mas|pq|porque|nao|não|só)\s+$/iu.test(before) ||
+  atm: (word, before, after) => word === 'ATM' || !SENTENCE_END.test(after) || !/\p{L}/u.test(before) || /(?<!\p{L})(?:an|the|this|that|a|at|to|of|and|rob|robbed|steal|stole|find|hit|use|open|from|in|is|no|any|with|by|robs|robbing|sell|buy|near|nearest|green|bank|or|like|your|every)\s+$/iu.test(before),
+  // "You" in Portuguese, the Viet Cong, and Vice City, most often in capitals. A line all in capitals is read in small letters.
+  vc: (word, before, after) => word === 'VC' || /(?<!\p{L})(?:gta|(?<!out )of|vice city|a|the vietnam|que|se|depois|quando|qnd|como|pra|com|de|e|o|eu|mas|pq|porque|nao|não|só)\s+$/iu.test(before) ||
     /^\s+(?:fica|é|eh|e|vai|vem|tem|ta|tá|está|esta|pode|quer|acha|faz|joga|sabe|viu|foi|era|ja|já|nao|não|que|deve)(?!\p{L})/iu.test(after),
+  // The part soldered on a board.
+  smd: (_, before, after) => /(?<!\p{L})(?:my|the|an?|your|some|with|of)\s+$/iu.test(before) || /^\s+(?:order|components?|parts?|resistors?|capacitors?|leds?|soldering|chips?)(?!\p{L})/iu.test(after),
   probs: (_, before) => A_PROBLEM.test(before),
   fk: (_, before) => /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
   ded: (_, before) => !/(?<!\p{L})(?:im|am|is|are|was|be|so|got|look|looks|almost|he|she|bro|chat|game|stream|['’](?:m|s|re))\s+$/iu.test(before),
