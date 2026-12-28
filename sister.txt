@@ -249,6 +249,7 @@ src/shared/languages.test.ts
 src/shared/languages.ts
 src/shared/laughter.test.ts
 src/shared/laughter.ts
+src/shared/laughterLatin.test.ts
 src/shared/lid/model.test.ts
 src/shared/lid/model.ts
 src/shared/links.test.ts
