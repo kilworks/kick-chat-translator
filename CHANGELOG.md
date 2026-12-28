@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.
