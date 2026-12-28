@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { trimForEngine } from './filters';
 import { saySlangLine, saySlangWords } from './chatSlang';
 import { linkMark } from '~/shared/links';
 import { confidentLanguage } from './langDetect';
@@ -233,4 +234,148 @@ describe('chat spelling, said in full', () => {
     // Nor when the language is known for sure.
     for (const lang of Object.keys(IN_FULL)) expect(LANG_CORPUS[lang]!.filter((line) => saySlangWords(line, lang) !== line), lang).toEqual([]);
   });
+});
+
+// Written by a reader of the engine's answers, not by a native speaker.
+describe('Korean typed by its first consonants', () => {
+  it.each([
+    ['승급 ㅊㅋㅊㅋ!!', '승급 축하해요!!'],
+    ['ㅊㅋㅋㅋㅋ', '축하해요ㅋㅋㅋ'],
+    ['다들 ㅎㅇ', '다들 안녕하세요'],
+    ['ㅎㅇ요', '안녕하세요'],
+    ['ㅎㅇ형', '안녕하세요 형'],
+    ['형ㅊㅋㅊㅋ', '형 축하해요'],
+    ['ㅇㅋ 알겠어', '오케이 알겠어'],
+    ['ㄹㅇ임?', '진짜임?'],
+    ['ㄹㅇ로 잘함', '진짜로 잘함'],
+    ['ㅋㅋㅋㄹㅇ 웃기다', 'ㅋㅋㅋ 진짜 웃기다'],
+    ['ㅊㅋ드려요', '축하드려요'],
+    ['ㅊㅋ', '축하해요'],
+    ['ㅊㅋ!!', '축하해요!!'],
+    ['승급 ㅊㅋ해요', '승급 축하해요'],
+    ['승급 ㅊㅋ드립니다', '승급 축하드립니다'],
+  ])('%s is said in full', (typed, full) => expect(saySlangWords(typed, 'ko')).toBe(full));
+
+  // ㅈㅅ is "sorry" and "suicide". Only these whole lines are an apology: a new one needs a reason that no report of
+  // a suicide could share. Read as the pipeline does it: trimmed for the engine, judged on the line as typed.
+  const asSent = (line: string): string => saySlangWords(trimForEngine(line), 'ko', false, line);
+  it.each([
+    ['ㅈㅅ', '죄송합니다'],
+    ['ㅈㅅㅈㅅ', '죄송합니다'],
+    ['ㅈㅅ합니다', '죄송합니다'],
+    ['ㅈㅅ해요', '죄송해요'],
+    ['ㅈㅅ해여', '죄송해여'],
+    ['ㅈㅅ함', '죄송함'],
+    ['ㅈㅅ!!', '죄송합니다!!'],
+    ['ㅈㅅㅋㅋ', '죄송합니다ㅋㅋ'],
+    ['ㅈㅅ합니다~ ㅎㅎ', '죄송합니다~'],
+    ['늦어서 ㅈㅅ', '늦어서 죄송합니다'],
+    ['늦어서 ㅈㅅ합니다.', '늦어서 죄송합니다.'],
+    ['못해서 ㅈㅅ함', '못해서 죄송함'],
+    ['몰라서 ㅈㅅ해요 ㅋㅋ', '몰라서 죄송해요'],
+  ])('%s is an apology', (line, full) => expect(asSent(line)).toBe(full));
+
+  it.each([
+    '한강에서 ㅈㅅ',
+    '집에서 ㅈㅅ함',
+    '회사에서 ㅈㅅ함 ㅠㅠ',
+    '학교 옥상에서 ㅈㅅ',
+    '우울해서 ㅈㅅ함',
+    '왕따당해서 ㅈㅅ',
+    '빚이 많아서 ㅈㅅ',
+    '너무 힘들어서 ㅈㅅ함',
+    '유서 ㅈㅅ',
+    '경찰서 ㅈㅅ',
+    '한강 가서 ㅈㅅ함',
+    '약 먹어서 ㅈㅅ',
+    '떨어져서 ㅈㅅ',
+    '내일 ㅈㅅ합니다',
+    '저 오늘 ㅈㅅ합니다',
+    '걔 진짜 ㅈㅅ해요?',
+    '사람들이 왜 ㅈㅅ해요',
+    '학생이 ㅈㅅ해요 ㅠㅠ',
+    '요즘 많이 ㅈㅅ합니다',
+    '이러다 ㅈㅅ해요',
+    'ㅈㅅ?',
+    'ㅈㅅ??',
+    'ㅈㅅ함?',
+    'ㅈㅅ해요?',
+    'ㅈㅅ합니까',
+    'ㅈㅅㅈㅅ함',
+    '걔 ㅈㅅㅈㅅ',
+    'ㅋㅋ ㅈㅅ',
+    '걔 ㅈㅅㅋㅋ',
+    '한강에서 ㅈㅅㅋㅋ',
+    'ㅈㅅ했어요',
+    'ㅈㅅ한 사람',
+    'ㅈㅅ하지마',
+    'ㅈㅅ하지 마세요',
+    'ㅈㅅ각',
+    'ㅈㅅ 마렵다',
+    'ㅈㅅ율 1위',
+    'ㅈㅅ시도',
+    'ㅈㅅ방지',
+    'ㅈㅅ충',
+    'ㅈㅅ할래',
+    'ㅈㅅ하면 안돼',
+    '@user1 ㅈㅅ',
+    'ㅈㅅ @user1',
+    '그래서 ㅈㅅ',
+    '그래서 ㅈㅅ함?',
+    '걔 ㅈㅅ해여',
+    'ㅈㅅ？',
+    'ㅈㅅ?!',
+    'ㅈㅅㅋㅋ?',
+    '늦어서 ㅈㅅ?',
+    '취업 못해서 ㅈㅅ함',
+    '이유를 몰라서 ㅈㅅ',
+    '어제 ㅈㅅ함',
+    'ㅈㅅ 💀',
+    'ㅈㅅㅠㅠ',
+    'ㅈㅅㅈㅅㅈㅅ',
+    'ㅈㅅ요',
+    '형 ㅈㅅ해요',
+    'ㅈㅅ 형',
+    'ㅈㅅ 뉴스 봤어',
+    'ㅈㅅ https://example.com/a',
+    '"ㅈㅅ" 했대',
+  ])('%s is never turned into an apology', (line) => {
+    expect(asSent(line)).toBe(trimForEngine(line));
+    expect(saySlangWords(line, 'ko')).toBe(line);
+  });
+
+  // Each has a second meaning that is not for a guess: breasts, "gay" thrown at someone, a woman wanted, panting, chicken, a coarse word.
+  it.each([
+    'ㄱㅅ', '형 ㄱㅅ', 'ㄱㅅ 크다', 'ㅅㄱ', '오늘도 ㅅㄱ', 'ㅅㄱㅇ', 'ㄱㅇㅇ', '아 ㄱㅇㅇ', '20 ㅇㅈ', 'ㅇㅈ구함', 'ㅇㅈㅇㅈ', '그건 ㅇㅈ', '누나 다리 ㅎㅇㅎㅇ', 'ㅎㅇㅎㅇ', 'ㅎㅇ ㅎㅇ', 'ㅎㅇㅎㅇㅎㅇ',
+    'ㅊㅋ 먹고싶다', 'ㅊㅋ하나 시킴', 'ㅊㅋ한마리', 'ㅊㅋ들', '오늘 ㅊㅋ 땡긴다', 'ㅊㅋ 형', '승급 ㅊㅋ', '피자 ㅊㅋ', '양념 ㅊㅋ!', '배달 ㅊㅋㅋㅋ', '시켜먹자 ㅊㅋ', '먹고싶다 ㅊㅋ ㅠㅠ', 'ㅊㅋ?', 'ㅊㅋㅊㅋ?', '승급 ㅊㅋㅊㅋ？', 'ㅊㅋ드려요?', 'ㅁㅊ', 'ㅁㅊㄷ', '와 ㅁㅊ',
+  ])('%s stays as typed, it has two meanings', (line) => {
+    expect(saySlangWords(line, 'ko')).toBe(line);
+    expect(asSent(line)).toBe(trimForEngine(line));
+    expect(saySlangLine(line, ['ko'])).toBeUndefined();
+  });
+
+  it.each(['ㅇㅈ', 'ㅇㅈ?', 'ㅋㅋㅊㅋㅋ', 'ㅋㅋㅎㅇㅋㅋ', 'ㅇㅇㅋㅋ', 'ㅂㅅㄱ', 'ㅈㅅㅂ', '@ㄱㅅ 안녕', '#ㄱㅅ', '!ㅊㅋ 해봐', 'ㄱㅅ_fan', 'ㅇㄷ', 'ㅇㅇ 맞아', '한판 더 ㄱㄱ'])(
+    '%s stays as typed',
+    (line) => expect(saySlangWords(line, 'ko')).toBe(line),
+  );
+
+  it('is read in Korean only', () => expect(saySlangWords('ㄱㅅ bro', 'en')).toBe('ㄱㅅ bro'));
+});
+
+describe('Japanese and Korean chat lines, said plainly', () => {
+  it.each([
+    ['おつです', 'お疲れ様です', 'ja'],
+    ['おつwww', 'お疲れ様www', 'ja'],
+    ['やばｗｗ', 'やばいｗｗ', 'ja'],
+    ['こんちゃー！', 'こんにちは！', 'ja'],
+    ['それは草ｗ', 'それは笑えるｗ', 'ja'],
+    ['킹받네ㅋㅋㅋ', '열받네ㅋㅋㅋ', 'ko'],
+    ['갑분싸', '갑자기 분위기 싸해졌네', 'ko'],
+  ])('%s', (typed, plain, language) => {
+    expect(saySlangLine(typed, [])).toEqual({ text: plain, language });
+  });
+
+  it.each(['草を刈る', '草原', 'おけら', 'やばたん', 'おつまみ', 'わこつさん', '수고비', 'eww', 'ww', 'お茶'])('%s stays as typed', (line) =>
+    expect(saySlangLine(line, ['ja'])).toBeUndefined(),
+  );
 });

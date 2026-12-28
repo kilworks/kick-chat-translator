@@ -93,6 +93,21 @@ describe('readComposerText', () => {
   it('returns empty string for an empty composer', () => {
     expect(readComposerText(document.createElement('div'))).toBe('');
   });
+
+  // Kick's editor holds an open Korean or Japanese word beside a U+200B, gone once the word closes:
+  // the same line read as another one, and was translated twice.
+  it.each([
+    ['at the end', '안녕하세요\u200b', '안녕하세요'],
+    ['in the middle', '今日は\u200b いい天気', '今日は いい天気'],
+    ['in front', '\u200b안녕', '안녕'],
+    ['alone', '\u200b', ''],
+  ])('leaves out the invisible mark of a word being written, %s', (_, held, read) => {
+    const el = document.createElement('div');
+    el.textContent = held;
+    expect(readComposerText(el)).toBe(read);
+    el.innerHTML = `<p>${held}<img data-emote-id="1" data-emote-name="hi"></p>`;
+    expect(readComposerText(el)).toBe(`${read}[emote:1:hi]`);
+  });
 });
 
 // The numbers are kick.com's (2026-12-17). The list's box grows with its padding

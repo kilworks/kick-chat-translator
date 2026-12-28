@@ -10,6 +10,7 @@ import { asRead, lowerShouted } from '~/shared/normalize';
 import { hasBrackets, linkFree, linkMark, placeholders, placeLinks, trimAroundMarks, withoutMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
+import { CYRILLIC_LANGS, isSharedCyrillic } from '~/shared/languages';
 import { parseChatContent } from './emoteParser';
 import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
@@ -508,12 +509,14 @@ export class TranslationPipeline {
     const shouted = lowerShouted(realText, hint) !== realText;
     // One word held to its end ("bravoOOOO") is lowered too, but only a whole line in capitals hides the names in it.
     const allCaps = shouted && realText === realText.toUpperCase();
+    // The text leaves an emote out: said here, "ㅈㅅ" beside a skull must not read as "ㅈㅅ" alone.
+    const asTyped = [rawText, ...extractEmoteNames(meta.rowElement)].join(' ');
     const engineText = (words: string): string => {
       const typed = shouted ? lowerShouted(words, hint) : words;
       return protectNames(
         this.effTarget !== 'en' && detected === 'en' && !hasNonEnglishLetter(realText)
           ? spellOutAbbreviations(typed)
-          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps),
+          : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps, asTyped),
       );
     };
     // Only the text sent keeps its "jaja": everything above read the line without it.
@@ -1131,7 +1134,9 @@ export class TranslationPipeline {
     if (langs.every((l) => isReadLang(l, this.settings)) && skipOnVerdictForStream(said, said, true, text, sure, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
-    const byLang = unnamed ? shouldDropBySourceLang(said, this.settings) : undefined;
+    // "топ" alone comes back as Kazakh, "да" as Macedonian: no reason to leave it from a list that holds a Cyrillic language.
+    const taken = unnamed && !(isSharedCyrillic(text) && this.settings.sourceLangAllowlist.some((code) => CYRILLIC_LANGS.has(code.toLowerCase())));
+    const byLang = taken ? shouldDropBySourceLang(said, this.settings) : undefined;
     return byLang ? leave(dropReasons()[byLang] ?? byLang, 'skip_rule') : undefined;
   }
 
@@ -1176,7 +1181,7 @@ export class TranslationPipeline {
     const { text: tt, words: said } = this.shown(msg, real, result);
     const typed = linkFree(real);
     if (!tt || this.handedBack(msg, said, typed) || readsTheSame(said, this.slangIn.get(msg)?.typed ?? restoreNames(typed, typed)) || isSameLanguageAsTarget(result.detectedLang, this.effTarget) || this.leftByVerdict(result, typed, this.langAwaited.has(msg), first)) return;
-    translateKept(msg.rowElement, msg.text, tt);
+    translateKept(msg.rowElement, msg.text, tt, this.effTarget);
   }
 
   /** The error and its retry, unless the row went to another message while the answer was on its way. */

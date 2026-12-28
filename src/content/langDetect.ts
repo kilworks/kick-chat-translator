@@ -4,6 +4,7 @@ import { isAmount, isLaughter, laughterLanguage, withoutFaces } from '~/shared/l
 import { isArabizi } from '~/shared/arabizi';
 import { romanisedLanguage } from '~/shared/romanised';
 import { send } from '~/shared/messages';
+import { isSharedCyrillic } from '~/shared/languages';
 import type { LidPrediction } from '~/shared/lid/model';
 
 const COMMON_SHORT_TOKENS = new Set([
@@ -1824,8 +1825,11 @@ function malaisOuIndonesien(text: string): string | undefined {
  */
 const ANGLAIS_DE_CHAT = /(^|[^\p{L}])(wait|bait|lich|fight|night|goodnight)(?=[^\p{L}]|$)/giu;
 
+/** `yyds`, `yysy`: initials of a Chinese phrase, whose double y is not the Finnish one. */
+const INITIALES_PINYIN = /(?<!\p{Script=Latin})(yyds|yysy)(?!\p{Script=Latin})/giu;
+
 function detectByExclusiveLetter(raw: string): string | undefined {
-  const text = raw.replace(/(\p{L})\1{2,}/gu, '$1').replace(ANGLAIS_DE_CHAT, '$1 ');
+  const text = raw.replace(/(\p{L})\1{2,}/gu, '$1').replace(ANGLAIS_DE_CHAT, '$1 ').replace(INITIALES_PINYIN, ' ');
   let vote: string | undefined;
   for (const [lettres, lang] of LETTRES_EXCLUSIVES) {
     if (!lettres.test(text)) continue;
@@ -2631,6 +2635,18 @@ function estHinglish(text: string): boolean {
 /** Asked three times for one line (`ensureLid`, the raw answer, the sure one): the tables are walked once. */
 const detectByLookup = (trimmed: string): string | undefined => memo(TABLES_MEMO, trimmed, walkTables);
 
+/**
+ * At least three kana, Hangul syllables or Han characters (a laugh or a face has fewer), and one Latin word at most.
+ * A signature in brackets ("[by joaozinho_]", "(en > ja)") is not counted; a sentence there is.
+ */
+function latinNameInAsianLine(text: string): boolean {
+  const words = (piece: string): number => piece.match(/\p{Script=Latin}[\p{Script=Latin}\p{M}\p{N}_'’-]*/gu)?.length ?? 0;
+  if (words(text) === 0) return false;
+  const bare = text.replace(/[([（【［][^)\]）】］]*[)\]）】］]/gu, (piece) => (words(piece) <= 2 ? ' ' : piece));
+  const asian = bare.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}가-힣]/gu)?.length ?? 0;
+  return asian >= 3 && words(bare) <= 1;
+}
+
 function walkTables(trimmed: string): string | undefined {
   // ASCII short message: probably English chat-speak
   const lower = trimmed.toLowerCase();
@@ -2646,6 +2662,10 @@ function walkTables(trimmed: string): string | undefined {
   // par `-tou` et `zashto` `sl`. Le veto ne nomme rien : la ligne part sans
   // langue source, et `detectLanguage` donne toujours la sienne aux filtres.
   if (romanisedLanguage(trimmed) || estHinglish(trimmed)) return detectByScript(sansRire(trimmed));
+
+  // Un seul mot latin dans une ligne asiatique est le plus souvent un nom : "joaozinho" y nommait du portugais,
+  // et Google rendait la ligne telle quelle.
+  if (latinNameInAsianLine(trimmed)) return detectByScript(sansRire(trimmed));
 
   // Une lettre propre a une seule langue, a toute longueur, et AVANT le lexique.
   //
@@ -2739,6 +2759,9 @@ export function setSyncLidPredictor(fn: SyncLidFn | undefined): void {
  *   simplified lines and single characters.
  */
 const NON_LETTER = /[^\p{L}]/gu;
+/** "да", "топ", "чо" came out Bulgarian at full confidence, and a Russian-only list deleted them. */
+const believed = (key: string, pred: LidPrediction | undefined): LidPrediction | undefined =>
+  pred && pred.lang !== 'ru' && isSharedCyrillic(key) ? undefined : pred;
 const KANA_LENGTH_MARKS = /[\u30fc\uff70]/g;
 const HAN_ONLY_LETTERS = /^\p{Script=Han}+$/u;
 
@@ -2805,7 +2828,7 @@ function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
   const key = lidText(trimmed);
   if (LID_MEMO.has(key)) return LID_MEMO.get(key);
   if (!syncLidPredictor) return undefined;
-  const pred = syncLidPredictor(key);
+  const pred = believed(key, syncLidPredictor(key));
   if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
   LID_MEMO.set(key, pred);
   return pred;
@@ -2837,7 +2860,7 @@ export async function ensureLid(text: string): Promise<LidPrediction | undefined
     .then((pred) => {
       INFLIGHT_LID.delete(key);
       if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
-      LID_MEMO.set(key, pred);
+      LID_MEMO.set(key, believed(key, pred));
       // Drop any pre-warm memo so confidentLanguage/detectLanguage pick up the verdict.
       LOOKUP_MEMO.delete(trimmed);
       DETECT_MEMO.delete(trimmed);
