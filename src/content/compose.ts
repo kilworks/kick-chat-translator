@@ -16,7 +16,7 @@ import { refresh7TV } from './platform';
 import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
-import { confidentLanguage, detectLanguageWithBrowser } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, guessedLoneWord } from './langDetect';
 import { findComposer } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { imeHasKey } from './langMenu';
@@ -443,7 +443,7 @@ export class ComposeController {
     // Looked up or established by the high-confidence on-device LID model (p >= 0.9).
     const confident = words ? confidentLanguage(words) : undefined;
 
-    const action = decideComposeAction(trimmed, this.lastSource, detected, target);
+    const action = decideComposeAction(trimmed, this.lastSource, detected ?? guessedLoneWord(words), target);
     if (__KT_METRICS__) metrics.count(`compose.action.${action}`);
     if (action === 'skip-same-lang') {
       // The number that decides whether this guard should trust `detected` at all.
