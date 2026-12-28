@@ -614,6 +614,36 @@ describe('TranslationPipeline: English chat abbreviations', () => {
     expect(sentText()).toBe("I don't care about the score not gonna lie");
   });
 
+  // Alone, Google read "wdym" as Polish ("fumée"), "idgaf" as Welsh ("je vais"), "idgaf bro" as Dutch.
+  it('spells them out alone too', async () => {
+    const pipeline = reader('fr');
+    for (const line of ['idgaf', 'wdym?', 'idgaf bro']) await pipeline.onDomMessage(lineMsg(line));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload: { text: string; sourceLangHint?: string } }).payload);
+    expect(sent.map((p) => [p.text, p.sourceLangHint])).toEqual([["I don't give a fuck", 'en'], ['what do you mean?', 'en'], ["I don't give a fuck bro", 'en']]);
+  });
+
+  it('changes nothing for a reader in English', async () => {
+    const pipeline = reader('en');
+    for (const line of ['idgaf', 'wdym bro', 'idgaf what he says']) await pipeline.onDomMessage(lineMsg(line));
+    await flush();
+    for (const call of sendMock.mock.calls) expect(['idgaf', 'wdym bro', 'idgaf what he says']).toContain((call[0] as { payload: { text: string } }).payload.text);
+  });
+
+  // Each of these holds the letters of an English abbreviation, as another language uses them.
+  it.each([
+    'doslova jsi hrál tu hru ty blázne', 'co to je za hru', 'gdzie ty idziesz teraz', 'można też go np nie wypuszczać z domu', 'giv mig et kys nu', 'hvor er det ong det er en bi',
+    'pasame tu wsp para jugar mañana', 'ya le meti tmr por favor', 'kaç oldu np bilmiyorum', 'la famille va bien fr je te jure', 'non mais imo il est trop fort celui là', 'ich gehe jetzt schlafen gn leute',
+    'ela mora em rn com a familia', 'il treno ffs parte adesso da qui', 'saya mau rq lagu dong kak', 'det er en god dag og jeg er glad ty', 'jag vill sova nu gn allihopa', 'con ong bay qua day roi em',
+    'mama kys mig godnat',
+  ])('leaves a line of another language alone: %s', async (line) => {
+    await reader('en').onDomMessage(lineMsg(line));
+    await reader('ja').onDomMessage(lineMsg(line));
+    await flush();
+    const sent = sendMock.mock.calls.map((c) => (c[0] as { payload?: { text?: string } }).payload?.text).filter(Boolean);
+    expect(new Set(sent)).toEqual(new Set([line]));
+  });
+
   it('says chat slang plainly', async () => {
     await reader('fr').onDomMessage(lineMsg('he is so cooked bro he got clapped'));
     await flush();

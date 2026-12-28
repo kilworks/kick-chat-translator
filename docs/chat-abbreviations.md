@@ -14,6 +14,62 @@ capitals, a dozen that are also names (`mtn`, `bcp`, `krl`) stay too.
 `vgm` is "volgens mij" and video game music: it is written in full only where the first fits, opening or ending what is said or beside the verb, and not
 after an article, a preposition or an adjective ("naar vgm", "prachtige vgm"). `en sah` after "to be" is "sérieux" ("elle est en sah").
 
+## English
+
+`src/content/abbreviations.ts` spells these out before the line goes to the engine, for a reader in another language. The message on screen never
+changes. Each has a page of the English Wiktionary that gives this sense (read 2026-12-28; the link is on the word), and Google left it as typed or
+read it as something else, alone or in a sentence. Alone, `wdym` came back as "fumée" (read as Polish), `idgaf` as "je vais" (Welsh), `hru` as "le jeu"
+(Czech), `kys` as "baiser" (Danish).
+
+**Anywhere**: no language of the extension writes these letters for anything else. Spelled out in a line that reads as English, and in a line made only of
+chat abbreviations and words like "bro" or "lol", on any channel.
+
+[idgaf](https://en.wiktionary.org/wiki/idgaf) I don't give a fuck, [idfk](https://en.wiktionary.org/wiki/idfk) I don't fucking know, [idrc](https://en.wiktionary.org/wiki/idrc) I don't really care, [idts](https://en.wiktionary.org/wiki/idts) I don't think so, [idgi](https://en.wiktionary.org/wiki/idgi) I don't get it, [iykyk](https://en.wiktionary.org/wiki/iykyk) if you know, you know, [ykwim](https://en.wiktionary.org/wiki/ykwim) you know what I mean, [wbu](https://en.wiktionary.org/wiki/wbu) what about you, [wya](https://en.wiktionary.org/wiki/wya) where are you, [wth](https://en.wiktionary.org/wiki/wth) what the hell, [wdyt](https://en.wiktionary.org/wiki/WDYT) what do you think, [stfu](https://en.wiktionary.org/wiki/stfu) shut the fuck up, [sybau](https://en.wiktionary.org/wiki/sybau) shut the fuck up, [gtfo](https://en.wiktionary.org/wiki/gtfo) get the fuck out, [gtfoh](https://en.wiktionary.org/wiki/GTFOH) get the fuck out of here, [ikyfl](https://en.wiktionary.org/wiki/ikyfl) you're fucking lying, [smfh](https://en.wiktionary.org/wiki/SMFH) disappointing, [ihy](https://en.wiktionary.org/wiki/ihy) I hate you, [ilysm](https://en.wiktionary.org/wiki/ilysm) I love you so much, [tysm](https://en.wiktionary.org/wiki/tysm) thank you so much, [tyvm](https://en.wiktionary.org/wiki/tyvm) thank you very much, [nty](https://en.wiktionary.org/wiki/nty) no thank you, [yw](https://en.wiktionary.org/wiki/yw) you're welcome, [brb](https://en.wiktionary.org/wiki/brb) be right back, [gtg](https://en.wiktionary.org/wiki/gtg) gotta go, [ttyl](https://en.wiktionary.org/wiki/ttyl) talk to you later, [omw](https://en.wiktionary.org/wiki/omw) on my way, [hmu](https://en.wiktionary.org/wiki/hmu) contact me, [icymi](https://en.wiktionary.org/wiki/icymi) in case you missed it. So are the older `hbu` `idc` `idek` `iirc` `ikr` `istg` `lmk` `nvm` `ofc` `smh` `tbh` `wdym` `wyd`.
+
+**English only**: spelled out in a line that reads as English, or alone on a channel in English. Elsewhere the line leaves as typed.
+
+[idec](https://en.wiktionary.org/wiki/idec) I don't even care, [wym](https://en.wiktionary.org/wiki/wym) what do you mean, [wtv](https://en.wiktionary.org/wiki/wtv) whatever, [wsp](https://en.wiktionary.org/wiki/wsp) what's up, [wsg](https://en.wiktionary.org/wiki/wsg) what's up, [hru](https://en.wiktionary.org/wiki/hru) how are you, [ffs](https://en.wiktionary.org/wiki/ffs) for fuck's sake, [fml](https://en.wiktionary.org/wiki/fml) my life is fucked, [jfc](https://en.wiktionary.org/wiki/jfc) fucking hell, [mfs](https://en.wiktionary.org/wiki/mfs) motherfuckers, [kys](https://en.wiktionary.org/wiki/kys) kill yourself, [ily](https://en.wiktionary.org/wiki/ily) I love you, [oml](https://en.wiktionary.org/wiki/oml) oh my god, [ty](https://en.wiktionary.org/wiki/ty) thank you, [np](https://en.wiktionary.org/wiki/np) no problem, [nbd](https://en.wiktionary.org/wiki/nbd) no big deal, [gn](https://en.wiktionary.org/wiki/gn) good night, [tmi](https://en.wiktionary.org/wiki/TMI) too much information, [ftw](https://en.wiktionary.org/wiki/ftw) for the win, [nvr](https://en.wiktionary.org/wiki/nvr) never, [tmr](https://en.wiktionary.org/wiki/tmr) tomorrow, [tmrw](https://en.wiktionary.org/wiki/tmrw) tomorrow, [lwk](https://en.wiktionary.org/wiki/lwk) (low-key).
+
+What the same letters are elsewhere:
+
+| Word | Elsewhere |
+| --- | --- |
+| `ty` | "you" in [Czech, Polish and Slovak](https://en.wiktionary.org/wiki/ty), and a first name in English ("Ty won") |
+| `np` | [np.](https://en.wiktionary.org/wiki/np.), "for example" in Polish |
+| `hru` | "game" in [Czech](https://en.wiktionary.org/wiki/hru) and Slovak ("za hru") |
+| `kys` | "kiss" in [Danish](https://en.wiktionary.org/wiki/kys) |
+| `ong` | "bee" in [Vietnamese](https://en.wiktionary.org/wiki/ong), an NGO in French, Spanish and Portuguese |
+| `gn` | the national guard in [Spanish](https://en.wiktionary.org/wiki/GN), natural gas in French |
+| `wsp` | [WhatsApp](https://textslangmeaning.com/wsp-meaning/) in Spanish ("pasame tu wsp") |
+| `tmr` | an insult in [Peruvian Spanish](https://en.wiktionary.org/wiki/tmr) |
+| `ffs` | the Swiss railways in [Italian](https://en.wiktionary.org/wiki/FFS) |
+| `fml` | "família" in [Portuguese](https://en.wiktionary.org/wiki/fml) |
+| `ily` | "such" in old [Hungarian](https://en.wiktionary.org/wiki/ily) |
+| `jk` | a schoolgirl in [Japanese](https://en.wiktionary.org/wiki/JK) |
+| `imo` | "potato" in [Japanese](https://en.wiktionary.org/wiki/imo) typed in Latin letters |
+| `rn` | a Brazilian state in [Portuguese](https://en.wiktionary.org/wiki/RN), a road in French |
+| `fs` | the state railways in [Italian](https://en.wiktionary.org/wiki/FS) |
+
+Measured on 435,319 real chat lines in 38 languages: 163 lines change, and every one of the 100 on channels in another language is written in English or is only
+abbreviations. `ty` first changed nine Czech, Polish and Slovak lines that read as English ("ty nikdy nejsi right"); it is now thanks only at the end of what is said, or
+before someone or "for".
+
+Left as typed:
+
+| Word | Why |
+| --- | --- |
+| `lfg` | "let's fucking go", and "looking for group" in a game |
+| `mb` | "my bad", "maybe", and megabytes |
+| `rq` | "real quick", "request", "ragequit" |
+| `alr` | "already" and "alright" |
+| `g2g` | "got to go" and "good to go" |
+| `ts` `pmo` `og` `op` `js` `fw` `dm` `gm` | Several senses in English, and words or names elsewhere (`og` is "and" in Danish and Norwegian) |
+| `kms` | "kill myself", and kilometres |
+| `fwiw` `fafo` `gng` | Google is no better with them in full |
+| `idk` `omfg` `imho` `afaik` `asap` `smth` `srsly` `abt` `obv` `prolly` `finna` `boutta` `tryna` `imma` `lemme` | Google already gets them |
+| `istfg` `idfwu` `wydm` `hifw` `idkwym` | No page found |
+| `gg` `wp` `ez` `pog` `kekw` and the like | Emotes and game words stay as they are (`src/shared/glossary.ts`) |
+
 ## Portuguese
 
 | Word | In full | Pages |

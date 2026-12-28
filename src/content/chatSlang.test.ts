@@ -379,3 +379,21 @@ describe('Japanese and Korean chat lines, said plainly', () => {
     expect(saySlangLine(line, ['ja'])).toBeUndefined(),
   );
 });
+
+describe('an English abbreviation that is a word elsewhere, alone on a line', () => {
+  it('is read on an English channel', () => {
+    for (const [line, plain] of [['ty', 'thank you'], ['np', 'no problem'], ['gn', 'good night'], ['hru?', 'how are you?'], ['ffs', "for fuck's sake"], ['ily', 'I love you']] as const) {
+      expect(saySlangLine(line, [undefined, 'en']), line).toEqual({ text: plain, language: 'en' });
+    }
+  });
+
+  it('is left alone on any other, or on none', () => {
+    for (const [line, home] of [['ty', 'cs'], ['ty', 'pl'], ['np', 'pl'], ['np', 'tr'], ['hru', 'cs'], ['hru', 'sk'], ['kys', 'da'], ['gn', 'es'], ['wsp', 'es'], ['tmr', 'es'], ['ong', 'vi'], ['ffs', 'it'], ['fml', 'pt'], ['ily', 'hu'], ['jk', 'ja'], ['ty', undefined]] as const) {
+      expect(saySlangLine(line, [undefined, home]), `${line} ${home}`).toBeUndefined();
+    }
+    // A line known to be Czech, on an English channel.
+    expect(saySlangLine('ty', ['cs', 'en'])).toBeUndefined();
+    // "my ig" is Instagram, and so may "ig" be alone.
+    for (const line of ['ig', 'np?', '#ftw', '!gn']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
+  });
+});
