@@ -556,7 +556,8 @@ export class TranslationPipeline {
     if (blocked) return markSkipped(msg.injectionTarget, '');
     const rowText = extractMessageText(msg.rowElement);
     const asking = this.asking;
-    const prepared = await this.prepare(msg.text, msg);
+    // Naming the language waits for the worker too, long when it wakes up and loads its model.
+    const prepared = await this.whileWanted(msg, this.prepare(msg.text, msg));
     // A filter or the language changed during the detection: the line was read again since.
     if (asking !== this.asking) return;
     // The detection can take a few milliseconds on Firefox, long enough for the
@@ -844,7 +845,7 @@ export class TranslationPipeline {
     const target = this.effTarget;
     const asking = this.asking;
     const words = linkFree(flat);
-    await ensureLid(words);
+    await this.whileWanted(msg, ensureLid(words));
     const outcome = await this.whileWanted(msg, this.requestAgain(flat, target, msg.channel, this.slangIn.get(msg)?.language ?? confidentLanguage(words)));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
