@@ -11,3 +11,5 @@ Run by hand, not by CI. `npm ci` first; the upgrade test needs the tags (`git fe
 | `node scripts/heavy/mutate.mjs <work dir> <file> <tests>` | Mutation testing of one file. |
 | `npm run build && npx vitest run --config scripts/heavy/vitest.config.ts security` | The worker on a browser of its own: rights, messages from a tab, what leaves the device, and 100,000 random ones (`KT_N`, `KT_SEED`). |
 | `npx vitest run --config scripts/heavy/vitest.config.ts ui-fuzz` | Random input against the interface rules (`UI_N`, `UI_SEED`): lists typed, panel placement, grid arrows, interface language, translations shown as text. |
+| `npx vitest run --config scripts/heavy/vitest.config.ts heavy/text/behaviors` | Eighty-one things a reader is owed by language detection and text handling, on the real pipeline. |
+| `npx vitest run --config scripts/heavy/vitest.config.ts heavy/text/fuzz` | Random chat lines: nothing lost or said twice, links and names intact (`FUZZ_N`, `FUZZ_SEED`, `FUZZ_SHARD=i/n`, `FUZZ_OUT`). |
