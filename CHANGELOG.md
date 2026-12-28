@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
+- "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.
