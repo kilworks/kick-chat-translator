@@ -405,6 +405,10 @@ scripts/heavy/network/idb.ts
 scripts/heavy/network/net.ts
 scripts/heavy/network/volume.heavy.ts
 scripts/heavy/pairwise.mjs
+scripts/heavy/reading/behaviors.heavy.ts
+scripts/heavy/reading/fuzz.heavy.ts
+scripts/heavy/reading/harness.ts
+scripts/heavy/reading/witness.mjs
 scripts/heavy/security/behaviors.heavy.ts
 scripts/heavy/security/fuzz.heavy.ts
 scripts/heavy/security/harness.ts
