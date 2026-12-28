@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Some fifty more English chat abbreviations are spelled out before the translation: "idgaf what he says" came back in French as "idgaf ce qu'il dit", and now as "Je m'en fous de ce qu'il dit".
 - They are read alone too: "wdym" was taken for Polish and came back as "smoke". The letters that are a word elsewhere (`ty` in Czech, `hru`, `kys` in Danish) count only in a line or on a channel in English.
+- When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
 
 ### Fixed
 

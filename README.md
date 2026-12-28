@@ -40,7 +40,7 @@ Each message in a Kick chat gets its translation underneath, in your browser's l
 
 It works as soon as it is installed. Google Translate does the work by default, without a key; you can put another service first, or on Chrome and Edge 138 or later let the browser translate on your device.
 
-The extension has no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. The details are in [PRIVACY.md](PRIVACY.md).
+The extension talks to no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. Once you remove it, one page on my server asks why, and you can close it without answering. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Chat, translated as it scrolls | The toolbar popup |
 |---|---|
@@ -553,7 +553,7 @@ The full texts are [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ## 10. Tests
 
-### 10.1 The 47 browser gates (`test/e2e/run-gates.mjs`)
+### 10.1 The 48 browser gates (`test/e2e/run-gates.mjs`)
 
 Unit tests alone missed real failures (a truncated fallback chain passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR runs `typecheck + lint + test`, `build (chrome + firefox)` and the browser gates, the gates split over **5 parallel machines** (`run-gates.mjs --shard k/n`) and judged under one check, `browser gates (Playwright, headless)`:
 
@@ -678,12 +678,12 @@ Verify release build provenance against GitHub Actions:
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### Run the 47 browser gates and take the screenshots
+### Run the 48 browser gates and take the screenshots
 
 Playwright (`1.66.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # all 47 offline gates, pooled across CPU cores
+node test/e2e/run-gates.mjs --headless                  # all 48 offline gates, pooled across CPU cores
 node test/e2e/run-gates.mjs --headless --jobs 8         # lower memory footprint on constrained machines
 node test/e2e/store-shots-fixture.mjs --lang=ja         # store screenshots in one listing language
 node test/e2e/store-shots-fixture.mjs --gif             # English store shots, 4 README PNGs, and demo.gif
@@ -730,8 +730,9 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [translation-quality.md](docs/translation-quality.md) (how a change to translations is judged), [translation-variants.md](docs/translation-variants.md) (the changes to be tried, and the words they touch), [ROADMAP.md](docs/ROADMAP.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` & `test/audits/`: `47` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
+- `test/e2e/` & `test/audits/`: `48` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
+- `site/uninstall/`: the page that asks why the extension was removed, its nginx site and `deploy.sh`.
 - `store/`: `42` localized store listings, release notes, and keyword tables.
 - Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 

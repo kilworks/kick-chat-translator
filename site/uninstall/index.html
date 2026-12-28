@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Chat Translator</title>
+<style>
+  /* The neutrals of src/shared/theme.css, the page is served alone. */
+  :root {
+    --surface: rgb(255 255 255); --hover: rgb(232 232 233); --edge: rgb(94 94 95);
+    --text: rgb(11 11 12); --muted: rgb(94 94 95); --danger: rgb(180 35 42);
+    --font: system-ui, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+    --s1: 0.5rem; --s2: 0.75rem; --s3: 1.5rem; --s4: 3rem; --radius: 0.5rem; --line: 1px; --ring: 3px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --surface: rgb(23 26 28); --hover: rgb(38 42 45); --edge: rgb(138 144 153);
+      --text: rgb(255 255 255); --muted: rgb(159 166 173); --danger: rgb(255 158 161);
+    }
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--surface); color: var(--text); font: 1rem/1.5 var(--font); }
+  main { max-width: 34rem; margin: 0 auto; padding: var(--s4) var(--s3); }
+  h1 { font-size: clamp(1.5rem, 7vw, 1.75rem); line-height: 1.25; margin: 0 0 var(--s2); outline: none; word-break: auto-phrase; overflow-wrap: anywhere; }
+  p { margin: 0 0 var(--s3); }
+  .note { color: var(--muted); font-size: 0.875rem; margin-top: var(--s3); }
+  #fail { color: var(--danger); }
+  button, textarea {
+    font: inherit; color: inherit; background: transparent; width: 100%;
+    border: var(--line) solid var(--edge); border-radius: var(--radius); padding: var(--s2) 1rem;
+  }
+  button { display: block; text-align: start; cursor: pointer; margin-bottom: var(--s1); }
+  button:hover, button:active { background: var(--hover); }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  :is(button, textarea):focus-visible { outline: var(--ring) solid var(--text); outline-offset: 2px; }
+  label { display: block; margin-bottom: var(--s1); }
+  textarea { min-height: 7rem; resize: vertical; margin-bottom: var(--s1); }
+  #send { width: auto; }
+</style>
+</head>
+<body>
+<main>
+  <section id="ask">
+    <h1 id="q">Why did you remove Chat Translator?</h1>
+    <p id="lead"></p>
+    <div id="choices" role="group" aria-labelledby="q"></div>
+  </section>
+  <section id="after" hidden>
+    <h1 id="thanks" tabindex="-1"></h1>
+    <form id="form">
+      <label for="text" id="more"></label>
+      <textarea id="text" maxlength="300"></textarea>
+      <button id="send"></button>
+    </form>
+  </section>
+  <p id="fail" role="alert"></p>
+  <p id="note" class="note"></p>
+  <noscript><p>This page needs JavaScript to send an answer. You can close it.</p></noscript>
+</main>
+<!-- One line per interface language: question, lead, note, the eight reasons in the order of REASONS, thanks, more, send, fail. -->
+<script type="application/json" id="texts">
+{
+"en":["Why did you remove {x}?","One click is enough. Answering is optional and anonymous.","Sent with your answer: the name and version of the extension, and the language of this page. Your IP address is not kept.","It did not work","The translations were wrong","It was slow or slowed the page down","I did not understand how to use it","I no longer need it","I use another tool","Its permissions or my privacy worried me","Another reason","Thank you, your answer was sent.","Anything to add? (optional, no personal details)","Send","Your answer was not sent. Try again."],
+"fr":["Pourquoi avez-vous supprimé {x} ?","Un clic suffit. La réponse est facultative et anonyme.","Envoyé avec votre réponse : le nom et la version de l'extension, et la langue de cette page. Votre adresse IP n'est pas conservée.","Elle ne marchait pas","Les traductions étaient fausses","Elle était lente ou ralentissait la page","Je n'ai pas compris comment l'utiliser","Je n'en ai plus besoin","J'utilise un autre outil","Ses autorisations ou ma vie privée m'inquiétaient","Une autre raison","Merci, votre réponse est envoyée.","Quelque chose à ajouter ? (facultatif, sans données personnelles)","Envoyer","Votre réponse n'est pas partie. Réessayez."],
+"es":["¿Por qué has eliminado {x}?","Basta con un clic. Responder es opcional y anónimo.","Se envía con tu respuesta: el nombre y la versión de la extensión y el idioma de esta página. Tu dirección IP no se guarda.","No funcionaba","Las traducciones eran incorrectas","Era lenta o ralentizaba la página","No entendí cómo usarla","Ya no la necesito","Uso otra herramienta","Me preocupaban sus permisos o mi privacidad","Otro motivo","Gracias, tu respuesta se ha enviado.","¿Algo que añadir? (opcional, sin datos personales)","Enviar","Tu respuesta no se ha enviado. Inténtalo de nuevo."],
+"pt":["Por que você removeu o {x}?","Um clique basta. Responder é opcional e anônimo.","Enviado com sua resposta: o nome e a versão da extensão e o idioma desta página. Seu endereço IP não é guardado.","Não funcionava","As traduções estavam erradas","Era lento ou deixava a página lenta","Não entendi como usar","Não preciso mais","Uso outra ferramenta","As permissões ou minha privacidade me preocuparam","Outro motivo","Obrigado, sua resposta foi enviada.","Quer acrescentar algo? (opcional, sem dados pessoais)","Enviar","Sua resposta não foi enviada. Tente de novo."],
+"pt-pt":["Porque removeu o {x}?","Basta um clique. Responder é opcional e anónimo.","Enviado com a sua resposta: o nome e a versão da extensão e o idioma desta página. O seu endereço IP não é guardado.","Não funcionava","As traduções estavam erradas","Era lento ou tornava a página lenta","Não percebi como se usa","Já não preciso","Uso outra ferramenta","As permissões ou a minha privacidade preocuparam-me","Outro motivo","Obrigado, a sua resposta foi enviada.","Quer acrescentar algo? (opcional, sem dados pessoais)","Enviar","A sua resposta não foi enviada. Tente novamente."],
+"de":["Warum hast du {x} entfernt?","Ein Klick genügt. Die Antwort ist freiwillig und anonym.","Mit deiner Antwort gesendet: Name und Version der Erweiterung und die Sprache dieser Seite. Deine IP-Adresse wird nicht gespeichert.","Es hat nicht funktioniert","Die Übersetzungen waren falsch","Es war langsam oder hat die Seite verlangsamt","Ich habe nicht verstanden, wie man es benutzt","Ich brauche es nicht mehr","Ich nutze ein anderes Tool","Die Berechtigungen oder der Datenschutz haben mich gestört","Ein anderer Grund","Danke, deine Antwort wurde gesendet.","Möchtest du etwas hinzufügen? (freiwillig, keine persönlichen Daten)","Senden","Deine Antwort wurde nicht gesendet. Versuche es erneut."],
+"it":["Perché hai rimosso {x}?","Basta un clic. La risposta è facoltativa e anonima.","Inviati con la tua risposta: nome e versione dell'estensione e lingua di questa pagina. Il tuo indirizzo IP non viene conservato.","Non funzionava","Le traduzioni erano sbagliate","Era lenta o rallentava la pagina","Non ho capito come usarla","Non mi serve più","Uso un altro strumento","Mi preoccupavano le autorizzazioni o la mia privacy","Un altro motivo","Grazie, la tua risposta è stata inviata.","Vuoi aggiungere qualcosa? (facoltativo, senza dati personali)","Invia","La risposta non è stata inviata. Riprova."],
+"nl":["Waarom heb je {x} verwijderd?","Eén klik is genoeg. Antwoorden is vrijwillig en anoniem.","Meegestuurd met je antwoord: de naam en versie van de extensie en de taal van deze pagina. Je IP-adres wordt niet bewaard.","Het werkte niet","De vertalingen klopten niet","Het was traag of maakte de pagina traag","Ik begreep niet hoe het werkt","Ik heb het niet meer nodig","Ik gebruik iets anders","De machtigingen of mijn privacy baarden me zorgen","Een andere reden","Bedankt, je antwoord is verstuurd.","Wil je iets toevoegen? (optioneel, geen persoonsgegevens)","Versturen","Je antwoord is niet verstuurd. Probeer het opnieuw."],
+"pl":["Dlaczego usunięto {x}?","Wystarczy jedno kliknięcie. Odpowiedź jest dobrowolna i anonimowa.","Z odpowiedzią wysyłamy: nazwę i wersję rozszerzenia oraz język tej strony. Twój adres IP nie jest przechowywany.","Nie działało","Tłumaczenia były błędne","Działało wolno lub spowalniało stronę","Nie wiem, jak z niego korzystać","Już go nie potrzebuję","Używam innego narzędzia","Niepokoiły mnie uprawnienia lub kwestia prywatności","Inny powód","Dziękujemy, odpowiedź została wysłana.","Chcesz coś dodać? (opcjonalnie, bez danych osobowych)","Wyślij","Odpowiedź nie została wysłana. Spróbuj ponownie."],
+"sv":["Varför tog du bort {x}?","Ett klick räcker. Svaret är frivilligt och anonymt.","Skickas med ditt svar: tilläggets namn och version samt sidans språk. Din IP-adress sparas inte.","Det fungerade inte","Översättningarna var fel","Det var långsamt eller gjorde sidan långsam","Jag förstod inte hur man använder det","Jag behöver det inte längre","Jag använder ett annat verktyg","Behörigheterna eller min integritet oroade mig","En annan anledning","Tack, ditt svar har skickats.","Vill du tillägga något? (frivilligt, inga personuppgifter)","Skicka","Ditt svar skickades inte. Försök igen."],
+"no":["Hvorfor fjernet du {x}?","Ett klikk er nok. Svaret er frivillig og anonymt.","Sendes med svaret: navnet og versjonen på utvidelsen og språket på denne siden. IP-adressen din lagres ikke.","Den virket ikke","Oversettelsene var feil","Den var treg eller gjorde siden treg","Jeg forsto ikke hvordan den brukes","Jeg trenger den ikke lenger","Jeg bruker et annet verktøy","Tillatelsene eller personvernet bekymret meg","En annen grunn","Takk, svaret ditt er sendt.","Vil du legge til noe? (valgfritt, ingen personopplysninger)","Send","Svaret ble ikke sendt. Prøv igjen."],
+"da":["Hvorfor fjernede du {x}?","Et klik er nok. Svaret er frivilligt og anonymt.","Sendes med dit svar: udvidelsens navn og version og sproget på denne side. Din IP-adresse gemmes ikke.","Den virkede ikke","Oversættelserne var forkerte","Den var langsom eller gjorde siden langsom","Jeg forstod ikke, hvordan den bruges","Jeg har ikke brug for den længere","Jeg bruger et andet værktøj","Tilladelserne eller mit privatliv bekymrede mig","En anden grund","Tak, dit svar er sendt.","Vil du tilføje noget? (valgfrit, ingen personlige oplysninger)","Send","Dit svar blev ikke sendt. Prøv igen."],
+"fi":["Miksi poistit laajennuksen {x}?","Yksi napsautus riittää. Vastaaminen on vapaaehtoista ja nimetöntä.","Vastauksen mukana lähetetään laajennuksen nimi ja versio sekä tämän sivun kieli. IP-osoitettasi ei säilytetä.","Se ei toiminut","Käännökset olivat vääriä","Se oli hidas tai hidasti sivua","En ymmärtänyt, miten sitä käytetään","En tarvitse sitä enää","Käytän toista työkalua","Käyttöoikeudet tai yksityisyyteni huolettivat","Muu syy","Kiitos, vastauksesi on lähetetty.","Haluatko lisätä jotain? (vapaaehtoinen, ei henkilötietoja)","Lähetä","Vastaustasi ei lähetetty. Yritä uudelleen."],
+"cs":["Proč jste odebrali {x}?","Stačí jedno kliknutí. Odpověď je dobrovolná a anonymní.","S odpovědí se odešle název a verze rozšíření a jazyk této stránky. Vaše IP adresa se neuchovává.","Nefungovalo to","Překlady byly špatné","Bylo to pomalé nebo to zpomalovalo stránku","Nepochopil(a) jsem, jak se to používá","Už to nepotřebuji","Používám jiný nástroj","Znepokojovala mě oprávnění nebo soukromí","Jiný důvod","Děkujeme, vaše odpověď byla odeslána.","Chcete něco dodat? (nepovinné, bez osobních údajů)","Odeslat","Odpověď se neodeslala. Zkuste to znovu."],
+"sk":["Prečo ste odstránili {x}?","Stačí jedno kliknutie. Odpoveď je dobrovoľná a anonymná.","S odpoveďou sa odošle názov a verzia rozšírenia a jazyk tejto stránky. Vaša IP adresa sa neuchováva.","Nefungovalo to","Preklady boli nesprávne","Bolo to pomalé alebo to spomaľovalo stránku","Nerozumel(a) som, ako sa to používa","Už to nepotrebujem","Používam iný nástroj","Znepokojovali ma povolenia alebo súkromie","Iný dôvod","Ďakujeme, vaša odpoveď bola odoslaná.","Chcete niečo dodať? (nepovinné, bez osobných údajov)","Odoslať","Odpoveď sa neodoslala. Skúste to znova."],
+"sl":["Zakaj ste odstranili {x}?","Dovolj je en klik. Odgovor je neobvezen in anonimen.","Z odgovorom se pošljejo ime in različica razširitve ter jezik te strani. Vaš naslov IP se ne shrani.","Ni delovalo","Prevodi so bili napačni","Bilo je počasno ali je upočasnilo stran","Nisem razumel(a), kako se uporablja","Ne potrebujem je več","Uporabljam drugo orodje","Skrbela so me dovoljenja ali zasebnost","Drug razlog","Hvala, vaš odgovor je poslan.","Želite kaj dodati? (neobvezno, brez osebnih podatkov)","Pošlji","Odgovor ni bil poslan. Poskusite znova."],
+"hu":["Miért távolította el ezt: {x}?","Egy kattintás elég. A válasz önkéntes és névtelen.","A válasszal együtt elküldjük a bővítmény nevét és verzióját, valamint az oldal nyelvét. Az IP-címét nem őrizzük meg.","Nem működött","Rosszak voltak a fordítások","Lassú volt, vagy lelassította az oldalt","Nem értettem, hogyan kell használni","Már nincs rá szükségem","Más eszközt használok","Aggasztottak az engedélyek vagy az adatvédelem","Más ok","Köszönjük, a válaszát elküldtük.","Szeretne hozzáfűzni valamit? (nem kötelező, személyes adatok nélkül)","Küldés","A válasz nem lett elküldve. Próbálja újra."],
+"ro":["De ce ai eliminat {x}?","Un clic este de ajuns. Răspunsul este opțional și anonim.","Trimise odată cu răspunsul: numele și versiunea extensiei și limba acestei pagini. Adresa ta IP nu este păstrată.","Nu funcționa","Traducerile erau greșite","Era lentă sau încetinea pagina","Nu am înțeles cum se folosește","Nu mai am nevoie de ea","Folosesc alt instrument","M-au îngrijorat permisiunile sau confidențialitatea","Alt motiv","Mulțumim, răspunsul tău a fost trimis.","Vrei să adaugi ceva? (opțional, fără date personale)","Trimite","Răspunsul nu a fost trimis. Încearcă din nou."],
+"ca":["Per què has suprimit {x}?","Amb un clic n'hi ha prou. Respondre és opcional i anònim.","S'envia amb la resposta: el nom i la versió de l'extensió i l'idioma d'aquesta pàgina. La teva adreça IP no es desa.","No funcionava","Les traduccions eren incorrectes","Era lenta o alentia la pàgina","No vaig entendre com fer-la servir","Ja no la necessito","Faig servir una altra eina","Em preocupaven els permisos o la meva privadesa","Un altre motiu","Gràcies, la teva resposta s'ha enviat.","Vols afegir res? (opcional, sense dades personals)","Envia","La resposta no s'ha enviat. Torna-ho a provar."],
+"et":["Miks sa eemaldasid laienduse {x}?","Piisab ühest klõpsust. Vastamine on vabatahtlik ja anonüümne.","Koos vastusega saadetakse laienduse nimi ja versioon ning selle lehe keel. Sinu IP-aadressi ei säilitata.","See ei töötanud","Tõlked olid valed","See oli aeglane või aeglustas lehte","Ma ei saanud aru, kuidas seda kasutada","Mul pole seda enam vaja","Kasutan teist tööriista","Load või privaatsus tegid mulle muret","Muu põhjus","Aitäh, sinu vastus on saadetud.","Kas soovid midagi lisada? (vabatahtlik, ilma isikuandmeteta)","Saada","Vastust ei saadetud. Proovi uuesti."],
+"lt":["Kodėl pašalinote {x}?","Pakanka vieno spustelėjimo. Atsakyti neprivaloma, atsakymas anoniminis.","Su atsakymu siunčiama: plėtinio pavadinimas ir versija bei šio puslapio kalba. Jūsų IP adresas nesaugomas.","Neveikė","Vertimai buvo neteisingi","Veikė lėtai arba lėtino puslapį","Nesupratau, kaip naudotis","Man jo nebereikia","Naudoju kitą įrankį","Neramino leidimai arba privatumas","Kita priežastis","Ačiū, jūsų atsakymas išsiųstas.","Norite ką nors pridurti? (neprivaloma, be asmens duomenų)","Siųsti","Atsakymas neišsiųstas. Bandykite dar kartą."],
+"lv":["Kāpēc noņēmāt {x}?","Pietiek ar vienu klikšķi. Atbilde ir brīvprātīga un anonīma.","Kopā ar atbildi tiek nosūtīts paplašinājuma nosaukums un versija un šīs lapas valoda. Jūsu IP adrese netiek saglabāta.","Tas nedarbojās","Tulkojumi bija nepareizi","Tas bija lēns vai palēnināja lapu","Nesapratu, kā to lietot","Man to vairs nevajag","Izmantoju citu rīku","Mani satrauca atļaujas vai privātums","Cits iemesls","Paldies, jūsu atbilde ir nosūtīta.","Vai vēlaties ko piebilst? (nav obligāti, bez personas datiem)","Nosūtīt","Atbilde netika nosūtīta. Mēģiniet vēlreiz."],
+"tr":["{x} uzantısını neden kaldırdın?","Tek tık yeterli. Yanıt isteğe bağlı ve anonimdir.","Yanıtınla birlikte gönderilenler: uzantının adı ve sürümü ile bu sayfanın dili. IP adresin saklanmaz.","Çalışmadı","Çeviriler yanlıştı","Yavaştı veya sayfayı yavaşlatıyordu","Nasıl kullanıldığını anlamadım","Artık ihtiyacım yok","Başka bir araç kullanıyorum","İzinleri veya gizliliğim beni endişelendirdi","Başka bir neden","Teşekkürler, yanıtın gönderildi.","Eklemek istediğin bir şey var mı? (isteğe bağlı, kişisel bilgi yazma)","Gönder","Yanıtın gönderilemedi. Tekrar dene."],
+"vi":["Vì sao bạn gỡ {x}?","Chỉ cần một lần bấm. Trả lời là tùy chọn và ẩn danh.","Gửi kèm câu trả lời: tên và phiên bản của tiện ích, cùng ngôn ngữ của trang này. Địa chỉ IP của bạn không được lưu.","Tiện ích không hoạt động","Bản dịch bị sai","Tiện ích chậm hoặc làm chậm trang","Tôi không hiểu cách sử dụng","Tôi không cần nữa","Tôi dùng công cụ khác","Tôi lo ngại về các quyền hoặc quyền riêng tư","Lý do khác","Cảm ơn bạn, câu trả lời đã được gửi.","Bạn muốn bổ sung gì không? (tùy chọn, không ghi thông tin cá nhân)","Gửi","Câu trả lời chưa được gửi. Hãy thử lại."],
+"id":["Mengapa Anda menghapus {x}?","Satu klik sudah cukup. Jawaban bersifat opsional dan anonim.","Dikirim bersama jawaban Anda: nama dan versi ekstensi serta bahasa halaman ini. Alamat IP Anda tidak disimpan.","Tidak berfungsi","Terjemahannya salah","Lambat atau memperlambat halaman","Saya tidak paham cara memakainya","Saya tidak membutuhkannya lagi","Saya memakai alat lain","Saya khawatir soal izin atau privasi","Alasan lain","Terima kasih, jawaban Anda sudah terkirim.","Ada yang ingin ditambahkan? (opsional, tanpa data pribadi)","Kirim","Jawaban Anda tidak terkirim. Coba lagi."],
+"ms":["Mengapa anda mengalih keluar {x}?","Satu klik sudah memadai. Jawapan adalah pilihan dan tanpa nama.","Dihantar bersama jawapan anda: nama dan versi sambungan serta bahasa halaman ini. Alamat IP anda tidak disimpan.","Ia tidak berfungsi","Terjemahannya salah","Ia perlahan atau memperlahankan halaman","Saya tidak faham cara menggunakannya","Saya tidak memerlukannya lagi","Saya menggunakan alat lain","Saya bimbang tentang kebenaran atau privasi","Sebab lain","Terima kasih, jawapan anda telah dihantar.","Ada apa-apa untuk ditambah? (pilihan, tanpa maklumat peribadi)","Hantar","Jawapan anda tidak dihantar. Cuba lagi."],
+"tl":["Bakit mo inalis ang {x}?","Sapat na ang isang click. Opsyonal at anonymous ang pagsagot.","Kasamang ipinapadala sa sagot mo: ang pangalan at bersyon ng extension at ang wika ng page na ito. Hindi itinatago ang IP address mo.","Hindi ito gumana","Mali ang mga salin","Mabagal ito o pinabagal nito ang page","Hindi ko naintindihan kung paano gamitin","Hindi ko na ito kailangan","Iba ang ginagamit kong tool","Nag-alala ako sa mga pahintulot o sa privacy ko","Ibang dahilan","Salamat, naipadala na ang sagot mo.","May idadagdag ka ba? (opsyonal, walang personal na detalye)","Ipadala","Hindi naipadala ang sagot mo. Subukan ulit."],
+"ru":["Почему вы удалили {x}?","Достаточно одного клика. Ответ необязателен и анонимен.","Вместе с ответом отправляются название и версия расширения и язык этой страницы. Ваш IP-адрес не сохраняется.","Оно не работало","Переводы были неправильными","Оно работало медленно или замедляло страницу","Непонятно, как им пользоваться","Оно мне больше не нужно","Я пользуюсь другим инструментом","Меня беспокоили разрешения или конфиденциальность","Другая причина","Спасибо, ваш ответ отправлен.","Хотите что-то добавить? (необязательно, без личных данных)","Отправить","Ответ не отправлен. Попробуйте ещё раз."],
+"uk":["Чому ви видалили {x}?","Достатньо одного кліку. Відповідь необов'язкова й анонімна.","Разом із відповіддю надсилаються назва й версія розширення та мова цієї сторінки. Ваша IP-адреса не зберігається.","Воно не працювало","Переклади були неправильними","Воно працювало повільно або сповільнювало сторінку","Незрозуміло, як ним користуватися","Воно мені більше не потрібне","Я користуюся іншим інструментом","Мене турбували дозволи або приватність","Інша причина","Дякуємо, вашу відповідь надіслано.","Хочете щось додати? (необов'язково, без особистих даних)","Надіслати","Відповідь не надіслано. Спробуйте ще раз."],
+"bg":["Защо премахнахте {x}?","Едно щракване е достатъчно. Отговорът е по желание и анонимен.","С отговора се изпращат името и версията на разширението и езикът на тази страница. IP адресът ви не се съхранява.","Не работеше","Преводите бяха грешни","Беше бавно или забавяше страницата","Не разбрах как се използва","Вече не ми трябва","Използвам друг инструмент","Притесняваха ме разрешенията или поверителността","Друга причина","Благодарим, отговорът ви е изпратен.","Искате ли да добавите нещо? (по желание, без лични данни)","Изпращане","Отговорът не е изпратен. Опитайте отново."],
+"el":["Γιατί αφαιρέσατε το {x};","Αρκεί ένα κλικ. Η απάντηση είναι προαιρετική και ανώνυμη.","Μαζί με την απάντησή σας στέλνονται το όνομα και η έκδοση της επέκτασης και η γλώσσα αυτής της σελίδας. Η διεύθυνση IP σας δεν διατηρείται.","Δεν λειτουργούσε","Οι μεταφράσεις ήταν λάθος","Ήταν αργή ή επιβράδυνε τη σελίδα","Δεν κατάλαβα πώς χρησιμοποιείται","Δεν τη χρειάζομαι πια","Χρησιμοποιώ άλλο εργαλείο","Με ανησύχησαν οι άδειες ή το απόρρητό μου","Άλλος λόγος","Ευχαριστούμε, η απάντησή σας στάλθηκε.","Θέλετε να προσθέσετε κάτι; (προαιρετικό, χωρίς προσωπικά στοιχεία)","Αποστολή","Η απάντησή σας δεν στάλθηκε. Δοκιμάστε ξανά."],
+"ar":["لماذا أزلت {x}؟","نقرة واحدة تكفي. الإجابة اختيارية ومجهولة الهوية.","يُرسل مع إجابتك: اسم الإضافة وإصدارها ولغة هذه الصفحة. لا يُحتفظ بعنوان IP الخاص بك.","لم تكن تعمل","كانت الترجمات خاطئة","كانت بطيئة أو أبطأت الصفحة","لم أفهم كيفية استخدامها","لم أعد بحاجة إليها","أستخدم أداة أخرى","أقلقتني الأذونات أو خصوصيتي","سبب آخر","شكرًا، تم إرسال إجابتك.","هل تريد إضافة شيء؟ (اختياري، دون بيانات شخصية)","إرسال","لم تُرسل إجابتك. حاول مرة أخرى."],
+"he":["למה הסרת את {x}?","לחיצה אחת מספיקה. התשובה היא רשות ואנונימית.","נשלחים עם התשובה: שם התוסף והגרסה שלו ושפת הדף הזה. כתובת ה-IP שלך לא נשמרת.","זה לא עבד","התרגומים היו שגויים","זה היה איטי או האט את הדף","לא הבנתי איך להשתמש בזה","אין לי בזה צורך יותר","יש לי כלי אחר","ההרשאות או הפרטיות שלי הדאיגו אותי","סיבה אחרת","תודה, התשובה נשלחה.","רוצה להוסיף משהו? (רשות, בלי פרטים אישיים)","שליחה","התשובה לא נשלחה. אפשר לנסות שוב."],
+"fa":["چرا {x} را حذف کردید؟","یک کلیک کافی است. پاسخ دادن اختیاری و ناشناس است.","همراه پاسخ شما ارسال می‌شود: نام و نسخهٔ افزونه و زبان این صفحه. نشانی IP شما نگهداری نمی‌شود.","کار نمی‌کرد","ترجمه‌ها اشتباه بودند","کند بود یا صفحه را کند می‌کرد","نفهمیدم چطور از آن استفاده کنم","دیگر به آن نیاز ندارم","از ابزار دیگری استفاده می‌کنم","نگران مجوزها یا حریم خصوصی‌ام بودم","دلیل دیگر","ممنون، پاسخ شما ارسال شد.","چیزی برای افزودن دارید؟ (اختیاری، بدون اطلاعات شخصی)","ارسال","پاسخ شما ارسال نشد. دوباره تلاش کنید."],
+"hi":["आपने {x} क्यों हटाया?","एक क्लिक काफ़ी है। जवाब देना वैकल्पिक और गुमनाम है।","आपके जवाब के साथ भेजा जाता है: एक्सटेंशन का नाम और वर्शन, और इस पेज की भाषा। आपका IP पता नहीं रखा जाता।","यह काम नहीं करता था","अनुवाद ग़लत थे","यह धीमा था या पेज को धीमा करता था","इसे इस्तेमाल करना समझ नहीं आया","अब इसकी ज़रूरत नहीं है","दूसरा टूल इस्तेमाल करते हैं","अनुमतियों या निजता को लेकर चिंता थी","कोई और कारण","धन्यवाद, आपका जवाब भेज दिया गया।","कुछ और बताना चाहेंगे? (वैकल्पिक, निजी जानकारी न लिखें)","भेजें","आपका जवाब नहीं भेजा गया। फिर से कोशिश करें।"],
+"bn":["আপনি {x} কেন সরালেন?","এক ক্লিকই যথেষ্ট। উত্তর দেওয়া ঐচ্ছিক ও বেনামি।","আপনার উত্তরের সঙ্গে পাঠানো হয়: এক্সটেনশনের নাম ও সংস্করণ এবং এই পৃষ্ঠার ভাষা। আপনার IP ঠিকানা রাখা হয় না।","এটি কাজ করত না","অনুবাদ ভুল ছিল","এটি ধীর ছিল বা পৃষ্ঠা ধীর করত","কীভাবে ব্যবহার করতে হয় বুঝিনি","এটি আর দরকার নেই","অন্য টুল ব্যবহার করি","অনুমতি বা গোপনীয়তা নিয়ে চিন্তা ছিল","অন্য কারণ","ধন্যবাদ, আপনার উত্তর পাঠানো হয়েছে।","কিছু যোগ করতে চান? (ঐচ্ছিক, ব্যক্তিগত তথ্য দেবেন না)","পাঠান","আপনার উত্তর পাঠানো যায়নি। আবার চেষ্টা করুন।"],
+"ta":["{x} ஐ ஏன் அகற்றினீர்கள்?","ஒரு கிளிக் போதும். பதிலளிப்பது விருப்பத்தேர்வு, பெயர் கேட்கப்படாது.","உங்கள் பதிலுடன் அனுப்பப்படுபவை: நீட்டிப்பின் பெயர், பதிப்பு மற்றும் இந்தப் பக்கத்தின் மொழி. உங்கள் IP முகவரி சேமிக்கப்படாது.","அது வேலை செய்யவில்லை","மொழிபெயர்ப்புகள் தவறாக இருந்தன","மெதுவாக இருந்தது அல்லது பக்கத்தை மெதுவாக்கியது","எப்படிப் பயன்படுத்துவது என்று புரியவில்லை","இனி அது தேவையில்லை","வேறு கருவியைப் பயன்படுத்துகிறேன்","அனுமதிகள் அல்லது தனியுரிமை குறித்து கவலையாக இருந்தது","வேறு காரணம்","நன்றி, உங்கள் பதில் அனுப்பப்பட்டது.","ஏதேனும் சேர்க்க வேண்டுமா? (விருப்பத்தேர்வு, தனிப்பட்ட விவரங்கள் வேண்டாம்)","அனுப்பு","உங்கள் பதில் அனுப்பப்படவில்லை. மீண்டும் முயலவும்."],
+"th":["ทำไมคุณถึงลบ {x}?","คลิกเดียวก็พอ การตอบเป็นทางเลือกและไม่ระบุตัวตน","สิ่งที่ส่งไปพร้อมคำตอบ: ชื่อและเวอร์ชันของส่วนขยาย และภาษาของหน้านี้ เราไม่เก็บที่อยู่ IP ของคุณ","ใช้งานไม่ได้","คำแปลผิด","ช้าหรือทำให้หน้าเว็บช้า","ไม่เข้าใจวิธีใช้","ไม่จำเป็นต้องใช้แล้ว","ใช้เครื่องมืออื่น","กังวลเรื่องสิทธิ์หรือความเป็นส่วนตัว","เหตุผลอื่น","ขอบคุณ ส่งคำตอบของคุณแล้ว","มีอะไรจะเพิ่มไหม (ไม่บังคับ ไม่ต้องใส่ข้อมูลส่วนตัว)","ส่ง","ส่งคำตอบไม่สำเร็จ ลองอีกครั้ง"],
+"ja":["{x} を削除した理由を教えてください","ワンクリックで完了します。回答は任意で、匿名です。","回答と一緒に送信されるのは、拡張機能の名前とバージョン、このページの言語です。IP アドレスは保存しません。","動作しなかった","翻訳が間違っていた","遅い、またはページが重くなった","使い方がわからなかった","必要なくなった","別のツールを使っている","権限やプライバシーが心配だった","その他の理由","ありがとうございます。回答を送信しました。","補足があればどうぞ(任意、個人情報は書かないでください)","送信","回答を送信できませんでした。もう一度お試しください。"],
+"ko":["{x}을(를) 삭제한 이유는 무엇인가요?","한 번만 클릭하면 됩니다. 답변은 선택 사항이며 익명입니다.","답변과 함께 전송되는 정보: 확장 프로그램의 이름과 버전, 이 페이지의 언어. IP 주소는 보관하지 않습니다.","작동하지 않았어요","번역이 틀렸어요","느리거나 페이지를 느리게 했어요","사용 방법을 이해하지 못했어요","더 이상 필요하지 않아요","다른 도구를 사용해요","권한이나 개인정보가 걱정됐어요","다른 이유","감사합니다. 답변이 전송되었습니다.","덧붙일 말이 있나요? (선택 사항, 개인정보는 적지 마세요)","보내기","답변이 전송되지 않았습니다. 다시 시도하세요."],
+"zh":["你为什么移除了 {x}？","点一下就行。回答自愿且匿名。","随回答一起发送的有：扩展程序的名称和版本，以及本页面的语言。不会保留你的 IP 地址。","无法使用","翻译有误","速度慢或拖慢了页面","不明白怎么使用","不再需要了","在用其他工具","担心权限或隐私","其他原因","谢谢，你的回答已发送。","还有要补充的吗？（选填，请勿填写个人信息）","发送","回答未发送，请重试。"],
+"zh-tw":["你為什麼移除了 {x}？","點一下就好。回答為自願且匿名。","隨回答一起傳送的有：擴充功能的名稱與版本，以及本頁面的語言。不會保留你的 IP 位址。","無法使用","翻譯有誤","速度慢或拖慢了頁面","不明白怎麼使用","不再需要了","改用其他工具","擔心權限或隱私","其他原因","謝謝，你的回答已送出。","還有要補充的嗎？（選填，請勿填寫個人資料）","送出","回答未送出，請再試一次。"],
+"yue":["你點解移除咗 {x}？","撳一下就得。答唔答隨你，而且係匿名嘅。","連同你嘅答案一齊傳送嘅有：擴充功能嘅名同版本，同埋呢一頁嘅語言。唔會保留你嘅 IP 位址。","用唔到","翻譯有錯","好慢，或者拖慢咗個網頁","唔明點用","唔再需要","用緊其他工具","擔心權限或者私隱","其他原因","多謝，你嘅答案已經送出。","仲有嘢想補充？（可以唔填，唔好寫個人資料）","送出","答案送唔出，請再試一次。"]
+}
+</script>
+<script>
+  const REASONS = ['broken', 'wrong', 'slow', 'confusing', 'unneeded', 'other_tool', 'privacy', 'other'];
+  const NAMES = { kick: 'Kick Chat Translator', twitch: 'Twitch Chat Translator' };
+  const TEXTS = JSON.parse(document.getElementById('texts').textContent);
+  const $ = (id) => document.getElementById(id);
+
+  // After "#": the browser never sends it. It leaves with an answer, or not at all.
+  const from = new URLSearchParams(location.hash.slice(1));
+  const product = Object.hasOwn(NAMES, from.get('e')) ? from.get('e') : 'unknown';
+  const version = /^\d+(\.\d+){1,3}$/.test(from.get('v') ?? '') ? from.get('v') : 'unknown';
+
+  const ALIAS = { nb: 'no', nn: 'no', fil: 'tl', iw: 'he', in: 'id' };
+  function pick(tags) {
+    for (const tag of tags) {
+      const t = tag.toLowerCase();
+      if (Object.hasOwn(TEXTS, t)) return t;
+      if (/^zh-(hant|tw|hk|mo)/.test(t)) return 'zh-tw';
+      const base = t.split('-')[0];
+      const l = ALIAS[base] ?? base;
+      if (Object.hasOwn(TEXTS, l)) return l;
+    }
+    return 'en';
+  }
+  const lang = pick([from.get('l'), ...navigator.languages].filter(Boolean));
+  const [q, lead, note, ...rest] = TEXTS[lang].map((s) => s.replace('{x}', NAMES[product] ?? 'Chat Translator'));
+  const [thanks, more, send, fail] = rest.slice(REASONS.length);
+
+  document.documentElement.lang = { tl: 'fil', zh: 'zh-Hans', 'zh-tw': 'zh-Hant' }[lang] ?? lang;
+  document.documentElement.dir = ['ar', 'he', 'fa'].includes(lang) ? 'rtl' : 'ltr';
+  document.title = q;
+  const oneName = q.replace(/(Kick |Twitch )?Chat Translator/, (n) => n.replaceAll(' ', '\u00a0'));
+  for (const [id, text] of Object.entries({ q: oneName, lead, note, thanks, more, send })) $(id).textContent = text;
+
+  let reason;
+  async function answer(text) {
+    const buttons = [...document.querySelectorAll('button')];
+    const at = document.activeElement;
+    $('fail').textContent = '';
+    for (const b of buttons) b.disabled = true;
+    try {
+      const p = new URLSearchParams({ e: product, v: version, l: lang, w: reason, t: text });
+      const r = await fetch(`/answer?${p}`, { cache: 'no-store', credentials: 'omit' });
+      if (!r.ok) throw new Error(String(r.status));
+      return true;
+    } catch {
+      $('fail').textContent = fail;
+      return false;
+    } finally {
+      for (const b of buttons) b.disabled = false;
+      at.focus(); // a disabled button loses it
+    }
+  }
+
+  REASONS.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.textContent = rest[i];
+    b.dataset.reason = id;
+    b.addEventListener('click', async () => {
+      reason = id;
+      if (!(await answer(''))) return;
+      $('ask').hidden = true;
+      $('after').hidden = false;
+      $('thanks').focus();
+    });
+    $('choices').append(b);
+  });
+  $('form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const text = $('text').value.trim();
+    if (!text) return $('text').focus();
+    if (!(await answer(text))) return;
+    $('form').hidden = true;
+    $('thanks').focus();
+  });
+</script>
+</body>
+</html>
