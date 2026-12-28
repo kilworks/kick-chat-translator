@@ -111,12 +111,13 @@ const LINES: Record<string, Record<string, string>> = {
   ar: { 'كفو': 'عمل رائع', 'والله قوي': 'إنه قوي حقا' },
 };
 
+/** English words alone on a line, which `englishInContext.ts` reads: "bet" and "based" are Dutch, Turkish or French elsewhere. */
+const ENGLISH_ALONE = ['mb', 'stg', 'alr', 'nt', 'gm', 'lfg', 'sup', 'wb', 'tf', 'wtf', 'kms', 'bet', 'say less', 'based', 'facts', 'so real', 'no shot', 'be fr', 'bottled it', 'fair play', 'piss off', 'mogged', 'yapping', 'malding', 'crashout', 'ragebait', 'run it back'];
+
 /**
  * A whole line that is also a word, a name or an abbreviation elsewhere ("boh" is God in Slovak, "dale" a
  * first name, "que mito" Spanish too): read only when the line or the channel is known to be in that language.
  */
-/** English words alone on a line, which `englishInContext.ts` reads: "bet" and "based" are Dutch, Turkish or French elsewhere. */
-const ENGLISH_ALONE = ['mb', 'alr', 'nt', 'gm', 'lfg', 'sup', 'wb', 'tf', 'wtf', 'kms', 'bet', 'say less', 'based', 'facts', 'so real', 'no shot', 'be fr', 'bottled it', 'fair play', 'piss off', 'mogged', 'yapping', 'malding', 'crashout', 'ragebait', 'run it back'];
 const LINES_AT_HOME: Record<string, Record<string, string>> = {
   // "ig" alone may be Instagram, and "goat" the animal.
   en: Object.fromEntries([...SPELLED_OUT.keys(), ...ENGLISH_ALONE].filter((word) => word !== 'ig' && word !== 'goat').map((word) => [word, word])),

@@ -136,7 +136,6 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   gj: 'good job',
   gz: 'congratulations',
   gratz: 'congratulations',
-  ure: "you're",
   ull: "you'll",
   bcs: 'because',
   bouta: 'about to',
@@ -260,13 +259,14 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   // "Nice gz" is not a nice congratulations.
   gz: (_, before) => /(?<!\p{L})(?:nice|big|huge|massive|many)\s+$/iu.test(before),
   // "sus someone" is to suspect them, "sus out" to look into it.
-  sus: (_, __, after) => /^\s+(?:someone|somebody|him|her|them|me|out|you|u)(?!\p{L})/iu.test(after),
+  sus: (_, __, after) => /^\s+(?:someone|somebody|him|her|them|me|out(?! of)|you|u)(?!\p{L})/iu.test(after),
   bs: (_, before, after) => /(?<!\p{L})(?:my|his|her|a)\s+$/iu.test(before) || /^\s+degree/iu.test(after),
   blud: (_, before) => /young\s+$/iu.test(before),
   tn: (word, before, after) => (word === 'TN' && /\p{L}/u.test(before + after)) || /(?:nashville|memphis|knoxville),?\s+$/iu.test(before),
   shi: (word, before, after) => (word === 'Shi' && /\p{L}/u.test(before)) || /^(?:-\p{L}| ?tzu)/iu.test(after),
   shii: (_, __, after) => /^-\p{L}/u.test(after),
-  ure: (_, before) => before.endsWith('-'),
+  // The college team.
+  unc: (_, __, after) => /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
   // Battlecruisers.
   bcs: (word) => word === 'BCs',
 };

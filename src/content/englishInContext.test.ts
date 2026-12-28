@@ -45,11 +45,15 @@ it('starts a line after the name it answers', () => {
 describe('the same letters in their ordinary sense', () => {
   asTyped([
     'nice mod bro', 'which mod bro', 'he is no1', 'he is more gifted', 'i watched the dub', 'i like sub and i hate the dub', 'we saw 3 bands', 'the lid will pop off',
-    'w key is broken', 'w keys only', 'money from atm', 'where is atm', 'i got probs bro', 'too many probs', 'stg server is down', 'on stg', 'go to b4 now', 'they sus someone', 'WW rizz',
+    'w key is broken', 'w keys only', 'money from atm', 'where is atm', 'i got probs bro', 'too many probs', 'stg server is down', 'on stg', 'go to b4 now', 'how many miles to kms', 'convert miles to kms', 'up to kms', 'the stream just timed out', 'my internet is timed out', 'the server got timed out',
+    'i sold my game for 20 bucks', 'UNC won the game', 'UNC vs Duke tonight', 'the game is crashing out', 'im gonna crash out on the couch', 'they sus someone', 'WW rizz',
     'my g key is broken', 'no shot on target', 'he got timed out by the server', 'smoked him a brisket', 'shi tzu', 'bs degree', 'nashville tn', 'the crash out there', 'ts file',
   ]);
   read([
     ['alr done', 'already done'], ['yeah alr seen it', 'yeah already seen it'], ['i will take the L', 'i will accept defeat'], ['mod me pls', 'make me a moderator pls'],
+    ['whats ure name', 'whats your name'], ['ure stream is great', 'your stream is great'], ['ure so good', "you're so good"], ['ure 6k or below', "you're 6k or below"], ['i want to kms', 'i want to kill myself'],
+    ['go give him a follow', 'go follow him'], ['cba bro', 'too lazy bro'], ['cba anymore', 'too lazy'], ['cba to play', 'too lazy to play'],
+    ['he just got timed out', 'he just got temporarily banned'], ['he sold this game', 'he ruined this game'], ['my old unc', 'my old old man'],
     ['he lost 3 bands', 'he lost 3 thousand dollars'], ['he is about to pop off', 'he is about to do amazingly well'], ['stg he is lying', 'I swear he is lying'],
   ]);
 });

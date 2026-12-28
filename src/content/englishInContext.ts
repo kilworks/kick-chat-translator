@@ -9,8 +9,8 @@ import { MARK_SOURCE } from '~/shared/links';
  * timed out" as "il a expiré", "are drops on" as drops of water, "mod me" as "modif moi".
  *
  * Each wording on the right was compared on Google with the word as typed, in French, Spanish, German and Polish
- * (2026-12-28). Left as typed because Google says them right: `raid` in a game, `ban him`, `unban`, `follow`, `emote`,
- * `overlay`, `alert`, `stream`, `mods` in a sentence. Reasons and sources: docs/chat-abbreviations.md.
+ * (2026-12-28). Left as typed because Google says them right: `raid` in a game, `ban him from top lane`, `unban`,
+ * `follow me`, `emote`, `overlay`, `alert`, `stream`, `mods` in a sentence. Reasons and sources: docs/chat-abbreviations.md.
  */
 
 /** The sentence stops here, or goes on with a chat tail: "he is cooked fr", never "he got cooked food". */
@@ -33,6 +33,8 @@ const OPENING = String.raw`(?<=^(?:${MARK_SOURCE}|[^\p{L}\p{N}])*(?:(?:oh+|ah+|y
 const after = (words: string): string => String.raw`(?<=(?<!\p{L})(?:${words})\s+)`;
 const notAfter = (words: string): string => String.raw`(?<!(?<!\p{L})(?:${words})\s+)`;
 const next = (words: string): string => String.raw`(?=\s+(?:${words})(?!\p{L}))`;
+/** A game or a connection that times out or crashes: nobody was banned, nobody is upset. */
+const NOT_A_THING = String.raw`(?<!(?<!\p{L})(?:it|game|stream|servers?|connection|internet|wifi|pc|computer|laptop|phone|discord|session|page|site|website|request|queue|lobby|login|app|browser|bot|kick|twitch)(?:['’]?s)?(?:\s+(?:just|is|was|got|gets?|getting|has|have|keeps?|kept|always|being|been|be|are|were|probably|also))*\s+)`;
 const WORD_NEXT = String.raw`(?=\s+\p{L})`;
 const HIM = '(him|her|them|me|us|u|you|this guy|that guy|this dude|that dude|bro)';
 const BE = String.raw`(?:am|im|i['’]m|is|are|r|was|were|be|been|its|it['’]s|thats|that['’]s|hes|he['’]s|shes|she['’]s|ur|youre|you['’]re)`;
@@ -70,11 +72,14 @@ const SHORTHAND = rules([
   ['i stg', 'I swear'],
   [`${OPENING}stg(?=${STOP}|\\s+(?:i|u|you|he|she|it|we|they|this|that|my|if|bro|chat|every|these|ts|im|its|hes|shes)(?!\\p{L}))`, 'I swear'],
   [`(?<=\\p{L}{2,}\\s+)${notAfter('on|the|in|to|a|at|from|of|with|my|and|for')}stg${STOP}`, 'I swear'],
-  [`${after('show|see|on|in|to|at|for|with|of|from|love|like|check')}ure${WORD_NEXT}`, 'your'],
+  // Written for "you're" and for "your".
+  [`(?<!-)ure(?=\\s+(?:(?!king|thing|ring|wing|string|morning|evening)\\p{L}+ing|an?|the|so|not|just|too|very|really|right|wrong|good|bad|mad|crazy|funny|cute|slow|fast|late|\\d+k?|such|way|never|always|jsut|on|in|at|gonna|welcome|all|still|already|like|like(?:ly)?|doing|done|kidding)(?!\\p{L}))`, "you're"],
+  [`(?<!-)ure${WORD_NEXT}`, 'your'],
   [`${START}((?:yo|bro|nah|and|but|chat|wait) )?tf${next('is|are|was|were|am|do|does|did|u|you|y|r|happened|he|she|they|we|this|that')}`, '$1what the fuck'],
   [`${notAfter('who|what|whats|where|why|how|when|the|a')}tf${next('is|are|was|were|do|does|did')}`, 'what the fuck'],
   [`${notAfter('who|what|whats|where|why|how|when|the')}wtf${next('is|are|was|were|am|do|does|did|happened|r|u|you')}`, 'what the fuck'],
-  [`${after('to|gonna|will|would|wouldve|ill|i[\'’]ll|id|i[\'’]d|imma|ima|might|gotta|should|wanna|boutta|about to|finna|rather|just')}kms${END}`, 'kill myself'],
+  // "miles to kms": only after what someone is about to do, never beside a distance.
+  [`(?<!(?<!\\p{L})(?:miles?|mph|convert\\p{L}*|\\d+)(?!\\p{L}).*)${after("(?:want|need|have|going|about|got|ready|trying|tempted) to|gonna|will|would|wouldve|ill|i['’]ll|id|i['’]d|imma|ima|might|gotta|should|wanna|boutta|finna|rather")}kms${END}`, 'kill myself'],
   [`${notAfter('no|o|teu|seu|meu')}cu${next('later|l8r|soon|tomorrow|tmr|tmrw|tonight|all|guys|then|there|next|in|everyone|around')}`, 'see you'],
   [String.raw`${after('my|ur|your|his|her|their|our|an?|the|new|main|alt|other|another|troll|smurf|fake|bank|steam|twitch|kick|which|whose|old|second|2nd|burner|savings|on')}acc`, 'account'],
   [`${after(`${BE}|i|he|she|they|we|u|you|it|can|did|do|not|lowkey|who|and`)}acc(?=\\s+(?!is|was|got|has)\\p{L})`, 'actually'],
@@ -82,6 +87,7 @@ const SHORTHAND = rules([
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba(?: to(?= \\p{L}))`, "I'm $1too lazy to"],
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba(?= \\p{L}+ing(?!\\p{L}))`, "I'm $1too lazy for"],
   [`(?:im|i['’]m|i) ((?:really |just |so |honestly )?)cba${END}`, "I'm $1too lazy"],
+  [`${START}cba(?: anymore)?${END}`, 'too lazy'],
   [`${START}cba(?: to)?(?= \\p{L})`, 'too lazy to'],
   // "I fw this" likes it, "I'm not fw it" is not into it, "can't fw you" is no match for you.
   [`((?:${BE}|wasnt|wasn['’]t|isnt|isn['’]t|aint|ain['’]t)(?: not| really)*) fw${WORD_NEXT}`, '$1 into'],
@@ -143,7 +149,8 @@ const SUBSCRIPTION = rules([
 
 const LIVE = rules([
   [String.raw`(?:drop|leave|give) a follow to(?=\s+(?!get|stay|keep|support|help|see|be|know|receive|join|show|make|catch|not)\p{L})`, 'follow'],
-  [String.raw`(?:drop|leave|give|hit)(?: \p{L}+)? a follow`, 'follow the channel'],
+  [`(?:drop|leave|give|hit) ${HIM.replace('|bro', '')} a follow`, 'follow $1'],
+  [String.raw`(?:drop|leave|give|hit)(?: the (?:channel|stream|streamer))? a follow`, 'follow the channel'],
   [String.raw`((?:thanks|thank you|thank u|ty|tysm|thx|tyvm)(?: so much| all)?) for the follow`, '$1 for following'],
   [String.raw`((?:thanks|thank you|thank u|ty|tysm|thx|tyvm)(?: so much| all)?) for the host`, '$1 for hosting my stream'],
   // Capitals keep them the names they are: "a raid" is a police raid in Spanish, kicks are kicks, bits are pieces.
@@ -161,7 +168,7 @@ const LIVE = rules([
   [`${START}banned${STOP}`, 'banned from the chat'],
   [`timed ${HIM} out`, 'temporarily banned $1'],
   [`(mods? |please |pls |can u |can you |just |to |gonna |will |dont |don['’]t )time ${HIM} out`, '$1temporarily ban $2'],
-  [`${after('get|gets|getting|got|be|been|is|was|were|are|im|i[\'’]m|just|hes|he[\'’]s')}timed out(?!\\s+(?:perfectly|well|nicely|by the (?:server|game|connection)|because of the (?:server|connection)))`, 'temporarily banned'],
+  [`${after('get|gets|getting|got|be|been|is|was|were|are|im|i[\'’]m|just|hes|he[\'’]s')}${NOT_A_THING}timed out(?!\\s+(?:perfectly|well|nicely|by the (?:server|game|connection)|because of the (?:server|connection)))`, 'temporarily banned'],
   [`(mods? |please |pls |just |can u |can you |to |gonna |dont )?timeout ${HIM}`, '$1temporarily ban $2'],
   [String.raw`(\d+ ?(?:s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?|days?|d)) timeout`, '$1 temporary ban'],
   // A lurker in a shooter hides, in StarCraft it is a unit; in a chat it watches without a word.
@@ -222,8 +229,8 @@ const SLANG_WORDS = rules([
   ['yappers', 'chatterboxes'],
   ['yapper', 'chatterbox'],
   ['yap(?: yap)*', 'talk'],
-  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out`, '$1 have a meltdown'],
-  ['crashing out', 'having a meltdown'],
+  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?! (?:on the|of|in|at|early)(?!\\p{L}))`, '$1 have a meltdown'],
+  [`${NOT_A_THING}crashing out`, 'having a meltdown'],
   ['crash ?outs', 'meltdowns'],
   [String.raw`(?<!(?:car|plane|race|will|servers?|games?|to)\s+)(?:crashout|crash out(?! (?:there|here|of|on|in)(?!\p{L})))`, 'meltdown'],
   ['aura farming', 'trying to look cool'],
@@ -256,7 +263,7 @@ const SLANG_WORDS = rules([
   [`threw (the|this|that|our|my) (${GAME})${END}`, 'lost $1 $2 on purpose'],
   [`throw (the|this|that|our|my) (${GAME})${END}`, 'lose $1 $2 on purpose'],
   [`throwing (the|this|that|our|my) (${GAME})${END}`, 'losing $1 $2 on purpose'],
-  [`sold (this|that|our|my) (${GAME})`, 'ruined $1 $2'],
+  [`sold (this|that|our|my) (${GAME})${END}`, 'ruined $1 $2'],
   ['sold (the|this|my|our|your|ur) parlay', 'ruined $1 combined bet'],
   [String.raw`griefing(?=\s+(?:your|ur|my|his|her|their|our|the|this|us|him|them|me|you|u|everyone)(?!\p{L}))`, 'sabotaging'],
   ['griefing', 'sabotaging the game'],
