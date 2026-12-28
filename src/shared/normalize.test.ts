@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cacheKey, lowerShouted, normalizeForKey, nameFromAddress, splitWords } from './normalize';
+import { cacheKey, lowerShouted, lowerShoutedEnds, normalizeForKey, nameFromAddress, splitWords } from './normalize';
 
 describe('lowerShouted', () => {
   it('lowers a line of several words typed all in capitals, and nothing else', () => {
@@ -130,5 +130,18 @@ describe('splitWords, a comma between two digits', () => {
   it('keeps one word when a side has no letter', () => {
     expect(splitWords('win10,50')).toEqual(['win10,50']);
     expect(splitWords('50,2win')).toEqual(['50,2win']);
+  });
+});
+
+describe('the edges of the blocked words and the shouted ends', () => {
+  it('cuts at a comma that starts the line or follows a letter and precedes a digit', () => {
+    expect(splitWords(',fish')).toEqual(['fish']);
+    expect(splitWords('casino,5star')).toEqual(['casino', '5star']);
+    expect(splitWords('bet365,1xbet')).toEqual(['bet365', '1xbet']);
+  });
+
+  it('leaves emote names held in capitals, and lowers slang that is a word', () => {
+    for (const t of ['monkaSSS', 'hahaHAAA', 'gigaCHADDD', 'kekwWWW', 'sadKEKWWW']) expect(lowerShoutedEnds(t), t).toBe(t);
+    expect(lowerShoutedEnds('nopePPP')).toBe('nopeppp');
   });
 });
