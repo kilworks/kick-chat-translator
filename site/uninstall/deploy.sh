@@ -55,7 +55,12 @@ rm /tmp/uninstall.conf
 REMOTE
   sleep 2 # the old workers finish first
   # An answer without a text, from no extension: the daily report does not count it.
-  for h in $NAMES; do curl -fsS -o - "https://$h/answer?e=unknown&v=unknown&l=en&w=other&t=" >/dev/null; echo "answers at https://$h/"; done
+  # Without the header the browser hides the status from the page, which then says the answer was not sent.
+  origin=$(echo "$page" | cut -d/ -f1-3)
+  for h in $NAMES; do
+    curl -fsS -D - -o - "https://$h/answer?e=unknown&v=unknown&l=en&w=other&t=" | grep -aqi "^access-control-allow-origin: $origin" || { echo "$h does not answer the page" >&2; exit 1; }
+    echo "answers at https://$h/"
+  done
   ;;
 *)
   echo "usage: deploy.sh page | server <ssh host>" >&2

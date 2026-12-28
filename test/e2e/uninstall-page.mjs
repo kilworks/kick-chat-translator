@@ -47,6 +47,7 @@ const server = https.createServer({ key: fs.readFileSync(key), cert: fs.readFile
   asked.push(url);
   if (url.href === PAGE.href) return res.writeHead(200, { 'content-type': 'text/html' }).end(HTML);
   if (url.origin + url.pathname !== ANSWERS.href) return res.writeHead(404).end();
+  if (down === 'cut') return res.destroy();
   if (down) return res.writeHead(503, CORS).end();
   return res.writeHead(200, { 'content-type': 'image/gif', ...CORS }).end(GIF);
 });
@@ -78,6 +79,10 @@ try {
   await page.click('[data-reason="slow"]');
   await page.waitForFunction(() => document.querySelector('#fail').textContent !== '');
   check('a refused answer gets no thank you and can be sent again', (await page.isVisible('#ask')) && !(await page.isVisible('#after')));
+  down = 'cut';
+  await page.click('[data-reason="slow"]');
+  await page.waitForFunction(() => document.querySelector('#fail').textContent !== '');
+  check('nor does one the server never got', (await page.isVisible('#ask')) && !(await page.isVisible('#after')));
   down = false;
   asked.length = 0;
   await page.click('[data-reason="slow"]');

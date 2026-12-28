@@ -1,6 +1,6 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-29_
 
 ## What we collect
 
