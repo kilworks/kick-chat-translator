@@ -20,10 +20,12 @@ describe('the chat line of the style preview', () => {
     document.body.append(root);
     render(<App />, root);
     const preview = () => root.querySelector('[data-kt-preview] .kt-setting');
-    await vi.waitFor(async () => {
+    // The page turns right to left once the Persian catalogue has loaded: before that there is nothing to check.
+    await vi.waitFor(() => {
       root.querySelector<HTMLButtonElement>('#tab-display')!.click();
+      expect(document.documentElement.dir).toBe('rtl');
       expect(preview()?.textContent).toContain('viewer_23');
-    });
+    }, 5000);
     expect(preview()!.closest('[dir]')!.getAttribute('dir')).toBe('ltr');
   });
 });
