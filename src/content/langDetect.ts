@@ -2631,14 +2631,16 @@ function estHinglish(text: string): boolean {
 /** Asked three times for one line (`ensureLid`, the raw answer, the sure one): the tables are walked once. */
 const detectByLookup = (trimmed: string): string | undefined => memo(TABLES_MEMO, trimmed, walkTables);
 
-/** At least three kana or Hangul syllables (not a laugh, not a face), and one Latin word at most outside brackets. */
+/**
+ * At least three kana, Hangul syllables or Han characters (a laugh or a face has fewer), two for each Latin word, and no two
+ * Latin words side by side. A signature in brackets ("[by joaozinho_]", "(en > ja)") is not counted; a sentence there is.
+ */
 function latinNameInAsianLine(text: string): boolean {
-  if (!/\p{Script=Latin}/u.test(text)) return false;
-  const bare = text.replace(/[([（【［][^)\]）】］]*[)\]）】］]/gu, ' ');
-  return (
-    (bare.match(/[\p{Script=Hiragana}\p{Script=Katakana}가-힣]/gu)?.length ?? 0) >= 3 &&
-    (bare.match(/\p{Script=Latin}[\p{Script=Latin}\p{M}\p{N}_'’-]*/gu)?.length ?? 0) <= 1
-  );
+  const words = (piece: string): number => piece.match(/\p{Script=Latin}[\p{Script=Latin}\p{M}\p{N}_'’-]*/gu)?.length ?? 0;
+  if (words(text) === 0) return false;
+  const bare = text.replace(/[([（【［][^)\]）】］]*[)\]）】］]/gu, (piece) => (words(piece) <= 2 ? ' ' : piece));
+  const asian = bare.match(/[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}가-힣]/gu)?.length ?? 0;
+  return asian >= Math.max(3, 2 * words(bare)) && !/\p{Script=Latin}[\p{M}\p{N}_'’-]*[^\p{L}]+\p{Script=Latin}/u.test(bare);
 }
 
 function walkTables(trimmed: string): string | undefined {
