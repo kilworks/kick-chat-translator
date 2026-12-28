@@ -11,12 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Some fifty more English chat abbreviations are spelled out before the translation: "idgaf what he says" came back in French as "idgaf ce qu'il dit", and now as "Je m'en fous de ce qu'il dit".
 - They are read alone too: "wdym" was taken for Polish and came back as "smoke". The letters that are a word elsewhere (`ty` in Czech, `hru`, `kys` in Danish) count only in a line or on a channel in English.
+- When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
 
 ### Fixed
 
 - On a very fast chat, lines were left without translation by our own ceiling: it cut one channel at 800 lines a minute, however few requests they left in. At 30 lines a second, three lines in ten were lost. Lines that leave together for Google now count as the one request they are. MyMemory, asked once a line, and DeepL, billed by the letter, keep the ceiling.
 - A long fast chat spent its budget of requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
+- A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
+- A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
+- An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
+- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
+- A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
+- On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
 - Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.

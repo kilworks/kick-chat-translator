@@ -20,6 +20,7 @@ import { lockStorage } from './lockStorage';
 import { getHint, getLastLang, setHint, setLastLang } from './pageStore';
 import { classifyLine } from './lid';
 import { spellingTable } from './spelling';
+import { setUninstallPage } from './uninstall';
 import { addUsage, dropUsage, flushUsage, installUsage, recordProviderError, recordTranslation, syncUsageAlarm } from './usage';
 import type { ProviderId, TranslationOutcome, TranslationRequest } from '~/shared/types';
 
@@ -89,6 +90,7 @@ function applySettings(next: Settings): void {
   if (settings.myMemoryEmail !== next.myMemoryEmail) resetProviderHealth('mymemory');
   settings = next;
   syncUsageAlarm(next);
+  setUninstallPage(next.uiLang);
   cache.setConfig(next.cacheMaxEntries, next.cacheTtlHours * 3_600_000);
   globalBucket.setRate(next.perChannelBudgetPerMin * GLOBAL_BUDGET_FACTOR, next.perChannelBudgetPerMin * GLOBAL_BUDGET_FACTOR);
   for (const b of channelBuckets.values()) {

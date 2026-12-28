@@ -34,6 +34,10 @@ const REAL_NAMES = [
   'LeBron', 'DeBruyne', 'VanDijk', 'DiCaprio', 'McGregor', 'McLaren', 'DeRozan', 'DeNiro',
 ];
 
+/** The edges of a word, for the rules below: to `\b` alone, the "Ç" of "ÇokGüzel" is a space. Latin only: an emote glued to Korean is still one. */
+const WORD_START = String.raw`(?<![\u00C0-\u024F\u1E00-\u1EFF])\b`;
+const WORD_END = String.raw`\b(?![\u00C0-\u024F\u1E00-\u1EFF])`;
+
 /**
  * What a lowercase stem and a capital can be besides an emote, as a pattern without the
  * `i` flag (the composer splices it into a bigger one): a name of the list, or
@@ -41,7 +45,7 @@ const REAL_NAMES = [
  */
 function notAnEmote(): string {
   const anyCase = (name: string): string => name.replace(/[a-z]/gi, (c) => `[${c.toLowerCase()}${c.toUpperCase()}]`);
-  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})s?|[a-z]{4,}Innen)\b`;
+  return String.raw`(?:(?:${REAL_NAMES.map(anyCase).join('|')})(?:s|\d+)?|[a-z]{4,}Innen)\b`;
 }
 
 /**
@@ -51,9 +55,21 @@ function notAnEmote(): string {
  * The measurement behind the shape is in stripInlineEmoteNames.
  */
 export const EMOTE_NAME_RE = new RegExp(
-  String.raw`\b(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)\b`,
+  String.raw`${WORD_START}(?:(?=[a-z]{2,}[A-Z])(?!${notAnEmote()}|${SHOUTED_END})[a-zA-Z][a-zA-Z0-9]*|(?:Pepe|Peepo|Pepo|Pepega|Pog|Pause|Feels|Weird|Okay|Monka|Widepeepo)[A-Z][a-zA-Z0-9]*|BibleThump|ResidentSleeper|NotLikeThis|WutFace|DansGame|SeemsGood|HeyGuys|KomodoHype|CoolCat|TriHard|BabyRage)${WORD_END}`,
   'g',
 );
+
+/** Games typed in one word with their number, long enough for LONG_SLUG_RE to take them for an emote. */
+const SERIES =
+  'counterstrike|cyberpunk|battlefield|callofduty|eurovision|residentevil|finalfantasy|modernwarfare|assassinscreed|reddeadredemption|streetfighter|mortalkombat|forzahorizon|grandtheftauto|' +
+  'metalgearsolid|footballmanager|farmingsimulator|eurotrucksimulator|kingdomhearts|dragonquest|monsterhunter|teamfortress|horizonzerodawn|darkestdungeon';
+
+/** A small word of 13 characters or more that carries a digit: an emote's name, unless it is one of SERIES ("cyberpunk2077"). */
+const LONG_SLUG_RE = new RegExp(
+  String.raw`${WORD_START}(?!(?:${SERIES})\d+\b)(?=\w{13})[a-z]{3,}[a-z0-9]*\d[a-z0-9]*${WORD_END}`,
+  'g',
+);
+const SUFFIXED_EMOTE_RE = new RegExp(String.raw`${WORD_START}\w{2,}(?:kiss|pog|clap|hype)\d*${WORD_END}`, 'gi');
 
 export interface ParsedContent {
   /** Readable text with placeholders (`:emote:`, `[link]`, `@user`). */
@@ -244,7 +260,7 @@ function stripInlineEmoteNames(text: string): string {
       // it caught exactly one emote name of thirteen, namedarumajankiss2, which
       // the suffix rule below already catches. Thirteen characters is an
       // ordinary word length in Spanish, Portuguese, Turkish, German, Finnish.
-      .replace(/\b[a-z]{3,}[a-z0-9]*\d[a-z0-9]*\b/g, (m) => (m.length >= 13 ? ' ' : m))
+      .replace(LONG_SLUG_RE, ' ')
       // Known emote suffixes (common Kick/BTTV/7TV patterns).
       //
       // `ez` and `gg` were in this list and were pure damage. Turkish forms the
@@ -258,7 +274,7 @@ function stripInlineEmoteNames(text: string): string {
       // The suffixes split in two. kiss, pog, clap and hype end almost no word in
       // any of the 37 languages measured below, and keep the open rule, with a
       // two-letter stem so that Swedish skiss and French apogee survive.
-      .replace(/\b\w{2,}(kiss|pog|clap|hype)\d*\b/gi, ' ')
+      .replace(SUFFIXED_EMOTE_RE, ' ')
       // lul, kek, jam, hug, love, wave and dab are ordinary word endings, and the
       // open rule deleted them before translation. Measured on the 30000 most
       // frequent words of 37 languages (wordfreq), weighted by frequency: 23

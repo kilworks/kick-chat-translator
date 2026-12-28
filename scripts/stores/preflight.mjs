@@ -77,6 +77,11 @@ for (const p of now) {
   if (!p.includes('://') && !privacy.includes(`\`${p}\``)) errors.push(`PRIVACY.md does not list the \`${p}\` permission`);
 }
 
+// A version keeps the address of its uninstall page for ever: none leaves before the page answers there.
+const UNINSTALL = /const PAGE = '([^']+)'/.exec(fs.readFileSync(path.join(ROOT, 'src/background/uninstall.ts'), 'utf8'))?.[1];
+const page = await fetch(UNINSTALL, { signal: AbortSignal.timeout(20000) }).then((r) => r.text(), (e) => String(e.cause ?? e));
+if (!page.includes('id="choices"')) errors.push(`the uninstall page does not answer at ${UNINSTALL}: run site/uninstall/deploy.sh`);
+
 const descChanged = git(`diff --name-only ${since} HEAD -- store/chrome/description`)
   .split('\n')
   .filter(Boolean);

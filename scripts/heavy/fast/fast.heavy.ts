@@ -9,6 +9,8 @@
  * FAST_RATES (lines a second), FAST_MINUTES, FAST_WINDOW (rows kept), FAST_SEED, FAST_LATENCY
  * (slowest answer of the translator, in ms), FAST_TROUBLE (seconds it refuses / every so many).
  * With --execArgv=--expose-gc it also reads the memory every 15 minutes, for a long session.
+ * On Kick only: Twitch's rows are watched one by one, and happy-dom never lets go of a watched row,
+ * where a browser does. Past ten minutes or so, Twitch runs out of memory here.
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { db, loadWorker, net, TAB } from '../network/net';
