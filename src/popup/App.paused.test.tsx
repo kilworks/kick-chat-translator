@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { withPause, type ChannelPause } from '~/shared/channelLang';
 import { defaultSettings } from '~/shared/settings';
 
@@ -56,10 +57,7 @@ describe('popup on a paused channel', () => {
     settings = { ...defaultSettings(), usageStatsAsked: true, pausedChannels: ['some-channel', 'other'] };
     stats = usedStats;
   });
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
 
   it('says so and resumes only that channel', async () => {
     stubTab('https://kick.com/some-channel');
@@ -114,10 +112,7 @@ describe('popup for someone who has translated nothing yet', () => {
     sent.length = 0;
     settings = { ...defaultSettings(), usageStatsAsked: true };
   });
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
 
   it('points to Kick when the tab is elsewhere, in place of the empty day', async () => {
     stats = fresh;

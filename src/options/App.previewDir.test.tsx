@@ -1,6 +1,7 @@
 import { render } from 'preact';
 import { defaultSettings } from '~/shared/settings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 
 vi.mock('~/shared/messages', () => ({
   send: vi.fn(async (m: { type: string }) =>
@@ -9,10 +10,7 @@ vi.mock('~/shared/messages', () => ({
 }));
 const { App } = await import('./App');
 
-afterEach(() => {
-  document.body.textContent = '';
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 describe('the chat line of the style preview', () => {
   // In a right to left interface the name went to the right of its Spanish line, and the line wrapped around it.

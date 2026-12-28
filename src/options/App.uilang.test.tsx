@@ -2,6 +2,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { defaultSettings } from '~/shared/settings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 
 vi.mock('~/shared/messages', () => ({
   send: vi.fn(async (m: { type: string }) =>
@@ -10,10 +11,7 @@ vi.mock('~/shared/messages', () => ({
 }));
 const { App } = await import('./App');
 
-afterEach(() => {
-  document.body.textContent = '';
-  vi.unstubAllGlobals();
-});
+afterEach(leavePage);
 
 async function mounted(): Promise<HTMLElement> {
   vi.stubGlobal('chrome', { runtime: { getManifest: () => ({ version: '0.0.0' }) } });

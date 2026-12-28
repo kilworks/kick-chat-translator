@@ -1,5 +1,6 @@
 import { render } from 'preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 import { defaultSettings } from '~/shared/settings';
 import type { Settings } from '~/shared/settings';
 
@@ -68,10 +69,7 @@ describe('popup, manual start', () => {
   beforeEach(() => {
     settings = { ...defaultSettings(), enabled: true, usageStatsAsked: true, startMode: 'manual' };
   });
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
 
   it('shows the waiting card and starts the channel in the tab', async () => {
     stubTab(true);

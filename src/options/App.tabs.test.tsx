@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { render } from 'preact';
 import { defaultSettings } from '~/shared/settings';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { leavePage } from '~/test/leavePage';
 
 /**
  * The tab bar had no ARIA at all: six buttons, none announced as a tab, none
@@ -80,10 +81,7 @@ describe('options tab bar, mounted', () => {
     for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0));
     return root;
   }
-  afterEach(() => {
-    document.body.innerHTML = '';
-    vi.unstubAllGlobals();
-  });
+  afterEach(leavePage);
   const sel = (r: HTMLElement) => r.querySelector('[role=tab][aria-selected="true"]')!.id;
 
   it('mirrors ArrowRight in rtl', async () => {
