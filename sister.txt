@@ -163,6 +163,7 @@ src/content/langChip.onemenu.test.ts
 src/content/langCorpus.ts
 src/content/langDetect.cyrillic.test.ts
 src/content/langDetect.dix.test.ts
+src/content/langDetect.latinName.test.ts
 src/content/langDetect.han.test.ts
 src/content/langDetect.latin.test.ts
 src/content/langDetect.quoted.test.ts
