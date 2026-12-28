@@ -42,4 +42,16 @@ describe('the page opened once the extension is removed', () => {
     const kept = / w=\((broken[^)]*)\)\$"/.exec(readFileSync('site/uninstall/nginx.conf', 'utf8'))![1]!.split('|');
     expect(kept).toEqual(list);
   });
+
+  it('sends nothing the server refuses, in any language, with or without a text', () => {
+    const conf = readFileSync('site/uninstall/nginx.conf', 'utf8');
+    const fields = new RegExp(/"~(\^GET [^"]+)" 1;/.exec(conf)![1]!);
+    const [, empty, typed] = /\$uninstall_text \{ default 0; ("" 1;)? "~([^"]+)" 1; \}/.exec(conf)!;
+    expect(empty, 'nginx tries no pattern on an empty value').toBeTruthy();
+    for (const l of Object.keys(texts)) for (const v of ['3.12.0', 'unknown']) expect(`GET e=kick v=${v} l=${l} w=slow`).toMatch(fields);
+    for (const t of ['字'.repeat(300), '😀'.repeat(150), "<b>&\"'\n~!()"]) {
+      expect(new URLSearchParams({ t }).toString().slice(2)).toMatch(new RegExp(typed!));
+    }
+    expect('GET e=kick v=3.12.0 l=<b> w=slow').not.toMatch(fields);
+  });
 });

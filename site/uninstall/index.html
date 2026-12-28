@@ -146,6 +146,7 @@
   let reason;
   async function answer(text) {
     const buttons = [...document.querySelectorAll('button')];
+    const at = document.activeElement;
     $('fail').textContent = '';
     for (const b of buttons) b.disabled = true;
     try {
@@ -158,6 +159,7 @@
       return false;
     } finally {
       for (const b of buttons) b.disabled = false;
+      at.focus(); // a disabled button loses it
     }
   }
 

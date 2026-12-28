@@ -14,13 +14,15 @@ site=/etc/nginx/sites-available/uninstall
 sudo certbot certonly --nginx --keep-until-expiring -n -d "$HOST"
 sudo install -d /var/www/uninstall /var/log/uninstall
 sudo install -m 644 /tmp/uninstall.html /var/www/uninstall/index.html
-if [ -f $site ]; then sudo cp $site /root/uninstall.nginx.before; fi
+sudo rm -f /root/uninstall.nginx.before
+if [ -e /etc/nginx/sites-enabled/uninstall ]; then sudo cp $site /root/uninstall.nginx.before; fi
 sudo install -m 644 /tmp/uninstall.conf $site
 sudo ln -sf $site /etc/nginx/sites-enabled/uninstall
-# Deleted after about a year. copytruncate: nginx is not signalled.
-printf '/var/log/uninstall/answers.jsonl {\n  monthly\n  maxsize 20M\n  rotate 11\n  maxage 365\n  missingok\n  ifempty\n  copytruncate\n}\n' | sudo tee /etc/logrotate.d/uninstall >/dev/null
+# Deleted after about a year. By date only: turned by size, a flood would push the real answers out. copytruncate: nginx is not signalled.
+printf '/var/log/uninstall/answers.jsonl {\n  monthly\n  rotate 11\n  maxage 365\n  missingok\n  ifempty\n  copytruncate\n}\n' | sudo tee /etc/logrotate.d/uninstall >/dev/null
 if ! sudo nginx -t; then
   if sudo test -f /root/uninstall.nginx.before; then sudo cp /root/uninstall.nginx.before $site; else sudo rm /etc/nginx/sites-enabled/uninstall; fi
+  sudo nginx -t
   exit 1
 fi
 sudo systemctl reload nginx
