@@ -5,7 +5,7 @@
 # Kick Chat Translator：实证架构、本地语言识别与实时聊天翻译
 
 **用你自己的语言阅读任何 Kick 聊天室，并用频道语言回复。**<br>
-免费、无需账号、零自有服务器。聊天与界面均支持 43 种语言，背后由 20+ 项实证研究、2,550 项单元测试与 44 项自动化浏览器门禁支撑。
+免费、无需账号、零自有服务器。聊天与界面均支持 43 种语言，背后由 20+ 项实证研究、2,550 项单元测试与自动化浏览器门禁支撑。
 
 [![添加到 Chrome、Brave 或 Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![添加到 Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -20,7 +20,7 @@
 
 <img src="../../screenshots/demo.gif" alt="西班牙语聊天消息逐条出现，每条下方附带英语译文；随后输入英语回复，聊天输入框上方显示西班牙语预览，按 Tab 键替换为译文" width="380">
 
-[观看真实聊天室演示](https://www.youtube.com/watch?v=6SP17cYO1kY) &nbsp;·&nbsp; [加入 Discord 社区](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; 也看 Twitch 吗？[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) 与本仓库共享 325 个逐字节完全相同的文件。
+[观看真实聊天室演示](https://www.youtube.com/watch?v=6SP17cYO1kY) &nbsp;·&nbsp; [加入 Discord 社区](https://discord.gg/udDzxQRyQ9) &nbsp;·&nbsp; 也看 Twitch 吗？[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator) 与本仓库共享逐字节完全相同的文件。
 
 熟悉 GitHub Actions、InstaBox 或 Modal？[我各项目目前卡住的问题](https://discord.gg/jXSfz4sp9c)已连同精确报错一并列出，任何人都可以直接回复。
 
@@ -95,7 +95,7 @@
 8. [运行时性能、堆内存稳定性与 Kick 2026 年 12 月虚拟聊天改版](#8-运行时性能堆内存稳定性与-kick-2026-年-12-月虚拟聊天改版)
 9. [打包体积工程、版本演进 (v2.0.0 至 v3.9.2) 与 6 平台姐妹扩展家族](#9-打包体积工程版本演进-v200-至-v392-与-6-平台姐妹扩展家族)
 10. [隐私、安全攻击面、密钥隔离与供应链溯源](#10-隐私安全攻击面密钥隔离与供应链溯源)
-11. [验证工程：2,550 项单元测试、44 项离线浏览器门禁与线上使用统计](#11-验证工程2550-项单元测试44-项离线浏览器门禁与线上使用统计)
+11. [验证工程：2,550 项单元测试、离线浏览器门禁与线上使用统计](#11-验证工程2550-项单元测试离线浏览器门禁与线上使用统计)
 12. [完整目录：被否决的假设、死胡同与见证测试捕获的缺陷](#12-完整目录被否决的假设死胡同与见证测试捕获的缺陷)
 13. [常见问题与故障排查](#13-常见问题与故障排查)
 14. [完整复现指南、仓库结构图、开放问题、相关研究与许可证](#14-完整复现指南仓库结构图开放问题相关研究与许可证)
@@ -141,7 +141,7 @@ Kick Chat Translator 没有把庞大的第三方库直接糊在朴素的 `Mutati
 
 1. **分层采样与自然流量分布的差异。** 主要多语言聊天基准集（`2,000` 行 + `963` 行 + `5,248` 行）均按主播声明的直播语言分层抽样（条件允许时每语种 `>=30` 行）。它们验证的是分语种表现与错误代价，不代表 Kick 全站自然语言流量占比。
 2. **仅使用模型评委与标注者。** 所有 MQM 翻译罚分与聊天语言标注均由两位独立盲测 LLM 评委/标注者完成（语言标注一致性 kappa `0.95 至 0.96`，MQM 一致性 `0.73 至 0.81`），并非付费母语人工标注。主播自行声明的频道语言元数据本身在日语纯汉字行上与标注者分歧达 **11.0%**，在中文行上达 **4.5%**。
-3. **未测 DeepL 的 MQM 与 Gecko 全量端到端测试。** DeepL 翻译质量从未在 MQM 网格中打分（评测运行器未配置密钥，仅验证了批处理与退避逻辑）。44 项 Playwright 自动化门禁均运行于 Chromium；Firefox 依靠 `web-ext`、专用无头滚动/回拉 Python 测试套件（`firefox-bas.py`、`firefox-remonte.py`）与人工抽检验证，尚未实现 Playwright 全量对等。
+3. **未测 DeepL 的 MQM 与 Gecko 全量端到端测试。** DeepL 翻译质量从未在 MQM 网格中打分（评测运行器未配置密钥，仅验证了批处理与退避逻辑）。Playwright 自动化门禁均运行于 Chromium；Firefox 依靠 `web-ext`、专用无头滚动/回拉 Python 测试套件（`firefox-bas.py`、`firefox-remonte.py`）与人工抽检验证，尚未实现 Playwright 全量对等。
 4. **本地与云端延迟比值存在混杂因素。** 实况测得的 `22 ms` 对比 `1,618 ms`（本地 `en->fr` 仅 `n=8` vs 云端全语对 `n=200`）受语对与样本量混杂影响（`n=8` 的 `p95 = 210 ms` 实质接近最大值）。零网络往返的架构优势成立，但具体倍数并非严格同条件对比。
 5. **乱敲键盘检测的 QWERTY 布局假设。** 同行相邻键位启发式假设物理键盘为 QWERTY 布局，尚未针对 AZERTY、QWERTZ、土耳其 F 布局、Dvorak 或移动端触屏键盘进行审计。
 6. **单频道 LID 自适应被刻意暂缓。** 为 `st3all-lin` 加入因果式单频道自适应可将 Brave 的 `test2` 代价进一步压低至 `0.263 -> 0.188`，但在一份 `313,989` 行的漂移审计发现长频道反驳率随消息数单调攀升（`<10` 行时 `0.09%`，`>1,000` 行时达 `7.17%`）后，已主动暂缓合入。
@@ -501,7 +501,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 
 ### 9.1 6 款公开 `kilworks` 聊天翻译扩展家族 (`sister.txt`)
 
-[sister.txt](../../sister.txt) 中列出的 **325 个逐字节完全相同的文件**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全部 43 语种的 `src/content/i18n/*` 与 `src/shared/i18n/*`、翻译服务客户端、选项界面）经由 `node scripts/sister.mjs copy <dir>` 在扩展家族间同步，并在每个 PR 上由 `.github/workflows/sister.yml` 自动校验。平台专属差异则清晰隔离在 `selectors.ts`、`shared/bots.ts` 与 `platform/` 中：
+[sister.txt](../../sister.txt) 中列出的 **逐字节完全相同的文件**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全部 43 语种的 `src/content/i18n/*` 与 `src/shared/i18n/*`、翻译服务客户端、选项界面）经由 `node scripts/sister.mjs copy <dir>` 在扩展家族间同步，并在每个 PR 上由 `.github/workflows/sister.yml` 自动校验。平台专属差异则清晰隔离在 `selectors.ts`、`shared/bots.ts` 与 `platform/` 中：
 
 | 公开仓库 (`kilworks/...`) | 平台 | 版本 | 商店状态 | 平台专属架构特点 |
 |---|---|---|---|---|
@@ -562,9 +562,9 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 
 ---
 
-## 11. 验证工程：2,550 项单元测试、44 项离线浏览器门禁与线上使用统计
+## 11. 验证工程：2,550 项单元测试、离线浏览器门禁与线上使用统计
 
-### 11.1 44 项离线浏览器门禁 (`test/e2e/run-gates.mjs`)
+### 11.1 离线浏览器门禁 (`test/e2e/run-gates.mjs`)
 
 单纯的单元测试曾漏掉真实的集成故障（被截断的回退链通过了 `620` 项单元测试；失效的 SPA 导航重扫与未渲染的缓存命中各自通过了 `621` 项单元测试）。如今每个 PR 都会并行执行 **3 个 GitHub Actions 任务**（`typecheck + lint + test`、`build (chrome + firefox)` 与 `browser gates (Playwright, headless)`）：
 
@@ -677,12 +677,12 @@ npm run dev              # 本地热更新开发构建
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### 运行 44 项离线浏览器门禁与商店截图套件
+### 运行离线浏览器门禁与商店截图套件
 
 Playwright（`1.62.1`）刻意不写入 `package.json`；请将 `UX_KIT` 指向其 `node_modules` 内装有 Playwright 的目录（或执行 `npm i -D playwright`）：
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # 按 CPU 核心池并行跑完 44 项离线门禁
+node test/e2e/run-gates.mjs --headless                  # 按 CPU 核心池并行跑完离线门禁
 node test/e2e/run-gates.mjs --headless --jobs 8         # 内存受限机器上降低并发占用
 node test/e2e/store-shots-fixture.mjs --lang=ja         # 生成单一商店语言的截图
 node test/e2e/store-shots-fixture.mjs --gif             # 生成英文商店图、4 张 README PNG 与 demo.gif
@@ -728,10 +728,10 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`：[language-identification.md](../language-identification.md)、[han-detection.md](../han-detection.md)、[kick-chat-2026-12-perf.md](../kick-chat-2026-12-perf.md)、[STREAM-LEXICON.md](../STREAM-LEXICON.md)、[ROADMAP.md](../ROADMAP.md)。
 - `figures/`：[data.json](../../figures/data.json)、[make_figures.py](../../figures/make_figures.py) 以及全部 11 张渲染图表（`fig0` 至 `fig10`）。
 - `screenshots/`：`demo.gif`、`chat.png`、`popup.png`、`compose.png`、`languages.png`。
-- `test/e2e/` 与 `test/audits/`：`44` 项离线门禁、实况性能探针、MQM/LID 基准套件，以及静态/无障碍/RTL/体积审计。
+- `test/e2e/` 与 `test/audits/`：离线门禁、实况性能探针、MQM/LID 基准套件，以及静态/无障碍/RTL/体积审计。
 - `scripts/`：`bundle-content.ts`、`pack.ts`（确定性打包）、`sister.mjs`、`i18n-add.mjs`、`stores/`（Chrome 应用商店与 AMO 自动化）。
 - `store/`：`42` 种本地化商店详情、发布说明与关键词表。
-- 根目录元数据：[sister.txt](../../sister.txt)（`325` 条共享路径）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
+- 根目录元数据：[sister.txt](../../sister.txt)（共享路径）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
 
 ### 遗留开放问题
 
@@ -745,7 +745,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 ### 社区、相关公开研究与姐妹仓库
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9)：** 社区支持、Kick DOM 改版故障反馈、版本发布公告、每日 `#stats` 以及 [`#open-problems`](https://discord.gg/jXSfz4sp9c)。
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator)：** 面向 Twitch 聊天的姐妹扩展（共享 325 个文件）。
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator)：** 面向 Twitch 聊天的姐妹扩展（共享文件）。
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research)：** 15 章实证论文与 32 个可执行审计探针，系统测量实时直播聊天翻译的瓶颈。
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue)：** 本地语言识别研究、`docs/data.json`、校准曲线与交互式浏览器演示。
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** 与 **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)：** 公开用户反馈研究档案（Case 001 汉字脚本检测、Case 002 台湾与大陆变体、Google `sl` 探针）。
