@@ -55,7 +55,7 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   // The daily cap comes as a 429 too, `retry-after: 86400` with it: its words tell it from a passing
   // throttle, which rests MyMemory seconds only, so the whole day it was asked again and again.
   if (res.status === 429) {
-    if (DAILY_CAP.test(await res.text().catch(() => ''))) throw new ProviderError('mymemory', 'quota', 'MyMemory: daily quota reached');
+    if (DAILY_CAP.test(await res.text().catch(() => ''))) throw new ProviderError('mymemory', 'daily_cap', 'MyMemory: daily cap reached');
     throw new ProviderError('mymemory', 'rate_limit', 'MyMemory: rate-limited');
   }
   if (!res.ok) {
@@ -67,7 +67,7 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   const details = data.responseDetails ?? '';
   // The daily cap can come in a 200 body too.
   if (DAILY_CAP.test(details)) {
-    throw new ProviderError('mymemory', 'quota', 'MyMemory: daily quota reached');
+    throw new ProviderError('mymemory', 'daily_cap', 'MyMemory: daily cap reached');
   }
   if (status === 429) {
     throw new ProviderError('mymemory', 'rate_limit', 'MyMemory: rate-limited');

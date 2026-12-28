@@ -78,10 +78,11 @@ describe('myMemoryProvider', () => {
     myMemoryProvider.translate({ messageId: '1', text: 'hola', targetLang: 'fr' }, { deeplApiKey: '', deeplPlan: 'free', lingvaInstance: '', myMemoryEmail: '', concurrency: 1 });
   const cap = 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY. NEXT AVAILABLE IN  24 HOURS 00 MINUTES 00 SECONDS';
 
-  it('reads the daily cap as a spent quota, whatever the HTTP status', async () => {
+  it('reads the daily cap as such, whatever the HTTP status', async () => {
     for (const http of [429, 200]) {
       refusal(cap, 429, http);
-      await expect(ask()).rejects.toMatchObject({ code: 'quota' });
+      // Not `quota`: the page would announce a fallback to a next engine that there may not be.
+      await expect(ask()).rejects.toMatchObject({ code: 'daily_cap', message: 'MyMemory: daily cap reached' });
     }
   });
 
