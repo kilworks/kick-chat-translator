@@ -9,10 +9,10 @@ afterEach(() => {
   host?.remove();
 });
 
-function mount(onCommit: (v: number) => void, value = 100) {
+function mount(onCommit: (v: number) => void, value = 100, loweringDeletes = false) {
   host = document.createElement('div');
   document.body.appendChild(host);
-  void act(() => render(<NumberInput label="Cache" min={100} max={20000} value={value} onCommit={onCommit} />, host!));
+  void act(() => render(<NumberInput label="Cache" min={100} max={20000} value={value} loweringDeletes={loweringDeletes} onCommit={onCommit} />, host!));
   return host.querySelector('input')!;
 }
 
@@ -63,5 +63,34 @@ describe('NumberInput', () => {
     await type(input, '15000');
     close();
     expect(onCommit.mock.calls).toEqual([[15000]]);
+  });
+
+  it('keeps the text being typed when the page redraws', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit);
+    await type(input, '4200');
+    await act(() => render(<NumberInput label="Cache" min={100} max={20000} value={100} onCommit={onCommit} />, host!));
+    expect(input.value).toBe('4200');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(onCommit.mock.calls).toEqual([[4200]]);
+  });
+
+  it('sends a number once: refused, it does not come back when the page closes', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit);
+    await type(input, '4200');
+    await done(input);
+    window.dispatchEvent(new Event('pagehide'));
+    expect(onCommit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves a lower number out when the page closes, where it would delete stored data', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit, 15000, true);
+    await type(input, '180');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(onCommit).not.toHaveBeenCalled();
+    await done(input);
+    expect(onCommit.mock.calls).toEqual([[180]]);
   });
 });

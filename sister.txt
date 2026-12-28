@@ -225,6 +225,8 @@ src/options/App.landing.test.tsx
 src/options/App.saveError.test.tsx
 src/options/components/Check.test.tsx
 src/options/components/Check.tsx
+src/options/components/NumberInput.test.tsx
+src/options/components/NumberInput.tsx
 src/options/main.tsx
 src/options/sections/EngineCard.test.tsx
 src/options/sections/EngineCard.tsx

@@ -114,15 +114,17 @@ try {
     check(`an unfinished ${name} is not saved over the good one (${JSON.stringify(kept2)})`, kept2 === kept1);
   }
 
-  for (const [name, tab, setting, good, bad] of [
-    ['minimum message length', '#filters', 'minTextLength', 7, 99],
-    ['cache size', '#advanced', 'cacheMaxEntries', 4200, 5],
-  ]) {
-    const kept1 = await leave('input[type="number"]', String(good), setting, tab);
-    check(`a ${name} typed just before the tab closes is kept (${kept1})`, kept1 === good);
-    const kept2 = await leave('input[type="number"]', String(bad), setting, tab);
-    check(`a ${name} out of range is not saved (${kept2})`, kept2 === kept1);
-  }
+  const number = (typed, setting, tab) => leave('input[type="number"]', String(typed), setting, tab);
+  const length = await number(7, 'minTextLength', '#filters');
+  check(`a minimum message length typed just before the tab closes is kept (${length})`, length === 7);
+  const size = await number(18000, 'cacheMaxEntries', '#advanced');
+  check(`a cache size typed just before the tab closes is kept (${size})`, size === 18000);
+  // The worker would take 30000: only the page knows its field stops at 20000.
+  const tooBig = await number(30000, 'cacheMaxEntries', '#advanced');
+  check(`a cache size out of range is not saved (${tooBig})`, tooBig === size);
+  // 19000 half typed: saved, it would delete most of the cache.
+  const half = await number(190, 'cacheMaxEntries', '#advanced');
+  check(`a cache size half typed does not empty the cache (${half})`, half === size);
 
   let whole = 0;
   for (let i = 0; i < 2; i++) {
