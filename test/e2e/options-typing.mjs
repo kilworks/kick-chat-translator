@@ -63,11 +63,13 @@ try {
   }
   check(`a word typed just before the tab closes is kept (${kept}/${ROUNDS})`, kept === ROUNDS);
 
-  // A worker slow to answer: the page is on screen before it knows the saved list.
+  // The page asks for the settings once to pick its language, draws, and asks again for what it shows:
+  // the second answer is slow here, so the page is on screen before it knows the saved list.
   const slow = await ctx.newPage();
   await slow.addInitScript(() => {
     const now = chrome.runtime.sendMessage.bind(chrome.runtime);
-    chrome.runtime.sendMessage = (m, cb) => (m.type === 'settings.get' ? void setTimeout(() => now(m, cb), 2000) : now(m, cb));
+    let asked = 0;
+    chrome.runtime.sendMessage = (m, cb) => (m.type === 'settings.get' && asked++ > 0 ? void setTimeout(() => now(m, cb), 2000) : now(m, cb));
   });
   const before = (await stored()).blockedKeywords;
   if (before.length === 0) {
@@ -76,7 +78,10 @@ try {
   }
   await slow.goto(`chrome-extension://${id}/src/options/index.html#filters`);
   const early = slow.locator('#kt-blocked-keywords');
-  if (await early.waitFor({ timeout: 1000 }).then(() => true, () => false)) await early.pressSequentially('early');
+  await slow.locator('[role="tab"]').first().waitFor({ timeout: 20000 });
+  const tooEarly = await early.isVisible();
+  if (tooEarly) await early.pressSequentially('early');
+  console.log(`  the list could be typed in before it was read: ${tooEarly}`);
   await slow.waitForTimeout(3500);
   const after = (await stored()).blockedKeywords;
   check(`a list typed in too early does not replace the saved one (${JSON.stringify(before)} then ${JSON.stringify(after)})`, before.every((w) => after.includes(w)));

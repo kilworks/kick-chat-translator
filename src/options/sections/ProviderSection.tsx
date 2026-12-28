@@ -29,7 +29,7 @@ function statusText(t: (k: string) => string, s: ProviderStatus, hasKey: boolean
 function isHttps(address: string): boolean {
   if (!address.startsWith('https://')) return false;
   try {
-    return /[.:]|^localhost$/.test(new URL(address).hostname);
+    return /\d$|[.:][^.]{2,}$|^localhost$/.test(new URL(address).hostname);
   } catch {
     return false;
   }

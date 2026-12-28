@@ -121,6 +121,7 @@ describe('a field still being typed in when the page closes', () => {
   it.each([
     ['input[type="email"]', ' name@example.com ', { myMemoryEmail: 'name@example.com' }],
     ['input[type="url"]', ' https://lingva.example.com ', { lingvaInstance: 'https://lingva.example.com' }],
+    ['input[type="url"]', 'https://192.168.1.6:3000', { lingvaInstance: 'https://192.168.1.6:3000' }],
   ])('%s is saved', async (selector, text, saved) => {
     await close(selector, text);
     expect(sent).toEqual([saved]);
@@ -132,6 +133,7 @@ describe('a field still being typed in when the page closes', () => {
     ['input[type="url"]', 'https://'],
     // Half typed: no server has this name.
     ['input[type="url"]', 'https://lin'],
+    ['input[type="url"]', 'https://lingva.'],
     ['input[type="url"]', 'https:lingva.example.com'],
     // Accepted when the field is left, with a warning nobody would read here.
     ['input[type="url"]', 'http://lingva.example.com'],
@@ -144,6 +146,29 @@ describe('a field still being typed in when the page closes', () => {
     settings = { ...settings, myMemoryEmail: 'name@example.com', lingvaInstance: 'https://lingva.example.com' };
     await close(selector, selector.includes('email') ? settings.myMemoryEmail : settings.lingvaInstance);
     expect(sent).toEqual([]);
+  });
+
+  it('an address saved here then changed elsewhere is not put back', async () => {
+    let changed: ((c: Record<string, unknown>, area: string) => void) | undefined;
+    const area = { get: async (k: string) => ({ [k]: k === STORAGE_KEY_SETTINGS ? settings : '' }), set: async () => undefined };
+    vi.stubGlobal('chrome', {
+      runtime: { getManifest: () => ({ version: '0.0.0' }) },
+      storage: { sync: area, local: area, onChanged: { addListener: (l: typeof changed) => (changed = l), removeListener: () => undefined } },
+    });
+    await open('#providers');
+    answer();
+    await wait();
+    const field = root.querySelector<HTMLInputElement>('input[type="url"]')!;
+    type(field, 'https://a.example.com');
+    await wait();
+    // Enter saves it and leaves the cursor in the field.
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+    await wait();
+    settings = { ...settings, lingvaInstance: 'https://b.example.com' };
+    changed!({ [STORAGE_KEY_SETTINGS]: {} }, 'sync');
+    await wait();
+    window.dispatchEvent(new Event('pagehide'));
+    expect(sent).toEqual([{ lingvaInstance: 'https://a.example.com' }]);
   });
 
   it('a field emptied is saved empty', async () => {
