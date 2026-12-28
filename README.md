@@ -40,7 +40,7 @@ Each message in a Kick chat gets its translation underneath, in your browser's l
 
 It works as soon as it is installed. Google Translate does the work by default, without a key; you can put another service first, or on Chrome and Edge 138 or later let the browser translate on your device.
 
-The extension has no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. The details are in [PRIVACY.md](PRIVACY.md).
+The extension talks to no server of its own: the text of the messages goes from your browser to the translation service, without the names of the people who wrote them. Usage statistics are off unless you turn them on. Once you remove it, one page on my server asks why, and you can close it without answering. The details are in [PRIVACY.md](PRIVACY.md).
 
 | Chat, translated as it scrolls | The toolbar popup |
 |---|---|
@@ -553,16 +553,18 @@ The full texts are [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md).
 
 ## 10. Tests
 
-### 10.1 The 47 browser gates (`test/e2e/run-gates.mjs`)
+### 10.1 The 48 browser gates (`test/e2e/run-gates.mjs`)
 
-Unit tests alone missed real failures (a truncated fallback chain passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR now runs **3 parallel GitHub Actions jobs** (`typecheck + lint + test`, `build (chrome + firefox)`, and `browser gates (Playwright, headless)`):
+Unit tests alone missed real failures (a truncated fallback chain passed `620` unit tests; a disabled SPA navigation rescan and a non-rendering cache hit each passed `621` unit tests). Every PR runs `typecheck + lint + test`, `build (chrome + firefox)` and the browser gates, the gates split over **5 parallel machines** (`run-gates.mjs --shard k/n`) and judged under one check, `browser gates (Playwright, headless)`:
 
 - **Core functional gates (19):** `extension-load`, `manual-start`, `site-access` (site access removed, then restored), `translate-offline`, `translate-repli` (fallback cascade), `translate-recyclage` (virtualized row reuse), `translate-navigation` (SPA remount), `nav-monde` (per-channel pause isolation), `mise-a-jour` & `mise-a-jour-firefox` (live upgrade without tab reload), `translate-survol` (zero pre-hover calls), `translate-reglages` (live bar updates), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (composer popup dodge), `translate-override` (90-entry table).
 - **UI, layout, RTL, and accessibility gates (19):** `options-typing` (a word typed just before the tab closes, a DeepL key typed fast), `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `options-reflow` (options at 200% and 400% zoom), `measure-popup` (verifies `<= 600 px` height, 0 scrollbars and nothing sticking out of its card across **all 43 UI locales x 21 states**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` across 10 widths).
 - **Static, asset, and store-compliance gates (9):** `captures-readme` (regenerates and asserts all 4 README shots), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (catches dead harness selectors), `audit-poids` (`2%` bundle-weight regression guard), `poids-notes` (proves prose tables stay tree-shaken), `audit-fiche` (validates Chrome/AMO field limits across all 42 store locales).
-- **Runner scaling:** parallel worker pooling cuts wall time from `61.7 s` serial to `16.8 s` on 6 cores (knee exactly at core count; `measure-popup` sets the single-gate floor), running cleanly in `--headless=new` with Playwright `1.66.1` pinned outside the repo via `UX_KIT`.
+- **Runner scaling:** on one machine the gates run pooled, one per core, in `--headless=new` with Playwright `1.66.1` pinned outside the repo via `UX_KIT`. In CI each shard takes a fixed part of the list, and `measure-popup`, the longest gate, measures its own part of the interface languages on every shard. `emoji-flood` times the page against itself, so it runs last and alone on its machine.
 
 Once a day, `kick-dom.yml` also opens live Kick channels signed out and runs the real selectors on them (`test/e2e/kick-drift.mjs`), so a Kick redesign turns CI red before a reader reports it.
+
+`node test/e2e/verify-live.mjs` runs the built extension on a real live chat, signed out and posting nothing, then switches it off and on, reloads, changes channel and refuses the engines; [.claude/skills/verify](.claude/skills/verify/SKILL.md) says how to read it.
 
 ### 10.2 Usage snapshot of 2026-12-19
 
@@ -676,12 +678,12 @@ Verify release build provenance against GitHub Actions:
 gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/kick-chat-translator
 ```
 
-### Run the 47 browser gates and take the screenshots
+### Run the 48 browser gates and take the screenshots
 
 Playwright (`1.66.1`) is kept outside `package.json` on purpose; point `UX_KIT` at a directory whose `node_modules` contains Playwright (or run `npm i -D playwright`):
 
 ```bash
-node test/e2e/run-gates.mjs --headless                  # all 47 offline gates, pooled across CPU cores
+node test/e2e/run-gates.mjs --headless                  # all 48 offline gates, pooled across CPU cores
 node test/e2e/run-gates.mjs --headless --jobs 8         # lower memory footprint on constrained machines
 node test/e2e/store-shots-fixture.mjs --lang=ja         # store screenshots in one listing language
 node test/e2e/store-shots-fixture.mjs --gif             # English store shots, 4 README PNGs, and demo.gif
@@ -728,8 +730,9 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `docs/`: [PRODUCT.md](docs/PRODUCT.md) and [DESIGN.md](docs/DESIGN.md) (principles, read by [CLAUDE.md](CLAUDE.md)), [language-identification.md](docs/language-identification.md), [han-detection.md](docs/han-detection.md), [kick-chat-2026-12-perf.md](docs/kick-chat-2026-12-perf.md), [STREAM-LEXICON.md](docs/STREAM-LEXICON.md), [translation-quality.md](docs/translation-quality.md) (how a change to translations is judged), [translation-variants.md](docs/translation-variants.md) (the changes to be tried, and the words they touch), [ROADMAP.md](docs/ROADMAP.md).
 - `figures/`: [data.json](figures/data.json), [make_figures.py](figures/make_figures.py), and all 11 rendered figures (`fig0` to `fig10`).
 - `screenshots/`: `demo.gif`, `chat.png`, `popup.png`, `compose.png`, `languages.png`.
-- `test/e2e/` & `test/audits/`: `47` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
+- `test/e2e/` & `test/audits/`: `48` offline gates, live perf probes, MQM/LID bench harnesses, static/a11y/RTL/weight audits.
 - `scripts/`: `bundle-content.ts`, `pack.ts` (deterministic zip), `sister.mjs`, `i18n-add.mjs`, `stores/` (Chrome Web Store & AMO automation), `quality/` (offline bench that compares two versions of a translation, see [translation-quality.md](docs/translation-quality.md)), `heavy/` (long tests of settings, storage and updates, run by hand).
+- `site/uninstall/`: the page that asks why the extension was removed, its nginx site and `deploy.sh`.
 - `store/`: `42` localized store listings, release notes, and keyword tables.
 - Root metadata: [sister.txt](sister.txt) (the shared paths), [CHANGELOG.md](CHANGELOG.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md), [LICENSE](LICENSE).
 

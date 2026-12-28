@@ -11,6 +11,8 @@
  *   node test/e2e/run-gates.mjs --only chip-live,rtl-live
  *   node test/e2e/run-gates.mjs --no-build
  *   node test/e2e/run-gates.mjs --headless   # sans ouvrir de fenetre (le CI)
+ *   node test/e2e/run-gates.mjs --shard 2/5  # one of five parts, as CI splits them
+ *   node test/e2e/run-gates.mjs --list       # print what would run, run nothing
  *
  * Exit code is the gates': non-zero if any of them failed. Nothing here pipes a
  * gate anywhere or chains it behind &&, which is how a script that threw an
@@ -32,7 +34,8 @@ const GATES = [
   ['chip-live', 'node', ['test/e2e/chip-live.mjs']],
   ['chat-live', 'node', ['test/e2e/chat-live.mjs']],
   ['flag-surfaces', 'node', ['test/e2e/flag-surfaces.mjs']],
-  ['measure-popup', 'node', ['test/e2e/measure-popup.mjs']],
+  // Split: every shard measures its own part of the interface languages.
+  ['measure-popup', 'node', ['test/e2e/measure-popup.mjs'], { split: true }],
   ['options-reflow', 'node', ['test/e2e/options-reflow.mjs']],
   ['emote-survival', 'node', ['test/e2e/emote-survival.mjs']],
   ['bar-live', 'node', ['test/e2e/bar-live.mjs']],
@@ -76,6 +79,8 @@ const GATES = [
   ['options-typing', 'node', ['test/e2e/options-typing.mjs']],
   // The site taken away in the browser, then given back: said in the real popup, open chats translated again.
   ['site-access', 'node', ['test/e2e/site-access.mjs']],
+  // The real extension removed: its question opens, says nothing by itself, and sends one answer.
+  ['uninstall-page', 'node', ['test/e2e/uninstall-page.mjs']],
   // Le produit fait une seule chose et rien hors ligne ne la verifiait : un
   // message arrive, sa traduction apparait dessous. Meme fenetre hors ecran.
   ['translate-offline', 'node', ['test/e2e/translate-offline.mjs']],
@@ -131,8 +136,8 @@ const GATES = [
   // Un chat noye sous les emojis : une ligne sans mots coute moins qu'une phrase et ne part jamais au
   // moteur, et les phrases perdues dedans sont traduites aussi vite. Le temoin est la meme extension sur
   // des phrases seules, jouee au meme moment. Mesure : master avant le correctif rougit sur B et C.
-  // After the heaviest gate, never beside it: it times the page against itself (2026-12-27, red on CI only).
-  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs'], { apres: 'measure-popup' }],
+  // Alone, after everything else: it times the page against itself (2026-12-27, red on CI only).
+  ['emoji-flood', 'node', ['test/e2e/emoji-flood.mjs'], { seule: true }],
   // Le trajet complet de la verification de version : le popup demande, le
   // service worker interroge GitHub, la banniere se dessine. Couverture propre,
   // mesuree : forcer la reponse du worker a "pas de mise a jour" laisse les 621
@@ -233,12 +238,61 @@ const only = flag('--only', '')?.split(',').filter(Boolean) ?? [];
 const sansFenetre = argv.includes('--headless');
 const build = !argv.includes('--no-build');
 
-const chosen = only.length ? GATES.filter(([n]) => only.includes(n)) : GATES;
-if (only.length && chosen.length !== only.length) {
+const asked = only.length ? GATES.filter(([n]) => only.includes(n)) : GATES;
+if (only.length && asked.length !== only.length) {
   const known = new Set(GATES.map(([n]) => n));
   const bad = only.filter((n) => !known.has(n));
   console.error('porte inconnue : ' + bad.join(', '));
   process.exit(2);
+}
+
+/**
+ * `--shard k/n`: what one of n CI machines runs. Seconds measured on a GitHub
+ * runner (2026-12-28) only balance the shards: a gate missing here weighs 10 and
+ * still lands in exactly one of them. Gates joined by `apres` stay together.
+ */
+const SECONDS = {
+  'nav-monde': 75, 'options-reflow': 51, 'bar-live': 48, 'mise-a-jour-firefox': 46, 'mise-a-jour': 44,
+  'options-typing': 37, 'manual-start': 33, 'captures-readme': 32, 'site-access': 30, 'emoji-flood': 21,
+  snapshot: 20, 'translate-survol': 19, 'translate-navigation': 18, 'translate-reglages': 16,
+};
+
+function shardOf(gates, k, n) {
+  const byName = new Map(GATES.map((g) => [g[0], g]));
+  const root = (g) => (g[3]?.apres ? root(byName.get(g[3].apres)) : g[0]);
+  const groups = new Map();
+  for (const g of gates.filter((g) => !g[3]?.split)) {
+    if (!groups.has(root(g))) groups.set(root(g), []);
+    groups.get(root(g)).push(g);
+  }
+  const weigh = (group) => group.reduce((s, [name]) => s + (SECONDS[name] ?? 10), 0);
+  const bins = Array.from({ length: n }, () => ({ weight: 0, names: new Set() }));
+  // Heaviest group first, into the lightest shard: the same answer on every machine.
+  for (const group of [...groups.values()].sort((a, b) => weigh(b) - weigh(a))) {
+    const bin = bins.reduce((a, b) => (b.weight < a.weight ? b : a));
+    bin.weight += weigh(group);
+    for (const [name] of group) bin.names.add(name);
+  }
+  return gates.flatMap((g) => {
+    const [name, cmd, args, o] = g;
+    if (o?.split) return [[name, cmd, [...args, '--part', `${k}/${n}`], o]];
+    return bins[k - 1].names.has(name) ? [g] : [];
+  });
+}
+
+let chosen = asked;
+if (argv.includes('--shard')) {
+  const m = /^([1-9]\d*)\/([1-9]\d*)$/.exec(flag('--shard') ?? '');
+  if (!m || Number(m[1]) > Number(m[2])) {
+    console.error(`--shard attend k/n avec 1 <= k <= n, recu ${JSON.stringify(flag('--shard'))}`);
+    process.exit(2);
+  }
+  chosen = shardOf(asked, Number(m[1]), Number(m[2]));
+}
+
+if (argv.includes('--list')) {
+  for (const [name, , args] of chosen) console.log(`${name}\t${args.join(' ')}`);
+  process.exit(0);
 }
 
 function run(cmd, args) {
@@ -274,41 +328,46 @@ const queue = [...chosen];
 const results = [];
 
 /**
- * Four gates are not independent after all: names, rtl-surfaces, da-surfaces
+ * Some gates are not independent after all: names, rtl-surfaces, da-surfaces
  * and boundaries open the popup.html and options/*.html that snapshot writes.
  * The pool handed them out before snapshot had finished, so on a fresh clone
  * they failed on a missing file, and on a used one they quietly measured the
  * previous build's pages. They now wait for it, and do not run on its failure.
+ * A `seule` gate waits for the pool to be empty and runs with nothing beside it.
  */
-const fin = new Map();
-for (const [name] of chosen) {
-  let resolve;
-  const promise = new Promise((r) => (resolve = r));
-  fin.set(name, { promise, resolve, code: null });
+const names = new Set(chosen.map(([n]) => n));
+const codes = new Map();
+let running = 0;
+let wake;
+let woken = new Promise((r) => (wake = r));
+
+function ready([, , , o]) {
+  if (o?.seule) return running === 0 && queue.every(([, , , p]) => p?.seule);
+  return !o?.apres || !names.has(o.apres) || codes.has(o.apres);
 }
 
 async function worker() {
   for (;;) {
-    const i = queue.findIndex(
-      ([, , , o]) => !o?.apres || !fin.has(o.apres) || fin.get(o.apres).code !== null,
-    );
+    const i = queue.findIndex(ready);
     if (i === -1) {
       if (!queue.length) return;
-      await Promise.race(queue.map(([, , , o]) => fin.get(o.apres).promise));
+      await woken;
       continue;
     }
     const [name, cmd, args, o] = queue.splice(i, 1)[0];
-    const dep = o?.apres && fin.get(o.apres);
+    running++;
     const r =
-      dep && dep.code !== 0
+      o?.apres && codes.has(o.apres) && codes.get(o.apres) !== 0
         ? { code: 1, ms: 0, out: `${o.apres} a echoue, ses pages ne sont pas fiables` }
         : await run(cmd, args);
-    fin.get(name).code = r.code;
-    fin.get(name).resolve();
+    running--;
+    codes.set(name, r.code);
     results.push({ name, ...r });
     process.stdout.write(
       `${r.code === 0 ? 'ok  ' : 'ECHEC'} ${name.padEnd(19)} ${(r.ms / 1000).toFixed(1)}s\n`,
     );
+    wake();
+    woken = new Promise((r) => (wake = r));
   }
 }
 

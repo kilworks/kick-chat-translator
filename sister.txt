@@ -43,6 +43,9 @@ scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
 scripts/stores/privacy-form.mjs
 sister.txt
+site/uninstall/deploy.sh
+site/uninstall/index.html
+site/uninstall/nginx.conf
 src/background/bounds.test.ts
 src/background/index.coldStart.test.ts
 src/background/keepalive.armed.test.ts
@@ -66,6 +69,8 @@ src/background/translator/lingva.ts
 src/background/translator/mymemory.test.ts
 src/background/translator/mymemory.ts
 src/background/translator/types.ts
+src/background/uninstall.test.ts
+src/background/uninstall.ts
 src/content/abbreviations.test.ts
 src/content/abbreviations.ts
 src/content/bidi.test.ts
@@ -301,6 +306,7 @@ src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
 src/test/gateCaptures.test.ts
+src/test/gateShards.test.ts
 src/test/leavePage.test.tsx
 src/test/leavePage.ts
 src/test/lidSetup.ts
@@ -389,6 +395,7 @@ test/e2e/translit-reel.mjs
 test/e2e/translit-source.mjs
 test/e2e/unanimite.mjs
 test/e2e/variante.mjs
+test/e2e/verify-live.mjs
 tsconfig.json
 vite.config.ts
 src/shared/report.ts
@@ -426,3 +433,4 @@ test/e2e/options-typing.mjs
 src/options/App.typedKey.test.tsx
 src/options/App.early.test.tsx
 src/options/useOnLeave.ts
+test/e2e/uninstall-page.mjs
