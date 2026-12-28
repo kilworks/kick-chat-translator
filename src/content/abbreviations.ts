@@ -162,8 +162,8 @@ const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the)[^\p{L}]+
 /** "I'm gtg" is good to go. */
 const TO_BE_BEFORE = /(?:(?<!\p{L})(?:am|is|are|be|all|im|were|hes|shes)|['’](?:m|s|re))\s+$/iu;
 /** "ty nikdy nejsi right" and "a ty vole" read as English too: thanks end what is said, or go to someone or for something. */
-const THANKS_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s'’]|(?:for|so|all|bro|man|guys|chat|everyone|again|sir|hbu|wbu)(?!\p{L}))/iu;
-const YOU_BEFORE = /(?<!\p{L})(?:a|i|co|to|no|jak|ale|kto|kdo|gdzie|kde|nie|ne|ze|że|že|jsi|si|jesteś|jestes)\s+$/iu;
+const THANKS_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s'’]|(?:for|so|sm|very|all|bro|man|dude|guys|chat|chief|mods|lol|everyone|again|sir|hbu|wbu)(?!\p{L}))/iu;
+const YOU_BEFORE = /(?<!\p{L})(?:a|i|co|to|jak|ale|kto|kdo|gdzie|kde|nie|ne|ze|że|že|jsi|si|jesteś|jestes)\s+$/iu;
 const WHAT_THE_HELL_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s]|(?:is|are|was|were|do|does|did|happened|just|bro|man|dude|chat|guys|lol)(?!\p{L}))/iu;
 
 /** Where one of them is something else in English too. */
@@ -177,9 +177,11 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   brb: (_, __, after) => /^\s+(?:screen|scene|music|song|overlay|timer)(?!\p{L})/iu.test(after),
   gtg: (_, before) => TO_BE_BEFORE.test(before),
 };
-/** In a name, a command, a hashtag, a link or a file: "@ngl", "!np", "example.com/idk", "brb.png". */
-const HELD_BEFORE = /(?:[@#_/]|[\p{L}\p{N}]\.|(?<![\p{L}\p{N}])!)$/u;
-const HELD_AFTER = /^(?:[_/]|\.[\p{L}\p{N}])/u;
+/** In a name, a command, a hashtag, a link or a file: "@ngl", "!np", "example.com/idk", "brb.png". Not "nvm.he left" or "idc/idek". */
+const HELD_BEFORE = /(?:[@#_]|(?<![\p{L}\p{N}])[!/]|\p{L}\.\p{L}{2,}\/\S*)$/u;
+const HELD_AFTER = /^(?:_|\.(?:com|net|org|tv|gg|io|co|png|jpe?g|gif|webp|mp[34]|exe|txt)(?![\p{L}\p{N}]))/iu;
+/** "idts he won" doubts it: "I don't think so he won" would say he did. */
+const CLAUSE_AFTER = /^\s+(?:i|u|you|he|she|it|we|they|this|that|the|there|his|her|my|your|their|its|people|anyone)(?!\p{L})/iu;
 
 /** Who the slang is about: "he is cooked" is chat, "the chicken is cooked" is dinner. */
 const WHO = String.raw`(?:i|he|she|we|you|they|u|bro|bruh|chat|dude|streamer|this guy|my guy|this man)`;
@@ -295,6 +297,7 @@ export function spellOutAbbreviations(text: string): string {
     // A lone letter against a dot or a slash is an initial or a shorthand:
     // "L.A.", "w/ the boys". Only a free-standing W or L is the verdict.
     if (word.length === 1 && /[./&-]/.test((text[offset - 1] ?? '') + (text[offset + 1] ?? ''))) return word;
+    if (plain === SPELLED_OUT.get('idts') && CLAUSE_AFTER.test(after)) return "I don't think";
     return plain;
   });
   // The worker refuses a longer text: a wall of "no cap" goes as typed rather than not at all.

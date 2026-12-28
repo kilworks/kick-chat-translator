@@ -33,7 +33,7 @@ const SENTENCES = [
   ['idfk why he did that', "I don't fucking know why he did that"],
   ['idrc about the skins', "I don't really care about the skins"],
   ['idec anymore', "I don't even care anymore"],
-  ['idts he already played it', "I don't think so he already played it"],
+  ['idts he already played it', "I don't think he already played it"],
   ['idgi why is it funny', "I don't get it why is it funny"],
   ['this song is special iykyk', 'this song is special if you know, you know'],
   ['the map feels empty ykwim', 'the map feels empty you know what I mean'],
@@ -90,7 +90,7 @@ describe('chat abbreviations in a sentence', () => {
   });
 
   it('are left alone in a name, a command, a hashtag, a link or a file', () => {
-    for (const line of ['thanks @ngl for the help', 'type !np in the chat', '!gn is broken', 'look at #ftw', 'go to ty.com', 'see example.com/idk/wdym', 'he is stfu_guy', 'open brb.png']) {
+    for (const line of ['thanks @ngl for the help', 'type !np in the chat', '!gn is broken', 'look at #ftw', 'go to ty.com', 'see example.com/idk/wdym', 'he is stfu_guy', 'open brb.png', 'type /ty in the chat']) {
       expect(spellOutAbbreviations(line)).toBe(line);
     }
   });
@@ -103,6 +103,16 @@ describe('chat abbreviations in a sentence', () => {
     for (const line of ['ty nikdy nejsi right', 'a ty vole', 'v ty hre', '1 ty stupid', 'ty elity za 1k', 'ty jestes super', 'co ty', 'a ty?']) expect(spellOutAbbreviations(line)).toBe(line);
     expect(spellOutAbbreviations('Ty for the raid')).toBe('thank you for the raid');
     expect(spellOutAbbreviations('Ty!')).toBe('thank you!');
+  });
+});
+
+describe('chat abbreviations, by what stands beside them', () => {
+  it.each([
+    ['idts bro', "I don't think so bro"], ['idts', "I don't think so"],
+    ['ty sm for the raid', 'thank you so much for the raid'], ['i am good no ty', 'i am good no thank you'], ['ty lol', 'thank you lol'],
+    ['nvm.he left the game', 'never mind.he left the game'], ['he is good.ngl', 'he is good.not gonna lie'], ['idc/idek what he said', "I don't care/I don't even know what he said"],
+  ])('%s', (typed, plain) => {
+    expect(spellOutAbbreviations(typed)).toBe(plain);
   });
 });
 

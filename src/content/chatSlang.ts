@@ -1,7 +1,7 @@
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
-import { SPELLED_OUT } from './abbreviations';
+import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
 
 /**
  * Chat slang of languages other than English, said plainly in the same language before the line goes to
@@ -162,6 +162,11 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
   const laugh = GLUED_LAUGH.exec(words)?.[0] ?? '';
   for (const said of [key, key.replace(/(\p{L})\1{2,}/gu, '$1'), ...(laugh ? [plainKey(words.slice(0, -laugh.length))] : [])]) {
     const found = [...(ANYWHERE.get(said) ?? []), ...(home ? (AT_HOME.get(said) ?? []) : [])].find(([lang]) => !home || lang === home);
+    if (found?.[0] === 'en') {
+      // "np?" and "#ftw" stay there too.
+      const plain = spellOutAbbreviations(text);
+      return plain === text ? undefined : { text: plain, language: 'en' };
+    }
     if (found) return { text: before + found[1] + laugh + marks, language: found[0] };
   }
   return undefined;

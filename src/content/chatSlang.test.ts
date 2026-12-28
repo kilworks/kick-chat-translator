@@ -394,6 +394,6 @@ describe('an English abbreviation that is a word elsewhere, alone on a line', ()
     // A line known to be Czech, on an English channel.
     expect(saySlangLine('ty', ['cs', 'en'])).toBeUndefined();
     // "my ig" is Instagram, and so may "ig" be alone.
-    expect(saySlangLine('ig', [undefined, 'en'])).toBeUndefined();
+    for (const line of ['ig', 'np?', '#ftw', '!gn']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
   });
 });

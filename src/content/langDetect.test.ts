@@ -708,7 +708,7 @@ describe('English chat abbreviations on their own', () => {
   });
 
   // The same letters are a word or a local abbreviation elsewhere: alone, they name nothing.
-  it.each(['ty', 'np', 'gn', 'hru', 'kys', 'ong', 'dw', 'atp', 'fs', 'rn', 'gl', 'imo', 'tmr', 'wsp', 'ffs', 'fml', 'ily', 'jk', 'wym', 'idec', 'nbd', 'ty bro', 'np bro', 'gn chat', '!brb'])('%s is not surely English', (line) => {
+  it.each(['ty', 'np', 'gn', 'hru', 'kys', 'ong', 'dw', 'atp', 'fs', 'rn', 'gl', 'imo', 'tmr', 'wsp', 'ffs', 'fml', 'ily', 'jk', 'wym', 'idec', 'nbd', 'ty bro', 'np bro', 'gn chat', '!brb', 'ofc ty', 'ofc w', 'idc np'])('%s is not surely English', (line) => {
     expect(confidentLanguage(line)).not.toBe('en');
   });
 
