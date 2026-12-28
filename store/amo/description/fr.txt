@@ -10,7 +10,7 @@ COMMENT ÇA MARCHE
 
 La langue de la chaîne est lue depuis Kick, et tu peux changer les deux langues dans les réglages. L'extension fonctionne sur les lives comme sur les replays VOD, garde les emotes 7TV telles quelles et se met en pause dans les onglets en arrière-plan.
 
-La voir tourner sur un vrai chat : https://www.youtube.com/watch?v=Kg1bu-LjDpY
+La voir tourner sur un vrai chat : https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTEURS ET RÉGLAGES
 

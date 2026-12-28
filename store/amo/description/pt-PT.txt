@@ -10,7 +10,7 @@ COMO FUNCIONA
 
 A língua do canal é lida do próprio Kick, e podes alterar as duas línguas nas definições. Funciona em transmissões em direto e em repetições de VOD, mantém os emotes do 7TV tal como estão e pausa-se nos separadores em segundo plano.
 
-Vê-o a funcionar num chat real: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Vê-o a funcionar num chat real: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTORES E DEFINIÇÕES
 

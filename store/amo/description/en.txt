@@ -10,7 +10,7 @@ HOW IT WORKS
 
 The channel's language comes from Kick itself, and you can change both languages in the settings. It works on live streams and on VOD replays, keeps 7TV emotes as they are, and pauses in background tabs.
 
-See it running on a real chat: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+See it running on a real chat: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 ENGINES AND SETTINGS
 

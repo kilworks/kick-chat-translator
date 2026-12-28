@@ -22,7 +22,7 @@ Ilmainen, ei tiliä, ei mitään asetettavaa. 43 kieltä, sekä chatissa että i
 
 <img src="../../screenshots/demo.gif" alt="Espanjankielisiä chat-viestejä saapuu yksi kerrallaan, jokaisen alla englanninkielinen käännös; sitten kirjoitetaan englanninkielinen vastaus, chat-kentän yläpuolelle ilmestyy espanjankielinen esikatselu, ja Tab vaihtaa sen tilalle" width="360">
 
-[Katso se oikeassa chatissa](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
+[Katso se oikeassa chatissa](https://www.youtube.com/watch?v=6SP17cYO1kY)
 
 </div>
 

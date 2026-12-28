@@ -22,7 +22,7 @@ Ingyen, fiók nélkül, semmit nem kell beállítani. 43 nyelv, a csevegésben �
 
 <img src="../../screenshots/demo.gif" alt="Spanyol csevegőüzenetek érkeznek egymás után, mindegyik alatt az angol fordítással; aztán egy angol válasz készül, a csevegőmező fölött megjelenik a spanyol előnézet, és a Tab beilleszti" width="360">
 
-[Nézd meg egy igazi csevegésen](https://www.youtube.com/watch?v=Kg1bu-LjDpY)
+[Nézd meg egy igazi csevegésen](https://www.youtube.com/watch?v=6SP17cYO1kY)
 
 </div>
 

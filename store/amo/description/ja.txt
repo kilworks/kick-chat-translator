@@ -10,7 +10,7 @@ Kick Chat Translator は、Kick 用の無料ライブチャット翻訳拡張機
 
 チャンネルの言語は Kick から取得し、どちらの言語も設定で変更できます。ライブ配信でも VOD の録画でも動作し、7TV のエモートはそのまま残します。バックグラウンドのタブでは一時停止します。
 
-実際のチャットで動いている様子: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+実際のチャットで動いている様子: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 エンジンと設定
 

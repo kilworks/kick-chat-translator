@@ -10,7 +10,7 @@ JAK TO FUNGUJE
 
 Jazyk kanálu se načítá přímo z Kicku a oba jazyky lze změnit v nastavení. Funguje na živých vysíláních i na záznamech VOD, nechává emotikony 7TV tak, jak jsou, a v kartách na pozadí se samo pozastaví.
 
-Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Podívejte se, jak běží ve skutečném chatu: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 ENGINY A NASTAVENÍ
 

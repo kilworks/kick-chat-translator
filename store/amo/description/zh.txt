@@ -10,7 +10,7 @@ Kick Chat Translator 是一款免费的 Kick 直播聊天翻译扩展。用你�
 
 频道的语言直接取自 Kick，两种语言都可以在设置里更改。直播和 VOD 回放都能用，7TV 表情保持原样，后台标签页中会自动暂停。
 
-在真实聊天中运行的样子：https://www.youtube.com/watch?v=Kg1bu-LjDpY
+在真实聊天中运行的样子：https://www.youtube.com/watch?v=6SP17cYO1kY
 
 引擎与设置
 

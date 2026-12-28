@@ -10,7 +10,7 @@ NÄIN SE TOIMII
 
 Kanavan kielen laajennus saa suoraan Kickistä, ja molempia kieliä voi muuttaa asetuksissa. Se toimii suorissa lähetyksissä ja VOD-uusinnoissa, jättää 7TV-emotet ennalleen ja pysäyttää itsensä taustavälilehdissä.
 
-Katso se toiminnassa oikeassa chatissa: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Katso se toiminnassa oikeassa chatissa: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOOTTORIT JA ASETUKSET
 

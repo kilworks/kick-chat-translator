@@ -10,7 +10,7 @@ SLIK FUNGERER DET
 
 Kanalens språk henter utvidelsen fra Kick selv, og du kan endre begge språkene i innstillingene. Den fungerer på direktesendinger og på VOD-gjenavspillinger, lar 7TV-emotes være som de er og setter seg selv på pause i faner i bakgrunnen.
 
-Se den i bruk i en ekte chat: https://www.youtube.com/watch?v=Kg1bu-LjDpY
+Se den i bruk i en ekte chat: https://www.youtube.com/watch?v=6SP17cYO1kY
 
 MOTORER OG INNSTILLINGER
 
