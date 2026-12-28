@@ -57,7 +57,7 @@ What the same letters are elsewhere:
 | --- | --- |
 | `ty` | "you" in [Czech, Polish and Slovak](https://en.wiktionary.org/wiki/ty), and a first name in English ("Ty won") |
 | `np` | [np.](https://en.wiktionary.org/wiki/np.), "for example" in Polish |
-| `VC`, `ATM` | in capitals, Vice City and the cash machine: in capitals they go as typed, unless the whole line is |
+| `VC`, `ATM` | in capitals, Vice City and the cash machine: they go as typed, unless the whole line is in capitals or, for `VC`, the line holds a sure sign of the voice chat ("join VC", "listen in VC", a mic, a teammate, League) |
 | `smd` | a part soldered on a circuit board ("my SMD order") |
 | `hru` | "game" in [Czech](https://en.wiktionary.org/wiki/hru) and Slovak ("za hru") |
 | `kys` | "kiss" in [Danish](https://en.wiktionary.org/wiki/kys) |
