@@ -846,6 +846,8 @@ export class TranslationPipeline {
     const asking = this.asking;
     const words = linkFree(flat);
     await this.whileWanted(msg, ensureLid(words));
+    // The line was read again meanwhile, and asks its own.
+    if (this.outdated(msg, asking)) return this.leaveStale(msg);
     const outcome = await this.whileWanted(msg, this.requestAgain(flat, target, msg.channel, this.slangIn.get(msg)?.language ?? confidentLanguage(words)));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
     if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);

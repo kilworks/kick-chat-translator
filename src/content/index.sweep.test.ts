@@ -11,16 +11,22 @@ let refused: Record<string, string> = {};
 /** Lines the service hands back as they are. */
 let echoed: string[] = [];
 let asked: string[] = [];
+let targets: string[] = [];
+let lidAsked: string[] = [];
 let announce: (s: Settings) => void = () => undefined;
 const settings = (): Settings => ({ ...defaultSettings(), enabled: true, targetLang: 'fr' });
 
 vi.mock('~/shared/messages', async (orig) => ({
   ...(await orig<object>()),
-  send: (m: { type: string; payload?: { text: string } }) => {
-    if (m.type === 'lid.detect') return new Promise((ok) => setTimeout(() => ok({ type: 'lid.result', payload: undefined }), lidMs));
+  send: (m: { type: string; text?: string; payload?: { text: string; targetLang: string } }) => {
+    if (m.type === 'lid.detect') {
+      lidAsked.push(m.text!);
+      return new Promise((ok) => setTimeout(() => ok({ type: 'lid.result', payload: undefined }), lidMs));
+    }
     if (m.type !== 'translate') return Promise.resolve({ type: 'ack' });
     const text = m.payload!.text;
     asked.push(text);
+    targets.push(m.payload!.targetLang);
     if (refused[text]) return Promise.resolve({ type: 'translate.result', payload: { ok: false, error: { code: refused[text], message: '' } } });
     return new Promise((ok) =>
       setTimeout(() => ok({ type: 'translate.result', payload: { ok: true, result: { messageId: 'dom', translatedText: echoed.includes(text) ? text : `T:${text}`, detectedLang: 'es', provider: 'google', cached: false } } }), answerMs),
@@ -61,6 +67,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   asked = [];
+  targets = [];
+  lidAsked = [];
   answerMs = ANSWER_MS;
   lidMs = 0;
   refused = {};
@@ -92,8 +100,19 @@ describe('the scroll-stop sweep on a chat that follows its newest line', () => {
     lidMs = 900;
     await wait(250);
     list().dispatchEvent(new Event('scroll'));
-    await wait(1800);
+    await vi.waitFor(() => expect(asked).toContain('zorblax vendo karmitsa plonk'), 5000);
     expect(asked).toEqual(['zorblax vendooooo karmitsa plonk', 'zorblax vendo karmitsa plonk']);
+  });
+
+  it('does not ask the flat form in a language left meanwhile', async () => {
+    echoed = ['zorblax vendooooo karmitsa plonk'];
+    await open('kt-late', 'zorblax vendooooo karmitsa plonk');
+    lidMs = 900;
+    await vi.waitFor(() => expect(lidAsked).toContain('zorblax vendo karmitsa plonk'), 5000);
+    announce({ ...settings(), targetLang: 'de' });
+    await vi.waitFor(() => expect(asked).toContain('zorblax vendo karmitsa plonk'), 5000);
+    await wait(100);
+    expect(targets).toEqual(['fr', 'de', 'de']);
   });
 });
 
@@ -118,8 +137,8 @@ describe('a line asked again and refused while its first question is still out',
     await wait(50);
     refused = {};
     list().dispatchEvent(new Event('scroll'));
-    await wait(1000);
-    expect(asked).toEqual(['hola amigo que tal estas', line, line]);
+    // Before the first answer.
+    await vi.waitFor(() => expect(asked).toEqual(['hola amigo que tal estas', line, line]), 3000);
   });
 });
 
