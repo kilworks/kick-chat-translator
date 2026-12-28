@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- One dropped connection to Google no longer leaves a line without its translation: the request is made once more before Google is set aside. With MyMemory out for the day, the line failed and the chat said every service was down.
+
 ## [3.11.0] - 2026-12-28
 
 ### Added

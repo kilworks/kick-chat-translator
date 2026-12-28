@@ -328,3 +328,43 @@ describe('the two Portugueses', () => {
     expect(await asked('en', 'pt')).toEqual(['pt', 'en', 'pt', 'en']);
   });
 });
+
+/** A connection dropped under a request fails it at once; the next one opens a new connection. */
+describe('googleProvider on a dropped connection', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  function dropsOnce(): (string | null)[] {
+    const clients: (string | null)[] = [];
+    globalThis.fetch = vi.fn(async (url: unknown) => {
+      const u = new URL(String(url));
+      clients.push(u.searchParams.get('client'));
+      if (clients.length === 1) throw new TypeError('NetworkError when attempting to fetch resource.');
+      return new Response(JSON.stringify(u.pathname.endsWith('/t') ? [['un', 'de'], ['deux', 'de']] : [[['un']], null, 'de']), { status: 200 });
+    }) as unknown as typeof fetch;
+    return clients;
+  }
+
+  it('asks again for the line', async () => {
+    const clients = dropsOnce();
+    expect((await googleProvider.translate(req('1', 'eins'), ctx)).translatedText).toBe('un');
+    expect(clients).toHaveLength(2);
+  });
+
+  it('asks again for the group', async () => {
+    const clients = dropsOnce();
+    const out = await googleProvider.translateBatch!([req('1', 'eins'), req('2', 'zwei')], ctx);
+    expect(out.map((r) => r.translatedText)).toEqual(['un', 'deux']);
+    expect(clients).toHaveLength(2);
+  });
+
+  it('does not ask again once the deadline has passed', async () => {
+    const clients = dropsOnce();
+    const gone = new AbortController();
+    gone.abort();
+    await expect(googleProvider.translate(req('1', 'eins'), { ...ctx, signal: gone.signal })).rejects.toMatchObject({ code: 'network' });
+    expect(clients).toHaveLength(1);
+  });
+});
