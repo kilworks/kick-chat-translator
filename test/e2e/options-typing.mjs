@@ -1,6 +1,6 @@
 /**
  * Typing in the options page of the real built extension: what is typed just before the tab is
- * closed is kept (a list, the MyMemory email, the Lingva address, only when valid), a list typed in
+ * closed is kept (a list, the MyMemory email, the Lingva address, a number, only when valid), a list typed in
  * before the settings are read does not replace the saved one, and a DeepL key typed fast keeps
  * every character.
  *
@@ -90,9 +90,9 @@ try {
   await slow.close();
 
   await reader.evaluate(() => chrome.runtime.sendMessage({ type: 'settings.set', payload: { providerOrder: ['google', 'deepl', 'mymemory', 'lingva'] } }));
-  const leave = async (selector, text, setting) => {
-    const page = await open('#providers');
-    const field = page.locator(selector);
+  const leave = async (selector, text, setting, tab = '#providers') => {
+    const page = await open(tab);
+    const field = page.locator(selector).first();
     await field.waitFor({ timeout: 20000 });
     // The saved value is in: typing starts from it, not from an empty field about to change.
     await page.waitForTimeout(500);
@@ -113,6 +113,18 @@ try {
     const kept2 = await leave(selector, bad, setting);
     check(`an unfinished ${name} is not saved over the good one (${JSON.stringify(kept2)})`, kept2 === kept1);
   }
+
+  const number = (typed, setting, tab) => leave('input[type="number"]', String(typed), setting, tab);
+  const length = await number(7, 'minTextLength', '#filters');
+  check(`a minimum message length typed just before the tab closes is kept (${length})`, length === 7);
+  const size = await number(18000, 'cacheMaxEntries', '#advanced');
+  check(`a cache size typed just before the tab closes is kept (${size})`, size === 18000);
+  // The worker would take 30000: only the page knows its field stops at 20000.
+  const tooBig = await number(30000, 'cacheMaxEntries', '#advanced');
+  check(`a cache size out of range is not saved (${tooBig})`, tooBig === size);
+  // 19000 half typed: saved, it would delete most of the cache.
+  const half = await number(190, 'cacheMaxEntries', '#advanced');
+  check(`a cache size half typed does not empty the cache (${half})`, half === size);
 
   let whole = 0;
   for (let i = 0; i < 2; i++) {
