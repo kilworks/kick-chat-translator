@@ -12,6 +12,7 @@
  * for the host permission field.
  */
 export function justificationField(label, names) {
+  if (/^\s*host permission/i.test(label)) return 'host';
   const after = /(?:justification de l.autorisation|permission justification)\s+(.*)/is.exec(label)?.[1];
   if (!after) return undefined;
   if (/^(?:autorisation d.acc[eè]s [aà] l.h[oô]te|host)/i.test(after)) return 'host';
@@ -25,6 +26,6 @@ export function justificationField(label, names) {
  */
 export function saveConfirmed(messages, saveButtonOff) {
   if (messages.some((t) => /enregistrement|saving/i.test(t))) return '';
-  const said = messages.find((t) => /enregistr|saved/i.test(t) && !/non enregistr|unsaved|not saved/i.test(t));
+  const said = messages.find((t) => /enregistr|saved/i.test(t) && !/non enregistr|impossible|chec|erreur|pas pu|unsaved|not saved|not be saved|error|fail/i.test(t));
   return said || (saveButtonOff ? 'save button off: nothing left to save' : '');
 }

@@ -21,7 +21,8 @@ The build is byte-reproducible: two consecutive build plus pack runs gave the sa
 No remote code. Every line of JavaScript is inside the package: no eval, no new
 Function on fetched text, no remote script tag, no hosted module. The only
 network calls are the translation engines the user selects, kick.com and, only if
-the user turns on usage statistics, one anonymous count a day to Google Analytics.
+the user turns on usage statistics, one report a day to Google Analytics (counts,
+latency, version, browser, languages, engine mode, a random install id).
 The update notice is skipped on a store install, so this copy never calls GitHub.
 
 scripting is used in two places, always with the extension's own packaged code

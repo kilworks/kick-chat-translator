@@ -12,7 +12,8 @@ the user adds them, also stay on this device (kt.deeplKey.v1,
 kt.myMemoryEmail.v1): the key is sent only to DeepL and the email only to
 MyMemory, with the user's own requests. If the user turns on anonymous usage
 statistics, off by default, the day's counts and a random id (kt.usage.v1,
-kt.usage.cid) are kept here and sent to Google Analytics once a day.
+kt.usage.cid) are kept here and sent to Google Analytics once a day, with the
+version, browser, languages and engine mode.
 
 alarms
 Four periodic alarms. kt.keepalive runs only while a Kick tab is open and touches
@@ -22,8 +23,7 @@ cold-start. kt.cachePrune runs once a day and deletes expired entries from the
 local translation cache. kt.update asks GitHub for the project's latest version
 every six hours, only in a copy installed by hand: a store copy never sets it.
 kt-usage exists only while the user has turned on anonymous usage statistics:
-every hour it checks whether the day is over, and a finished day's counts are
-sent once.
+every hour it checks whether the day is over, and a finished day is sent once.
 
 scripting
 Used in two places, always with the extension's own packaged code and on
