@@ -230,6 +230,7 @@ src/shared/channelLang.test.ts
 src/shared/decode.test.ts
 src/shared/decode.ts
 src/shared/discord.tsx
+src/shared/faces.test.ts
 src/shared/firefox.min.test.ts
 src/shared/flags.css
 src/shared/flags.test.ts
