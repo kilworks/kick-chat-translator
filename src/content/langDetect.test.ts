@@ -679,3 +679,14 @@ it.each(['Vamos!!', '(vamos)', 'vamos vamos', 'VAMOS \u{1F525}'])('guesses the l
   expect(guessedLoneWord(line)).toBe('pt');
   vi.unstubAllGlobals();
 });
+
+describe('the first and last letter of each script block', () => {
+  it.each([
+    ['ja', 0x3041, 0x3096], ['ja', 0x309d, 0x309f], ['ja', 0x30a1, 0x30fa], ['ja', 0x30fd, 0x30ff], ['ja', 0x31f0, 0x31ff],
+    ['ja', 0xff66, 0xff6f], ['ja', 0xff71, 0xff9d], ['ko', 0xac00, 0xd7a3], ['ko', 0x3131, 0x318e], ['he', 0x05d0, 0x05ea],
+    ['th', 0x0e01, 0x0e5b], ['hi', 0x0904, 0x097f], ['bn', 0x0985, 0x09f1], ['ta', 0x0b85, 0x0bef], ['el', 0x0391, 0x03c9],
+    ['el', 0x1f00, 0x1ffc],
+  ])('names %s from %i and from %i', (code, first, last) => {
+    for (const point of [first, last]) expect(confidentLanguage(`${String.fromCodePoint(point).repeat(3)} ${String.fromCodePoint(point).repeat(2)}`), point.toString(16)).toBe(code);
+  });
+});
