@@ -18,10 +18,10 @@ import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
 import { saySlangLine, saySlangWords } from './chatSlang';
 import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
-import { confidentLanguage, detectLanguageWithBrowser, ensureLid } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
-import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, trimForEngine, trustedVerdict } from './filters';
+import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, JAJA_IS_A_WORD, trimForEngine, trustedVerdict } from './filters';
 import { familyOf, StreamPrior } from './streamPrior';
 import { HANDLED_SELECTOR, inject, incrementFloatingCount, armHoverTranslate, markSkipped, removeAllArtifacts, showError, showLangBlocked, showLoading, showThrottleIndicator, showToast, updateActiveProvider } from './injector';
 import { dropKeptTranslations, filterKept, moveKept, translateKept } from './kept';
@@ -486,6 +486,12 @@ export class TranslationPipeline {
     if (isReadLang(hint, this.settings) && skipOnHintForStream(hint, hint!, realText, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
+    // A lone word names no language, but guessed in the channel's own, which is the reader's too, it needs no request.
+    const guess = hint === undefined && home !== undefined ? guessedLoneWord(realText) : undefined;
+    if (guess !== undefined && isSameLanguageAsTarget(guess, home!)) {
+      if (isSameLanguageAsTarget(guess, this.effTarget)) return leave(localised('skipSameLang', 'it is already in your language'), 'skip_lang');
+      if (isReadLang(guess, this.settings)) return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
+    }
     const byLang = shouldDropBySourceLang(detected, this.settings);
     if (byLang) return leave(dropReasons()[byLang] ?? byLang, 'skip_rule');
 
@@ -519,8 +525,11 @@ export class TranslationPipeline {
           : saySlangWords(spellOutForLanguage(typed, hint), hint, allCaps, asTyped),
       );
     };
-    const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, trimForEngine))) : undefined;
-    const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(realText);
+    // Only the text sent keeps its "jaja": everything above read the line without it.
+    const withJaja = JAJA_IS_A_WORD.has(hint ?? home ?? '');
+    const sentPart = (words: string): string => trimForEngine(words, withJaja);
+    const linked = kept.links.length > 0 && !hasBrackets(rawText) ? placeholders(engineText(trimAroundMarks(kept.text, sentPart))) : undefined;
+    const real = linked !== undefined && linked.length <= MAX_TEXT_LENGTH ? linked : engineText(sentPart(parsed));
     // Read again when the answer is shown: the names seen since must not move the marks.
     if (real === linked && typedLinks !== undefined) this.keptLinks.set(meta, { links: kept.links, typed: typedLinks });
     // Written out last: names and links are placeholders by now. Not a line whose links did not travel, names are words in it.
@@ -606,7 +615,8 @@ export class TranslationPipeline {
     // the guess as before.
     // A guess naming a language the reader already reads goes to the cloud too: its answer can say so, ours cannot.
     // So does one the stream alone suggests.
-    const localSource = localOnly ? ((suggested !== sure && this.outside(suggested) ? sure : suggested) ?? detected) : this.modelSource(detected, hint);
+    const alone = localOnly ? guessedLoneWord(real) : undefined;
+    const localSource = localOnly ? ((suggested !== sure && this.outside(suggested) ? sure : suggested) ?? detected ?? (this.outside(alone) ? undefined : alone)) : this.modelSource(detected, hint);
     if (
       this.settings.localEnabled &&
       this.settings.engineMode !== 'cloud-first' &&
@@ -697,6 +707,7 @@ export class TranslationPipeline {
     clearTimeout(loading);
     // The reader changed language or a filter meanwhile: neither this answer nor its error is for this row any more.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
     if ((!outcome || (!outcome.ok && outcome.error.code !== 'channel_budget')) && (await this.answerOnDevice(msg, real, sourceLang, hint))) return;
     // Again: the model took its time too.
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
@@ -829,6 +840,7 @@ export class TranslationPipeline {
     await ensureLid(words);
     const outcome = await this.requestAgain(flat, target, msg.channel, this.slangIn.get(msg)?.language ?? confidentLanguage(words));
     if (this.outdated(msg, asking)) return this.leaveStale(msg);
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
     if (!outcome?.ok) {
       if (this.leaveRecycled(msg)) return;
       this.skip(msg, localised('skipSame', 'the translation came back the same as the original'), 'skip_engine_same');
@@ -1190,6 +1202,13 @@ export class TranslationPipeline {
   /** Leave the line bare, under the same rule: what a recycled row shows belongs to its new message. */
   private clearRow(msg: IncomingDomMessage): void {
     if (!this.leaveRecycled(msg)) removeAllArtifacts(msg.injectionTarget);
+  }
+
+  /** Switched off, and this tab not told yet: the reader's choice, not a failure. Unmarked, the line is read when translation is back. */
+  private leaveUnread(msg: IncomingDomMessage): void {
+    if (this.leaveRecycled(msg)) return;
+    removeAllArtifacts(msg.injectionTarget);
+    msg.rowElement.removeAttribute('data-kt-id');
   }
 
   /** True when the row holds another message by now. Only our own "…" is taken back, unless the new message asked since: it is waiting under its own. */

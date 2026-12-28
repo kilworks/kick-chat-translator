@@ -341,7 +341,7 @@ Exact 95% channel-clustered bootstrap CIs of shipped `st3all-lin` vs `3.6.2` on 
 2. **`detectPreModel(trimmed)` (zero IPC):** romanized RU/EL/JA markers, whole lines of Japanese syllables, Arabizi (`[3579]`), Arabic chat greetings, a laugh beside a single word, and `PENCHANTS` (feeds `detectLanguage`, keeps `confidentLanguage` silent). The classifier then reads the line without the laughter that marks a language; a laugh names the line only when the classifier is not sure.
 3. **`estHinglish(trimmed)` (zero IPC):** returns `undefined` rather than mislabeling Hinglish as English or Hindi.
 4. **`shouldSkipLid(trimmed)` (zero IPC):** fences off Mongolian Cyrillic (`[өү]` or `MOTS_MONGOLS`), lines with `< 2` non-mark letters, and Han-only lines (`^\p{Script=Han}+$`, handled by Section 5's OpenCC tables + stream prior).
-5. **`st3all-lin` in the service worker (`lid.detect` IPC, 512-entry case-folded `LID_MEMO` + in-flight dedup):** accepts verdicts only at `p >= 0.90` for both `LID_DET_THRESHOLD` and `LID_SL_THRESHOLD`.
+5. **`st3all-lin` in the service worker (`lid.detect` IPC, 512-entry case-folded `LID_MEMO` + in-flight dedup):** accepts verdicts only at `p >= 0.90` for both `LID_DET_THRESHOLD` and `LID_SL_THRESHOLD`. One word in plain Latin letters stays unnamed, English guesses apart: its guess only spares a request when it matches both the channel and the reader.
 6. **`chrome.i18n.detectLanguage` fallback (`detectLanguageWithBrowser`, 512-entry `BROWSER_MEMO`):** runs only when `confidentLanguage` is still `undefined` (Chrome/Firefox; absent on Brave). A reliable browser verdict wins; otherwise a guess stands only if the browser's top choice agrees.
 
 ---
