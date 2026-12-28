@@ -9,10 +9,10 @@ afterEach(() => {
   host?.remove();
 });
 
-function mount(onCommit: (v: number) => void, value = 100, loweringDeletes = false) {
+function mount(onCommit: (v: number) => unknown, value = 100) {
   host = document.createElement('div');
   document.body.appendChild(host);
-  void act(() => render(<NumberInput label="Cache" min={100} max={20000} value={value} loweringDeletes={loweringDeletes} onCommit={onCommit} />, host!));
+  void act(() => render(<NumberInput label="Cache" min={100} max={20000} value={value} onCommit={onCommit} />, host!));
   return host.querySelector('input')!;
 }
 
@@ -75,22 +75,45 @@ describe('NumberInput', () => {
     expect(onCommit.mock.calls).toEqual([[4200]]);
   });
 
-  it('sends a number once: refused, it does not come back when the page closes', async () => {
-    const onCommit = vi.fn();
+  it('sends a number once, and shows the saved one again when it is refused', async () => {
+    let refuse = () => {};
+    const onCommit = vi.fn(() => new Promise<void>((done) => (refuse = done)));
     const input = mount(onCommit);
     await type(input, '4200');
     await done(input);
     window.dispatchEvent(new Event('pagehide'));
     expect(onCommit).toHaveBeenCalledTimes(1);
+    await act(async () => refuse());
+    expect(input.value).toBe('100');
   });
 
-  it('leaves a lower number out when the page closes, where it would delete stored data', async () => {
+  it('keeps the next number being typed when the answer to the last one comes in', async () => {
+    let answer = () => {};
+    const onCommit = vi.fn(() => new Promise<void>((done) => (answer = done)));
+    const input = mount(onCommit);
+    await type(input, '4200');
+    await done(input);
+    await type(input, '7000');
+    await act(async () => {
+      render(<NumberInput label="Cache" min={100} max={20000} value={4200} onCommit={onCommit} />, host!);
+      answer();
+    });
+    expect(input.value).toBe('7000');
+    window.dispatchEvent(new Event('pagehide'));
+    expect(onCommit.mock.calls.at(-1)).toEqual([7000]);
+  });
+
+  it('leaves a lower number out when the page closes, it may be half typed', async () => {
     const onCommit = vi.fn();
-    const input = mount(onCommit, 15000, true);
+    const input = mount(onCommit, 15000);
     await type(input, '180');
     window.dispatchEvent(new Event('pagehide'));
     expect(onCommit).not.toHaveBeenCalled();
     await done(input);
     expect(onCommit.mock.calls).toEqual([[180]]);
+  });
+
+  it('does not flag a saved number above the limit before it is touched', () => {
+    expect(mount(vi.fn(), 30000).hasAttribute('aria-invalid')).toBe(false);
   });
 });

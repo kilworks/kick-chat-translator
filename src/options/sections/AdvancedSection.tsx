@@ -107,7 +107,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           hint={t('Larger = more hits across sessions, more disk space.')}
           live={remplissage}
           input={
-            <NumberInput label={t('Cache max entries')} min={100} max={20000} step={100} value={settings.cacheMaxEntries} loweringDeletes onCommit={(v) => onPatch({ cacheMaxEntries: v })} />
+            <NumberInput label={t('Cache max entries')} min={100} max={20000} step={100} value={settings.cacheMaxEntries} onCommit={(v) => onPatch({ cacheMaxEntries: v })} />
           }
         />
         <Row
@@ -115,7 +115,7 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
           hint={t('Older translations are dropped and fetched again when needed.')}
           live={plusVieille}
           input={
-            <NumberInput label={t('Keep translations for (hours)')} min={1} max={720} value={settings.cacheTtlHours} loweringDeletes onCommit={(v) => onPatch({ cacheTtlHours: v })} />
+            <NumberInput label={t('Keep translations for (hours)')} min={1} max={720} value={settings.cacheTtlHours} onCommit={(v) => onPatch({ cacheTtlHours: v })} />
           }
         />
         <Row
