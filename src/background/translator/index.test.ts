@@ -498,3 +498,26 @@ describe('the chain under the page deadline', () => {
     expect([...asked]).toEqual(['translate.googleapis.com', 'api-free.deepl.com']);
   });
 });
+
+/** One line of a group too long for MyMemory must not hide that the others failed. */
+describe('a group with a line the provider cannot take', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it('still rests the provider and names the real failure, whichever answers last', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh, getProviderStatus } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => {
+      if (!decodeURIComponent(url).includes('larga')) return new Response('', { status: 500 });
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response(JSON.stringify({ responseStatus: '403', responseDetails: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS' }));
+    }) as unknown as typeof fetch;
+    const s = { ...settings(['mymemory']), concurrency: 3 };
+    const lines = ['corta', 'otra', 'larga'].map((text, i) => ({ messageId: `${i}`, text, targetLang: 'fr' }));
+    const out = await fresh(lines, s, 3);
+    expect(out.map((o) => !o.ok && o.error.code)).toEqual(['http_500', 'http_500', 'http_500']);
+    expect(getProviderStatus(s)[0]!.available).toBe(false);
+  });
+});
