@@ -37,7 +37,7 @@ if (!fs.existsSync(path.join(EXT, 'manifest.json'))) {
   process.exit(2);
 }
 const manifest = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
-const KICK = manifest.host_permissions.some((h) => h.includes('kick.com'));
+const KICK = manifest.host_permissions.includes('https://kick.com/*');
 const HOME = KICK ? 'https://kick.com' : 'https://www.twitch.tv';
 // Every engine of the default chain, for the step that takes them all away.
 const ENGINES = ['translate.googleapis.com', 'api.mymemory.translated.net', 'lingva.ml'];
