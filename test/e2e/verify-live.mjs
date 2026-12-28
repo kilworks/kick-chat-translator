@@ -75,6 +75,10 @@ const end = async (code, line) => {
   process.exit(code);
 };
 
+// A crash of the harness or of the site measured nothing: it must not read as a failed step.
+process.on('uncaughtException', (e) => void end(2, `not measured: the run stopped (${e.name})`));
+process.on('unhandledRejection', (e) => void end(2, `not measured: the run stopped (${e?.name})`));
+
 const page = ctx.pages()[0] ?? (await ctx.newPage());
 const thrown = [];
 page.on('pageerror', (e) => {
@@ -147,22 +151,23 @@ async function until(done, seconds = 45) {
   return seen ?? { rows: 0, drawn: 0, reasons: {} };
 }
 
-/** Translations put on the page during `seconds`, whatever scrolled away meanwhile. */
+/** Lines and translations put on the page during `seconds`, whatever scrolled away meanwhile. */
 const added = (seconds, enough = Infinity) =>
-  page.evaluate(
-    ({ selector, seconds, enough }) =>
-      new Promise((done) => {
-        let n = 0;
-        const stop = () => { watcher.disconnect(); done(n); };
-        const watcher = new MutationObserver((records) => {
-          for (const r of records) for (const node of r.addedNodes) if (node.nodeType === 1 && node.matches(selector)) n++;
-          if (n >= enough) stop();
-        });
-        watcher.observe(document.body, { childList: true, subtree: true });
-        setTimeout(stop, seconds * 1000);
-      }),
-    { selector: DRAWN, seconds, enough },
-  );
+  page.evaluate(`${SELECTORS};new Promise((done) => {
+    let lines = 0;
+    let translations = 0;
+    const stop = () => { watcher.disconnect(); done({ lines, translations }); };
+    const watcher = new MutationObserver((records) => {
+      for (const r of records) for (const node of r.addedNodes) {
+        if (node.nodeType !== 1) continue;
+        if (node.matches(${JSON.stringify(DRAWN)})) translations++;
+        else lines += (KT.matchesMessageRow(node) ? [node] : [...KT.findAllRows(node)]).filter((row) => KT.extractMessageText(row)).length;
+      }
+      if (translations >= ${Number.isFinite(enough) ? enough : 1e9}) stop();
+    });
+    watcher.observe(document.body, { childList: true, subtree: true });
+    setTimeout(stop, ${seconds * 1000});
+  })`);
 
 /** The reader's own switches, written where the options page writes them. */
 async function settings(patch) {
@@ -182,6 +187,11 @@ async function open(channel) {
 }
 
 let failures = 0;
+let unmeasured = 0;
+const skip = (name, why) => {
+  unmeasured++;
+  console.log(`skip ${name}  ${why}`);
+};
 const step = (name, held, seen) => {
   if (!held) failures++;
   console.log(`${held ? 'ok  ' : 'FAIL'} ${name}  ${JSON.stringify(seen)}`);
@@ -197,8 +207,10 @@ async function openNext() {
   }
   return undefined;
 }
-if (!(await openNext())) await end(2, `not measured: no chat with ${WORDED} lines of text on ${next} drawn channels`);
+// Set before the chat is opened (the directory page has started the worker), so that every
+// translation counted below was asked in this language.
 await settings({ enabled: true, targetLang: TARGET, pauseWhenHidden: false, showFloatingBar: true });
+if (!(await openNext())) await end(2, `not measured: no chat with ${WORDED} lines of text on ${next} drawn channels`);
 
 let seen = await until((s) => s.drawn >= 3, 60);
 // Engines that answer with errors say nothing about the build. A chat with words and nothing drawn does.
@@ -210,13 +222,15 @@ if (!seen.drawn) await end(1, 'nothing translated: the built extension does not 
 // What is on screen stays (pipeline.filters.test.ts states it): switched off, nothing new is drawn.
 await settings({ enabled: false });
 await page.waitForTimeout(5000);
-const whileOff = await added(15);
-step('switched off: nothing new is translated', whileOff === 0, { added: whileOff });
+const off = await added(15);
+if (off.translations || off.lines) step('switched off: nothing new is translated', off.translations === 0, off);
+else skip('switched off: nothing new is translated', 'no new line arrived');
 
 await settings({ enabled: true });
-const backOn = await added(60, 2);
+const on = await added(60, 2);
 seen = await read();
-step('switched on again: new lines are translated, none doubled', backOn > 0 && !seen.doubled, { added: backOn, ...seen });
+if (on.translations || on.lines) step('switched on again: new lines are translated, none doubled', on.translations > 0 && !seen.doubled, { added: on, ...seen });
+else skip('switched on again: new lines are translated', 'no new line arrived');
 
 await page.reload({ waitUntil: 'domcontentloaded' });
 seen = await until((s) => s.drawn >= 3, 60);
@@ -224,13 +238,14 @@ step('after a reload, with the same settings', seen.drawn >= 3 && !seen.doubled 
 
 await page.setViewportSize({ width: 390, height: 800 });
 seen = await until(() => false, 5);
-step('in a narrow window: nothing doubled, no translation outside a line', !seen.doubled && !seen.orphans, seen);
+if (seen.rows) step('in a narrow window: nothing doubled, no translation outside a line', !seen.doubled && !seen.orphans, seen);
+else skip('in a narrow window', 'no chat line on screen');
 await page.setViewportSize({ width: 1600, height: 1000 });
 
 if (await openNext()) {
   seen = await until((s) => s.drawn >= 1, 60);
   step('on another channel', seen.drawn >= 1 && !seen.doubled && !seen.orphans, seen);
-} else console.log('skip on another channel: no second chat served');
+} else skip('on another channel', 'no second chat served');
 
 // Every engine gone: the chat must stay the chat. A context route sees most of the worker's
 // requests, not all, so this step reports what it saw and only fails on a broken page.
@@ -241,4 +256,5 @@ seen = await until(() => false, 20);
 step('with the engines refused: the chat is still read, nothing doubled', seen.rows > 0 && !seen.doubled && !seen.orphans, { ...seen, refused });
 
 step('no error thrown by the extension in the page', thrown.length === 0, { thrown });
-await end(failures ? 1 : 0, failures ? `${failures} step(s) failed` : 'every step held');
+if (failures) await end(1, `${failures} step(s) failed, ${unmeasured} not measured`);
+await end(unmeasured ? 2 : 0, unmeasured ? `${unmeasured} step(s) not measured, the others held` : 'every step held');

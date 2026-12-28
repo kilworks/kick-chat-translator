@@ -29,7 +29,7 @@ It loads `dist/`, draws a live channel, reads it in Japanese (`--target` to chan
 - Exit 1: a step failed. Exit 2: nothing measured, say so, never call it a pass.
 - Chat lines do go to the translation engine, as for any reader.
 - The first translations can be few: read the `reasons` before suspecting a bug.
-- Red there means Kick changed its page, not your change.
+- If the chat is not read at all, run `node test/e2e/kick-drift.mjs` before blaming your change: red there too means Kick changed its page.
 
 ## 2. The change itself
 
