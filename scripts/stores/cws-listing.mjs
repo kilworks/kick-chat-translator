@@ -24,6 +24,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LISTINGS, chromeCode } from './languages.mjs';
+import { justificationField, saveConfirmed } from './privacy-form.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const PROFILE = path.join(os.homedir(), '.config', 'kick-chat-translator', 'cws-browser');
@@ -454,11 +455,7 @@ async function justify(dry) {
     for (const t of document.querySelectorAll('textarea')) {
       if (!t.getClientRects().length) continue;
       const l = (t.getAttribute('aria-label') || t.labels?.[0]?.textContent || t.closest('[class*=field]')?.textContent || '').replace(/\\s+/g, ' ');
-      const m = l.match(/justification de l.autorisation (\\S+)|permission justification (\\S+)/i);
-      if (!m) continue;
-      // The label runs into the field's own text ("alarmsto keep..."): match
-      // the permission names the repository knows rather than cut the label.
-      const name = /h[oô]te|host/i.test(l) ? 'host' : NAMES.find((n) => new RegExp('autorisation ' + n + '|justification ' + n, 'i').test(l));
+      const name = (${justificationField})(l, NAMES);
       if (!name) continue;
       t.setAttribute('data-kt-cws', 'j-' + name);
       out[name] = t.value;
@@ -512,9 +509,9 @@ async function justify(dry) {
     for (let i = 0; i < 30; i++) {
       await sleep(500);
       const said = await cdp.eval(`(() => {
-        const toast = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].map((e) => e.textContent.trim()).find((t) => /enregistr|saved/i.test(t));
+        const said = [...document.querySelectorAll('[role=status], [role=alert], [aria-live]')].map((e) => e.textContent.trim());
         const b = document.querySelector('[data-kt-cws=save]');
-        return toast || (b && (b.disabled || b.getAttribute('aria-disabled') === 'true') ? 'save button off: nothing left to save' : '');
+        return (${saveConfirmed})(said, Boolean(b && (b.disabled || b.getAttribute('aria-disabled') === 'true')));
       })()`);
       if (said) return said;
     }
@@ -526,6 +523,8 @@ async function justify(dry) {
     await cdp.eval(`document.querySelector('[data-kt-cws=save]').click()`);
     confirmation = await saved();
   }
+  // The reload below cuts off a request still on its way.
+  await sleep(8000);
   console.log(`save: ${confirmation || 'no confirmation seen in 30s'}`);
   // Read back from the server, not from the field just typed into.
   await cdp.send('Page.navigate', { url: pageUrl('privacy') });
@@ -535,8 +534,7 @@ async function justify(dry) {
     const out = {};
     for (const t of document.querySelectorAll('textarea')) {
       const l = (t.getAttribute('aria-label') || t.labels?.[0]?.textContent || t.closest('[class*=field]')?.textContent || '').replace(/\\s+/g, ' ');
-      const m = l.match(/justification de l.autorisation (\\S+)|permission justification (\\S+)/i);
-      const name = m && (/h[oô]te|host/i.test(l) ? 'host' : NAMES.find((n) => new RegExp('autorisation ' + n + '|justification ' + n, 'i').test(l)));
+      const name = (${justificationField})(l, NAMES);
       if (name) out[name] = t.value;
     }
     return out;

@@ -157,3 +157,57 @@ describe('Chrome store descriptions', () => {
   });
 });
 
+// Both forms are filled by hand or by script and nothing on the stores' side compares them with the code.
+describe('reviewer note and permission justifications', () => {
+  const src = readdirSync(join(root, 'src/background'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts'))
+    .map((f) => readFileSync(join(root, 'src/background', f), 'utf8'))
+    .join('\n');
+  const blocks = readFileSync(join(root, 'store/chrome/dashboard/permission-justifications.txt'), 'utf8').trim().split(/\r?\n\s*\r?\n/);
+  const flat = (b: string): string => b.replace(/\s+/g, ' ').trim();
+  const block = (name: string): string => flat(blocks.find((b) => b.split(/\r?\n/)[0]?.trim() === name) ?? '');
+  const hosts = blocks.filter((b) => /^host permissions?:/i.test(b)).map(flat).join('\n\n');
+
+  // addons.mozilla.org refuses more than 3000 characters after the version is created, so it went out without its notes.
+  it('keeps the filled reviewer note under the 3000 characters Mozilla accepts', () => {
+    const sums = ['chromium', 'firefox'].map((t) => `  ${t.padEnd(9)} ${'0'.repeat(64)}  9999999 bytes`).join('\n');
+    const note = readFileSync(join(root, 'store/amo/reviewer-notes.txt'), 'utf8')
+      .replace(/\r\n/g, '\n')
+      .trim()
+      .replaceAll('{{VERSION}}', '99.99.99')
+      .replace('{{CHECKSUMS}}', sums)
+      .replace('{{TOOLCHAIN}}', 'Node v99.99.99, npm 99.99.99, on Windows (GitHub Actions)');
+    expect(note.length).toBeLessThanOrEqual(3000);
+  });
+
+  it('names every alarm the worker creates, and counts them', () => {
+    const alarms = [...src.matchAll(/ALARM = '([^']+)'/g)].map((m) => m[1]!);
+    expect(alarms).toHaveLength(4);
+    expect(alarms.filter((a) => !block('alarms').includes(a))).toEqual([]);
+    expect(block('alarms')).toContain('Four periodic alarms');
+  });
+
+  it('names every key kept for the user', () => {
+    const consts = readFileSync(join(root, 'src/shared/constants.ts'), 'utf8');
+    const keys = [...consts.matchAll(/STORAGE_KEY_\w+ = '([^']+)'/g), ...src.matchAll(/KEY = '(kt\.[^']+)'/g)].map((m) => m[1]!);
+    expect(keys.length).toBeGreaterThan(7);
+    expect(keys.filter((k) => !block('storage').includes(k))).toEqual([]);
+  });
+
+  it('names every host of the manifest and no other', () => {
+    const manifest = readFileSync(join(root, 'manifest.config.ts'), 'utf8');
+    const list = /host_permissions: \[([\s\S]*?)\]/.exec(manifest)?.[1] ?? '';
+    const wanted = [...list.matchAll(/'https:\/\/([^/]+)\/\*'/g)].map((m) => m[1]!).sort();
+    const heads = blocks.filter((b) => /^host permissions?:/i.test(b)).map((b) => b.split(/\r?\n/)[0]!);
+    const named = heads.flatMap((h) => h.replace(/^host permissions?:/i, '').split(',')).map((h) => h.trim().replace(/^https:\/\/|\/\*$/g, '')).sort();
+    expect(named).toEqual(wanted);
+  });
+
+  // The dashboard's fields take 1000 characters, the hosts all share one.
+  it('fits the dashboard fields', () => {
+    for (const text of [block('storage'), block('alarms'), block('scripting'), hosts]) {
+      expect(text.length).toBeGreaterThan(100);
+      expect(text.length).toBeLessThanOrEqual(1000);
+    }
+  });
+});

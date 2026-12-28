@@ -121,10 +121,17 @@ expect(r.code === 1 && seen.includes('auth:false'), 'mauvais secret : refuse, so
   expect(out.code === 1 && /may only point at http:\/\/127\.0\.0\.1/.test(out.o), 'AMO_API hors boucle locale : refuse avant tout JWT');
 }
 
+{
+  fs.writeFileSync(path.join(dir, 'long.json'), JSON.stringify({ notes: { 'en-us': 'n' }, rev: 'x'.repeat(3001) }));
+  seen.length = 0;
+  r = await run(['release', path.join(dir, 'ff.zip'), path.join(dir, 'src.zip'), path.join(dir, 'long.json')]);
+  expect(r.code === 1 && seen.length === 0 && /3001 caracteres/.test(r.out), 'note relecteurs trop longue : refusee avant tout envoi');
+}
+
 srv.close();
 fs.rmSync(dir, { recursive: true, force: true });
 if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('amo-selftest : 7/7');
+console.log('amo-selftest : 8/8');

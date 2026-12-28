@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { endpoint } from './local-only.mjs';
+import { REVIEWER_NOTE_MAX } from './languages.mjs';
 
 const SLUG = process.env.AMO_SLUG ?? 'kick-chat-translator';
 const KEY_FILE = process.env.AMO_API_KEY ?? path.join(os.homedir(), '.config', 'kick-chat-translator', 'amo-api.json');
@@ -122,6 +123,8 @@ if (cmd === 'previews') {
   const pkg = file(zip);
   const src = file(source);
   const { notes, rev } = JSON.parse(fs.readFileSync(notesFile ?? die('amo-notes.json manquant'), 'utf8'));
+  // Before the upload: AMO checks it last, once the version exists.
+  if (rev.length > REVIEWER_NOTE_MAX) die(`notes relecteurs : ${rev.length} caracteres, ${REVIEWER_NOTE_MAX} max, rien envoye`);
 
   const fd = new FormData();
   fd.set('upload', pkg, path.basename(zip));

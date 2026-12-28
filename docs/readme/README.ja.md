@@ -475,7 +475,7 @@ Total          3,014,974   bytes (3.01 MB 生バイナリ、base64 なし、WAR 
 
 ### 8.1 公開 6 拡張機能 `kilworks` チャット翻訳ファミリー（`sister.txt`）
 
-[sister.txt](../../sister.txt) に列挙された **402 個のバイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全 43 ロケールの `src/content/i18n/*`・`src/shared/i18n/*`、プロバイダークライアント、オプション UI）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。プラットフォーム固有の差分は `selectors.ts`、`shared/bots.ts`、`platform/` に分離しています。
+[sister.txt](../../sister.txt) に列挙された **403 個のバイト同一ファイル**（`pipeline.ts`、`filters.ts`、`langDetect.ts`、`streamPrior.ts`、`public/lid/st3all-lin.bin`、全 43 ロケールの `src/content/i18n/*`・`src/shared/i18n/*`、プロバイダークライアント、オプション UI）は `node scripts/sister.mjs copy <dir>` でファミリー間に同期され、すべての PR で `.github/workflows/sister.yml` が自動検証します。プラットフォーム固有の差分は `selectors.ts`、`shared/bots.ts`、`platform/` に分離しています。
 
 | 公開リポジトリ（`kilworks/...`） | プラットフォーム | バージョン | ストア状況 | プラットフォーム固有設計 |
 |---|---|---|---|---|
@@ -713,7 +713,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 - `test/e2e/` & `test/audits/`：`46` 個のオフラインゲート、ライブ性能プローブ、MQM/LID ベンチハーネス、静的・a11y・RTL・重量監査。
 - `scripts/`：`bundle-content.ts`、`pack.ts`（決定的 zip）、`sister.mjs`、`i18n-add.mjs`、`stores/`（Chrome Web Store・AMO 自動化）。
 - `store/`：`42` ロケールのストア説明文、リリースノート、キーワード表。
-- ルートメタデータ：[sister.txt](../../sister.txt)（`402` 共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
+- ルートメタデータ：[sister.txt](../../sister.txt)（`403` 共有パス）、[CHANGELOG.md](../../CHANGELOG.md)、[PRIVACY.md](../../PRIVACY.md)、[SECURITY.md](../../SECURITY.md)、[LICENSE](../../LICENSE)。
 
 ### 未解決課題
 
@@ -728,7 +728,7 @@ node scripts/sister.mjs copy ../twitch-chat-translator
 
 - **[Chat Translator Discord](https://discord.gg/udDzxQRyQ9)：** コミュニティサポート、Kick DOM 破損報告、リリース案内、毎日の `#stats`、および [`#open-problems`](https://discord.gg/jXSfz4sp9c)。
 
-- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator)：** Twitch チャット向け姉妹拡張機能（402 共有ファイル）。
+- **[Twitch Chat Translator](https://github.com/kilworks/twitch-chat-translator)：** Twitch チャット向け姉妹拡張機能（403 共有ファイル）。
 - **[kick-translator-research](https://github.com/kilworks/kick-translator-research)：** ライブ配信チャット翻訳の限界を計測した全 15 章の実証論文と 32 個の実行可能監査プローブ。
 - **[kct-detection-langue](https://github.com/kilworks/kct-detection-langue)：** オンデバイス言語識別の研究、`docs/data.json`、校正曲線、対話型ブラウザデモ。
 - **[kick-chat-translator-request](https://github.com/kilworks/kick-chat-translator-request)** & **[twitch-chat-translator-request](https://github.com/kilworks/twitch-chat-translator-request)：** 公開ユーザー要望研究ファイル（Case 001 漢字スクリプト検出、Case 002 台湾対中国本土北京語、Google `sl` プローブ）。

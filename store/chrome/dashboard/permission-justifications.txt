@@ -2,21 +2,28 @@ Paste each one into the matching field. Every claim here is checkable in the
 source at github.com/kilworks/kick-chat-translator.
 
 storage
-Keeps the user's own settings and nothing else: reading language, display style,
-provider order, filters, and the per-day counters the popup shows
-(kt.settings.v2, kt.stats.v1, kt.update.v1). A DeepL API key and a
-MyMemory contact email, if the user chooses to add them, are held in local storage
-(kt.deeplKey.v1, kt.myMemoryEmail.v1) rather than synced storage, so they stay on
-the machine they were typed on instead of travelling to every Chrome signed into
-the same account. None of it is transmitted anywhere.
+Settings, synced by Chrome (kt.settings.v2): reading language, display style,
+engine order, filters, paused channels, the reading language kept per channel.
+On this device only: the counters the popup shows (kt.stats.v1), the last
+broadcast language of up to 200 channels (kt.lastlang.v2), whether a hint was
+shown (kt.composeInsertHintDone), the last update check (kt.update.v1) and marks
+of finished one-time migrations. A DeepL API key and a MyMemory contact email, if
+the user adds them, also stay on this device (kt.deeplKey.v1,
+kt.myMemoryEmail.v1): the key is sent only to DeepL and the email only to
+MyMemory, with the user's own requests. If the user turns on anonymous usage
+statistics, off by default, the day's counts and a random id (kt.usage.v1,
+kt.usage.cid) are kept here and sent to Google Analytics once a day, with the
+version, browser, languages and engine mode.
 
 alarms
-Three periodic alarms, none carrying user data. kt.keepalive touches
-chrome.storage.session so the MV3 service worker is not evicted between bursts
+Four periodic alarms. kt.keepalive runs only while a Kick tab is open and touches
+chrome.storage.session, so the MV3 service worker is not evicted between bursts
 of chat; without it the first messages after an idle gap wait for the worker to
 cold-start. kt.cachePrune runs once a day and deletes expired entries from the
-local translation cache. kt.update checks for a newer version every six hours,
-and only on a copy installed from a release zip: a store copy skips it.
+local translation cache. kt.update asks GitHub for the project's latest version
+every six hours, only in a copy installed by hand: a store copy never sets it.
+kt-usage exists only while the user has turned on anonymous usage statistics:
+every hour it checks whether the day is over, and a finished day is sent once.
 
 scripting
 Used in two places, always with the extension's own packaged code and on
@@ -35,18 +42,18 @@ file, no other host.
 
 Host permission: https://kick.com/*
 The only site the extension acts on. The content script reads chat messages
-there, renders their translations in place, and adds the language control to the
-chat's own action bar.
+there, shows their translations in place and adds the language control to the
+chat's own action bar. It also asks kick.com for the channel's broadcast language
+and game.
 
-Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com,
-api.mymemory.translated.net
-The four translation engines the user picks between. Only the chat text being
-translated is sent, to the online engines in the user's settings, the next one
-stepping in when one fails. On Chrome
-138 and later the built-in on-device translator can translate the incoming chat
-instead; even then, what the user types in the compose preview, a line they
-translate again and a few lines the device cannot translate still go to the
-online engines in their settings.
+Host permissions: translate.googleapis.com, api.deepl.com, api-free.deepl.com, api.mymemory.translated.net
+Three online engines: Google Translate, DeepL (its paid and free addresses) and
+MyMemory. Only the text to translate is sent, with the user's own DeepL key or
+MyMemory email if they entered one, in the order the user sets, the next engine
+stepping in when one fails. On Chrome 138 and later the built-in on-device
+translator can translate the incoming chat instead; even then, what the user types
+in the compose preview, a line they translate again and a few lines the device
+cannot translate still go to the online engines in their settings.
 
 Remote code
 None. All JavaScript ships inside the package. Nothing is fetched and executed

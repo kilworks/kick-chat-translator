@@ -14,20 +14,16 @@ The archive lands in release/kick-chat-translator-{{VERSION}}-firefox.zip.
 
 Toolchain actually used for the submitted build: {{TOOLCHAIN}}.
 
-The build is byte-reproducible. Two consecutive runs of build plus pack produced
-the same archive, verified by SHA-256 rather than assumed:
+The build is byte-reproducible: two consecutive build plus pack runs gave the same SHA-256:
 
 {{CHECKSUMS}}
 
-The zip is written by scripts/pack.ts rather than by a platform tool, because
-PowerShell's Compress-Archive on .NET Framework writes backslash separators into
-entry names and produces an archive that is not a tree. Entry names are checked
-to contain no backslash before release.
-
 No remote code. Every line of JavaScript is inside the package: no eval, no new
 Function on fetched text, no remote script tag, no hosted module. The only
-network calls are the translation engines the user selects and kick.com. The
-update notice is skipped on a store install, so this copy never calls GitHub.
+network calls are the translation engines the user selects, kick.com and, only if
+the user turns on usage statistics, one report a day to Google Analytics (counts,
+latency, version, browser, languages, engine mode, a random install id).
+The update notice is skipped on a store install, so this copy never calls GitHub.
 
 scripting is used in two places, always with the extension's own packaged code
 and on kick.com only. First, in background/index.ts on runtime.onInstalled, and on

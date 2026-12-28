@@ -40,6 +40,7 @@ scripts/spelling/build.ts
 scripts/stores/languages.mjs
 scripts/stores/notes-draft.mjs
 scripts/stores/preflight.mjs
+scripts/stores/privacy-form.mjs
 sister.txt
 src/background/index.coldStart.test.ts
 src/background/usage.consent.test.ts
