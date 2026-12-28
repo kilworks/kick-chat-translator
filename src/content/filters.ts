@@ -492,7 +492,8 @@ export function isNoise(text: string): boolean {
   // langue une forme releve quand elle en marque une.
   if (isLaughter(lower, lower !== t.toLowerCase())) return true;
   // Two kinds side by side, "mdr xd": the test above reads the line without its spaces.
-  if (t.replace(EMOJI_OR_SYMBOL, ' ').trim().split(/\s+/).every((w) => isLaughter(w))) return true;
+  // A hyphen or a smile inside a laugh does not cut it: "хе-хе", "ахаха)0".
+  if (t.replace(/(?<=\S)[-)]+(?=\S)/g, '').replace(EMOJI_OR_SYMBOL, ' ').trim().split(/\s+/).every((w) => isLaughter(w))) return true;
   // Sur le texte ORIGINAL, pas sur `lower` : le filtrage ci-dessus retire les
   // espaces, et le martelement se reconnait a ce qu'il est d'un seul mot. Passe
   // la version sans espaces, "hahaha ha que risa" devient un mot de quinze

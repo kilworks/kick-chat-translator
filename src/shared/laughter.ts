@@ -156,17 +156,17 @@ const FORMES: FormeDeRire[] = [
 
   // ── Non-Latin scripts. The script check resolves the language already, so
   //    these earn their place by being recognised as laughter, not as marks.
-  { motif: /^а*х+а+х+[ха]*0*$/i },
-  { motif: /^[ах]*пх(?:[ах]|пх)*п?$/i },
-  { motif: /^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}з?$/i },
-  { motif: /^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})[хавпы]{6,}$/i },
-  { motif: /^бг{2,}$/i },
-  { motif: /^(?=[хавпыз]*ъ)(?=(?:[авпыз]*[хъ]){2})[хавпыъз]{6,}$/i },
-  { motif: /^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$/i },
-  { motif: /^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)*)$/i },
-  { motif: /^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$/ },
-  { motif: /^(?=.*(?:خخ|ههه))[هخ]{3,}$/ },
-  { motif: /^[噗哇]?(?:哈){2,}啊*$/ },
+  { motif: /^а*х+а+х+[ха]*0*$/i, motSeul: true },
+  { motif: /^(?=.{4})[ах]*пх(?:[ах]|пх)*п?$/i, motSeul: true },
+  { motif: /^(?:(?:му|[мву])(?=х)|муа|(?:ва|уа)(?=.{4}))?(?=[ха]*(?:хаха|ахах))[ха]{4,}(?:[ъз]+|(?<=.{7})[хавъз]+)?$/i, motSeul: true },
+  { motif: /^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})(?=.*ы|(?:[авп]*х){3}.*$(?<=.{9}))[хавпы]{7,}$/i, motSeul: true },
+  { motif: /^бг{2,}$/i, motSeul: true },
+  { motif: /^(?=[хавпыз]*ъ)(?=(?:[авпыз]*[хъ]){2})(?=.{10}|(?:[хавпыз]*ъ){3}.*$(?<=.{9}))[хавпыъз]+$/i, motSeul: true },
+  { motif: /^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$/i, motSeul: true },
+  { motif: /^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)+)$/i, motSeul: true },
+  { motif: /^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$/, motSeul: true },
+  { motif: /^(?=.*(?:خخ|ههه))[هخ]{3,}$/, motSeul: true },
+  { motif: /^[噗哇]?(?:哈){2,}啊*$/, motSeul: true },
   { motif: /^[ха]*(?:ах|ха){2,}[ха]*$/i },
   { motif: /^х{3,}$/i },
   { motif: /^г{3,}$/i },
@@ -331,20 +331,20 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Malay ha3, the 3 standing for a third ha',
   '^а*х+а+х+[ха]*0*$':
     'Cyrillic khakh, a held vowel (хаааха) and the smile typed after it, )0',
-  '^[ах]*пх(?:[ах]|пх)*п?$':
-    'Russian pkhakha, the laugh bursting out',
-  '^(?:ва|уа|му?а|в|м|у)?(?=[хавъ]*(?:хаха|ахах))[хавъ]{4,}з?$':
-    'Russian vakhakha, mkhakha, and a long laugh with a slipped end',
-  '^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})[хавпы]{6,}$':
-    'Russian laugh mashed across the neighbouring keys; a shape rule, no source lists it',
-  '^(?=[хавпыз]*ъ)(?=(?:[авпыз]*[хъ]){2})[хавпыъз]{6,}$':
-    'Russian mash with the hard sign, typed beside х and з; no word holds it with these letters alone. Live chat, 2026-12-28',
+  '^(?=.{4})[ах]*пх(?:[ах]|пх)*п?$':
+    'Russian pkhakha, the laugh bursting out. From four letters: пх is pH and пхп is PHP',
+  '^(?:(?:му|[мву])(?=х)|муа|(?:ва|уа)(?=.{4}))?(?=[ха]*(?:хаха|ахах))[ха]{4,}(?:[ъз]+|(?<=.{7})[хавъз]+)?$':
+    'Russian vakhakha, mkhakha, and a long laugh with a slipped end. Never Bulgarian махах and махаха (took off), nor хахав (silly)',
+  '^(?=(?:[авпы]*х){2})(?=(?:[хвпы]*а){2})(?=.*ы|(?:[авп]*х){3}.*$(?<=.{9}))[хавпы]{7,}$':
+    'Russian laugh mashed across the neighbouring keys; a shape rule, no source lists it. With an ы, which Bulgarian does not write, or from nine letters: хапвах and хапваха are Bulgarian verbs',
+  '^(?=[хавпыз]*ъ)(?=(?:[авпыз]*[хъ]){2})(?=.{10}|(?:[хавпыз]*ъ){3}.*$(?<=.{9}))[хавпыъз]+$':
+    'Russian mash with the hard sign, typed beside х and з. Long only: пъхвах, впъхваха and запъваха are Bulgarian verbs. Live chat, 2026-12-28',
   '^бг{2,}$':
     'Russian bgg, a smirk',
   '^[иэ]?(?:(?:хи-?){2,}|(?:хе-?){2,}|(?:гы-?){2,})х?$':
     'Cyrillic hihi, hehe and gygy, with or without the hyphen',
-  '^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)*)$':
-    'lol and kek typed in Cyrillic',
+  '^(?:л+о+л+(?:о+л+)*|к+е+к+(?:е+к+)+)$':
+    'lol typed in Cyrillic, and kek repeated: once, кек is also a word in Bulgarian subtitles',
   '^(?:(?:ها){2,}ي?|ا*ه{3,}[اه]{0,4}ي?)$':
     'Arabic and Persian haha, with the alef before it or the hay after it',
   '^(?=.*(?:خخ|ههه))[هخ]{3,}$':

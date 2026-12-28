@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isNoise } from '~/content/filters';
+import { isNoise, trimForEngine } from '~/content/filters';
 import { isLaughter, laughterLanguage, LAUGHTER_FORMS, LAUGHTER_NOTES } from './laughter';
 
 describe('isLaughter', () => {
@@ -127,8 +127,8 @@ describe('la table elle-meme', () => {
 describe('laughter typed in Cyrillic, Arabic and Han', () => {
   it.each([
     'хах', 'ххах', 'пхах', 'пхахаха', 'пхпхпх', 'ахпхпхп', 'вхахаха', 'вахахаха', 'уахаха', 'мхаха', 'бгг', 'бгггг',
-    'хаааха', 'хахахаххахв', 'ахахаъ', 'ахвхавхав', 'ихихи', 'хихи', 'вхаыхаывхахв', 'авхахвыхавыхав', 'хвахывах', 'АХЫВХАЫХАХ', 'ывахвыха', 'аъхъаъаъхахъъаъ', 'ХПАВПАВХЪХВВПАХ', 'АЪВЪАЪВАЪВАВАХЗВАА', 'ъаъаъъаъаъаъа', 'ХАХАХАХАЗ', 'ЗПАЪХПЗЪХАВПА', 'хехе', 'хехехе', 'хе-хе', 'эхехе', 'гыгы', 'лол', 'лолл', 'кек',
-    'ахаха)0', 'кек)))', 'ПХАХАХ',
+    'хаааха', 'хахахаххахв', 'ахахаъ', 'ахвхавхав', 'ихихи', 'хихи', 'вхаыхаывхахв', 'авхахвыхавыхав', 'хвахывах', 'АХЫВХАЫХАХ', 'ывахвыха', 'аъхъаъаъхахъъаъ', 'ХПАВПАВХЪХВВПАХ', 'АЪВЪАЪВАЪВАВАХЗВАА', 'ъаъаъъаъаъаъа', 'ХАХАХАХАЗ', 'ЗПАЪХПЗЪХАВПА', 'хехе', 'хехехе', 'хе-хе', 'эхехе', 'гыгы', 'лол', 'лолл',
+    'ахаха)0', 'лол)))', 'кекек', 'ПХАХАХ', 'хахаха, пхаха', 'ههه هههه',
     'اههههه', 'ههههههاي', 'هخخخ', 'هاهاي', 'خخخهههه',
     '哈哈哈啊', '哈哈哈哈啊啊', '噗哈哈', '哇哈哈哈', 'ههههههخ', 'خههه', '哈哈哈啊！',
   ])('is skipped: "%s"', (text) => {
@@ -143,4 +143,14 @@ describe('laughter typed in Cyrillic, Arabic and Han', () => {
   ])('stays a line to translate: "%s"', (text) => {
     expect(isNoise(text)).toBe(false);
   });
+});
+
+// Bulgarian verbs in the past, Russian words and short sentences that the laughs above also spell.
+describe('words spelled with the letters of a laugh', () => {
+  const WORDS = ['махах', 'махаха', 'махахва', 'хапвах', 'хапваха', 'хапаха', 'пъхвах', 'пъхаха', 'впъхвах', 'впъхваха', 'запъваха', 'възпах', 'възпъваха', 'хахав', 'хахава', 'папахах', 'пахах', 'вахах', 'пхп', 'пх', 'кек'];
+  it.each(WORDS)('sends "%s", alone and at either edge of a sentence', (word) => {
+    expect(isNoise(word)).toBe(false);
+    for (const line of [`${word} го от отбора`, `той го ${word}`]) expect(trimForEngine(line)).toBe(line);
+  });
+  it.each(['папа хаха', 'вы хаха', 'а вы, ахах', 'ах ах вы', 'ма хаха', 'в папахах', 'в пах ахах', 'ههه هي', 'ههه اها'])('does not read "%s" as one laugh', (line) => expect(isNoise(line)).toBe(false));
 });
