@@ -48,6 +48,10 @@ function translate(masked: string, how: Engine): string {
   }
 }
 
+/** Whether `word` stands in `text` with a space, or an end, on each side. */
+const standsAlone = (word: string, text: string): boolean =>
+  new RegExp(`(?<![^\\s])${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![^\\s])`, 'u').test(text);
+
 const count = (hay: string, needle: string): number => hay.split(needle).length - 1;
 const EMOTE_MARKUP = /\[emote:\d+:[^\]\s]+\]/g;
 const bag = (s: string): string =>
@@ -101,15 +105,15 @@ describe(`${N} random messages, seed ${SEED}`, () => {
     if (/https?:\/\/[^\s⟦⟧]{3,}|\bwww\.[a-z]/i.test(r.asked)) fail('engine sees a link', r.asked);
     for (const link of LINKS) {
       // Glued to other text, an address legitimately takes what follows it.
-      const whole = new RegExp(`(?<![^\\s])${link.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![^\\s])`, 'u').test(r.body);
+      const whole = standsAlone(link, r.body);
       if (whole && !r.out.includes(link)) fail('a link of its own is lost or changed', `${link} -> ${r.out}`);
       if (whole && count(r.out.slice(r.command.length), link) > count(r.body, link)) fail('a link said twice', `${link} -> ${r.out}`);
     }
     for (const name of NAMES) {
-      const own = new RegExp(`(?<![^\\s])${name.replace(/\./g, '\\.')}(?![^\\s])`, 'u').test(r.body);
+      const own = standsAlone(name, r.body);
       if (own && !r.out.includes(name)) fail('a name of its own is lost', `${name} -> ${r.out}`);
       // Glued behind a letter or a mark it is no name ("c@sino"): only one standing alone counts here.
-      if (own && new RegExp(`(?<![^\\s])${name.replace(/\./g, '\\.')}(?![^\\s])`, 'u').test(r.asked)) fail('engine sees a name', r.asked);
+      if (own && standsAlone(name, r.asked)) fail('engine sees a name', r.asked);
     }
     const before = r.body.match(EMOTE_MARKUP) ?? [];
     const after = r.out.match(EMOTE_MARKUP) ?? [];
