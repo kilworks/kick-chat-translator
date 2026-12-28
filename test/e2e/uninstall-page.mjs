@@ -104,7 +104,7 @@ try {
   await page.goto('about:blank');
   await page.goto(`https://${HOST}/#e=__proto__&v=%3Cb%3E&l=constructor`);
   const odd = await page.evaluate(() => document.querySelector('#q').textContent);
-  check('a made up address falls back quietly', /Chat Translator/.test(odd) && !/Kick|Twitch/.test(odd), odd);
+  check('a made up address falls back quietly', /Chat\sTranslator/.test(odd) && !/Kick|Twitch/.test(odd), odd);
 } catch (e) {
   check(`no exception: ${String(e.stack ?? e).slice(0, 400)}`, false);
 } finally {
