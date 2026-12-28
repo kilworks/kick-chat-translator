@@ -14,6 +14,7 @@
  *
  * Usage, after `npm run build`:
  *   node test/e2e/measure-popup.mjs
+ * `--part 2/5` measures every fifth language starting at the second: the five parts together are all of them.
  * Exits 1 if any state x language overflows, in height or out of a card's side, 2 if a state's required card
  * did not render (that state was not measured).
  *
@@ -43,7 +44,16 @@ const arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.a
 // the other 33 were assumed to fit: Tamil was at 760px, Greek at 636.
 const ALL = ['en', ...fs.readdirSync(path.join(ROOT, 'src/shared/i18n'))
   .filter((f) => /^[a-z]{2,3}(-[a-z]{2})?\.ts$/.test(f)).map((f) => f.slice(0, -3))];
-const LOCALES = arg('--langs')?.split(',') ?? ALL;
+const PART = arg('--part')?.split('/').map(Number) ?? [1, 1];
+if (!(PART.length === 2 && PART.every(Number.isInteger) && PART[0] >= 1 && PART[0] <= PART[1])) {
+  console.error(`--part wants k/n with 1 <= k <= n, got ${arg('--part')}`);
+  process.exit(2);
+}
+const LOCALES = (arg('--langs')?.split(',') ?? ALL).filter((_, i) => i % PART[1] === PART[0] - 1);
+if (!LOCALES.length) {
+  console.error('SILENT PROBE: no interface language to measure');
+  process.exit(2);
+}
 const SHOTS = arg('--shots');
 
 const TYPES = {
