@@ -135,6 +135,8 @@ try {
   const press = async (page) => {
     await page.bringToFront();
     const { targetInfos } = await browser.call('Target.getTargets', { filter: [{ type: 'tab' }] });
+    // Pressed on a tab opened an instant ago, Chromium 1260 shows the popup before it lends it the tab.
+    await sleep(1500);
     await browser.call('Extensions.triggerAction', { id, targetId: targetInfos.find((x) => x.url === page.url()).targetId });
     return popup(page);
   };
@@ -155,6 +157,12 @@ try {
   await onClick();
   check('taken away while the popup is open: it says so', await until(async () => (await p.text())?.includes(OFF), 5000));
   await p.shot('off-while-open');
+  await allow();
+  check('given back while it is open: the popup says it is back', await until(async () => (await p.text())?.includes(BACK), 8000));
+  await sleep(4000);
+  check('and does not ask for a reload the tab does not need', !(await p.text())?.includes('Reload this tab'));
+  await p.shot('back');
+  await onClick();
   // Not awaited: the page that would answer is the one going away.
   void p.read('window.close()').catch(() => undefined);
 
@@ -192,8 +200,9 @@ try {
   p = await popup(one);
   await p.shot('off');
   check('the popup says the access is off', (await p.text()).includes(OFF));
+  // Noted outside the popup: since Chromium 1260 the browser's question closes it.
   await p.read(`(() => { const real = chrome.permissions.request.bind(chrome.permissions);
-    chrome.permissions.request = (o) => { window.__asked = { o, live: navigator.userActivation.isActive, end: 'pending' }; const r = real(o); r.then((v) => (window.__asked.end = v), (e) => (window.__asked.end = String(e))); return r; }; })()`);
+    chrome.permissions.request = (o) => { const asked = { o, live: navigator.userActivation.isActive }; const note = (end) => chrome.storage.session.set({ ktAsked: { ...asked, end } }); note('pending'); const r = real(o); r.then(note, (e) => note(String(e))); return r; }; })()`);
   // By keyboard, from the top of the popup: the switch, then the button.
   let reached = '';
   for (let i = 0; i < 6 && reached !== 'Allow access'; i++) {
@@ -202,18 +211,15 @@ try {
   }
   check('the button is reached with Tab', reached === 'Allow access');
   await p.shot('off-focus');
-  if (reached === 'Allow access') await p.key('Enter', 13, '\r');
+  // Not awaited, for the same reason.
+  if (reached === 'Allow access') void p.key('Enter', 13, '\r').catch(() => undefined);
   await sleep(1000);
-  const asked = await p.read('window.__asked');
+  const asked = (await within(sw.evaluate(() => chrome.storage.session.get('ktAsked')), 'the request')).ktAsked;
   console.log('     request:', JSON.stringify(asked));
   check('pressing it asks the browser, inside the gesture, for hosts of the manifest only', asked?.live === true && asked.o.origins.includes(SITE));
   check('the browser took the question (no error, no answer yet)', asked?.end === 'pending');
 
   await allow();
-  check('once allowed, the popup says it is back', await until(async () => (await p.text())?.includes(BACK), 8000));
-  await sleep(4000);
-  check('and does not ask for a reload the tab does not need', !(await p.text())?.includes('Reload this tab'));
-  await p.shot('back');
   check('the open chat is translated again, not reloaded', await until(() => translated(one)));
   await two.bringToFront();
   check('so is the second open tab', await until(() => translated(two)));

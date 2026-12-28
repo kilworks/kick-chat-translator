@@ -571,7 +571,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 - **核心功能门禁 (18)：** `extension-load`、`manual-start`、`translate-offline`、`translate-repli`（回退级联）、`translate-recyclage`（虚拟行复用）、`translate-navigation`（SPA 重挂载）、`nav-monde`（单频道暂停隔离）、`mise-a-jour` 与 `mise-a-jour-firefox`（免刷新热升级）、`translate-survol`（悬停前零请求）、`translate-reglages`（状态栏实时生效）、`translate-seventv`、`translate-cache`、`emoji-flood`、`translate-maj`、`translate-compose`、`translate-esquive`（输入弹窗避让）、`translate-override`（90 条覆写表）。
 - **UI、布局、RTL 与无障碍门禁 (17)：** `snapshot`、`names`、`chip-live`、`chat-live`、`flag-surfaces`、`measure-popup`（校验**全部 43 种界面语言 x 6 种状态**下高度 `<= 600 px` 且零滚动条）、`emote-survival`、`bar-live`、`compose-live`、`rtl-live`、`rtl-surfaces`、`reduced-motion`、`long-content`、`da-surfaces`、`boundaries`、`bar-panel-live`、`bar-widths`（10 种宽度下满足 WCAG 2.5.8 `>= 24x24`）。
 - **静态、资源与商店合规门禁 (9)：** `captures-readme`（重新生成并断言全部 4 张 README 截图）、`audit-strings`、`audit-da`、`audit-rtl`、`audit-surfaces-rtl`、`audit-selecteurs`（捕获失效测试选择器）、`audit-poids`（`2%` 包体膨胀回归护栏）、`poids-notes`（证明说明文案表已被 Tree-Shake）、`audit-fiche`（校验全部 42 种商店本地化字段长度上限）。
-- **执行器并发扩展：** 并行工作池将耗时从串行 `61.7 s` 压缩至 6 核 `16.8 s`（拐点恰在核心数，`measure-popup` 决定单门禁下限），在 `--headless=new` 下稳定运行，Playwright `1.62.1` 通过 `UX_KIT` 固定在仓库外部。
+- **执行器并发扩展：** 并行工作池将耗时从串行 `61.7 s` 压缩至 6 核 `16.8 s`（拐点恰在核心数，`measure-popup` 决定单门禁下限），在 `--headless=new` 下稳定运行，Playwright `1.66.1` 通过 `UX_KIT` 固定在仓库外部。
 
 ### 11.2 线上生产使用统计（快照与每日自动更新图表）
 
@@ -679,7 +679,7 @@ gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/ki
 
 ### 运行离线浏览器门禁与商店截图套件
 
-Playwright（`1.62.1`）刻意不写入 `package.json`；请将 `UX_KIT` 指向其 `node_modules` 内装有 Playwright 的目录（或执行 `npm i -D playwright`）：
+Playwright（`1.66.1`）刻意不写入 `package.json`；请将 `UX_KIT` 指向其 `node_modules` 内装有 Playwright 的目录（或执行 `npm i -D playwright`）：
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # 按 CPU 核心池并行跑完离线门禁

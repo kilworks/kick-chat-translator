@@ -571,7 +571,7 @@ Testes unitários sozinhos deixavam passar falhas reais de integração (uma cas
 - **Portões funcionais principais (18):** `extension-load`, `manual-start`, `translate-offline`, `translate-repli` (cascata de reserva), `translate-recyclage` (reúso de linhas virtualizadas), `translate-navigation` (remontagem SPA), `nav-monde` (isolamento de pausa por canal), `mise-a-jour` e `mise-a-jour-firefox` (atualização ao vivo sem recarregar aba), `translate-survol` (zero chamadas antes do mouse), `translate-reglages` (atualizações ao vivo na barra), `translate-seventv`, `translate-cache`, `emoji-flood`, `translate-maj`, `translate-compose`, `translate-esquive` (desvio de popup do compositor), `translate-override` (tabela de 90 entradas).
 - **Portões de UI, layout, RTL e acessibilidade (17):** `snapshot`, `names`, `chip-live`, `chat-live`, `flag-surfaces`, `measure-popup` (verifica altura `<= 600 px` e 0 barras de rolagem em **todos os 43 idiomas de UI x 6 estados**), `emote-survival`, `bar-live`, `compose-live`, `rtl-live`, `rtl-surfaces`, `reduced-motion`, `long-content`, `da-surfaces`, `boundaries`, `bar-panel-live`, `bar-widths` (WCAG 2.5.8 `>= 24x24` em 10 larguras).
 - **Portões estáticos, de ativos e de conformidade das lojas (9):** `captures-readme` (gera novamente e valida as 4 capturas do README), `audit-strings`, `audit-da`, `audit-rtl`, `audit-surfaces-rtl`, `audit-selecteurs` (captura seletores mortos nos harnesses), `audit-poids` (guarda de regressão de `2%` de peso do pacote), `poids-notes` (prova que tabelas de prosa seguem eliminadas no tree-shaking), `audit-fiche` (valida limites de campos Chrome/AMO em todos os 42 idiomas de loja).
-- **Escalonamento do executor:** o pool de workers paralelos reduz o tempo de relógio de `61,7 s` serial para `16,8 s` em 6 núcleos (joelho exatamente na contagem de núcleos; `measure-popup` define o piso de um único portão), rodando de forma limpa em `--headless=new` com Playwright `1.62.1` fixado fora do repositório via `UX_KIT`.
+- **Escalonamento do executor:** o pool de workers paralelos reduz o tempo de relógio de `61,7 s` serial para `16,8 s` em 6 núcleos (joelho exatamente na contagem de núcleos; `measure-popup` define o piso de um único portão), rodando de forma limpa em `--headless=new` com Playwright `1.66.1` fixado fora do repositório via `UX_KIT`.
 
 ### 11.2 Telemetria de Uso em Produção (Instantâneo e Gráfico Diário Atualizado Automaticamente)
 
@@ -679,7 +679,7 @@ gh attestation verify release/kick-chat-translator-*-chromium.zip -R kilworks/ki
 
 ### Rodar os Portões Offline de Navegador e o Gerador de Capturas de Loja
 
-O Playwright (`1.62.1`) é mantido fora de `package.json` de propósito; aponte `UX_KIT` para um diretório cujo `node_modules` contenha o Playwright (ou rode `npm i -D playwright`):
+O Playwright (`1.66.1`) é mantido fora de `package.json` de propósito; aponte `UX_KIT` para um diretório cujo `node_modules` contenha o Playwright (ou rode `npm i -D playwright`):
 
 ```bash
 node test/e2e/run-gates.mjs --headless                  # todos os portões offline distribuídos nos núcleos da CPU

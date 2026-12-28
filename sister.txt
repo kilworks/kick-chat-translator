@@ -298,6 +298,7 @@ src/shared/uiLocaleMatch.ts
 src/shared/version.test.ts
 src/shared/version.ts
 src/test/emojiFlood.ts
+src/test/gateCaptures.test.ts
 src/test/leavePage.test.tsx
 src/test/leavePage.ts
 src/test/lidSetup.ts
