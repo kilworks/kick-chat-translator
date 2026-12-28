@@ -325,10 +325,12 @@ async function translateMasked(
     const pool = itemPool;
     let anySuccess = false;
     let anyFail = false;
+    // Its quota is gone: the answer holds for every line, and asking each one would hammer it for nothing.
+    let spent = false;
     await Promise.all(
       indices.map((idx) =>
         pool.add(async () => {
-          if (Date.now() - startedAt >= CLOUD_ANSWER_DEADLINE_MS) return;
+          if (spent || Date.now() - startedAt >= CLOUD_ANSWER_DEADLINE_MS) return;
           try {
             // The deadline is armed here, when the line's call starts, not when it was queued.
             const runItem = (): ReturnType<typeof provider.translate> =>
@@ -350,6 +352,7 @@ async function translateMasked(
             // A line it cannot take must not stand for the ones it failed: the rest and the reason are theirs.
             if (failed.code !== 'unsupported' || !anyFail) lastError = failed;
             anyFail ||= failed.code !== 'unsupported';
+            spent ||= failed.code === 'daily_cap' || failed.code === 'quota';
           }
         }),
       ),
