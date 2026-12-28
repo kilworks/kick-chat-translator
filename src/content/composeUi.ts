@@ -14,7 +14,7 @@ import { COMPOSE_PANEL_GAP, chatReserve, computePanelGeom, morceauxPourEditeur, 
 import { send } from '~/shared/messages';
 import { showToast } from './injector';
 import { readInsertHint, writeInsertHint } from './pageStore';
-import { msg } from './msg';
+import { chatLang, msg } from './msg';
 
 const COMPOSE_ID = 'kt-compose-bar';
 
@@ -38,9 +38,17 @@ interface ComposeUi {
 }
 
 let ui: ComposeUi | undefined;
+/** The language of the message in the preview, which its badge shows. */
+let writingIn = '';
 
 /** Read the plain text currently in the composer (textarea/input value or contenteditable text). */
 export function readComposerText(el: HTMLElement): string {
+  // Lexical keeps a U+200B beside a word an input method still holds and drops it when the word closes:
+  // read as text, it made the same line two lines, and every Korean one was translated twice.
+  return rawComposerText(el).replaceAll('\u200b', '');
+}
+
+function rawComposerText(el: HTMLElement): string {
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) return el.value;
   // innerText preserves line breaks for multi-line messages; textContent collapses them.
   // innerText puts a blank line between Lexical's <p>: one line per paragraph,
@@ -72,6 +80,7 @@ export function mountComposePreview(
   panel.id = COMPOSE_ID;
   panel.className = 'kt-compose';
   panel.dataset.state = 'hidden';
+  panel.lang = chatLang();
 
   // Read-only badge of the auto-detected output language (the channel's language).
   // No manual picker — the target is detected, not configured.
@@ -273,7 +282,7 @@ export function updateComposePreview(state: ComposeUiState): void {
       return;
     case 'ready':
       // Emotes read as their name, not as Kick's [emote:id:name] markup.
-      setChatWords(textEl, state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1'));
+      setChatWords(textEl, state.text.replace(/\[emote:\d+:([^\]\s]+)\]/g, '$1'), writingIn);
       if (panel.dataset.state === 'hidden') noteHintShown();
       panel.dataset.state = 'ready';
       ui.reposition();
@@ -411,6 +420,7 @@ export function setComposeTargetLang(lang: string): void {
 }
 
 function setTargetBadge(el: HTMLElement, lang: string): void {
+  writingIn = lang;
   el.replaceChildren(flagEl(lang) ?? lang.toUpperCase().slice(0, 2));
   el.title = msg('composeAutoTip', 'Auto · writing in $LANG$', [
     getLang(lang)?.native ?? lang.toUpperCase(),
