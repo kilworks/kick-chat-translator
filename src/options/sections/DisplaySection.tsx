@@ -380,7 +380,8 @@ function StylePreview({ settings }: { settings: Settings }) {
     // the rows scrolling beneath it.
     <div data-kt-preview class="sticky top-0 z-10 border-b border-kick-stroke bg-kick-surface pb-2 [@media(max-height:500px)]:static">
       <div class="text-[12px] text-kick-muted mb-1">{t('Preview')}</div>
-      <div ref={host} class="kt-setting text-sm" />
+      {/* Left to right in every interface, as the chat is: the name before its line. */}
+      <div ref={host} dir="ltr" class="kt-setting text-sm" />
     </div>
   );
 }
