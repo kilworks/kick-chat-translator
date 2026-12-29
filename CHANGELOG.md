@@ -46,6 +46,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
 - Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
 - The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
+- "that steak place ($$$)" lost its "($$$)", and "he called me a (***)" its censored word: one sign repeated between brackets was taken for a face.
+- When Google went blank on a group of lines, then refused most of them asked alone, it was asked again at once. It now rests, and the next service answers.
+- After a change of interface language, the bar, its language lists and the mark of a deleted line still told a screen reader the old one.
+- Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
 
 ## [3.11.0] - 2026-12-28
 

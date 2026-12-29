@@ -56,7 +56,7 @@ export function colsFor(capW: number): number {
   const n = Math.floor((capW - PANEL_PAD_X + GRID_GAP) / (MIN_COL_W + GRID_GAP));
   return Math.max(1, Math.min(PANEL_COLS, n));
 }
-import { msg } from './msg';
+import { chatLang, msg } from './msg';
 
 /**
  * The grid's lines, as indices of the visible options, the way CSS lays them out.
@@ -260,6 +260,7 @@ export function fillLangMenu(
   close: () => void,
 ): void {
   menu.textContent = '';
+  menu.lang = chatLang();
   const listId = `${menu.id}-list`;
 
   const searchWrap = document.createElement('div');

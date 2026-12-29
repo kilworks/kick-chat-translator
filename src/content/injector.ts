@@ -986,6 +986,7 @@ export function updateFloatingBar(settings: Settings, waiting = false, offAll = 
   const bar = findBar();
   const label = bar?.querySelector<HTMLElement>('.kt-float-label');
   if (bar) {
+    bar.lang = chatLang();
     bar.dataset.waiting = String(waiting);
     bar.dataset.offAll = String(offAll);
   }
