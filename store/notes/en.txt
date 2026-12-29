@@ -1,15 +1,13 @@
-Greek and Bulgarian typed in Latin letters, and Hungarian and Czech typed without accents, are translated much better. On 473 real chat lines, a test version did better on 265 and worse on 43.
+Chat slang is now understood in 13 languages, and you can turn that off. In blind tests on real chat lines, fully right translations went from 75 to 339 of 495 for English slang, and from 34 to 166 of 242 for Asian slang.
 
-About fifty short forms such as "vdd", "mtn", "gwn", "knk" and "nush" are understood in Portuguese, French, Dutch, Turkish and Romanian. So is more Korean and Japanese slang.
+Fast chats keep up better: in our tests at ten lines a second, about 465 are translated a minute instead of 385. The daily clean-up no longer delays lines by up to 3 seconds.
 
-A drawn-out "nooo" no longer turns a sentence into its opposite.
+The bar says when the chat is already in your language, and when no translation service answers. Missed lines are asked again.
 
-Links, names and FACEIT stay as you typed them in the writing preview.
+Enter waits for the translation instead of sending your message untranslated.
 
-The popup says when the browser has cut access to Kick, and lets you ask for it back.
+About 1,000 interface texts were corrected in 42 languages.
 
-When a message is deleted while translation is paused, its translation goes too.
+If you remove the extension, a page asks why. Answering is optional.
 
-Firefox 128 or later is needed: older versions could not install the add-on.
-
-More than 50 other fixes.
+More than 25 other fixes.
