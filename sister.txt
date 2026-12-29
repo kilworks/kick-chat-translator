@@ -264,6 +264,7 @@ src/shared/glossary.ts
 src/shared/i18n.claims.test.ts
 src/shared/i18n.coverage.test.ts
 src/shared/i18n.messages.ts
+src/shared/i18n.register.test.ts
 src/shared/i18n.test.ts
 src/shared/i18n.ts
 src/shared/i18n.version.test.ts
