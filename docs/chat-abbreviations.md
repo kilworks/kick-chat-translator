@@ -135,6 +135,77 @@ Left as typed:
 | `istfg` `idfwu` `wydm` `hifw` `idkwym` | No page found |
 | `gg` `wp` `ez` `pog` `kekw` and the like | Emotes and game words stay as they are (`src/shared/glossary.ts`) |
 
+## Spanish, Portuguese, German, Russian, Polish and Turkish, from what the chat writes
+
+The second pass outside English (2026-12-28). It starts from 460,194 different Twitch lines of channels in these languages: the short forms no dictionary holds,
+and those the English Wiktionary marks as abbreviation, slang or internet, by frequency. A word is added when Google gets it wrong today and right after, and a page gives its sense.
+Links go to the Wiktionary in English unless said. A few are spellings of the word beside them and have no page of their own (`vrga`, `esque`, `mlks`, `diggah`, `tkm`).
+
+Measured on lines drawn at random among those that change, before and after, on Google in English and French, read blind by two models that had to find the whole line right.
+None of these lines had been translated or judged while choosing the words. `amq` and `net`, which lost, were taken out after the reading with their 111 lines, two exceptions were added ("eig." inside a sentence, "проходит ток"), and the sample was not read again.
+
+| Language | Lines read | Both right, before | Both right, after | Both prefer after | Both prefer before | Chat lines that change |
+| --- | --- | --- | --- | --- | --- | --- |
+| Spanish | 100 | 13 | 47 | 51 | 0 | 2,759 of 125,091 |
+| Portuguese | 98 | 13 | 46 | 45 | 1 | 328 of 25,044 |
+| German | 83 | 21 | 37 | 23 | 3 | 727 of 109,877 |
+| Russian | 100 | 23 | 58 | 52 | 3 | 4,562 of 186,108 |
+| Polish | 25 | 2 | 17 | 19 | 0 | 113 of 14,074 |
+| Turkish | 6 | 1 | 3 | 3 | 0 | too few to tell |
+
+**Turkish**: only 2,414 different chat lines were found, so the words come from 53,131 public tweets, and Google already reads most of them. Four words and a few whole lines are added, no more.
+**Arabic**: nothing is added. 389 different chat lines were found, nearly all from one channel, and tweets are not chat. Google does miss some of what the tweets hold
+(`فشخ` "very", `تكفى` "please", `مزز`), which is where to start when there is Arabic chat to measure on.
+
+**Spanish**: [we](https://en.wiktionary.org/wiki/we) and wey, dude, [kbron](https://en.wiktionary.org/wiki/kbron) cabrón, [mrd](https://en.wiktionary.org/wiki/mrd) mierda, [mrda](https://en.wiktionary.org/wiki/mrda) mierda, [vrg](https://en.wiktionary.org/wiki/vrg) verga, [alv](https://en.wiktionary.org/wiki/alv) a la verga, [hdp](https://en.wiktionary.org/wiki/hdp) hijo de puta, [ptm](https://en.wiktionary.org/wiki/ptm) a curse, [ctm](https://en.wiktionary.org/wiki/ctm) a curse, or a son of a bitch after "ese", [csm](https://en.wiktionary.org/wiki/csm) the same, [pta](https://en.wiktionary.org/wiki/pta) puta, [pto](https://en.wiktionary.org/wiki/pto) puto, [neta](https://en.wiktionary.org/wiki/neta) "la neta", the truth, [vdd](https://en.wiktionary.org/wiki/vdd) verdad, [nd](https://en.wiktionary.org/wiki/nd) nada, [ns](https://en.wiktionary.org/wiki/ns) no sé, [esq](https://en.wiktionary.org/wiki/esq) es que, [qn](https://en.wiktionary.org/wiki/qn) quien, [ps](https://en.wiktionary.org/wiki/ps) pues, [tkm](https://en.wiktionary.org/wiki/tkm) te quiero mucho, [bn](https://en.wiktionary.org/wiki/bn) bien, [manco](https://en.wiktionary.org/wiki/manco) a bad player,
+[nms](https://www.urbandictionary.com/define.php?term=nms) no mames, [dsp](https://migaku.com/blog/spanish/spanish-internet-slang) después, `ke` que ([MultiLexNorm](https://huggingface.co/datasets/robvanderg/MultiLexNorm)). `we` leaves as "bro": "güey" came back as "cool" or "crazy" 7 times in 32 (16 lines, in two languages).
+Alone on a line: [nel](https://en.wiktionary.org/wiki/nel) no, [chale](https://en.wiktionary.org/wiki/chale) what a pity, [fome](https://en.wiktionary.org/wiki/fome) boring, `a huevo` ([huevo](https://en.wiktionary.org/wiki/huevo)) of course.
+
+**Portuguese**: [crl](https://en.wiktionary.org/wiki/crl) caralho, [mlk](https://en.wiktionary.org/wiki/mlk) moleque, [nd](https://en.wiktionary.org/wiki/nd) nada, [msm](https://en.wiktionary.org/wiki/msm) mesmo, [gnt](https://en.wiktionary.org/wiki/gnt) gente, [cmg](https://en.wiktionary.org/wiki/cmg) comigo, [dms](https://en.wiktionary.org/wiki/dms) demais, [mds](https://en.wiktionary.org/wiki/mds) meu Deus, [vsf](https://en.wiktionary.org/wiki/vsf) vai se foder, [tnc](https://en.wiktionary.org/wiki/tnc) tomar no cu, [pprt](https://en.wiktionary.org/wiki/pprt) papo reto, seriously, [sla](https://en.wiktionary.org/wiki/sla) sei lá, [sdds](https://en.wiktionary.org/wiki/sdds) saudades, [ctz](https://en.wiktionary.org/wiki/ctz) certeza, [véi](https://en.wiktionary.org/wiki/v%C3%A9i) mano, [kd](https://en.wiktionary.org/wiki/kd) cadê, [resenha](https://en.wiktionary.org/wiki/resenha) fun, [tropa](https://en.wiktionary.org/wiki/tropa) the chat, when it is spoken to, [paia](https://en.wiktionary.org/wiki/paia) bad,
+[sepa](https://www.dicionarioinformal.com.br/sep%C3%A1/) talvez, [tlg](https://www.dicionarioinformal.com.br/tlg/) tá ligado, [jgr](https://www.dicionarioinformal.com.br/jgr/) jogar, [brabo](https://en.wiktionary.org/wiki/bravo#Portuguese) great. Alone: [salve](https://en.wiktionary.org/wiki/salve) hello.
+
+**German**: [eig](https://en.wiktionary.org/wiki/eig) eigentlich, [jz](https://en.wiktionary.org/wiki/jz) jetzt, [nd](https://en.wiktionary.org/wiki/nd) nicht, [ned](https://en.wiktionary.org/wiki/ned) nicht, [ka](https://en.wiktionary.org/wiki/ka) keine Ahnung, [wsl](https://en.wiktionary.org/wiki/wsl) wahrscheinlich, [zsm](https://en.wiktionary.org/wiki/zsm) zusammen, [iwo](https://en.wiktionary.org/wiki/iwo) irgendwo, [iwas](https://en.wiktionary.org/wiki/iwas) irgendwas, [iwer](https://en.wiktionary.org/wiki/iwer) irgendwer, [iwann](https://en.wiktionary.org/wiki/iwann) irgendwann, [mmn](https://en.wiktionary.org/wiki/mmn) meiner Meinung nach, [kb](https://en.wiktionary.org/wiki/kb) kein Bock, [gn8](https://en.wiktionary.org/wiki/gn8) gute Nacht, [digga](https://en.wiktionary.org/wiki/digga) and digger, bro, [bre](https://en.wiktionary.org/wiki/bre) bro, [safe](https://en.wiktionary.org/wiki/safe) for sure,
+[kp](https://de.wiktionary.org/wiki/kp) keine Ahnung, [gz](https://de.wiktionary.org/wiki/gz) Glückwunsch, [eigtl](https://de.wiktionary.org/wiki/eigtl.) eigentlich, [unnormal](https://de.wiktionary.org/wiki/unnormal) extremely, [alda](https://www.thelocal.de/20200218/german-word-of-the-day-alter) Alter, `jtz` jetzt, `vll` vielleicht and `wasn` was denn ([MultiLexNorm](https://huggingface.co/datasets/robvanderg/MultiLexNorm)).
+Alone: [n8](https://en.wiktionary.org/wiki/n8) good night, [bodenlos](https://en.wiktionary.org/wiki/bodenlos) outrageous, [ehre](https://en.wiktionary.org/wiki/ehre) respect.
+
+**Russian**: [мб](https://en.wiktionary.org/wiki/%D0%BC%D0%B1) может быть, [хз](https://en.wiktionary.org/wiki/%D1%85%D0%B7) не знаю, [ток](https://en.wiktionary.org/wiki/%D1%82%D0%BE%D0%BA) только, [прост](https://en.wiktionary.org/wiki/%D0%BF%D1%80%D0%BE%D1%81%D1%82) просто, [тож](https://en.wiktionary.org/wiki/%D1%82%D0%BE%D0%B6) тоже, [эт](https://en.wiktionary.org/wiki/%D1%8D%D1%82) это, [ваще](https://en.wiktionary.org/wiki/%D0%B2%D0%B0%D1%89%D0%B5) вообще, [поч](https://en.wiktionary.org/wiki/%D0%BF%D0%BE%D1%87) почему, [лан](https://en.wiktionary.org/wiki/%D0%BB%D0%B0%D0%BD) ладно, [пон](https://en.wiktionary.org/wiki/%D0%BF%D0%BE%D0%BD) понятно, [пж](https://en.wiktionary.org/wiki/%D0%BF%D0%B6) пожалуйста, [плиз](https://en.wiktionary.org/wiki/%D0%BF%D0%BB%D0%B8%D0%B7) пожалуйста, [спс](https://en.wiktionary.org/wiki/%D1%81%D0%BF%D1%81) спасибо, [акк](https://en.wiktionary.org/wiki/%D0%B0%D0%BA%D0%BA) аккаунт, [ии](https://en.wiktionary.org/wiki/%D0%B8%D0%B8) ИИ, [др](https://en.wiktionary.org/wiki/%D0%B4%D1%80) "с др", happy birthday, [катка](https://en.wiktionary.org/wiki/%D0%BA%D0%B0%D1%82%D0%BA%D0%B0) a match, [ппц](https://en.wiktionary.org/wiki/%D0%BF%D0%BF%D1%86) a curse,
+[сча](https://en.wiktionary.org/wiki/%D1%81%D0%B5%D0%B9%D1%87%D0%B0%D1%81) сейчас, [крч](https://ru.wiktionary.org/wiki/%D0%BA%D1%80%D1%87) короче, [збс](https://ru.wiktionary.org/wiki/%D0%B7%D0%B1%D1%81) great, [рофл](https://ru.wiktionary.org/wiki/%D1%80%D0%BE%D1%84%D0%BB) a joke, [го](https://ru.wiktionary.org/wiki/%D0%B3%D0%BE) let's,
+[скока and тока](https://elon.io/grammar/russian/regional/colloquial-vs-standard) сколько, только, [ку](https://terminy.info/jargon/dictionaries-of-teen-slang/ku) hi, [дароу](https://terminy.info/jargon/dictionaries-of-teen-slang/darou) hi, [рил](https://terminy.info/jargon/dictionaries-of-teen-slang/ril) реально, [бтв](https://terminy.info/jargon/dictionaries-of-teen-slang/btv) кстати,
+[впадлу](https://terminy.info/jargon/dictionaries-of-teen-slang/vpadlu) can't be bothered, [офк](https://antislang.ru/%D0%B7%D0%BD%D0%B0%D1%87%D0%B5%D0%BD%D0%B8%D0%B5-%D1%81%D0%BB%D0%BE%D0%B2%D0%B0/%D0%BE%D1%84%D0%BA) of course, [всм](https://terminy.info/jargon/dictionaries-of-teen-slang/vsm) в смысле, [анлак](https://cyber.sports.ru/cs/blogs/3583339.html) bad luck, [тг](https://mel.fm/novosti/473298-tg-gosting-i-ril-nazvany-samyye-populyarnyye-slengovyyeslova-kotoryye-ispolzuyut-rossiyane) Telegram,
+[лудик and деп](https://www.psychologies.ru/articles/kto-takie-ludiki-i-chto-takoe-depy-kak-lyubov-k-investiciyam-i-legkomu-zarabotku-stala-memom/) a gambler, a deposit, [лудка](https://speach.uk/terms/ludka) gambling. `плз` is пожалуйста and `скок` a short скока. Alone: [нзч](https://terminy.info/jargon/dictionaries-of-teen-slang/nzch) you're welcome.
+
+**Polish**: [beka](https://en.wiktionary.org/wiki/beka) funny, [nwm](https://en.wiktionary.org/wiki/nwm) nie wiem, [mordo](https://en.wiktionary.org/wiki/mordo) mate, [rel](https://pl.wiktionary.org/wiki/rel) I agree, [wsm](https://www.eska.pl/news/imo-wsm-btw-co-oznaczaja-mlodziezowe-skory-tego-na-pewno-nie-wiedziales-aa-fFUu-sXKt-pQVm.html) w sumie, [zw](https://www.eska.pl/news/mlodziezowe-skroty-2019-co-znacza-kmwtw-zw-imo-btw-idk-poznaj-jezyk-nastolatkow-aa-zss1-31eB-sFmZ.html) zaraz wracam, `okurwa` o kurwa in one word.
+Alone: [git](https://en.wiktionary.org/wiki/git) fine, [jprdl](https://en.wiktionary.org/wiki/jprdl) a curse, [sztos](https://en.wiktionary.org/wiki/sztos) great.
+
+**Turkish**: [tmm](https://en.wiktionary.org/wiki/tmm) tamam, [moruk](https://en.wiktionary.org/wiki/moruk) mate, [cnm](https://turkishclass101.com/blog/?p=2257) canım. Alone: [sg](https://en.wiktionary.org/wiki/sg) siktir git (inside a line it was a game's word 7 times in 8), [sa](https://en.wiktionary.org/wiki/sa) selamün aleyküm, [dimi](https://en.wiktionary.org/wiki/dimi) değil mi.
+
+Left as typed where the words around say something else: "we are the champions", "la ps 5", "50 мб", "тик ток", "im safe", "gold digger", "a tropa do exército", "fazer a resenha do filme", "ficou brabo" (angry), "meu kd", "пошли на каток", "джони деп", "ответ прост", "сыграем в го", "ток" and "тока" beside a wire or a volt, `деп` where Kazakh says "that", "quedó manco" beside a hand, "das ist unnormal", "hab ka Zeit", "bir moruk", "o zw. zawodowym", `nms` said for "nomás". Found by reading what changed in 3.8 million Tatoeba sentences, 3.6 million film subtitles and 135,000 chat lines of these six languages.
+
+| Word | Why it is left out |
+| --- | --- |
+| es `q` `pq` `xq` `tmb` `porfa` `k`, pt `q` `n` `vc` `mt` `tb` `pq` `obg`, ru `щас` `норм` `че` `чел` `кста`, de `aufm` `ausm` `nen`, tr `bi` `şuan` `nolur` `burda` and typed -yo | Google already gets them, or is no better with them in full |
+| es `nose` `wn` `weon` | "no se" before a verb; a friend or an idiot: the readers were split |
+| tr `oç` `tşk` alone on a line | Read without their marks they are OC, and TSK, the army |
+| es `predi`, pt `bgl` `bglh`, ru `седня` `чтоль` `споки`, tr `eyw` | Better in full, but no page found that gives the word |
+| ru `харош` | "Well done", and "enough" |
+| pt `fds` | "foda-se" and the weekend |
+| pt `rlx` `mó` `dahora`, de `net` `vlt` `einf` `diggi`, ru `ща` `тя` `мя` `чет` `пох` `бл` `пздц` `гоу`, pl `cb` | No better, or as often worse, for the two readers |
+| tr `aq` `amq` `mk` | Google turns the curse in full into "I swear" or an insult to someone else: 120 readings better and 59 worse, and `aq` is also a raid |
+| ru `бб` | Goodbye, and a Dota team |
+| de `gef` `nh` `hs` | Several senses, no page |
+
+What was looked at and what was taken:
+
+| Source | Licence | Use |
+| --- | --- | --- |
+| English Wiktionary, extracted by [kaikki.org](https://kaikki.org/dictionary/) (and the Russian, German, Polish, Portuguese, Spanish and Turkish ones) | CC BY-SA | Finding and checking words. No definition copied |
+| [MultiLexNorm](https://huggingface.co/datasets/robvanderg/MultiLexNorm) (es, de, tr, ru) | Not stated on this copy; two mirrors say CC BY 4.0 and CC BY-NC-SA 4.0 | Read as the strictest: checking spellings only |
+| [Daankular/twitch-chat](https://huggingface.co/datasets/Daankular/twitch-chat) | "other", no terms given | Counting and measuring, outside the repository. No line, no name kept here |
+| [Toygar](https://huggingface.co/datasets/Toygar/turkish-offensive-language-detection) (CC BY 2.0), [yankihue](https://huggingface.co/datasets/yankihue/tweets-turkish) (none given), [amgadhasan](https://huggingface.co/datasets/amgadhasan/arabic_tweets_dialects) (MIT) | as said | Turkish and Arabic tweets, counting only |
+| [internet-slang-ru](https://huggingface.co/datasets/PlatinumKub/internet-slang-ru) | CC BY 4.0 | Looked at, not taken: it explains words, it does not put them in a sentence |
+| [turkish-text-normalization-1m](https://huggingface.co/datasets/GoktugD/turkish-text-normalization-1m) | CC0 | Not taken: made by a program, not typed by people |
+| [polish_youth_slang_classification](https://huggingface.co/datasets/jziebura/polish_youth_slang_classification) | none given | Not taken |
+
 ## Portuguese
 
 | Word | In full | Pages |
@@ -196,6 +267,116 @@ Left as typed:
 | `nush` | nu știu | [1](https://www.lovelanguages.io/learn/en/ro/romanian-texting-slang-chat-with-your-partner/) [2](https://acedtraduceri.ro/traducerea-conversatiilor-din-mediul-online/) |
 | `bn` | bine | [1](https://www.lovelanguages.io/learn/en/ro/romanian-texting-slang-chat-with-your-partner/) [2](https://acedtraduceri.ro/traducerea-conversatiilor-din-mediul-online/) |
 | `mn` | mine | [1](https://journals.unibuc.ro/index.php/tal/article/view/1345) [2](https://www.libertatea.ro/stiri/dictionar-de-prescurtari-pentru-parinti-bagaciosi-afla-ce-scrie-copilul-tau-pe-mess-1125958) |
+
+## Japanese, Korean, Chinese, Vietnamese, Thai, Indonesian
+
+`src/content/asianSlang.ts`, and the `vi` and `id` rows of `ABBREVIATED`. Read on 2026-12-28 and 2026-12-29. Each word has at least one source that
+gives its sense, and Google was wrong before and right after, in English and French.
+
+**How they were found.** By frequency in public corpora, never copied here: 236,325 Japanese and 21,534 Chinese lines of virtual streamers' chats, 393,609 Chinese
+video comments, 10,463 Vietnamese, 21,628 Thai and about 5,000 Indonesian comments, 1,000 Korean stream chat lines. The most frequent miss of all is
+`丸辣`, "it's over", which Google reads as "spicy pills": 1,843 lines are nothing else.
+
+**What it is worth.** Two rounds. The first one, on 344 lines, was used to correct the table. The second, on 242 other lines (161 real, 81 written for it), was read once,
+blind, by two separate readings of one model, in French and English. Both passed all 28 hidden controls. A line counts when both found the whole of it right:
+
+| Language | Lines | Right before | Right after | Both prefer the new one | Both prefer the old one |
+| --- | --- | --- | --- | --- | --- |
+| Japanese | 60 | 8 | 40 | 48 | 4 |
+| Korean | 21 | 1 | 16 | 17 | 1 |
+| Chinese | 67 | 3 | 45 | 55 | 4 |
+| Vietnamese | 48 | 13 | 29 | 30 | 7 |
+| Thai | 29 | 7 | 25 | 20 | 0 |
+| Indonesian | 17 | 2 | 11 | 15 | 0 |
+
+On the 161 real lines alone: 21 before, 99 after. These are only lines the table changes, not a share of the chat. Two readings of one model agree more than two people would: a first
+second judge, another model, failed 3 of 8 controls in the first round and was not used. No native speaker has read any of this. A code review then narrowed two dozen rules (`三小時`, `ラーメン限定`, "突破防线", `1 v 1`):
+5 of the 242 lines leave differently since, and were not read again. On 10,789 ordinary lines of this repository's test
+corpora, in every language, nothing changed that should not.
+
+**The language of the line.** The words inside a sentence wait for the line to be in that language. Chinese is also known by its characters where nothing names it, and eleven Indonesian
+words that only Indonesian and Malay write are read in a line without a language: 3,840 of 4,909 real Indonesian lines had none.
+
+### Words
+
+| Language | Words | Source |
+| --- | --- | --- |
+| ja | [スパチャ](https://en.wiktionary.org/wiki/スパチャ), [同接](https://en.wiktionary.org/wiki/同接), [メン限](https://en.wiktionary.org/wiki/メン限), [ワンチャン](https://en.wiktionary.org/wiki/ワンチャン), [詰む](https://en.wiktionary.org/wiki/詰む), [台パン](https://en.wiktionary.org/wiki/台パン), [チーター](https://en.wiktionary.org/wiki/チーター), [垢](https://en.wiktionary.org/wiki/垢), [垢BAN](https://en.wiktionary.org/wiki/垢BAN), [鯖](https://en.wiktionary.org/wiki/鯖), [枠](https://en.wiktionary.org/wiki/枠), [歌枠](https://en.wiktionary.org/wiki/歌枠), [オワコン](https://en.wiktionary.org/wiki/オワコン), [オワタ](https://en.wiktionary.org/wiki/オワタ), [爆死](https://en.wiktionary.org/wiki/爆死), [神回](https://en.wiktionary.org/wiki/神回), [神ゲー](https://en.wiktionary.org/wiki/神ゲー), [草](https://en.wiktionary.org/wiki/草), [初見](https://en.wiktionary.org/wiki/初見), [せやな](https://en.wiktionary.org/wiki/せやな), [kwsk](https://en.wiktionary.org/wiki/kwsk), [ktkr](https://en.wiktionary.org/wiki/ktkr), [ノシ](https://en.wiktionary.org/wiki/ノシ), [あざまる](https://en.wiktionary.org/wiki/あざまる), [あたおか](https://en.wiktionary.org/wiki/あたおか), [はよ](https://en.wiktionary.org/wiki/はよ), [あーね](https://en.wiktionary.org/wiki/あーね), [り](https://en.wiktionary.org/wiki/り), [りょ](https://en.wiktionary.org/wiki/りょ), [メンブレ](https://en.wiktionary.org/wiki/メンブレ), [ぴえん](https://en.wiktionary.org/wiki/ぴえん), [乙](https://en.wiktionary.org/wiki/乙) | English Wiktionary |
+| ja | リスキル (killed on respawn), 萎える | [Japanese Wiktionary](https://ja.wiktionary.org/wiki/リスキル), [Jisho](https://jisho.org/word/萎える) |
+| ja | ないすぅ, つっよ, はっや, うっま | Spellings of ナイス, 強い, 速い and 上手い as they sound |
+| ko | [방종](https://en.wiktionary.org/wiki/방종), [국룰](https://en.wiktionary.org/wiki/국룰), [현타](https://en.wiktionary.org/wiki/현타), [텐션](https://en.wiktionary.org/wiki/텐션), [찐](https://en.wiktionary.org/wiki/찐), [까비](https://en.wiktionary.org/wiki/까비), [ㄲㅂ](https://en.wiktionary.org/wiki/ㄲㅂ), [ㅇㅈㄹ](https://en.wiktionary.org/wiki/ㅇㅈㄹ), [혜자](https://en.wiktionary.org/wiki/혜자), [창렬](https://en.wiktionary.org/wiki/창렬) | English Wiktionary |
+| ko | 억까, 빡종, 즐찾, 말넘심 | The notes of [LiveChatBench](https://huggingface.co/datasets/naruto-soop/LiveChatBench), and 즐찾 its translations |
+| zh | [主播](https://en.wiktionary.org/wiki/主播), [實況主](https://en.wiktionary.org/wiki/實況主), [彈幕](https://en.wiktionary.org/wiki/彈幕), [蚌埠住](https://en.wiktionary.org/wiki/蚌埠住), [紅溫](https://en.wiktionary.org/wiki/紅溫), [寄](https://en.wiktionary.org/wiki/寄), [破防](https://en.wiktionary.org/wiki/破防), [吃瓜](https://en.wiktionary.org/wiki/吃瓜), [開黑](https://en.wiktionary.org/wiki/開黑), [爺青回](https://en.wiktionary.org/wiki/爺青回), [擺爛](https://en.wiktionary.org/wiki/擺爛), [拉胯](https://en.wiktionary.org/wiki/拉胯), [沙雕](https://en.wiktionary.org/wiki/沙雕), [白嫖](https://en.wiktionary.org/wiki/白嫖), [下播](https://en.wiktionary.org/wiki/下播), [舔狗](https://en.wiktionary.org/wiki/舔狗), [抽象](https://en.wiktionary.org/wiki/抽象), [開掛](https://en.wiktionary.org/wiki/開掛), [奧利給](https://en.wiktionary.org/wiki/奧利給), [開台](https://en.wiktionary.org/wiki/開台), [抖內](https://en.wiktionary.org/wiki/抖內), [母湯](https://en.wiktionary.org/wiki/母湯), [洗版](https://en.wiktionary.org/wiki/洗版), [三小](https://en.wiktionary.org/wiki/三小), [484](https://en.wiktionary.org/wiki/484), [94](https://en.wiktionary.org/wiki/94), [87](https://en.wiktionary.org/wiki/87), [水啦](https://en.wiktionary.org/wiki/水啦), [北七](https://en.wiktionary.org/wiki/北七), [幹話](https://en.wiktionary.org/wiki/幹話) | English Wiktionary |
+| zh | [yyds](https://en.wiktionary.org/wiki/yyds), [NB](https://en.wiktionary.org/wiki/NB), [xswl](https://en.wiktionary.org/wiki/xswl), [u1s1](https://en.wiktionary.org/wiki/u1s1), [yysy](https://en.wiktionary.org/wiki/yysy), [tmd](https://en.wiktionary.org/wiki/tmd), [woc](https://en.wiktionary.org/wiki/woc), [tql](https://en.wiktionary.org/wiki/tql), [nsdd](https://en.wiktionary.org/wiki/nsdd) | English Wiktionary |
+| zh | awsl, dbq, xdm, bdjw, gkd, plmm, zqsg, srds, bushi | [nbnhhsh](https://github.com/itorr/nbnhhsh) |
+| zh | 丸辣, 不响丸辣 | [1](http://www.guangyuanol.cn/news/baike/2024/0731/1276087.html) [2](http://anhees.com/contentor/zht/baosi-wanla-shenmeyisi.html) |
+| zh | 布豪, 神金, 芜湖起飞, 火钳刘明 | Moegirlpedia: [1](https://zh.moegirl.org.cn/三角洲行动/梗) [2](https://zh.moegirl.org.cn/谐音梗) [3](https://zh.moegirl.org.cn/火钳刘明) |
+| zh | 爷青结 | [Chinese Wikipedia](https://zh.wikipedia.org/wiki/中国大陆网络语言列表) |
+| zh | 台主 | [uptogo](https://uptogo.com.tw/娛樂/直播主-台灣叫什麼？/), as a search engine quotes it |
+| vi | [mn](https://en.wiktionary.org/wiki/mn), [ae](https://en.wiktionary.org/wiki/ae), [v](https://en.wiktionary.org/wiki/v), [j](https://en.wiktionary.org/wiki/j), [t](https://en.wiktionary.org/wiki/t), [b](https://en.wiktionary.org/wiki/b), [vs](https://en.wiktionary.org/wiki/vs), [vk](https://en.wiktionary.org/wiki/vk), [ck](https://en.wiktionary.org/wiki/ck), [ny](https://en.wiktionary.org/wiki/ny), [mk](https://en.wiktionary.org/wiki/mk), [khum](https://en.wiktionary.org/wiki/khum), [đ](https://en.wiktionary.org/wiki/đ), [vl](https://en.wiktionary.org/wiki/vl), [vcl](https://en.wiktionary.org/wiki/vcl), [clgt](https://en.wiktionary.org/wiki/clgt), [gà](https://en.wiktionary.org/wiki/gà), [toang](https://en.wiktionary.org/wiki/toang), [u là trời](https://en.wiktionary.org/wiki/u_là_trời), [khô máu](https://en.wiktionary.org/wiki/khô_máu), [tạch](https://en.wiktionary.org/wiki/tạch) | English Wiktionary |
+| vi | r, z, ng, ngta, mng, cta, cx, nma, nhma, trc, hqua, lm, ms, nx, nch, ns, bt, bth, iu, thui, zui, xl, sn, qtam, cty, đt, hok, hong and their variants | [ViLexNorm](https://aclanthology.org/2024.eacl-long.85), as its annotators write them in full |
+| vi | ét o ét | [Glints](https://glints.com/vn/blog/ngon-ngu-gen-z/) |
+| th | [งับ](https://en.wiktionary.org/wiki/งับ), [คูม](https://en.wiktionary.org/wiki/คูม), [หัวร้อน](https://en.wiktionary.org/wiki/หัวร้อน), [กาก](https://en.wiktionary.org/wiki/กาก), [ปังปุริเย่](https://en.wiktionary.org/wiki/ปังปุริเย่), [แกง](https://en.wiktionary.org/wiki/แกง), [นก](https://en.wiktionary.org/wiki/นก), [ตุย](https://en.wiktionary.org/wiki/ตุย), [นอยด์](https://en.wiktionary.org/wiki/นอยด์), [บ้ง](https://en.wiktionary.org/wiki/บ้ง), [มะรุ](https://en.wiktionary.org/wiki/มะรุ), [อัลไล](https://en.wiktionary.org/wiki/อัลไล), [สัส](https://en.wiktionary.org/wiki/สัส), [โป๊ะแตก](https://en.wiktionary.org/wiki/โป๊ะแตก) | English Wiktionary |
+| th | ขิต, ตัวตึง | [Thai Wiktionary](https://th.wiktionary.org/wiki/ขิต), [Thairath](https://www.thairath.co.th/lifestyle/life/2530578) |
+| id | [mabar](https://en.wiktionary.org/wiki/mabar), [gabut](https://en.wiktionary.org/wiki/gabut), [baper](https://en.wiktionary.org/wiki/baper), [bocil](https://en.wiktionary.org/wiki/bocil), [bucin](https://en.wiktionary.org/wiki/bucin), [anjir](https://en.wiktionary.org/wiki/anjir), [bjir](https://en.wiktionary.org/wiki/bjir), [kuy](https://en.wiktionary.org/wiki/kuy), [skuy](https://en.wiktionary.org/wiki/skuy), [sabi](https://en.wiktionary.org/wiki/sabi), [halu](https://en.wiktionary.org/wiki/halu), [nolep](https://en.wiktionary.org/wiki/nolep), [komuk](https://en.wiktionary.org/wiki/komuk), [cupu](https://en.wiktionary.org/wiki/cupu) | English Wiktionary |
+| id | njir, bsk, sotoy, gws | [kamus-alay](https://github.com/nasalsabila/kamus-alay), [indonesian-slang-lexicon](https://huggingface.co/datasets/LorthGyu/indonesian-slang-lexicon) |
+
+`主播` leaves as "streamer": every Chinese word for it came back as "anchor" or "live broadcast host", and the French "ancre" is the one of a ship.
+
+### Projects and corpora
+
+Nothing was copied from any of them: no line, no table. Meanings were looked up one word at a time.
+
+| Source | Licence | Used |
+| --- | --- | --- |
+| [Sensai](https://github.com/holodata/sensai-dataset) (stream chat, ja and others) | ODC PDDL | Counted and measured |
+| [LiveChatBench](https://huggingface.co/datasets/naruto-soop/LiveChatBench) (ko) | Apache-2.0 | Counted, measured, meanings |
+| [Wisesight](https://huggingface.co/datasets/pythainlp/wisesight_sentiment) (th) | CC0-1.0 | Counted and measured. Comments on brands, not a stream |
+| [nbnhhsh](https://github.com/itorr/nbnhhsh) (zh) | Apache-2.0 | Meanings only: up to thirty guesses for one word, too loose to take in |
+| [indonesian-slang-lexicon](https://huggingface.co/datasets/LorthGyu/indonesian-slang-lexicon) | MIT | Meanings only: 520 words, some doubtful (`bgst` as "banget") |
+| [ViLexNorm](https://aclanthology.org/2024.eacl-long.85) | CC BY-NC-SA 4.0 | Counted and measured, not copied |
+| [MultiLexNorm](https://huggingface.co/datasets/robvanderg/MultiLexNorm) (ja, ko, th, vi, id) | None stated | Counted and measured, not copied |
+| [MultiLexNorm 2026](https://huggingface.co/datasets/weerayut/multilexnorm2026-full-pub) | None stated, behind a sign-in | Not opened |
+| [kamus-alay](https://github.com/nasalsabila/kamus-alay) | None stated | Counted and measured, not copied |
+| [danmaku](https://huggingface.co/datasets/wybxc/danmaku) (zh) | None stated | Counted and measured, not copied |
+| [Wiktionary](https://kaikki.org/), through kaikki.org | CC BY-SA | Meanings only |
+| [korean_slangData](https://huggingface.co/datasets/Ash-Hun/korean_slangData) | MIT | Set aside: a list with no meanings |
+| [thai-social-slang-dict](https://huggingface.co/datasets/Thassanawalai/thai-social-slang-dict) | None stated | Set aside: eighteen pairs |
+| [twitchchat](https://huggingface.co/datasets/Zikok/twitchchat) | CC BY 4.0 | Set aside: English channels only |
+| [twitch-chat](https://huggingface.co/datasets/Daankular/twitch-chat) | "Other" | Set aside: licence unclear |
+
+### Left as typed
+
+| Language | Word | Why |
+| --- | --- | --- |
+| vi | `ko` `k` `kh` `đc` `dc` `e` `a` `lun` `hnay` | Google already gets them: no gain, word by word |
+| vi | `ck` away from the family | "chồng", a bank transfer (chuyển khoản) or a final (chung kết) |
+| vi | `bít` `hong` `thui` `ròi` in "bít tết", "Hong Kong", "tối thui", "rạch ròi" | A steak, a city, pitch dark, clear-cut. Read in 600,000 film subtitles, where an accent typed apart from its letter also cut "chút" into "chú" and `t` |
+| vi | `m` `c` `bh` `ntn` `bn` `tr` `cs` `s` `h` | Two senses each in the corpora (`m` is "mày" 294 times and "mình" 45) |
+| id | `yg` `bgt` `gk` `udh` `klo` `jgn` and thirty more | Google already gets them: measured one by one, no gain |
+| id | `mantap` `kocak` `gokil` `santuy` `mager` | Already understood |
+| id | `gas` `beban` `sepuh` `receh` `garing` `ampas` | An ordinary word as often |
+| id | `gaskeun` `sawer` `ajg` `gblk` `bgsd` `ngab` | No page read gives them, or one only and no gain |
+| th | `ผช` `ผญ` `คับ` `ป่ะ` `เรย` `จุง` `กุ` | Already understood |
+| th | `ตึง` `ปัง` `เท` `เกลือ` `โปร` `ตี้` `จึ้ง` | An ordinary word as often, or no page found |
+| ko | `뱅온` `뱅종` `휴방` `저챗` `도네` `하꼬` `트수` | Google is wrong ("Bang On", "Closed today"), but no readable page defines them |
+| ko | `ㅇㅈ` | Left before for its second sense. All 29 notes of LiveChatBench say "agreed" |
+| ko | `지린다` `오졌다` `개꿀` `폼 미쳤다` | No page found with the chat sense |
+| ja | `推し` `沼る` `エグい` `凸` `助かる` `ワロタ` | No plain word fits every line, or already understood |
+| zh | `难绷` `虾头` `夺少` `补药` `泥嚎` `蒸蚌` | Google is wrong, but no page found |
+| zh | `急了` `典` `上头` `下饭` `牛` `菜` `草` `6` | An ordinary sense as often |
+| zh | `byd` `wc` `sb` `cnm` `nm` | A car maker, a toilet, "somebody", a number of nanometres: a wrong insult is worse than none |
+
+### Questions for someone who lives in these chats
+
+1. ko: is `ㅇㅈ` ever anything but "agreed" in a stream's chat? If not, it can be said in full.
+2. ko: are 뱅온, 뱅종, 휴방, 저챗, 도네 and 하꼬 "stream on", "stream off", "no stream today", "just chatting", "donation" and "a small streamer"?
+3. zh: is `难绷` "I can hardly keep a straight face", or "this is hard to take"? Is `虾头` always `下头`?
+4. zh: does `streamer` in Latin letters read well to a Japanese or Korean reader, once translated?
+5. ja: what is `推し` in one plain word, and `助かる` under a sneeze or a yawn?
+6. vi: `m` said to the streamer, "mày" or "mình"? Is `t` too rude to be "tôi"?
+7. th: is `ตึง` alone praise in a game's chat? Is `โปร` a cheat, or a pro player?
+8. id: does `anjir` at the end of a line say more than "wow"? Is `gas` always "let's go"?
 
 ## Left out
 
