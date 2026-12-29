@@ -438,6 +438,7 @@ scripts/heavy/vitest.config.ts
 src/background/stats.counts.test.ts
 src/shared/settings.damaged.test.ts
 src/shared/settings.edges.test.ts
+src/shared/settings.eval.test.ts
 src/shared/usageAsk.test.ts
 src/shared/usageAsk.ts
 src/options/App.elsewhere.test.tsx

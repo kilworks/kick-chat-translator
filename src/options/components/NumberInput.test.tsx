@@ -108,9 +108,23 @@ describe('NumberInput', () => {
     const input = mount(onCommit, 15000);
     await type(input, '180');
     window.dispatchEvent(new Event('pagehide'));
+    // Firefox sends the change of a focused field right after pagehide.
+    await done(input);
     expect(onCommit).not.toHaveBeenCalled();
+    // The page came back: the box says what is saved, and a number typed again is saved.
+    expect(input.value).toBe('15000');
+    await type(input, '180');
     await done(input);
     expect(onCommit.mock.calls).toEqual([[180]]);
+  });
+
+  it('saves a higher number once when Firefox sends its change after the page closed', async () => {
+    const onCommit = vi.fn();
+    const input = mount(onCommit, 15000);
+    await type(input, '18000');
+    window.dispatchEvent(new Event('pagehide'));
+    await done(input);
+    expect(onCommit.mock.calls).toEqual([[18000]]);
   });
 
   it('does not flag a saved number above the limit before it is touched', () => {
