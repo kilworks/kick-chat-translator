@@ -469,17 +469,27 @@ describe('an English abbreviation that is a word elsewhere, alone on a line', ()
 describe('ordinary sentences the chat slang must not touch', () => {
   // Read in Tatoeba and film subtitles, in each language.
   it.each([
-    ['ru', ['Как сде\u0301лать мно\u0301го присоедине\u0301ний?', 'Я сыграю с вами в го.', 'игра го очень популярна', '24 го августа', 'Ответ прост.', 'Мой план был прост.', 'Английский прост в изучении.', 'я не прост в общении', 'Провода проводят ток.', 'Подождите, я выключу ток.', 'источника тока на его зажимах', 'на катке играет музыка', 'ходишь по катку', 'ни че го, а экзита нет', 'патшасы деп неге жазган']],
-    ['de', ['Das ist unnormal, so viel zu essen.', 'Du bist doch unnormal oder was?', 'Jetzt hab i ka Zeit!', 'hab ka lust']],
+    ['ru', ['Как сде\u0301лать мно\u0301го присоедине\u0301ний?', 'Я сыграю с вами в го.', 'игра го очень популярна', '24 го августа', 'Ответ прост.', 'Мой план был прост.', 'Английский прост в изучении.', 'я не прост в общении', 'Провода проводят ток.', 'Подождите, я выключу ток.', 'источника тока на его зажимах', 'двигатель постоянного тока сгорел', 'надо измерить силу тока', 'размер файла в мб', 'на катке играет музыка', 'ходишь по катку', 'ни че го, а экзита нет', 'патшасы деп неге жазган']],
+    ['de', ['Das ist unnormal, so viel zu essen.', 'Du bist doch unnormal oder was?', 'Jetzt hab i ka Zeit!', 'hab ka lust', 'eigtl. hast du recht', 'grösse in kb angeben']],
+    ['es', ['Perdió una mano en un accidente y se quedó manco.', 'un espadachín tuerto y manco', 'juegos para ps', 'juego con ps', 'Volvé a la moto nms', 'No deja nms']],
     ['vi', ['Xin chờ một chút.'.normalize('NFD'), 'Tôi sắp chết rồi.'.normalize('NFD'), 'dùng chiêu r đi'.normalize('NFD'), 'Tôi có thể ăn bít tết', 'cửa sổ bị bít lại', 'bít tất đâu rồi', 'tuyết lở đã bít mất đường hầm', 'Hong Kong là một nơi nhỏ', 'cá hong khói', 'hong cho khô', 'tối thui về đêm', 'đen thui', 'rạch ròi', 'Xử vụ Bang Illinois v. Smith', 'theo thứ tự a b c']],
     ['ko', ['방종한 생활에 젊음을 허비했으니', '탐욕과 방종으로 가득 차 있다', '방종과 음탕']],
     ['zh', ['你是雅各布豪泽.']],
-    ['es', ['Perdió una mano en un accidente y se quedó manco.', 'un espadachín tuerto y manco', 'Volvé a la moto nms', 'No deja nms']],
     ['pt', ['Eu não culpo Tom por estar brabo.', 'Ele parecia muito brabo, não?', 'No meio desta tropa?', 'Tropa 10, presente']],
     ['pl', ['artykuły o zw. zawodowym']],
     ['tr', ['Şu moruk çok yavaş', 'bir moruk geldi', 'bende 3 asas sg dönüyorum', 'torbacı sg de farmda']],
   ])('%s', (lang, lines) => {
     for (const line of lines) expect(saySlangWords(line, lang), line).toBe(line);
+  });
+
+  it('fits the words around it', () => {
+    for (const [lang, typed, sent] of [
+      ['pt', 'vai tnc mano', 'vai tomar no cu mano'], ['pt', 'vai vsf', 'vai se foder'], ['pt', 'errei tudo tnc', 'errei tudo vai tomar no cu'],
+      ['pt', 'ele ganha com ctz', 'ele ganha com certeza'], ['pt', 'tenho a ctz disso', 'tenho a certeza disso'],
+      ['pl', 'beka ze mnie', 'śmiech ze mnie'], ['pl', 'niezła beka była', 'niezła zabawa była'], ['pl', 'ale beka', 'ale śmieszne'],
+      ['es', 'esos ctm me mataron', 'esos hijos de puta me mataron'], ['es', 'los wey no saben', 'los güeyes no saben'], ['es', 'ese wey', 'ese güey'],
+    ] as const) expect(saySlangWords(typed, lang), typed).toBe(sent);
+    expect(saySlangWords('ned stark ist tot', 'de', true)).toBe('ned stark ist tot');
   });
 
   it('still reads the slang beside them', () => {
