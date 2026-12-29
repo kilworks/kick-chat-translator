@@ -35,7 +35,7 @@ export type RuntimeMessage =
   | { type: 'update.status'; force?: boolean }
   | { type: 'debug.decisions' }
   /** Write a translation around the composer's emotes, see background/lexicalWrite. */
-  | { type: 'compose.write'; parts: string[] }
+  | { type: 'compose.write'; parts: string[]; box: string }
   /** Opt-in usage counts from a page, about once a minute (shared/usage.ts). */
   | { type: 'usage.add'; counts: UsageCounts; env?: UsageEnv }
   /** The chat catalogue for one locale, kept out of the page script. */

@@ -43,6 +43,9 @@ export const COMPOSE_SELECTORS = [
   '[contenteditable="true"][role="textbox"]',
 ] as const;
 
+/** The button that sends the box. Read on two live channels, 2026-12-29. */
+export const SEND_BUTTON = '#send-message-button';
+
 /**
  * Find the chat composer element, or null when not present (e.g. not on a channel page).
  *

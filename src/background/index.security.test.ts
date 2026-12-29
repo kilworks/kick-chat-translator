@@ -61,11 +61,12 @@ describe('the worker at its limits', () => {
     const w = await boot();
     const long = 'a'.repeat(MAX_TEXT_LENGTH);
     for (const parts of [undefined, 'ab', [], Array<string>(201).fill('a'), ['a', 1], [`${long}a`]])
-      expect((await w.ask({ type: 'compose.write', parts })).type, JSON.stringify(parts)?.slice(0, 40)).toBe('error');
+      expect((await w.ask({ type: 'compose.write', parts, box: 'b' })).type, JSON.stringify(parts)?.slice(0, 40)).toBe('error');
+    for (const box of [undefined, 1, 'b'.repeat(65)]) expect((await w.ask({ type: 'compose.write', parts: ['a'], box })).type).toBe('error');
     expect(w.injected).toHaveLength(0);
-    for (const parts of [Array<string>(200).fill('a'), [long]]) expect((await w.ask({ type: 'compose.write', parts })).type).toBe('ack');
+    for (const parts of [Array<string>(200).fill('a'), [long]]) expect((await w.ask({ type: 'compose.write', parts, box: 'b' })).type).toBe('ack');
     w.refuseWrite();
-    expect((await w.ask({ type: 'compose.write', parts: ['a'] })).type).toBe('error');
+    expect((await w.ask({ type: 'compose.write', parts: ['a'], box: 'b' })).type).toBe('error');
   });
 
   it('turns each feature over from its shortcut, and nothing from another', async () => {
