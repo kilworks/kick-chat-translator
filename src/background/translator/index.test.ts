@@ -522,6 +522,26 @@ describe('a group with a line the provider cannot take', () => {
   });
 });
 
+/** Google refuses, and the next engine has nothing to say about this line: the reader is owed the refusal, or the bar reads "Translating" over a chat left as it is. */
+describe('a line only the refusing engine could have taken', () => {
+  const originalFetch = globalThis.fetch;
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  it.each([
+    ['too long for MyMemory', { responseStatus: '403', responseDetails: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS' }],
+    ['left blank by MyMemory', { responseStatus: 200, responseData: { translatedText: '' } }],
+  ])('is refused by Google, then while Google rests (%s)', async (_, body) => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => (url.includes('mymemory') ? new Response(JSON.stringify(body)) : new Response('', { status: 429 }))) as unknown as typeof fetch;
+    const ask = async () => (await fresh([{ messageId: '1', text: 'una linea', targetLang: 'fr' }], settings(['google', 'mymemory']), 1)).map((o) => !o.ok && o.error.code);
+    expect(await ask()).toEqual(['rate_limit']);
+    expect(await ask()).toEqual(['rate_limit']);
+  });
+});
+
 describe('translateGroup, a service out for the day', () => {
   const originalFetch = globalThis.fetch;
   afterEach(() => {

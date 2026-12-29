@@ -469,6 +469,9 @@ function unreadable(raw: unknown): (keyof Settings)[] {
   );
 }
 
+/** In every file a published version ever exported. Other programs write a "targetLang" or an "enabled" too: one name proves nothing. */
+const BACKUP_KEYS = ['targetLang', 'displayStyle', 'providerOrder', 'composeInsertMode'];
+
 /**
  * Parse + validate a settings backup. Throws when the payload is unusable.
  * Missing fields fall back to defaults and unknown ones are dropped, so a file
@@ -478,7 +481,8 @@ export function parseSettingsJson(json: string): Settings {
   const raw: unknown = JSON.parse(json);
   const known = isRecord(raw) ? Object.keys(raw).filter((k) => Object.hasOwn(SettingsSchema.shape, k)) : [];
   // Read as the storage is: one value unknown here must not cost the others. Nothing readable is no settings file.
-  const file = unreadable(raw).length < known.length ? readStored(raw) : undefined;
+  const ours = BACKUP_KEYS.every((k) => known.includes(k));
+  const file = ours && unreadable(raw).length < known.length ? readStored(raw) : undefined;
   if (!file) throw new Error('Invalid settings JSON');
   // The old default engine, written down by every save, picked or not: moved here as loadSettings moves it.
   return file.engineMode === 'local-first' && !known.includes('engineModeMoved') ? { ...file, engineMode: 'cloud-first' } : file;
