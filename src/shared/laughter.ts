@@ -237,13 +237,15 @@ const IN_FACE = String.raw`(?:(?!\p{Emoji_Presentation}|[()（）])[\p{P}\p{S}\p
  * a slash, (+/-), and legal marks. Any other pair is a face, (*_*), and so is one with an arm: on a side, or m(**)m on both.
  */
 const COUNTED = String.raw`[\p{Sc}*＊+＋#＃%％★☆]`;
-const ONE_SIGN = String.raw`(?!~?(?:(?<sign>${COUNTED})(?:\k<sign>+|\k<sign>*(?: ?[\p{Pd}~] ?\k<sign>{2,})+)|[★☆]{2,}|(?<spaced>${COUNTED})(?: \k<spaced>){2,}|(?:${COUNTED}+|-)(?: ?/ ?(?:${COUNTED}+|-))+|[™®©](?: ?[™®©])+)\+?[!?.]*[)）](?![ノﾉヽヾ][シｼ]?(?:(?![\p{L}\p{M}])|(?<=[(（]\P{Sc}{2}[)）].{1,2})(?=\p{Script=Hiragana}))|[っつ](?![\p{L}\p{M}])))`;
+/** Prices or stars from one to another, ($$ - $$$), ($/€/£), (★/★★★). One mark on each side of a dash is a face, ($-$). */
+const RANGE = String.raw`(?<step>[\p{Sc}★☆])(?:\k<step>*(?: ?[\p{Pd}~～] ?\k<step>{2,})+|\k<step>+(?: ?[\p{Pd}~～] ?\k<step>+)+)|[\p{Sc}★☆]+(?: ?[/／] ?[\p{Sc}★☆]+)+`;
+const ONE_SIGN = String.raw`(?!~?(?:(?<sign>${COUNTED})\k<sign>+(?:[-/~]\k<sign>{2,})?|${RANGE}|[★☆]{2,}|(?<spaced>${COUNTED})(?: \k<spaced>){2,}|(?:${COUNTED}|-)/(?:${COUNTED}|-)|[™®©](?: ?[™®©])+)\+?[!?.]*[)）](?![ノﾉヽヾ][シｼ]?(?:(?![\p{L}\p{M}])|(?<=[(（]\P{Sc}{2}[)）].{1,2})(?=\p{Script=Hiragana}))|[っつ](?![\p{L}\p{M}])))`;
 /** An arm on the left, whatever the brackets hold. */
 const SIDE_ARM = String.raw`(?:[ヽヾ٩ᕙ＼]|(?<!\p{Script=Greek})Σ|(?<![\p{L}\p{M}])[ノﾉづっつง])`;
 /** One that could be the end of a word, I'm(***), a unit, 10m(^_^), or a path: it makes a face of one sign only with its pair. */
 const WEAK_ARM = String.raw`(?:\\|(?<![\p{Script=Latin}\p{N}'’])m|(?<=\p{N})m(?=[(（][^()（）]{2,14}[)）]m(?![\p{Script=Latin}\p{N}]))|(?<![\p{L}\p{M}])[oOლ])`;
 /** An o: Japanese and Chinese put no space before it, ありがとうo(^_^)o. */
-const ROUND_ARM = String.raw`(?<!(?![\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー])[\p{L}\p{M}])[oO]`;
+const ROUND_ARM = String.raw`(?<!(?![\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}ー\uFF70\uFF9E\uFF9F])[\p{L}\p{M}])[oO]`;
 const pair = (left: string, right: string): string => String.raw`${left}(?=[(（][^()（）]{2,14}[)）]${right}(?![\p{Script=Latin}\p{N}]))`;
 const BOTH_ARMS = [pair(String.raw`(?<![\p{Script=Latin}\p{N}'’])m`, 'm'), pair(ROUND_ARM, '[oO]'), pair(String.raw`(?<![\p{L}\p{M}])ლ`, 'ლ'), pair(String.raw`\\`, '[/／]')].join('|');
 /** A word or a name in the brackets, which never goes: (+ mom), (@Tom), (Tom & Tom), (ノー♪). */

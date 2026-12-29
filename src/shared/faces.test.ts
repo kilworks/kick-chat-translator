@@ -124,14 +124,14 @@ it.each([['バイバイ(**)ノシ', 'バイバイ ノシ'], ["I'm(^_^) here", "I
   expect(withoutFaces(line)).toBe(words);
 });
 
-it.each([['ありがとうo(^_^)o', 'ありがとう'], ['草o(^_^)o', '草'], ['すごいーO(^o^)O', 'すごいー'], ['ありがとうo(^_^)oまたね', 'ありがとう またね'], ['hello(^_^)o', 'hello']])('takes both round arms of "%s" beside Japanese', (line, words) => {
+it.each([['ありがとうo(^_^)o', 'ありがとう'], ['草o(^_^)o', '草'], ['すごいーO(^o^)O', 'すごいー'], ['ありがとうo(^_^)oまたね', 'ありがとう またね'], ['ﾊﾛｰo(^_^)o', 'ﾊﾛｰ'], ['hello(^_^)o', 'hello']])('takes both round arms of "%s" beside Japanese', (line, words) => {
   expect(withoutFaces(line)).toBe(words);
 });
 
-it.each(['($$ - $$$)', '($ - $$$)', '($/€/£)', '(★/★★★)', '(★★ / ★★★)', '($$\u2013$$$)'])('keeps the price or rating %s', (line) => {
+it.each(['($$ - $$$)', '($ - $$$)', '($/€/£)', '(★/★★★)', '(★★ / ★★★)', '($$\u2013$$$)', '($$ - $)', '(★★★-★)', '($$～$$$)', '($／€)'])('keeps the price or rating %s', (line) => {
   expect(withoutFaces(`menu ${line} ok`)).toBe(`menu ${line} ok`);
 });
 
-it.each(['(*-*)', '(* - *)', '($-$)', '(★~★)', '($_$)', '($$ - $$$)ノ'])('still takes the face %s', (face) => {
+it.each(['(*-*)', '(* - *)', '($-$)', '(★~★)', '($_$)', '($$ - $$$)ノ', '(* / *)', '(*-**)', '(*~**)'])('still takes the face %s', (face) => {
   expect(withoutFaces(`ok ${face}`)).toBe('ok');
 });
