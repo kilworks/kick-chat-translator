@@ -17,7 +17,7 @@
  */
 import { LANGUAGES, getLang, localLangName, uiLocale } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
-import { withoutAccents } from '~/shared/normalize';
+import { forSearch, withoutAccents } from '~/shared/normalize';
 
 /**
  * Columns in the panel's language grid.
@@ -160,9 +160,9 @@ function icon(name: keyof typeof ICONS, cls: string): SVGSVGElement {
  * interface finds the row named ドイツ語.
  */
 export function matchesQuery(name: string, code: string, query: string, native = ''): boolean {
-  const q = withoutAccents(query.trim());
+  const q = forSearch(query.trim());
   if (!q) return true;
-  return withoutAccents(name).includes(q) || withoutAccents(code).includes(q) || withoutAccents(native).includes(q);
+  return forSearch(name).includes(q) || forSearch(code).includes(q) || forSearch(native).includes(q);
 }
 
 /**

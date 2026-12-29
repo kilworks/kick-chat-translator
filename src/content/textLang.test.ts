@@ -82,6 +82,7 @@ describe.each(['ja', 'ko'])('text in %s', (lang) => {
     const box = document.body.appendChild(document.createElement('div')).appendChild(document.createElement('div'));
     mountLangChip(box, { mode: 'auto', code: 'en', favorites: [] }, { onPick: noop, onAuto: noop });
     setUiLocale(lang);
+    setChatTable({ any: 'text' });
     document.querySelector<HTMLElement>('#kt-lang-chip')!.click();
     expect(document.querySelector('#kt-lang-menu')!.getAttribute('lang')).toBe(lang);
     unmountLangChip();
@@ -89,6 +90,7 @@ describe.each(['ja', 'ko'])('text in %s', (lang) => {
 
   it('says the language chosen since the bar, its list and the mark of a deleted line were drawn', () => {
     setUiLocale('fr');
+    setChatTable({ any: 'text' });
     document.body.innerHTML = '<div id="channel-chatroom" class="chat-room__content"></div><div id="a"></div>';
     mountFloatingBar(document.body.firstElementChild!, defaultSettings(), handlers);
     const row = document.querySelector('#a')!;
@@ -98,7 +100,14 @@ describe.each(['ja', 'ko'])('text in %s', (lang) => {
     kept.keepHere(row, row);
 
     setUiLocale(lang);
+    // Not loaded yet, or never: the words are still the old ones.
     updateFloatingBar(defaultSettings());
+    expect(document.querySelector('.kt-float')!.getAttribute('lang')).toBe('fr');
+    setChatTable({ barOptionsTip: 'options here', barLangDir: 'languages here' });
+    updateFloatingBar(defaultSettings());
+    expect(document.querySelector('.kt-float-opts')!.getAttribute('aria-label')).toBe('options here');
+    expect(document.querySelector<HTMLElement>('.kt-float-opts')!.title).toBe('options here');
+    expect(document.querySelector<HTMLElement>('.kt-float-lang')!.title).toBe('languages here');
     relabelKept(document);
     document.querySelector<HTMLElement>('.kt-float-lang')!.click();
     for (const box of ['.kt-float', '#kt-float-lang-menu', '.kt-kept-mark']) expect(document.querySelector(box)!.getAttribute('lang'), box).toBe(lang);
