@@ -49,6 +49,8 @@ const REFUSED_PROBE_MS = 40_000;
 const LINE_REFUSALS = new Set(['channel_budget', 'unsupported', 'empty', 'bad_request']);
 /** Lines left because they are in the reader's language, with none translated, before the bar says so. */
 const OWN_LANG_MIN = 3;
+/** Lines throttled one after the other, with no translation in between, before the bar says the services are down. */
+const THROTTLED_MIN = 3;
 
 export interface IncomingDomMessage {
   rowElement: Element;
@@ -202,13 +204,13 @@ export class TranslationPipeline {
   }
 
   /** What the bar says while nothing is translated on this channel, see barNews.ts. Only the route changes the channel: a late answer for the last one says nothing here. */
-  private news = { channel: '', own: 0, translated: false, down: false };
+  private news = { channel: '', own: 0, translated: false, down: false, throttled: 0 };
   private ownCounted = new WeakMap<Element, string>();
   /** Lines that wanted a translation, until they turn out not to: a chat in several languages is not the reader's. */
   private wanting = new Set<string>();
 
   private startNews(channel: string): void {
-    this.news = { channel, own: 0, translated: false, down: false };
+    this.news = { channel, own: 0, translated: false, down: false, throttled: 0 };
     this.ownCounted = new WeakMap();
     this.wanting.clear();
     this.tellBar();
@@ -787,7 +789,8 @@ export class TranslationPipeline {
       const code = outcome?.error.code;
       const ofLine = code !== undefined && LINE_REFUSALS.has(code);
       // A passing throttle is not down either, nor the blank answer to one odd line, which comes under the same code.
-      if (!ofLine && code !== 'rate_limit' && msg.channel === this.news.channel) this.noteDown(true);
+      // Several lines in a row with no translation in between are an outage to whoever reads. One asked again is the same line.
+      if (!ofLine && msg.channel === this.news.channel && (code !== 'rate_limit' || (!quiet && ++this.news.throttled >= THROTTLED_MIN))) this.noteDown(true);
       // Refused before any service was asked: a line asked again keeps its chance.
       const again = (code === 'channel_budget' || code === 'saturated') && this.askedBack.delete(msg);
       if (code !== 'channel_budget' || again) this.noteRefused(msg, () => this.translateAndApply(msg, real, sourceLang, hint), !ofLine);
@@ -1028,6 +1031,8 @@ export class TranslationPipeline {
       const outcome = res?.type === 'translate.result' ? res.payload : undefined;
       if (outcome?.ok && !outcome.result.cached && outcome.result.provider !== 'local') {
         this.servicesDown = false;
+        // Only an answer ends the count: with nothing left to ask again, the bar clears but the services may still refuse.
+        this.news.throttled = 0;
         this.noteDown(false);
         this.askRefused();
       }
@@ -1056,17 +1061,19 @@ export class TranslationPipeline {
 
   private noteRefused(msg: IncomingDomMessage, ask: () => Promise<void>, probe = true): void {
     if (this.disposed) return;
-    // Still failing: the others wait for the next answer.
     this.servicesDown = true;
-    clearTimeout(this.refusedTimer);
-    this.refusedTimer = undefined;
     // One is always kept while nothing answers, to see the services come back.
     if (!this.askedBack.has(msg) || (this.news.down && this.refused.size === 0)) {
       // As many as a chat shows at once, and more: the oldest goes.
       if (this.refused.size >= 200) this.refused.delete(this.refused.keys().next().value!);
       this.refused.set(msg, { asking: this.asking, ask });
     }
-    if (probe) this.askRefused(REFUSED_PROBE_MS);
+    // Still failing: the others wait for the next answer. A refusal about the line alone says nothing of the
+    // services: a retry already on its way is left to run, or nothing would ask the refused lines again.
+    if (!probe) return;
+    clearTimeout(this.refusedTimer);
+    this.refusedTimer = undefined;
+    this.askRefused(REFUSED_PROBE_MS);
   }
 
   /** A service answered: the refused lines still on screen are asked again, one at a time. The newest first: on a fast chat the oldest is about to leave. */
@@ -1252,7 +1259,7 @@ export class TranslationPipeline {
     inject(msg.injectionTarget, full, this.settings, () => void this.forceRetranslate(msg, real), msg.text);
     this.note(msg.text, 'translated');
     if (this.firstCount(msg, this.shownCounted)) incrementFloatingCount();
-    if (msg.channel === this.news.channel) this.news.translated = true;
+    if (msg.channel === this.news.channel) Object.assign(this.news, { translated: true, throttled: 0 });
     this.tellBar();
     updateActiveProvider(result.provider);
     // Provider switch notification.

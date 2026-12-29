@@ -18,8 +18,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Chat slang and abbreviations in Spanish, Portuguese, German, Russian and Polish, and a few in Turkish, are understood inside a sentence: "wey" came back as "wow", "скок" (how much) as "jump", "beka" (funny) as a burp, and the German "nd" lost the "not" of its sentence.
 - When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
 
+### Changed
+
+- The question about usage statistics waits for your third day of use. It came with the twentieth translated line, seconds after the install on a lively chat, as a card over the messages.
+
 ### Fixed
 
+- Some translations, about one in fifteen in our test chats, ended with a blank line, and so did lines marked "Translation failed": the retry arrow, hidden until you point at the line, went to a line of its own. The arrow and the report flag now appear just above the end of the translation.
+- When the services answered "too many requests" on a quiet chat, every line said "Translation failed" while the bar went on saying "Translating". After three such lines in a row, the bar says so too.
+- "Translation failed" on the bar was cut to a few letters when the on-device button came beside it, "Не…" in Russian. It now has a line to itself.
+- After an outage, a line refused for itself (no translation for it) cancelled the retry already on its way: on a quiet chat, the lines left untranslated were not asked again.
 - An English chat held about 40 MB of memory for the slang rules and froze for a moment on its first lines.
 - A line that is only 主播 (the streamer) came back in French as "banderole" and in Spanish as "serpentina".
 - English slang read with the words beside it: "bro cannot calculate smh" came back in German as "bro cannot count with disappointments", "L mods" as a loss, "yo what is this" with "yo" left as typed. They are now set apart or said plainly, and so are "tuff", "dis", "bout to" and "chat" when viewers are called.

@@ -57,6 +57,8 @@ const GATES = [
   // La barre flottante a dix largeurs. Elle n'etait dans aucun dump audite et
   // ses deux boutons vivaient sous 24x24 depuis toujours.
   ['bar-widths', 'node', ['test/e2e/bar-widths.mjs']],
+  // The first minutes of a newcomer: no blank line under a translation, and the bar's words whole when no service answers.
+  ['first-day', 'node', ['test/e2e/first-day.mjs']],
   // DEUX DE PLUS SONT SORTIES, et pour les deux raisons deja ecrites plus haut.
   //
   // `flags-preview` dessine les drapeaux pour qu'on les REGARDE et n'asserte

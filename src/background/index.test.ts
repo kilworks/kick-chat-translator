@@ -48,11 +48,13 @@ vi.mock('./usage', () => ({
   recordProviderError: async () => void counted.providerErrors++,
   recordTranslation: async () => undefined,
 }));
+/** Earlier days with translations, as the counters keep them. */
+const past = vi.hoisted(() => ({ days: [] as object[] }));
 vi.mock('./stats', () => ({
   StatsTracker: class {
     async load(): Promise<void> {}
-    current(): { byLang: Record<string, number> } {
-      return { byLang: {} };
+    current(): { byLang: Record<string, number>; history: object[] } {
+      return { byLang: {}, history: past.days };
     }
     recordRequest(): void {}
     recordThrottled(): void {}
@@ -309,6 +311,25 @@ describe('what a Kick tab may ask the worker', () => {
     const res = await ask({ type: 'settings.set', payload: { usageStats: true, usageStatsAsked: true } }, KICK_TAB);
     expect((res as { payload: Settings }).payload.usageStats).toBe(true);
     expect((await ask({ type: 'settings.set', payload: { usageStats: false } }, KICK_TAB)).type).toBe('error');
+  });
+
+  // It came seconds after the install, over the chat of someone who had just arrived.
+  it('keeps the stats question, and the one after it, from a page until the third day of use', async () => {
+    const asked = async (from: chrome.runtime.MessageSender): Promise<boolean[]> => {
+      const { ask } = await loadWorker(stored, key);
+      const { payload } = (await ask({ type: 'settings.get' }, from)) as { payload: Settings };
+      return [payload.usageStatsAsked, payload.helpAsked];
+    };
+    try {
+      past.days = [{ day: '2026-12-27' }];
+      expect(await asked(KICK_TAB)).toEqual([true, true]);
+      // Told to the page only: the options show the answer as it is, still to give.
+      expect(await asked(OPTIONS_PAGE)).toEqual([false, false]);
+      past.days = [{ day: '2026-12-27' }, { day: '2026-12-28' }];
+      expect(await asked(KICK_TAB)).toEqual([false, false]);
+    } finally {
+      past.days = [];
+    }
   });
 
   it('leaves the options page every right, the key included', async () => {

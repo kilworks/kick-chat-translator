@@ -79,6 +79,7 @@ const port = srv.address().port;
  * screen for the measure to mean anything; a state whose card did not mount
  * measured a shorter popup than the one users see, so it fails the run.
  *   kick     on a Kick channel, stats question not answered yet
+ *   newcomer the same in the first two days of use: the question is not asked yet
  *   usual    on a Kick channel, question answered, stats block shown
  *   paused   on a paused Kick channel (resume row)
  *   firstrun off Kick, nothing translated yet, question not answered: the
@@ -88,6 +89,7 @@ const port = srv.address().port;
  */
 const STATES = {
   kick: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, needs: ['ask'] },
+  newcomer: { url: 'https://kick.com/kt-pause', asked: false, paused: false, fresh: false, newcomer: true, needs: [], bans: ['ask'] },
   usual: { url: 'https://kick.com/kt-pause', asked: true, paused: false, fresh: false, needs: [] },
   paused: { url: 'https://kick.com/kt-pause', asked: true, paused: true, fresh: false, needs: ['resume'] },
   firstrun: { url: 'https://example.com/', asked: false, paused: false, fresh: true, needs: ['openKick'], bans: ['ask'] },
@@ -162,7 +164,8 @@ function shim([locale, st, defaults]) {
       byChannel: {}, charsSent: 0, todayKey: 'today', history: [] }
     : { totalRequests: 1124, totalCacheHits: 214, totalErrors: 0, byLang: { ko: 80 },
       byProvider: {}, byChannel: {}, charsSent: 0, todayKey: 'today',
-      history: [{ day: 'today', requests: 1124, cacheHits: 214 }] };
+      // The stats question waits for two earlier days of use.
+      history: (st.newcomer ? ['today'] : ['before', 'yesterday', 'today']).map((day) => ({ day, requests: 1124, cacheHits: 214 })) };
   const reply = (m) => {
     switch (m?.type) {
       case 'settings.get': return { type: 'settings', payload: settings };
