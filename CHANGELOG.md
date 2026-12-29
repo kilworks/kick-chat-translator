@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is so locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Ight" and "srsly" are said in full.
 - With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - "i gtg see you tomorrow" was read as "I must go see you tomorrow".

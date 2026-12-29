@@ -20,7 +20,7 @@ import { SITE, END, rules, sayInContext, STOP } from './englishInContext';
  *
  * Only abbreviations Google gets wrong are here. `pls`, `btw`, `thx`, `omg`,
  * `bc`, `ppl`, `fyi` and `u` were measured and come back right as they are.
- * `af`, `asf` and `tf` come back WORSE spelled out: "fast asf" became "rapide
+ * `af`, `asf` and `tf` come back WORSE spelled out here (`englishInContext.ts` says them with their adjective): "fast asf" became "rapide
  * comme de la merde" where Google alone said "très rapide".
  *
  * The caller spells out only lines the detector reads as English and that carry
@@ -172,6 +172,8 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   gng: 'bro',
   vro: 'bro',
   unc: 'old man',
+  ight: 'alright',
+  srsly: 'seriously',
   vc: 'voice chat',
   // In capitals Google keeps it: "mods are afk" came back as "les mods sont nuls".
   afk: 'AFK',
@@ -219,7 +221,9 @@ export function spellOutForLanguage(text: string, language: string | undefined):
 }
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
-const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the)[^\p{L}]+$/iu;
+const INSTAGRAM_BEFORE = /(?:(?:^|[^\p{L}])(?:my|on|his|her|their|your|ur|the)|(?:^|(?<!\p{L})(?:please|pls|plz|drop|send|post)\s+)link|(?<!\p{L})(?:twitter|tiktok|snap|insta)\s*(?:and|or|[&,/]))[^\p{L}]+$/iu;
+const INSTAGRAM_AFTER = /^\s+(?:stor(?:y|ies)|posts?|updates?|reels?|pages?|account|handle|username)(?!\p{L})/iu;
+const INSTAGRAM_FIRST = /^(?:\s*:\s*(?!l(?:ol|ma)|[pd](?!\p{L}))@?[\p{L}\p{N}]|\s+is the(?!\p{L}))/iu;
 /** "I'm gtg" is good to go. */
 const TO_BE_BEFORE = /(?:(?<!\p{L})(?:am|is|are|be|all|im|were|hes|shes)|['’](?:m|s|re))\s+$/iu;
 /** "ty nikdy nejsi right" and "a ty vole" read as English too: thanks end what is said, or go to someone or for something. */
@@ -237,13 +241,15 @@ const SPACED_OUT = /(?<!\p{L})(?=(?:\p{L}[ ,]+)*[^\P{L}wl][ ,])(?:\p{L}[ ,]+){3,
 const A_LETTER = /(?<!\p{L})(?:letters?|alphabet|symbol|upside[- ]down|(?:line|strike) through)(?!\p{L})/iu;
 const QUOTED = /["“«']$/u;
 const UNQUOTED = /^["”»']/u;
-const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|its|it['’]s|thats|that['’]s|good|great|first|deserved|bro|nah|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|ez|yeah|yea|speed|fuck(?:ing|in)|(?:got|get|take|took|takes|taking|for|need|want|with|on) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
+const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|its|it['’]s|thats|that['’]s|good|great|first|deserved|bro|nah|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|ez|yeah|yea|speed|fuck(?:ing|in)|(?:got|get|take|took|takes|taking|for|need|want|with|on|gimme|give me|give us|deserves?) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
 /** "When i'm w my mom", never "she w her" or "start w the". */
 const WITH_BEFORE = /(?<!(?<!\p{L})(?:us(?:e|es|ed|ing)|press|hold|max|level|the|an?|his|her|my|your|ur|q|e|r|then|no|w|l|big|and|she|he|can|to|read(?:ing)?|apply|sav(?:e|ing)|(?<!(?:good|great|bad|nice|the) )start)\s+)(?<=[\p{L}\p{N}]\s+)$/iu;
 const WITH_SOMEONE = /^\s+(?:my|his|him|her|them|me|us)(?!\p{L})/iu;
 const WITH_AFTER = /^\s+(?:my|his|her|him|them|me|us|the|u|you|a|an|these|those|your|ur|our|their|some|all|it|that|this)(?!\p{L}|\s\p{L}\s\p{L}(?!\p{L}))/iu;
 const A_KEY = /^\s+(?:keys?|keybinds?)(?!\p{L})/iu;
 const SENTENCE_END = new RegExp(`^${END}`, 'iu');
+/** "Going to see him brb": run together it is him who comes back. Not "i'll brb". */
+const RUN_TOGETHER = new RegExp(String.raw`(?<!(?<!\p{L})(?:i|im|ill|well|will|gonna|to|and|but|or|so|just|then|might|gotta|should|must|can|ok|okay|yo|oh|sorry|sry|guys|chat|bro|now|he|she|we|they|you|u|said|says|it|a|an|the|my|your|ur|his|her|\p{L}+['’]\p{L}+))(?<=[\p{L}\p{N}]) brb(?!_|${SITE})${END}`, 'giu');
 /** "i gtg see you tomorrow": run together it is "I must go see you tomorrow". */
 const GOODBYE_AFTER = /^\s+(?=(?:see|cya|cu|bye|talk|good|gn|ttyl|catch|love|have|thanks|thank|thx|ty|later|peace)(?!\p{L}))/iu;
 
@@ -270,7 +276,7 @@ const inSentence = (before: string): boolean => /\p{L}/u.test(before.replace(MEN
 
 /** Where one of them is something else in English too. */
 const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
-  ig: (_, before) => INSTAGRAM_BEFORE.test(before),
+  ig: (_, before, after) => INSTAGRAM_BEFORE.test(before) || (INSTAGRAM_AFTER.test(after) && !/(?<!\p{L})(?:i|you|u|he|she|we|they|it|will|can|could|would|should|to)\s+$/iu.test(before)) || (!/\p{L}/u.test(before) && INSTAGRAM_FIRST.test(after)) || (/(?<!\p{L})(?:in|new|from)\s+$/iu.test(before) && /^\s+live/iu.test(after)),
   // "I think Ty won": a first name.
   ty: (word, before, after) => !THANKS_AFTER.test(after) || YOU_BEFORE.test(before) || (word === 'Ty' && /[\p{L}\p{N}]/u.test(before)),
   // "playing wth others" is "with".
@@ -307,9 +313,10 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   jk: (word, _, after) => word === 'JK' && /^\s+\p{Lu}\p{Ll}/u.test(after),
   fr: (word, before, after) => (word === 'Fr' && (inSentence(before) || /^\.\s*\p{L}/u.test(after))) || (word === 'FR' && /[\p{L}\p{N}]\s*$/u.test(before) && /^\s*\p{Ll}/u.test(after)) || (/\($/.test(before) && /^\)/.test(after)),
   // The animal, unless someone is called one.
-  goat: (word, before, after) => word !== 'GOAT' && !((GOAT_BEFORE.test(before) || !/\p{L}/u.test(before)) && (SENTENCE_END.test(after) || /^ (?:of|at)(?!\p{L})/iu.test(after))),
+  goat: (word, before, after) => word !== 'GOAT' && !((GOAT_BEFORE.test(before) || !/\p{L}/u.test(before) || /^[^\p{L}\p{N}]*(?:the|da)\s+$/iu.test(before)) && (SENTENCE_END.test(after) || /^ (?:of|at)(?!\p{L})/iu.test(after))),
   probs: (_, before, after) => A_PROBLEM.test(before) || (/(?<!\p{L})most\s+$/iu.test(before) && /^\s+(?:are|were|come|came|of|with|in|on|can|get|got|have|start)(?!\p{L})/iu.test(after)),
-  fk: (_, before) => /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
+  // "From the fk" is a free kick, "what the fk" is not.
+  fk: (_, before) => (/(?<!\p{L})the\s+$/iu.test(before) && !/(?<!\p{L})(?:wh?[au]t|who|how|why|where|when|which|shut|get|as)(?: (?:is|in|are|did|do|does))? the\s+$/iu.test(before)) || /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
   ded: (_, before) => !/(?<!\p{L})(?:im|am|is|are|was|be|so|got|look|looks|almost|he|she|bro|chat|game|stream|['’](?:m|s|re))\s+$/iu.test(before),
   w8: (_, before) => /\d\s*$/.test(before),
   // "Nice gz" is not a nice congratulations.
@@ -321,8 +328,8 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   tn: (word, before, after) => (word === 'TN' && /\p{L}/u.test(before + after)) || /(?:nashville|memphis|knoxville),?\s+$/iu.test(before),
   shi: (word, before, after) => (word === 'Shi' && /\p{L}/u.test(before)) || /^(?:-\p{L}| ?tzu)/iu.test(after),
   shii: (_, __, after) => /^-\p{L}/u.test(after),
-  // The college team.
-  unc: (_, __, after) => /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
+  // The college team, and a name: "Unc Knife".
+  unc: (word, before, after) => (word === 'Unc' && /^\s+\p{Lu}\p{Ll}/u.test(after)) || (word === 'UNC' && /\p{Ll}/u.test(before + after)) || /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
   // Battlecruisers.
   bcs: (word) => word === 'BCs',
 };
@@ -406,7 +413,10 @@ const SAID_PLAINLY = rules([
   [`stop glazing${END}`, 'stop flattering people'],
   [String.raw`(stop|keep|keeps|${WHO}${IS}${VERY}) glazing (him|her|them|me|this guy|bro)`, '$1 flattering $2'],
   [`(${WHO}${IS}${VERY}) glazing${END}`, '$1 flattering people'],
-  [`(?<=^[^\\p{L}\\p{N}]*(?:(?:just|please|pls|bro|chat) )?|(?:need to|needs to|gotta|have to|time to|let['’]?s) )lock in(?= (?:bro|bruh|dude|man|guys)${STOP})`, 'focus'],
+  // "Lock in Garen" picks a champion, "put the lock in" is a door.
+  [`(?<!(?<!\\p{L})(?:which|champs?|pick|click|press|hit|button)(?!\\p{L}).*)(?<!(?<!\\p{L})(?:the|a|this|that|my|your|ur|new|child|air|wheel|put) )lock in${STOP}`, 'focus'],
+  // "They're locked in" is as often a door.
+  [`(${WHO}${IS}(?: (?:so|fully|really|actually|finally))+|(?<!\\p{L})(?:chat|everyone|everybody|unc|bro|team|squad|boys|guys) (?:is|was|are|were)) locked in(?=${STOP}|\\s+(?:rn|now|today|tonight)(?!\\p{L}))`, '$1 focused'],
   [`caught lacking${END}`, 'caught off guard'],
   ['a goated', 'an amazing'],
   ['so goated', 'so good'],
@@ -443,7 +453,7 @@ function saysWith(before: string, after: string): boolean {
 }
 
 export function spellOutAbbreviations(text: string): string {
-  const plain = sayInContext(sayPlainly(text)).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;

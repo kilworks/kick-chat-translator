@@ -120,7 +120,23 @@ MANIFESTE = 'dist/manifest.json'
 # L'interface parle desormais toutes les langues vers lesquelles l'extension
 # traduit. Le catalogue du chat est compile dans le script injecte (msg.ts dit
 # pourquoi : chrome.i18n ne suit pas le reglage uiLang), environ 3 Ko par langue.
-REFERENCE_OCTETS = 370248
+#
+# Relevee le 2026-12-29, de 370_248 a 378_445, mesuree sur Twitch, dont le script
+# est le plus lourd des deux (Kick : 369_676). Le script etait redescendu a
+# 317_412 sans que la reference suive, donc la porte n'a rien dit des deux
+# premieres tranches. Chaque ligne est un build complet :
+#
+#     317_412 -> 350_635  +33_223 o   l'argot anglais lu dans sa phrase, premiere
+#                                     partie (englishInContext.ts), +12_478 o en gzip
+#     350_635 -> 373_799  +23_164 o   le reste de master entre les deux parties,
+#                                     non separe, +10_232 o en gzip
+#     373_799 -> 378_445   +4_646 o   l'argot anglais, seconde partie,
+#                                     +1_832 o en gzip
+#
+# La seconde partie porte de 16_903 a 17_450 les lignes reecrites en clair sur
+# 382_648 lignes de vrai chat. Des listes plus courtes ont ete essayees : elles
+# perdaient des phrases justes.
+REFERENCE_OCTETS = 378445
 MARGE = 0.02
 
 if not os.path.exists(CIBLE):

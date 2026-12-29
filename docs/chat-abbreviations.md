@@ -53,6 +53,39 @@ to find the whole line right: both did for 89 before and 426 after. They preferr
 
 **Checked on ordinary English**: the 2,044,152 English sentences of [Tatoeba](https://tatoeba.org) (CC BY 2.0, read outside the repository) go through the same code. 599 changed with the second pass as first written, 491 of them already before it (416 for `goat`, the animal); 74 do now, each read and each in the chat sense ("Quit yapping!", "He looks sus.").
 
+### Third pass: what the judges still refused
+
+The lines the second pass left wrong were sorted by cause (2026-12-29), and the largest causes that a rule can settle were corrected:
+
+- `af`, `asf` and "as fuck" after an adjective: "so damn hard" keeps the force, where "hard as fuck" came back in French as "dur comme de la merde".
+- [goat](https://en.wiktionary.org/wiki/GOAT) is "legend" in "my goat" said to someone and in "what a goat", where "the greatest of all time" broke the sentence. Everywhere, "legend" lost to it in front of the judges (37 lines right for 51). The animal and an emote code (`:goat:`) stay.
+- [lock in](https://en.wiktionary.org/wiki/lock_in) at the end of what is said is "focus", and "he is so locked in" or "chat is locked in" is focused: Google wrote "enfermé". "He is locked in" alone stays: the ordinary sentences of Tatoeba say it of a door. So does picking a champion ("lock in" and a name).
+- [sus](https://en.wiktionary.org/wiki/sus) said of someone is "shady": "suspicious" came back as "méfiant", which is said of the one who suspects. Of a thing it stays "suspicious".
+- [ik](https://en.wiktionary.org/wiki/ik) I know, [js](https://en.wiktionary.org/wiki/js) just, `y r u` why are you, `how in tf` how the fuck, in a sentence only.
+- [ight](https://en.wiktionary.org/wiki/ight) alright, [srsly](https://en.wiktionary.org/wiki/srsly) seriously: twenty words that MultiLexNorm puts in full were tried on real chat lines. `finna` and `boutta` did better too, but word for word they give "I going to go": they wait for the variant that adds the verb (`phonetic-english`, docs/translation-variants.md). `tryna`, `gunna`, `ima`, `hella`, `bruh`, `convo` and `n` did not.
+- `ig` beside "link", "story" or a colon is Instagram.
+
+Measured on 130 lines never judged before (390 translations by Google into French, Spanish and German), read blind by two models that had to find the whole line right:
+both did for 127 before and 263 after, and 9 were lost. On another 90 lines about `w`, `l` and `ig`: 8 of 268 before, 152 after. What the judges and a code review found
+in those samples was then corrected, and the words above were added; the samples were not read again.
+
+### What exists already
+
+Read on 2026-12-28 and 2026-12-29, complete projects first. None is copied here.
+
+| Project | Licence | Why it is not used |
+| --- | --- | --- |
+| [ekphrasis](https://github.com/cbaziotis/ekphrasis) (Python, 2025) | MIT | The nearest whole project. Its slang is a list of 5,441 entries replaced word by word. On 120 lines drawn at random among those it or this table changes (269 pairs), both judges found 81 right with it and 174 with this table: "sus" becomes "see you soon", "up" becomes "what is up" |
+| [TwitchChatTranslator](https://github.com/Alban1911/TwitchChatTranslator) (JavaScript, 2026) | MIT | Translates chat, with nothing for slang |
+| [WoW-Translator](https://github.com/Pirson-s-Addons/WoW-Translator) (Lua, 2026) | MIT | 173 words of one game |
+| [byt5-small-multilexnorm2021-en](https://huggingface.co/ufal/byt5-small-multilexnorm2021-en) (model, 2023) | Apache-2.0 | 1.2 GB: too heavy for a browser. Not measured |
+| [genz-slang-t5-small](https://huggingface.co/universalgamingfen1/genz-slang-t5-small) (model) | Apache-2.0 | 242 MB, trained on data its page does not name. Not measured |
+| [MoNoise](https://bitbucket.org/robvanderg/monoise) (C++) | GPL-3.0 | The licence does not fit an MIT extension, and it needs 4 to 8 GB of memory |
+| [internet-slang](https://www.npmjs.com/package/internet-slang) (npm, 2020) | ISC | A list of 2,864 entries, without the sense a sentence gives |
+
+Corpora were used to measure and to find gaps, never copied: [MultiLexNorm](https://bitbucket.org/robvanderg/multilexnorm) (4,917 English messages put in full by hand), a public set of Twitch lines (CC BY-SA) and
+Wiktionary as extracted by [kaikki.org](https://kaikki.org) (CC BY-SA). MultiLexNorm is what showed the `w` that means "with".
+
 What the same letters are elsewhere:
 
 | Word | Elsewhere |
@@ -89,16 +122,16 @@ Left as typed:
 | `rq` in "he rq again" | "ragequit" as a verb: "real quick" only ends what is said |
 | `g2g` elsewhere than at the start of what is said | A shop for game accounts, and "good to go" |
 | `sum`, `ntm`, `wit`, `gc`, `wr`, `pb`, `pos`, `ign` | Several senses in English |
-| `og` `op` `js` `dm` `diff` `gg` `wp` | Understood, or words of games the reader knows; `og` is "and" in Danish and Norwegian |
+| `og` `op` `dm` `diff` `gg` `wp` | Understood, or words of games the reader knows; `og` is "and" in Danish and Norwegian |
 | `naw` `m8` `sth` `prob` `grats` `innit` `ye` | Google is no better with them in full |
 | `caught in 4k`, `ff`, `rizz`, `ragebaiting` alone, `huzz`, `type beat` | Two readings in three were no better, or worse, than Google alone |
-| `he sold`, `he choked`, `is cooking`, `locked in`, `cracked`, `feeding`, `ratio`, `sleeper`, `aura`, `down bad`, `skill issue` | An ordinary sense as often as the slang, or already understood |
+| `he sold`, `he choked`, `is cooking`, `cracked`, `feeding`, `ratio`, `sleeper`, `aura`, `down bad`, `skill issue` | An ordinary sense as often as the slang, or already understood |
 | `sold my game`, `smoked`, `roasted`, `racks`, `bands`, `bottled it`, `tapped in`, `salty`, `fair play`, `piss off`, `mental`, `crazy work`, `clutched`, `whiffed`, a "30 second timeout" | Nothing in the sentence tells the slang from the ordinary sense: they were in the second pass, and a reading on ordinary English took them out |
 | `on god` ending a sentence, `he timed out` | "He relies totally on God", and a connection that drops |
 | `goat` in small letters, unless someone is called one | The animal |
 | `smd`, `atm`, unless the words around them settle it | The soldered part, the cash machine |
 | `fwiw` `fafo` | Google is no better with them in full |
-| `idk` `omfg` `imho` `afaik` `asap` `smth` `srsly` `abt` `obv` `prolly` `finna` `boutta` `tryna` `imma` `lemme` | Google already gets them |
+| `idk` `omfg` `imho` `afaik` `asap` `smth` `abt` `obv` `prolly` `tryna` `imma` `lemme` | Google already gets them |
 | `istfg` `idfwu` `wydm` `hifw` `idkwym` | No page found |
 | `gg` `wp` `ez` `pog` `kekw` and the like | Emotes and game words stay as they are (`src/shared/glossary.ts`) |
 
