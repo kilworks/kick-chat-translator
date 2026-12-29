@@ -26,9 +26,16 @@ export const SITE = String.raw`(?:\.[\p{L}\p{N}-]+)*\.(?:com|net|org|tv|gg|io|co
 const QUOTED_OR_EMOTE = String.raw`[":”»](?<=(?:^|\s)[":“«][^\s":]{1,30}[":”»])`;
 
 export type Rule = [RegExp, string];
+/**
+ * The same expression with A to Z for "any letter". These rules only see lines without another letter
+ * (`hasNonEnglishLetter`), and each "any letter" is some 600 ranges: three hundred rules full of them held 40 MB.
+ */
+export const latin = (source: string): string =>
+  source.replace(/\\p\{[LN]\}|\\.|\[(?:\\.|[^\]\\])*\]/gu, (part) =>
+    part[0] === '[' ? part.replace('^\\P{L}e', 'a-df-z').replaceAll('\\p{L}', 'A-Za-z').replaceAll('\\p{N}', '\\d') : part === '\\p{L}' ? '[A-Za-z]' : part === '\\p{N}' ? '\\d' : part);
 /** Whole words only, in any case ("sub-Saharan" is one word, and so is "God's"), never in a name, a command, a site or an emote. */
 export function rules(list: [string, string][]): Rule[] {
-  return list.map(([re, plain]) => [new RegExp(String.raw`(?<![\p{L}\p{N}${HELD}]|\p{L}-)(?:${re})(?![\p{L}\p{N}_]|[-'’]\p{L}|${SITE}|${QUOTED_OR_EMOTE})`, 'giu'), plain]);
+  return list.map(([re, plain]) => [new RegExp(latin(String.raw`(?<![\p{L}\p{N}${HELD}]|\p{L}-)(?:${re})(?![\p{L}\p{N}_]|[-'’]\p{L}|${SITE}|${QUOTED_OR_EMOTE})`), 'giu'), plain]);
 }
 /** Nothing said before, or only the name or the link the line starts with: "@name bet". */
 const START = String.raw`(?<=^(?:${MARK_SOURCE}|[^\p{L}\p{N}])*)`;
@@ -156,11 +163,11 @@ const SHORTHAND = rules([
 ]);
 
 const MAYBE_SHORTHAND =
-  /(?<![\p{L}\p{N}])(?:goat|yo|chat|mean|ngas?|niggas?|dis|gon|bout|ass|as?f|asf|as fu?c?k|tf|y|ik|js|sus|alr|mb|rq|nt|gm|sup|lfg|l8r|b4|ure|no1|sum|ion|fam|stg|w?tf|kms|cu|acc|cba|fw|ts|pmo|tuff|chopped|shi+t?|ahh|wb)(?![\p{L}\p{N}])/iu;
+  /(?<![A-Za-z\d])(?:goat|yo|chat|mean|ngas?|niggas?|dis|gon|bout|ass|as?f|asf|as fu?c?k|tf|y|ik|js|sus|alr|mb|rq|nt|gm|sup|lfg|l8r|b4|ure|no1|sum|ion|fam|stg|w?tf|kms|cu|acc|cba|fw|ts|pmo|tuff|chopped|shi+t?|ahh|wb)(?![A-Za-z\d])/iu;
 
 /** Subtitles, a sandwich, a submarine, a teacher: nobody paid for that one. */
 const OTHER_SUB =
-  /(?<!\p{L})(?:dub|dubs|dubbed|subtitles?|subway|sandwich|footlong|mayo|cheese|bread|bun|rosa|submarine|anime|crunchyroll|(?:eng|english|spanish|french|arabic|jp|japanese|korean|kr|chinese|cn|russian|german|hard|soft|closed|read(?:ing)?(?: the)?|super|impact|bench|foot(?:er)?) subs?|(?<!(?<!\p{L})(?:thank|thx|ty|gift|prime|twitch|kick|tier).*)subs? (?:today |yesterday )?(?:at|in) (?:school|class)|(?:sub|substitute) teachers?)(?!\p{L})/iu;
+  /(?<![A-Za-z])(?:dub|dubs|dubbed|subtitles?|subway|sandwich|footlong|mayo|cheese|bread|bun|rosa|submarine|anime|crunchyroll|(?:eng|english|spanish|french|arabic|jp|japanese|korean|kr|chinese|cn|russian|german|hard|soft|closed|read(?:ing)?(?: the)?|super|impact|bench|foot(?:er)?) subs?|(?<!(?<![A-Za-z])(?:thank|thx|ty|gift|prime|twitch|kick|tier).*)subs? (?:today |yesterday )?(?:at|in) (?:school|class)|(?:sub|substitute) teachers?)(?![A-Za-z])/iu;
 /** "sub in", "subbed off", "sub him out" is a player; "sub 50" is under fifty. */
 const NOT_PLAYER = String.raw`(?!\s+(?:in|out|off|on|for (?:him|her|them)|him|her|them|\d))`;
 const MINE = 'my|your|ur|his|her|their';
@@ -243,7 +250,7 @@ const NO_PRAISE = String.raw`(?!w+(?!\p{L})|l+(?!\p{L})|\p{L}+[^\P{L}e]ed(?!\p{L
 const VERDICT_NEXT = String.raw`(?=\s+${NO_PRAISE}\p{L}\S*(?:\s+\S+){0,9}\s*$)`;
 const PRAISE = String.raw`${START}w{1,6}${VERDICT_NEXT}`;
 /** "L mods", "LLL ads". A small "l" alone is as often an "I". */
-const BLAME = new RegExp(String.raw`${START}l{1,6}(?!\s+(?:bozo|ratio|lawliet|cool j|bean|shape|cancel|train|tier)(?!\p{L}))${VERDICT_NEXT}`, 'iu');
+const BLAME = new RegExp(latin(String.raw`${START}l{1,6}(?!\s+(?:bozo|ratio|lawliet|cool j|bean|shape|cancel|train|tier)(?!\p{L}))${VERDICT_NEXT}`), 'iu');
 const GOOD_THING = String.raw`(?=\s+${NO_PRAISE}(?!(?:bro|bruh|man|dude|chat|guys|everyone|already|now|though|tho|after|over|lmao|ngl|tbh|my|ur|your|his|our|their|me|her|him|will)(?!\p{L}))\p{L}{3,})`;
 
 /** Words and expressions Google takes for the ordinary ones, where the line shows the chat sense: "I bet 5 bucks" and "piss off the boss" go as typed. */
@@ -352,16 +359,16 @@ const SLANG_WORDS = rules([
 
 /** Nearly every line holds none of these. */
 const MAYBE_SLANG_WORD =
-  /(?<!\p{L})(?:w{1,6}(?!\p{L})|bet|less|based|cheeks|facts|fax|real|shot|god|fr|dead|wild|l(?!\p{L})|ass|dogw|buss|drip|swag|rizz|peak|gas|lit|hard|work|mental|yap|crash|aura|glazer|rage|cop[ei]|mald|tweak|backs|flex|mog|goon|jork|back(?!\p{L})|down|int|thr[eo]w|sold|grief|clutch|whiff|smurf|smoked|roasted|dub|racks|bands|parlay|bottled|tapped|dipped|salty|pop|vibing|g(?!\p{L})|fair|piss|beat)/iu;
+  /(?<![A-Za-z])(?:w{1,6}(?![A-Za-z])|bet|less|based|cheeks|facts|fax|real|shot|god|fr|dead|wild|l(?![A-Za-z])|ass|dogw|buss|drip|swag|rizz|peak|gas|lit|hard|work|mental|yap|crash|aura|glazer|rage|cop[ei]|mald|tweak|backs|flex|mog|goon|jork|back(?![A-Za-z])|down|int|thr[eo]w|sold|grief|clutch|whiff|smurf|smoked|roasted|dub|racks|bands|parlay|bottled|tapped|dipped|salty|pop|vibing|g(?![A-Za-z])|fair|piss|beat)/iu;
 
 const PRAISING = new RegExp(PRAISE, 'iu');
 /** The verdict said again: "WW mom WW dad", "WW stream WW". Not "WW craft and WW build". */
-const PRAISED_TOO = new RegExp(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|[oO]r|[tT]he|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+${NO_PRAISE}\p{L})`, 'gu');
-const PRAISED_AGAIN = new RegExp(String.raw`\s+(?:w{2,6}|l{2,6})(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`, 'giu');
+const PRAISED_TOO = new RegExp(latin(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|[oO]r|[tT]he|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+${NO_PRAISE}\p{L})`), 'gu');
+const PRAISED_AGAIN = new RegExp(latin(String.raw`\s+(?:w{2,6}|l{2,6})(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'giu');
 /** "W Marcus": a name alone, in capitals, holds better as the subject ("awesome Marcus" came back as a "marco", a frame). */
-const PRAISED_NAME = new RegExp(String.raw`^\s+(?!(?:Subs?|Mods?)(?!\p{L}))(\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?)(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`, 'u');
+const PRAISED_NAME = new RegExp(latin(String.raw`^\s+(?!(?:Subs?|Mods?)(?!\p{L}))(\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?)(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'u');
 /** Its two words are common ones, in small letters above all. */
-const PRAISED_CITY = new RegExp(String.raw`^\s+vice city(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`, 'iu');
+const PRAISED_CITY = new RegExp(latin(String.raw`^\s+vice city(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'iu');
 
 const MAYBE_LIVE = /sub|gifted|prime|follow|host|raid|kicks|bits|clip|mod|banned|ban |time|lurk|drops/i;
 
@@ -372,7 +379,7 @@ function say(text: string, list: Rule[]): string {
 }
 
 /** "w ur mom" is "with"; "W ur mom" praises. */
-const WITH_SOMEONES = new RegExp(String.raw`${START}w(?=\s+(?:my|ur|your|his|our|their)\s+\p{L})`, 'u');
+const WITH_SOMEONES = new RegExp(latin(String.raw`${START}w(?=\s+(?:my|ur|your|his|our|their)\s+\p{L})`), 'u');
 
 function sayPraise(text: string): string {
   const w = PRAISING.exec(text) ?? BLAME.exec(text);

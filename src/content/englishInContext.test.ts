@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linkMark } from '~/shared/links';
 import { spellOutAbbreviations } from './abbreviations';
+import { rules } from './englishInContext';
 
 const read = (cases: readonly (readonly [string, string])[]): void => {
   it.each(cases)('%s', (typed, plain) => {
@@ -309,4 +310,13 @@ describe('what a third of the judged lines still got wrong', () => {
     ['based solely on the clip', 'based solely on the clip'], ['its a tuff clip', 'its an awesome clip'], ['she dis everyone', 'she dis everyone'], ['LL Cool J is here', 'LL Cool J is here'],
     ['he got 1000 subs gifted', 'he got 1000 subscriptions gifted'], ['yo nobody asked', 'hey, nobody asked'],
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
+describe('the weight of the rules', () => {
+  // Each \p{L} is some 600 ranges: three hundred rules full of them held 40 MB and froze the first lines for 380 ms.
+  it('spells no rule with "any letter"', () => {
+    const [[re]] = rules([[String.raw`(\p{L}+)[^\p{L}\p{N}]+x[^\P{L}e]ed\[\p{L}`, '']]) as [[RegExp, string]];
+    expect(re.source).not.toMatch(/\\p\{[LN]\}/i);
+    expect(re.source).toContain(String.raw`([A-Za-z]+)[^A-Za-z\d]+x[a-df-z]ed\[[A-Za-z]`);
+  });
 });
