@@ -1043,6 +1043,26 @@ describe('a key that sends, pressed while the translation is still being written
     expect(ui.inserted).toHaveLength(1);
   });
 
+  // Sent in those 60 ms, the message left untranslated.
+  it('is held while a Tab waits on 7TV, unless 7TV completed a word', async () => {
+    ui.seventv = true;
+    document.body.insertAdjacentHTML('beforeend', '<button id="send-message-button"></button>');
+    const click = (): boolean => !document.body.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(30);
+    expect(press({})).toBe(true);
+    expect(click()).toBe(true);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toHaveLength(1);
+    expect(press({})).toBe(false);
+    await previewFor(composer(), 'hola amigo pepe');
+    pressTab(composer());
+    composer().textContent = 'hola amigo PepePls';
+    expect(press({})).toBe(false);
+    expect(click()).toBe(false);
+  });
+
   it('is still held 2 s in while a slow write is on its way', async () => {
     let answer = (): void => undefined;
     ui.write = new Promise<void>((ok) => (answer = ok));

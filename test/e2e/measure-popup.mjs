@@ -345,4 +345,4 @@ if (over.length) {
   console.error(`\nFAIL: ${over.length} overflow(s) in height or width, or control(s) under 24px:\n  ${over.join('\n  ')}`);
   process.exit(1);
 }
-console.log('\nOK: every state fits, without a scrollbar anything out of its card or a control under 24px, in every interface language.');
+console.log('\nOK: every state fits, without a scrollbar, anything out of its card or a control under 24px, in every interface language.');
