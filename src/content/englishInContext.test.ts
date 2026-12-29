@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { linkMark } from '~/shared/links';
 import { spellOutAbbreviations } from './abbreviations';
+import { rules } from './englishInContext';
 
 const read = (cases: readonly (readonly [string, string])[]): void => {
   it.each(cases)('%s', (typed, plain) => {
@@ -16,12 +17,12 @@ const asTyped = (lines: readonly string[]): void => {
 describe('short forms that the rest of the line settles', () => {
   read([
     ['alr i am here', 'alright i am here'], ['mb i missed it', 'my mistake, i missed it'], ['one more game rq', 'one more game real quick'],
-    ['nt bro', 'nice try bro'], ['gm chat', 'good morning chat'], ['lfg', "let's fucking go"], ['b4 the game', 'before the game'],
+    ['nt bro', 'nice try bro'], ['gm chat', 'good morning, everyone'], ['lfg', "let's fucking go"], ['b4 the game', 'before the game'],
     ['no1 cares', 'no one cares'], ['ion know what he said', "I don't know what he said"], ['i stg he is lying', 'I swear he is lying'],
     ['wtf is this', 'what the fuck is this'], ['cu tomorrow', 'see you tomorrow'], ['is that your acc', 'is that your account'],
     ['i fw this song', 'i like this song'], ['ts pmo', 'this pisses me off'], ['wb bro', 'welcome back bro'],
     ['i am tired atm', 'i am tired right now'], ['otw home', 'on the way home'], ['this is sus', 'this is suspicious'],
-    ['are you afk', 'are you AFK'], ['get in vc', 'get in voice chat'], ['show ure cat', 'show your cat'], ['l8r chat', 'see you later chat'], ['WW SUBS', 'awesome subscriptions'], ['alr broke it', 'already broke it'], ['any1 here', 'anyone here'],
+    ['are you afk', 'are you AFK'], ['get in vc', 'get in voice chat'], ['show ure cat', 'show your cat'], ['l8r chat', 'see you later, everyone'], ['WW SUBS', 'awesome subscriptions'], ['alr broke it', 'already broke it'], ['any1 here', 'anyone here'],
   ]);
   asTyped(['500 mb left', 'it is 5 kms away', 'kms', 'lfg for ranked', 'he rq again', 'where is the atm', 'watch this g2g tip', 'sum went wrong', 'jkkk', 'nice gz']);
 
@@ -85,7 +86,7 @@ describe('slang in full words, where the line shows the chat sense', () => {
     ['on god he is good', 'I swear he is good'], ['be fr', 'be serious'], ['lmao im dead', "lmao I'm dying of laughter"],
     ["that's wild", "that's crazy"], ['he took the L', 'he lost'], ['this game is ass', 'this game is terrible'], ['that looks bussin', 'that looks delicious'],
     ['he got drip', 'he got style'], ['he rizzed her up', 'he charmed her'], ['this show is peak', 'this show is amazing'], ['that song goes hard', 'that song is amazing'],
-    ['stop yapping', 'stop talking nonstop'], ['he is crashing out', 'he is having a meltdown'], ['you are coping', 'you are in denial'],
+    ['stop yapping', 'stop talking nonstop'], ['he is crashing out', 'he is having a tantrum'], ['you are coping', 'you are in denial'],
     ['bro is tweaking', 'bro is acting crazy'], ['he is flexing on us', 'he is showing off to us'], ['he got mogged', 'he got outclassed'],
     ['he threw the game', 'he lost the game on purpose'], ['stop griefing', 'stop sabotaging the game'],
     ['this is his smurf', 'this is his secondary account'], ['he is a smurf', 'he is playing on a low-rank account'], ["that's a dub", "that's a win"], ['my parlay died', 'my combined bet died'],
@@ -185,7 +186,7 @@ describe('what the review of the third pass found', () => {
     ['good w', 'good win'], ['bro w', 'bro win'], ['thats w', 'thats win'], ['first w of the day', 'first win of the day'], ['bro l', 'bro loss'], ['thats l', 'thats loss'], ['deserved l', 'deserved loss'],
     ['what a goat', 'what a legend'], ['he is such a goat', 'he is such a legend'], ['she is a goat', 'she is a legend'],
     ['he won ig: lmao', 'he won I guess: lmao'], ['the problem ig is the lag', 'the problem I guess is the lag'], ['they ig live together', 'they I guess live together'],
-    ['i was w my mom', 'i was with my mom'], ['he is w her', 'he is with her'], ['come chat w me', 'come chat with me'], ['hes so locked in today', 'hes so focused today'], ['thanks my goat', 'thanks my legend'], ['chat is locked in', 'chat is focused'],
+    ['i was w my mom', 'i was with my mom'], ['he is w her', 'he is with her'], ['come chat w me', 'come chat with me'], ['hes so locked in today', 'hes so focused today'], ['thanks my goat', 'thanks my idol'], ['chat is locked in', 'chat is focused'],
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
 
@@ -203,8 +204,8 @@ describe('what 500 judged lines still got wrong', () => {
   read([
     // "as fuck" came back as "comme de la merde", "af" as nothing at all.
     ['this game is hard af', 'this game is so damn hard'], ['it was cold as fuck', 'it was so damn cold'], ['funny asf', 'so damn funny'], ['he is so slow as fk lol', 'he is so damn slow lol'],
-    ['my goat', 'my legend'], ['he is the GOAT', 'he is the greatest of all time'], ['ur a goat', 'ur a legend'],
-    ['lock in', 'focus'], ['we need to lock in', 'we need to focus'], ['mods lock in pls', 'mods focus pls'], ['hes really locked in', 'hes really focused'], ['unc was locked in', 'old man was focused'],
+    ['my goat', 'my idol'], ['he is the GOAT', 'he is the best of all time'], ['ur a goat', 'ur a legend'],
+    ['lock in', 'stay focused'], ['we need to lock in', 'we need to stay focused'], ['mods lock in pls', 'mods stay focused pls'], ['hes really locked in', 'hes really focused'], ['unc was locked in', 'old man was focused'],
     ['y r u watching this', 'why are you watching this'], ['y u angry', 'why are you angry'],
     ['ik he is bad', 'I know he is bad'], ['yeah ik lol', 'yeah I know lol'], ['but ik u can do it', 'but I know u can do it'],
     ['i js got here', 'i just got here'], ['js go to the bank', 'just go to the bank'],
@@ -236,13 +237,13 @@ describe('an ordinary sentence stays as it is typed', () => {
   it.each([
     ['smd bro', 'suck my dick bro'], ['they can smd', 'they can suck my dick'], ['i am tired atm', 'i am tired right now'], ['he got timed out', 'he got temporarily banned'], ['stop yapping bro', 'stop talking nonstop bro'],
     ['on god he is good', 'I swear he is good'], ['ur coping', 'ur in denial'], ['he just dipped', 'he just left'], ['another big dub', 'another big win'], ['claim the kick drops', 'claim the kick DROPS'],
-    ['he is the goat', 'he is the greatest of all time'], ['you the goat', 'you the greatest of all time'], ['this song is gas', 'this song is amazing'], ['no backseating', 'no unsolicited advice'], ['my parlay lost', 'my combined bet lost'],
-    ['stop the yap', 'stop the talk'], ['bro loves to yap', 'bro loves to talk'], ['he keeps yapping about it', 'he keeps talking nonstop about it'], ['run it back', 'do it again'], ['lets run it back chat', 'lets do it again chat'],
+    ['he is the goat', 'he is the best of all time'], ['you the goat', 'you the best of all time'], ['this song is gas', 'this song is amazing'], ['no backseating', 'no unsolicited advice'], ['my parlay lost', 'my combined bet lost'],
+    ['stop the yap', 'stop the talk'], ['bro loves to yap', 'bro loves to talk'], ['he keeps yapping about it', 'he keeps talking nonstop about it'], ['run it back', 'do it again'], ['lets run it back chat', 'lets do it again, everyone'],
     ['thats a dub', 'thats a win'], ['why are you yapping', 'why are you talking nonstop'], ['quit yapping', 'quit talking nonstop'], ['yap yap yap', 'talk'],
-    ['he is the goat of football', 'he is the greatest of all time of football'], ['Fs bro', 'for sure bro'], ['Bs call', 'bullshit call'], ['@name Fr bro', '@name for real bro'],
+    ['he is the goat of football', 'he is the best of football'], ['Fs bro', 'for sure bro'], ['Bs call', 'bullshit call'], ['@name Fr bro', '@name for real bro'],
     ['my friend got timed out', 'my friend got temporarily banned'], ['i have no mic atm', 'i have no mic right now'], ['dont throw the game', 'dont lose the game on purpose'],
-    ['yo my g how are you', 'yo my friend how are you'], ['just take the l', 'just accept defeat'], ['he is griefing', 'he is sabotaging the game'], ['stop griefing my team', 'stop sabotaging my team'],
-    ['he is gonna crash out', 'he is gonna have a meltdown'], ['we are vibing', 'we are having a good time'], ["that's tuff", "that's cool"], ['this goes hard', 'this is amazing'],
+    ['yo my g how are you', 'hey, my friend how are you'], ['just take the l', 'just accept defeat'], ['he is griefing', 'he is sabotaging the game'], ['stop griefing my team', 'stop sabotaging my team'],
+    ['he is gonna crash out', 'he is gonna have a tantrum'], ['we are vibing', 'we are having a good time'], ["that's tuff", "that's awesome"], ['this goes hard', 'this is amazing'],
   ])('and %s is still read', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
 
@@ -264,13 +265,59 @@ describe('what the last reader of the second pass found', () => {
     'UNC game tonight', 'Unc Knife', 'add brb_pro please', 'your acc is insane', 'no shot was fired during the robbery', 'i write everything in ts', 'ts error on line 5', 'no shot has been fired', 'he is not that funny af', "it isn't funny af", 'too damn hard af', 'crashing out at the quarter finals',
   ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
   it.each([
-    ['does a gifted sub count', 'does a gifted subscription count'], ['w ur mom', 'with ur mom'], ['W mom W dad', 'awesome mom, awesome dad'], ['the goat fr', 'the greatest of all time for real'], ['gimme the w', 'gimme the win'],
-    ['leave a follow', 'follow the channel'], ['he is crashing out over a game', 'he is having a meltdown over a game'], ['3 subs for you', '3 subscriptions for you'], ['what the fk', 'what the fuck'], ['get in b4 he ends', 'get in before he ends'],
+    ['does a gifted sub count', 'does a gifted subscription count'], ['w ur mom', 'with ur mom'], ['W mom W dad', 'awesome mom, awesome dad'], ['the goat fr', 'the best of all time, for real'], ['gimme the w', 'gimme the win'],
+    ['leave a follow', 'follow the channel'], ['he is crashing out over a game', 'he is having a tantrum over a game'], ['3 subs for you', '3 subscriptions for you'], ['what the fk', 'what the fuck'], ['get in b4 he ends', 'get in before he ends'],
     ['unc is old', 'old man is old'], ['UNC IS OLD', 'old man IS OLD'], ['my acc got hacked', 'my account got hacked'], ['your acc is banned', 'your account is banned'], ['no shot he did that', 'no way he did that'],
     ['ts is crazy', 'this is crazy'], ['ts game is hard', 'this game is hard'], ['i hate ts', 'i hate this'],
     ['going to see him brb', 'going to see him, be right back'], ['ill brb', 'ill be right back'], ['brb guys', 'be right back guys'], ['food is here, brb', 'food is here, be right back'], ['i will brb', 'i will be right back'], ['unc knife', 'old man knife'],
     ['ts sucks', 'this sucks'], ['ts hard', 'this hard'], ['b4 school', 'before school'], ['right b4 lunch', 'right before lunch'], ['b4 him', 'before him'], ['my acc was stolen', 'my account was stolen'], ['my acc is still banned', 'my account is still banned'],
     ['that is so wild af', 'that is so damn crazy'], ['W my streamer', 'awesome my streamer'], ['its on tiktok ig', 'its on tiktok I guess'], ['thats the link ig', 'thats the link I guess'], ['they ig post later', 'they I guess post later'],
-    ['he is crashing out at his mom', 'he is having a meltdown at his mom'], ['no shot is he winning', 'no way is he winning'], ['no shot was that real', 'no way was that real'],
+    ['he is crashing out at his mom', 'he is having a tantrum at his mom'], ['no shot is he winning', 'no way is he winning'], ['no shot was that real', 'no way was that real'],
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
+describe('what a third of the judged lines still got wrong', () => {
+  it.each([
+    // What ends or opens a line stands apart from it.
+    ['fair price ngl', 'fair price, honestly'], ['bro cannot calculate smh', 'bro cannot calculate, what a shame'], ['SMH bring back', 'what a shame, bring back'],
+    ['take honda gng', 'take honda, bro'], ['that is good fr fr', 'that is good, for real'], ['fade tbh u can land it', 'fade, honestly, u can land it'],
+    // The verdict on a name or a thing, good or bad.
+    ['L mods', 'terrible mods'], ['LL CARDI LL', 'terrible CARDI'], ['L Tays', 'Tays is terrible'], ['yea w car choice', 'yea awesome car choice'],
+    ["that's such a w stream", "that's such an awesome stream"], ['Ts peak', 'this is amazing'], ['ray goated', 'ray is amazing'], ['holy peak we need this', 'this is amazing, we need this'],
+    // Words that broke the sentence around them.
+    ['who is the GOAT of tennis?', 'who is the best of tennis?'], ['my irl friend', 'my real-life friend'], ['do it irl', 'do it in real life'],
+    ['Leon type shi', 'Leon or something like that'], ['long ass stream', 'long stream'], ['lock in', 'stay focused'], ['you mfs', 'you people'],
+    ['yo what is this', 'hey, what is this'], ['yo chat', 'hey, everyone'], ['what the hell chat', 'what the hell, everyone'], ['hi chat!', 'hi, everyone!'],
+    ['tuff clip', 'awesome clip'], ['tuff guy', 'tough guy'], ['dis game is hard', 'this game is hard'], ['bro tf you mean', 'bro what the fuck do you mean'],
+    ['he is gon lose', 'he is going to lose'], ['bout to go', 'about to go'], ['this is bad wtf', 'this is bad, what the fuck'], ['based take from him', 'respect, take from him'],
+    ['he got 100k subs already', 'he got 100k subscribers already'], ['smh my head', 'what a shame'], ['lowkey need a break', 'I kind of need a break'],
+    ['hey goat', 'hey legend'], ['he is cheeks', 'he is terrible'], ['slap this nga', 'slap this dude'],
+  ])('says %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+
+  it.each([
+    'l think so', 'LL AND LL', 'LL LL LL', 'the symbol Fr.', 'feed the goat', 'monty python type shit', 'smart ass kid', 'get your lazy ass out', 'he has a big ass', 'kick ass movie',
+    'yo mama', 'read the chat', 'we had a friendly chat', 'let us chat', 'a bout to remember', 'based on that', 'what do you mean', 'what the mean value is', 'to dis him', 'oo nga pala', 'gon is my main',
+    'we reached the peak', 'my fat ass is tired',
+  ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+
+  // Found by a review of the rules above.
+  it.each([
+    ['fr my head hurts', 'for real my head hurts'], ['the fuck you mean', 'what the fuck do you mean'], ['why the fuck you mean to me', 'why the fuck you mean to me'],
+    ['what does tf mean', 'what does tf mean'], ['bad ass guitar solo', 'bad ass guitar solo'], ['hard ass boss', 'hard ass boss'], ['what a crazy chat', 'what a crazy chat'], ['this is a real chat', 'this is a real chat'],
+    ['read the damn chat', 'read the damn chat'], ['late night chat', 'late night chat'], ['good night chat', 'good night, everyone'], ["that's a w bro", "that's a win bro"], ["it's a w already", "it's a win already"],
+    ['he has been w them', 'he has been with them'], ['not goated', 'not amazing'], ['absolutely goated', 'absolutely amazing'], ['looks goated', 'looks amazing'],
+    ['are you fr', 'are you for real'], ['is bro fr', 'is bro for real'], ["he ain't fr", "he ain't for real"], ['im ngl that was good', 'honestly, that was good'],
+    ['based solely on the clip', 'based solely on the clip'], ['its a tuff clip', 'its an awesome clip'], ['she dis everyone', 'she dis everyone'], ['LL Cool J is here', 'LL Cool J is here'],
+    ['he got 1000 subs gifted', 'he got 1000 subscriptions gifted'], ['yo nobody asked', 'hey, nobody asked'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
+describe('the weight of the rules', () => {
+  it('leaves a line that holds another letter, as its callers do', () => { expect(spellOutAbbreviations('Léa gave L to Zoë ngl')).toBe('Léa gave L to Zoë ngl'); });
+  // Each \p{L} is some 600 ranges: three hundred rules full of them held 40 MB and froze the first lines for 380 ms.
+  it('spells no rule with "any letter"', () => {
+    const [[re]] = rules([[String.raw`(\p{L}+)[^\p{L}\p{N}]+x[^\P{L}e]ed\[\p{L}`, '']]) as [[RegExp, string]];
+    expect(re.source).not.toMatch(/\\p\{[LN]\}/i);
+    expect(re.source).toContain(String.raw`([A-Za-z]+)[^A-Za-z\d]+x[a-df-z]ed\[[A-Za-z]`);
+  });
 });

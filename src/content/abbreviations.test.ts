@@ -17,7 +17,7 @@ describe('spellOutForLanguage', () => {
 
 describe('spellOutAbbreviations', () => {
   it('spells out whole words only, in any case', () => {
-    expect(spellOutAbbreviations('NGL that was a huge L')).toBe('not gonna lie that was a huge loss');
+    expect(spellOutAbbreviations('NGL that was a huge L')).toBe('honestly, that was a huge loss');
     expect(spellOutAbbreviations('lmk when he goes live')).toBe('let me know when he goes live');
     expect(spellOutAbbreviations('fresh frames')).toBe('fresh frames');
   });
@@ -72,8 +72,8 @@ const SENTENCES = [
   ['he won the final icymi', 'he won the final in case you missed it'],
   ['oml he is so funny', 'oh my god he is so funny'],
   ['it was only one round nbd', 'it was only one round no big deal'],
-  ['these mfs never learn', 'these motherfuckers never learn'],
-  ['smfh he died again', 'disappointing he died again'],
+  ['these mfs never learn', 'these people never learn'],
+  ['smfh he died again', 'what a shame, he died again'],
   ['this team ftw', 'this team for the win'],
   ['that was tmi man', 'that was too much information man'],
   ['he nvr wins these', 'he never wins these'],
@@ -110,7 +110,7 @@ describe('chat abbreviations, by what stands beside them', () => {
   it.each([
     ['idts bro', "I don't think so bro"], ['idts', "I don't think so"],
     ['ty sm for the raid', 'thank you so much for the RAID'], ['i am good no ty', 'i am good no thank you'], ['ty lol', 'thank you lol'],
-    ['nvm.he left the game', 'never mind.he left the game'], ['he is good.ngl', 'he is good.not gonna lie'], ['idc/idek what he said', "I don't care/I don't even know what he said"],
+    ['nvm.he left the game', 'never mind.he left the game'], ['he is good.ngl', 'he is good.honestly'], ['idc/idek what he said', "I don't care/I don't even know what he said"],
   ])('%s', (typed, plain) => {
     expect(spellOutAbbreviations(typed)).toBe(plain);
   });
@@ -135,7 +135,7 @@ describe('W and L', () => {
 const SAID_PLAINLY = [
     ['he is cooked', 'he is doomed'],
     ["we're so cooked", "we're so doomed"],
-    ['hes cooked fr', 'hes doomed for real'],
+    ['hes cooked fr', 'hes doomed, for real'],
     ['he got cooked', 'he got destroyed'],
     ['let him cook', 'let him do it'],
     ['no cap this is good', 'seriously this is good'],
@@ -151,9 +151,9 @@ const SAID_PLAINLY = [
     ['lowkey scared', 'kind of scared'],
     ['he is tilted', 'he is angry'],
     ['stop glazing him', 'stop flattering him'],
-    ['lock in bro', 'focus bro'],
+    ['lock in bro', 'stay focused bro'],
     ['he is so locked in', 'he is so focused'],
-    ['we need to lock in', 'we need to focus'],
+    ['we need to lock in', 'we need to stay focused'],
     ['he is good no cap', 'he is good seriously'],
     ['no cap', 'seriously'],
     ["that's all cap", "that's a lie"],
