@@ -221,7 +221,7 @@ export function spellOutForLanguage(text: string, language: string | undefined):
 }
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
-const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the|link|twitter|tiktok|snap|insta|twitter and|tiktok and|snap and)[^\p{L}]+$/iu;
+const INSTAGRAM_BEFORE = /(?:(?:^|[^\p{L}])(?:my|on|his|her|their|your|ur|the)|(?:^|(?<!\p{L})(?:please|pls|plz|drop|send|post)\s+)link|(?<!\p{L})(?:twitter|tiktok|snap|insta)\s*(?:and|or|[&,/]))[^\p{L}]+$/iu;
 const INSTAGRAM_AFTER = /^\s+(?:stor(?:y|ies)|posts?|updates?|reels?|pages?|account|handle|username)(?!\p{L})/iu;
 const INSTAGRAM_FIRST = /^(?:\s*:\s*(?!l(?:ol|ma)|[pd](?!\p{L}))@?[\p{L}\p{N}]|\s+is the(?!\p{L}))/iu;
 /** "I'm gtg" is good to go. */
@@ -274,7 +274,7 @@ const inSentence = (before: string): boolean => /\p{L}/u.test(before.replace(MEN
 
 /** Where one of them is something else in English too. */
 const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
-  ig: (_, before, after) => INSTAGRAM_BEFORE.test(before) || INSTAGRAM_AFTER.test(after) || (!/\p{L}/u.test(before) && INSTAGRAM_FIRST.test(after)) || (/(?<!\p{L})(?:in|new|from)\s+$/iu.test(before) && /^\s+live/iu.test(after)),
+  ig: (_, before, after) => INSTAGRAM_BEFORE.test(before) || (INSTAGRAM_AFTER.test(after) && !/(?<!\p{L})(?:i|you|u|he|she|we|they|it|will|can|could|would|should|to)\s+$/iu.test(before)) || (!/\p{L}/u.test(before) && INSTAGRAM_FIRST.test(after)) || (/(?<!\p{L})(?:in|new|from)\s+$/iu.test(before) && /^\s+live/iu.test(after)),
   // "I think Ty won": a first name.
   ty: (word, before, after) => !THANKS_AFTER.test(after) || YOU_BEFORE.test(before) || (word === 'Ty' && /[\p{L}\p{N}]/u.test(before)),
   // "playing wth others" is "with".
@@ -447,8 +447,6 @@ function tableWord(word: string): string {
 }
 
 function saysWith(before: string, after: string): boolean {
-  // "W ur mom": the verdict is not said of someone's own.
-  if (!/\p{L}/u.test(before) && /^\s+(?:my|ur|your|his|our|their)\s+\p{L}/iu.test(after)) return true;
   return (!VERDICT_BEFORE.test(before) || (/(?<!\p{L})(?:is|was|this|chat)\s+$/iu.test(before) && WITH_SOMEONE.test(after)) || /(?<!\p{L})(?:im|i['’]m|am|is|are|u|you|we|all) good\s+$/iu.test(before)) && WITH_BEFORE.test(before) && WITH_AFTER.test(after);
 }
 

@@ -261,12 +261,15 @@ describe('W the key, "with" and the win', () => {
 describe('what the last reader of the second pass found', () => {
   it.each([
     'leave a follow up question', 'give me a follow up call tomorrow', 'he is crashing out of the tournament', 'they made 3 subs at half time', 'he scored from the fk', 'b4 is a good move', 'bishop b4 check',
-    'UNC game tonight', 'your acc is insane', 'no shot was fired during the robbery', 'i write everything in ts', 'ts error on line 5',
+    'UNC game tonight', 'your acc is insane', 'no shot was fired during the robbery', 'i write everything in ts', 'ts error on line 5', 'no shot has been fired', 'he is not that funny af', "it isn't funny af", 'too damn hard af', 'crashing out at the quarter finals',
   ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
   it.each([
     ['does a gifted sub count', 'does a gifted subscription count'], ['w ur mom', 'with ur mom'], ['W mom W dad', 'awesome mom, awesome dad'], ['the goat fr', 'the greatest of all time for real'], ['gimme the w', 'gimme the win'],
     ['leave a follow', 'follow the channel'], ['he is crashing out over a game', 'he is having a meltdown over a game'], ['3 subs for you', '3 subscriptions for you'], ['what the fk', 'what the fuck'], ['get in b4 he ends', 'get in before he ends'],
     ['unc is old', 'old man is old'], ['UNC IS OLD', 'old man IS OLD'], ['my acc got hacked', 'my account got hacked'], ['your acc is banned', 'your account is banned'], ['no shot he did that', 'no way he did that'],
     ['ts is crazy', 'this is crazy'], ['ts game is hard', 'this game is hard'], ['i hate ts', 'i hate this'],
+    ['ts sucks', 'this sucks'], ['ts hard', 'this hard'], ['b4 school', 'before school'], ['right b4 lunch', 'right before lunch'], ['b4 him', 'before him'], ['my acc was stolen', 'my account was stolen'], ['my acc is still banned', 'my account is still banned'],
+    ['that is so wild af', 'that is so damn crazy'], ['W my streamer', 'awesome my streamer'], ['its on tiktok ig', 'its on tiktok I guess'], ['thats the link ig', 'thats the link I guess'], ['they ig post later', 'they I guess post later'],
+    ['he is crashing out at his mom', 'he is having a meltdown at his mom'], ['no shot is he winning', 'no way is he winning'], ['no shot was that real', 'no way was that real'],
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
