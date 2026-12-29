@@ -93,7 +93,7 @@ it.each([
   'rated (★★★) by me', 'rated (★★★☆☆) by me', 'rated (★★☆) by me', 'solid phone (+++) overall', 'i write C(++) all day',
   'give or take (+/-) ten', 'the price ($/€) today', 'rated (★★★★☆) by me',
   "I'm(***)m done", '10m(++)m wide', 'C:\\($$$) path', 'path\\(**) here', 'カジノ(***)っていい', '高い($$$)って',
-  '高級($$$)ノート', 'pay o($$$)/ month', 'only o(***)m today', 'ΟΔΟΣ($$$) σήμερα',
+  '高級($$$)ノート', 'pay o($$$)/ month', 'only o(***)m today', 'ΟΔΟΣ($$$) σήμερα', '高い($$$)ノシャツ', '高い($$$)ノ高級', '(***)ノhi',
 ])('sends "%s" whole', (line) => {
   expect(withoutFaces(line)).toBe(line);
   expect(trimForEngine(line)).toBe(line);
@@ -120,6 +120,6 @@ it.each([['m(_ _)m よろしく', 'よろしく'], ['m(_ _)m thanks', 'thanks'],
   expect(withoutFaces(line).trim()).toBe(words);
 });
 
-it.each([['バイバイ(**)ノシ', 'バイバイ ノシ'], ["I'm(^_^) here", "I'm here"], ['\\(^o^)o que foi isso', 'o que foi isso'], ['m(^o^)o que foi isso', 'o que foi isso'], ['(**)ノありがとう', 'ノありがとう']])('takes the face of "%s" and not the word beside it', (line, words) => {
+it.each([['バイバイ(**)ノシ', 'バイバイ ノシ'], ["I'm(^_^) here", "I'm here"], ['\\(^o^)o que foi isso', 'o que foi isso'], ['m(^o^)o que foi isso', 'o que foi isso'], ['(**)ノありがとう', 'ノありがとう'], ['I am 10m(^_^) tall', 'I am 10m tall'], ['100m(^o^)', '100m'], ['o(^o^)m thanks', 'thanks']])('takes the face of "%s" and not the word beside it', (line, words) => {
   expect(withoutFaces(line)).toBe(words);
 });
