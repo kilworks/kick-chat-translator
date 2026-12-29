@@ -212,6 +212,8 @@ for (const tag of tags) {
             let want = fileObj[key];
             // An older export that blanked the channel lists says nothing about them.
             const blanked = ['pausedChannels', 'channelLangs'].includes(key) && same(want, shape[key].parse(undefined)) && !same(before[key], want);
+            // The file gets the one-time move the storage got.
+            if (key === 'engineMode' && want === 'local-first' && !('engineModeMoved' in fileObj)) want = 'cloud-first';
             if (blanked) want = which === 'same device' ? before[key] : want;
             checks++;
             if (!same(want, got[key])) fail(tag, `import (${which}) changes ${key}${blanked ? ' that the old export had blanked' : ''}`, `${JSON.stringify(want)} -> ${JSON.stringify(got[key])}`);
