@@ -235,6 +235,19 @@ describe('the worker', () => {
     expect(asked[1]).toBe('https://api.deepl.com/v2/usage');
   });
 
+  it('takes nothing from a channel for the lines the ceiling of all channels refuses', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const w = await boot({ perChannelBudgetPerMin: 10 });
+    const spend = async (channel: string) => (await w.translate(channel)).payload.ok as boolean;
+    // The ceiling is four channels, once the clock moved after the settings came.
+    vi.setSystemTime(Date.now() + 1_000);
+    for (let i = 0; i < 40; i++) expect(await spend(`c${i}`), `line ${i}`).toBe(true);
+    for (let i = 0; i < 10; i++) expect(await spend('late')).toBe(false);
+    // Six seconds give one request back to a channel, and one per share to the ceiling.
+    vi.setSystemTime(Date.now() + 6_000);
+    for (let i = 0; i < 3; i++) expect(await spend('late'), `line ${i}`).toBe(true);
+  });
+
   it('applies what another device changed, to the channels it already holds too', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const w = await boot({ perChannelBudgetPerMin: 10 });
