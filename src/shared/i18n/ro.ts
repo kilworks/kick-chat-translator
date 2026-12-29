@@ -290,4 +290,6 @@ export const ro: Record<string, string> = {
   "Allow access": "Permite accesul",
   "Reload": "Reîncarcă",
   "Access to Kick is temporary in this tab.": "Accesul la Kick este temporar în această filă.",
+  "Translate slang": "Tradu argoul",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Argoul și prescurtările sunt scrise mai întâi în cuvinte clare: „tysm for the sub” se citește „mulțumesc mult pentru abonament”. Când e oprit, mesajele sunt traduse așa cum au fost scrise.",
 };

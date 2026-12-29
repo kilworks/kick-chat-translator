@@ -290,4 +290,6 @@ export const vi: Record<string, string> = {
   "Allow access": "Cho phép truy cập",
   "Reload": "Tải lại",
   "Access to Kick is temporary in this tab.": "Quyền truy cập Kick trong tab này chỉ là tạm thời.",
+  "Translate slang": "Dịch tiếng lóng",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Tiếng lóng và từ viết tắt được viết lại bằng từ dễ hiểu trước: \"tysm for the sub\" được đọc là \"cảm ơn rất nhiều vì đã đăng ký\". Khi tắt, tin nhắn được dịch đúng như đã gõ.",
 };

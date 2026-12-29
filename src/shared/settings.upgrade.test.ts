@@ -41,6 +41,7 @@ const BLOB_362 = {
   myMemoryEmail: 'reader@example.com',
   minTextLength: 5,
   ignoreEnglish: false,
+  translateSlang: false,
   ignoreBots: false,
   extraBots: ['somebot'],
   blacklistUsers: ['someone'],

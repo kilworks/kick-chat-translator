@@ -325,4 +325,6 @@ export const sk: Record<string, string> = {
   "Allow access": "Povoliť prístup",
   "Reload": "Načítať znova",
   "Access to Kick is temporary in this tab.": "Prístup k webu Kick je na tejto karte dočasný.",
+  "Translate slang": "Prekladať slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang a skratky sa najprv prepíšu bežnými slovami: „tysm for the sub“ sa číta ako „veľmi pekne ďakujem za predplatné“. Keď je to vypnuté, správy sa prekladajú tak, ako sú napísané.",
 };

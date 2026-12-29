@@ -290,4 +290,6 @@ export const hi: Record<string, string> = {
   "Allow access": "एक्सेस दें",
   "Reload": "फिर से लोड करें",
   "Access to Kick is temporary in this tab.": "इस टैब में Kick का एक्सेस अस्थायी है।",
+  "Translate slang": "स्लैंग का अनुवाद",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "स्लैंग और छोटे शब्द पहले आसान शब्दों में लिखे जाते हैं: \"tysm for the sub\" को \"सब्सक्रिप्शन के लिए बहुत धन्यवाद\" पढ़ा जाता है। बंद होने पर संदेश जैसे लिखे गए वैसे ही अनुवाद होते हैं।",
 };

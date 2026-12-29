@@ -15,6 +15,7 @@ import { familyOf, type Family } from './streamPrior';
  */
 export const FILTER_KEYS = [
   'ignoreEnglish',
+  'translateSlang',
   'ignoreBots',
   'extraBots',
   'minTextLength',

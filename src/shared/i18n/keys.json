@@ -288,5 +288,7 @@
   "Reload this tab to translate its chat.",
   "Allow access",
   "Reload",
-  "Access to Kick is temporary in this tab."
+  "Access to Kick is temporary in this tab.",
+  "Translate slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed."
 ]

@@ -290,4 +290,6 @@ export const no: Record<string, string> = {
   "Allow access": "Gi tilgang",
   "Reload": "Last inn på nytt",
   "Access to Kick is temporary in this tab.": "Tilgangen til Kick er midlertidig i denne fanen.",
+  "Translate slang": "Oversett slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang og forkortelser skrives først om til vanlige ord: «tysm for the sub» leses som «tusen takk for abonnementet». Når dette er av, oversettes meldinger slik de er skrevet.",
 };
