@@ -245,7 +245,7 @@ async function translateMasked(
   const unresolved = new Set<number>(reqs.map((_, i) => i));
   const order = eligibleOrder(settings, ctx, reqs[0]?.targetLang);
   // The first engine resting on a throttle is a refusal too: what the others cannot say about a line does not hide it.
-  const first = settings.providerOrder.find((id) => isConfiguredAndAllowed(id, ctx));
+  const first = routeForBudget(settings.providerOrder, reqs[0]?.targetLang, settings.deeplSmartRouting).find((id) => isConfiguredAndAllowed(id, ctx));
   let lastError =
     first && !order.includes(first) && health[first].lastCode === 'rate_limit' ? new ProviderError(first, 'rate_limit', health[first].lastError ?? 'resting') : undefined;
   const failed = (err: ProviderError): void => {

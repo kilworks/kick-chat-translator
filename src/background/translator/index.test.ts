@@ -554,6 +554,21 @@ describe('a line only the refusing engine could have taken', () => {
     expect(await ask()).toEqual([true, 'empty']);
   });
 
+  it('is not a refusal when DeepL rests, first in the list but asked last for this language', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      if (u.host.includes('deepl')) return new Response('', { status: 429 });
+      if (u.host.includes('mymemory')) return new Response(JSON.stringify({ responseStatus: 200, responseData: { translatedText: '' } }));
+      return new Response(u.pathname.endsWith('/single') ? googleBody('') : JSON.stringify([['un', 'es'], ['', 'es']]));
+    }) as unknown as typeof fetch;
+    const s = { ...settings(['deepl', 'google', 'mymemory']), deeplApiKey: 'k', deeplSmartRouting: true };
+    const ask = async (targetLang: string) => (await fresh(['uno', 'dos'].map((text) => ({ messageId: text, text, targetLang })), s, 1)).map((o) => o.ok || o.error.code);
+    await ask('de'); // DeepL leads there, refuses, and rests
+    expect(await ask('vi')).toEqual([true, 'empty']);
+  });
+
   it('is a refusal for the lines of a group Google throttled one by one', async () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');
