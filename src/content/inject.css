@@ -479,6 +479,10 @@ html[data-kt-scheme='light'] .kt-translation-replace {
 .kt-float[data-enabled='true'] .kt-float-dot {
   background: var(--kt-green);
 }
+/* No service answers: on, and translating nothing. */
+.kt-float[data-news='down'] .kt-float-dot {
+  background: var(--kt-off);
+}
 
 /* Kick's chat panel is about 340px wide and the bar has to fit inside it.
    Order of what gives when it does not: the label first, then the language

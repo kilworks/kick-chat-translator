@@ -152,7 +152,7 @@ const SAID_PLAINLY = [
     ['he is tilted', 'he is angry'],
     ['stop glazing him', 'stop flattering him'],
     ['lock in bro', 'focus bro'],
-    ['he is locked in', 'he is focused'],
+    ['he is so locked in', 'he is so focused'],
     ['we need to lock in', 'we need to focus'],
     ['he is good no cap', 'he is good seriously'],
     ['no cap', 'seriously'],
@@ -204,7 +204,7 @@ describe('slang the engine takes word for word', () => {
       'the house is on fire', 'he was sick yesterday', 'keep it lowkey',
       // Each of these was changed by an earlier, wider rule.
       'there is literally no cap', 'there aint no cap', 'no cap needed', 'no cap required for this bottle', 'no cap was found', 'the bottle came with no cap',
-      'we have no cap on this and no limit', 'they put it all cap', 'write it in all cap', "it's mid", 'this is mid', 'that one is mid', "it's just mid now", 'the door is locked in',
+      'we have no cap on this and no limit', 'they put it all cap', 'write it in all cap', "it's mid", 'this is mid', 'that one is mid', "it's just mid now", 'he is locked in', 'the door is locked in',
       'he is locked in his room', 'you cant touch grass', 'dont touch grass', "don't go touch grass", 'the ball did not touch grass',
       'this house is built different', 'these two are built different', 'careful that is fire', 'that is fire', 'the clip was fire and smoke',
       'he is washed and fed', 'he is washed now', 'he is so washed and clean', 'that was sick', 'this was so sick', 'stop throwing', 'stop throwing, bro is hurt', 'stop throwing the ball bro',
