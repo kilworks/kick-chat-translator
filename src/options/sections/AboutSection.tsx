@@ -44,6 +44,7 @@ export function AboutSection({
   // Firefox decide par sa propre permission de collecte ; avant Firefox 140 elle
   // n'existe pas et rien n'est envoye, donc l'interrupteur n'a rien a regler.
   const [statsOffered, setStatsOffered] = useState(!estFirefox());
+  const [, redraw] = useState({});
 
   useEffect(() => {
     try {
@@ -62,8 +63,9 @@ export function AboutSection({
   async function changerStats(on: boolean): Promise<void> {
     if (estFirefox()) {
       const p = { data_collection: ['technicalAndInteraction'] } as unknown as chrome.permissions.Permissions;
-      const ok = on ? await chrome.permissions.request(p) : await chrome.permissions.remove(p);
-      if (!ok) return;
+      const ok = await (on ? chrome.permissions.request(p) : chrome.permissions.remove(p)).catch(() => false);
+      // The browser has moved the switch already: drawn again, it says what is saved.
+      if (!ok) return redraw({});
     }
     onPatch?.({ usageStats: on, usageStatsAsked: true });
   }

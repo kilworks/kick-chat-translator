@@ -3,6 +3,10 @@ import { CHANNEL_LANG_MAX, FAVORITE_LANGS_MAX, MIN_TEXT_LENGTH, STORAGE_KEY_DEEP
 import { withPause, type ChannelPause } from './channelLang';
 import { AUTO, isSupportedLang, normalizeLang } from './languages';
 
+// Zod's faster path writes code from text, which an extension may not run: it tried once per page, and
+// Firefox put an error in the console each time.
+z.config({ jitless: true });
+
 // A language setting is either 'auto' or a supported ISO code; anything else
 // (stale value from an older build, hand-edited storage) is coerced back to 'auto'.
 // Written another way ("pt-BR", "zh-CN", "es-419"), it is still that language.

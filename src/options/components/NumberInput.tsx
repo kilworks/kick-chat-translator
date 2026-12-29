@@ -19,7 +19,8 @@ interface Props {
  * The text is held here, shown invalid while it is out of range or empty, saved on
  * change (blur, Enter, the spinner) and put back to the saved value when it cannot be.
  *
- * A page that closes sends no change: a higher number is saved then. A lower one is not, it may be
+ * A page that closes sends no change (Firefox sends one, right after pagehide, left out like the rest):
+ * a higher number is saved then. A lower one is not, it may be
  * half typed: 180 on the way to 18000 would delete most of the cache, 10 on the way to 1000 hold the chat back.
  */
 export function NumberInput({ label, value, min, max, step, onCommit }: Props) {
@@ -30,7 +31,7 @@ export function NumberInput({ label, value, min, max, step, onCommit }: Props) {
   const valid = text.trim() !== '' && Number.isInteger(n) && n >= min && n <= max;
   const sent = useRef<string | undefined>(undefined);
   async function save(): Promise<void> {
-    if (!valid) return setDraft(undefined);
+    if (!valid || text === sent.current) return setDraft(undefined);
     sent.current = text;
     await onCommit(n);
     // Unless the reader went on typing meanwhile.
@@ -38,6 +39,7 @@ export function NumberInput({ label, value, min, max, step, onCommit }: Props) {
   }
   useOnLeave(() => {
     if (draft !== undefined && draft !== sent.current && valid && n > value) onCommit(n);
+    sent.current = text;
   });
   return (
     <input
