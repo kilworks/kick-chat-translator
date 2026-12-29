@@ -313,6 +313,7 @@ describe('what a third of the judged lines still got wrong', () => {
 });
 
 describe('the weight of the rules', () => {
+  it('leaves a line that holds another letter, as its callers do', () => { expect(spellOutAbbreviations('Léa gave L to Zoë ngl')).toBe('Léa gave L to Zoë ngl'); });
   // Each \p{L} is some 600 ranges: three hundred rules full of them held 40 MB and froze the first lines for 380 ms.
   it('spells no rule with "any letter"', () => {
     const [[re]] = rules([[String.raw`(\p{L}+)[^\p{L}\p{N}]+x[^\P{L}e]ed\[\p{L}`, '']]) as [[RegExp, string]];

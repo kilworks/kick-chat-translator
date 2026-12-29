@@ -456,7 +456,7 @@ function saysWith(before: string, after: string): boolean {
 }
 
 /** After these the word is part of what is said: "what does tbh mean", "be fr". */
-const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|you|u|it|really|just|some|with|like|hi|hey|yo|still|aint|\p{L}+n['’]t)|(?<!\p{L})(?:is|are|was) (?:bro|chat|he|she|this|that))`;
+const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|really|just|some|with|like|hi|hey|yo|still|aint|\p{L}+n['’]t)|(?<!\p{L})(?:is|are|r|was) (?:you|u|bro|chat|he|she|it|this|that)|^(?:you|u))`;
 /** What ends a line stands apart from it: "bro cannot calculate smh" came back as "cannot count with disappointments", "you good gng" as "good brother". */
 const ASIDE = new RegExp(latin(String.raw`(?<=[\p{L}\p{N}'’)%])${NOT_ASIDE}\s+(?=(?:ngl|icl|tbh|tbf|smf?h|fr|frfr|idc|idgaf|idek|idfk|imo|iirc|istg|ong|fs|atp|cuh+|gng|vro|blud|bruv)(?![\p{L}\p{N}_])${STOP})`), 'giu');
 /** Said in passing: "fade tbh u can land it". */
@@ -469,6 +469,8 @@ const GOAT_OF = /^\s+(?:of|in|at)(?![A-Za-z])/iu;
 const REAL_LIFE_AFTER = /^\s+(?:friends?|bf|gf|boyfriend|girlfriend|streams?|streamers?|streaming|missions?|equipment|jobs?|money|content|fights?|girls?|setup)(?![A-Za-z])/iu;
 
 export function spellOutAbbreviations(text: string): string {
+  // The rules count A to Z as the letters (`latin`): "Léa" would read as an L.
+  if (/(?![A-Za-z])\p{L}/u.test(text)) return text;
   const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![A-Za-z\d])(?:(fr)(?:\s+fr)+|(smh) my head)(?![A-Za-z\d])/giu, '$1$2').replace(/(?<![A-Za-z\d])i['’]?m ngl(?=\s+[A-Za-z])/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[A-Za-z\d']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
