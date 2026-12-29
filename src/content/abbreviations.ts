@@ -248,6 +248,8 @@ const WITH_SOMEONE = /^\s+(?:my|his|him|her|them|me|us)(?!\p{L})/iu;
 const WITH_AFTER = /^\s+(?:my|his|her|him|them|me|us|the|u|you|a|an|these|those|your|ur|our|their|some|all|it|that|this)(?!\p{L}|\s\p{L}\s\p{L}(?!\p{L}))/iu;
 const A_KEY = /^\s+(?:keys?|keybinds?)(?!\p{L})/iu;
 const SENTENCE_END = new RegExp(`^${END}`, 'iu');
+/** "Going to see him brb": run together it is him who comes back. Not "i'll brb". */
+const RUN_TOGETHER = new RegExp(String.raw`(?<!(?<!\p{L})(?:i|im|ill|well|will|gonna|to|and|but|or|so|just|then|might|gotta|should|must|can|ok|okay|yo|oh|sorry|sry|guys|chat|bro|now|he|she|we|they|you|u|said|says|it|a|an|the|my|your|ur|his|her|\p{L}+['’]\p{L}+))(?<=[\p{L}\p{N}]) brb(?!_|${SITE})${END}`, 'giu');
 /** "i gtg see you tomorrow": run together it is "I must go see you tomorrow". */
 const GOODBYE_AFTER = /^\s+(?=(?:see|cya|cu|bye|talk|good|gn|ttyl|catch|love|have|thanks|thank|thx|ty|later|peace)(?!\p{L}))/iu;
 
@@ -326,8 +328,8 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   tn: (word, before, after) => (word === 'TN' && /\p{L}/u.test(before + after)) || /(?:nashville|memphis|knoxville),?\s+$/iu.test(before),
   shi: (word, before, after) => (word === 'Shi' && /\p{L}/u.test(before)) || /^(?:-\p{L}| ?tzu)/iu.test(after),
   shii: (_, __, after) => /^-\p{L}/u.test(after),
-  // The college team.
-  unc: (word, before, after) => (word === 'UNC' && /\p{Ll}/u.test(before + after)) || /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
+  // The college team, and a name: "Unc Knife".
+  unc: (word, before, after) => (word === 'Unc' && /^\s+\p{Lu}\p{Ll}/u.test(after)) || (word === 'UNC' && /\p{Ll}/u.test(before + after)) || /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
   // Battlecruisers.
   bcs: (word) => word === 'BCs',
 };
@@ -451,7 +453,7 @@ function saysWith(before: string, after: string): boolean {
 }
 
 export function spellOutAbbreviations(text: string): string {
-  const plain = sayInContext(sayPlainly(text)).replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;
