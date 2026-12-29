@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Japanese and Korean chat: `ﾅｲｽ` handed back as `ナイス` is no longer shown as a translation, an English line with `(づ￣ ³￣)づ` or `ヾ(´〇`)ノ` is no longer taken for Japanese, a name such as `yabai123` stays as typed inside a line of Japanese in Latin letters, and a Korean particle typed right after a link with a query goes back to the sentence.
 - Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache. Like in Chrome, only a higher number is kept then.
 - Firefox: when you answered no to the browser's own question about usage statistics, the switch stayed on although nothing was shared. It goes back to off.
 - Firefox: every page, popup and chat opened left a "blocked eval" error in the console. The settings reader no longer tries it.

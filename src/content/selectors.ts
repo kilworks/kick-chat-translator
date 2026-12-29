@@ -9,7 +9,7 @@
  * and adds the class `seventv-chat-observer` to the scroll container.
  */
 
-import { linksIn, trimLink } from '~/shared/links';
+import { linksIn, trimMarks } from '~/shared/links';
 import { asRead } from '~/shared/normalize';
 
 export const SELECTORS = {
@@ -212,7 +212,7 @@ function isAddress(node: Node): boolean {
   if (!(node instanceof HTMLAnchorElement)) return false;
   const text = node.textContent ?? '';
   const [found] = linksIn(text);
-  return found !== undefined && trimLink(found[0]) === text;
+  return found !== undefined && trimMarks(found[0]) === text;
 }
 
 function joinTexts(els: HTMLElement[]): string {
