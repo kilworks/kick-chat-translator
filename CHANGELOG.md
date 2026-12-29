@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A line too long for MyMemory (500 bytes, about 250 letters in Russian or Greek) no longer sets it aside for the lines that follow.
 - Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
 - A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
+- Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
 
 ## [3.11.0] - 2026-12-28
 
