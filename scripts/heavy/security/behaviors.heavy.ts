@@ -164,17 +164,17 @@ describe('router', () => {
 
   it('27 28 the editor is written in the sender tab and frame only, by a function that stands alone', async () => {
     const w = await boot(manifest);
-    const good = { type: 'compose.write', parts: ['hi'], text: 'hi' };
+    const good = { type: 'compose.write', parts: ['hi'], text: 'hi', box: 'b' };
     expect((await w.ask(good, { ...page(PAGE_URL, 9), frameId: 4 })).type).toBe('ack');
     expect(w.log.injected.at(-1)).toMatchObject({ target: { tabId: 9, frameIds: [4] }, world: 'MAIN' });
     expect((await w.ask(good, { id: EXT_ID, url: PAGE_URL })).type).toBe('error');
     for (const bad of [{ parts: [], text: 1 }, { parts: [1], text: {} }, { parts: Array(201).fill('a'), text: 'x'.repeat(801) }, { parts: ['x'.repeat(801)], text: 'x'.repeat(801) }])
-      expect((await w.ask({ type: 'compose.write', ...bad }, tab)).type).toBe('error');
+      expect((await w.ask({ type: 'compose.write', box: 'b', ...bad }, tab)).type).toBe('error');
     const fn = w.log.injected[0]!.func!;
     // Rebuilt from its source alone, as chrome.scripting does: an outer name would throw here.
-    const alone = new Function(`return (${fn.toString()})`)() as (a: unknown) => boolean;
+    const alone = new Function(`return (${fn.toString()})`)() as (a: unknown, box: string) => boolean;
     document.body.innerHTML = '';
-    expect(alone(['a'])).toBe(false);
+    expect(alone(['a'], 'b')).toBe(false);
   });
 });
 
