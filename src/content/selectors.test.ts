@@ -124,6 +124,8 @@ describe('extractMessageText on the live Kick layout', () => {
 
   it('leaves out an anchor the parser does not know for a link, which would reach an engine as words', () => {
     expect(extractMessageText(liveRow('visit <a class="underline">example.dev</a> today'))).toBe('visit today');
+    // A Korean particle the site took into the address: the parser cuts it later, the line keeps both.
+    expect(extractMessageText(liveRow('<a class="underline">https://example.com/a?b=1에서</a> 봤어'))).toBe('https://example.com/a?b=1에서 봤어');
   });
 });
 
