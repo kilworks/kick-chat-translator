@@ -3,7 +3,8 @@
  * the site's, with a mouse. Two things nobody could see in the unit tests, which have no layout:
  *
  * A. a translation takes the height of its words. The hidden retry arrow kept 30px at the end of the text: when
- *    they did not fit, it went to a line of its own and one translation in six ended with a blank line.
+ *    they did not fit, it went to a line of its own and the translation ended with a blank line. Nor may it
+ *    cover the words, or take a click meant for the message while nobody sees it.
  * B. when no service answers, the bar's own words can be read whole. With the on-device button beside them,
  *    a Russian reader got "Не…".
  *
@@ -48,13 +49,15 @@ try {
 
   for (const dir of ['ltr', 'rtl']) {
     // Every length from one word to two full lines: the arrow falls off the end of some of them, whatever the font.
-    const { rows, blank, outside, hidden } = await page.evaluate((dir) => {
+    const { rows, blank, outside, hidden, over, taken } = await page.evaluate((dir) => {
       const list = document.querySelector('#list');
       list.textContent = '';
       const words = dir === 'rtl' ? 'شكرا على البث سأعود غدا ' : 'merci pour le live je reviens demain ';
       let blank = 0;
       let outside = 0;
       let hidden = 0;
+      let over = 0;
+      let taken = 0;
       for (let n = 4; n <= 90; n++) {
         const row = document.createElement('div');
         row.className = 'row';
@@ -73,11 +76,36 @@ try {
           const r = b.getBoundingClientRect();
           if (r.left < box.left - 1 || r.right > box.right + 1) outside++;
           if (r.width < 24 || r.height < 24) hidden++;
+          if ([...range.getClientRects()].some((t) => t.right > r.left + 1 && t.left < r.right - 1 && t.bottom > r.top + 3 && t.top < r.bottom - 3)) over++;
+          b.scrollIntoView();
+          const now = b.getBoundingClientRect();
+          if (b.contains(document.elementFromPoint(now.left + 12, now.top + 12))) taken++;
         }
       }
-      return { rows: list.children.length, blank, outside, hidden };
+      return { rows: list.children.length, blank, outside, hidden, over, taken };
     }, dir);
-    console.log(`${dir}: ${rows} translations, ${blank} end with a blank line, ${outside} buttons out of the block, ${hidden} under 24px`);
+    console.log(`${dir}: ${rows} translations, ${blank} end with a blank line, ${outside} buttons out of the block, ${hidden} under 24px, ${over} over the words, ${taken} unseen but clickable`);
+    if (over) failures.push(`${dir}: ${over} buttons cover the words of their translation`);
+    if (taken) failures.push(`${dir}: ${taken} buttons nobody sees take the click`);
+    // The same arrow after "Translation failed", which sits on the message's own line.
+    const lost = await page.evaluate(() => {
+      const list = document.querySelector('#list');
+      let lost = 0;
+      for (let n = 4; n <= 90; n++) {
+        list.textContent = '';
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.textContent = 'merci pour le live je reviens demain '.repeat(4).slice(0, n).trim();
+        list.appendChild(row);
+        window.Kt.showError(row, 'Translation failed', () => undefined);
+        const tall = row.getBoundingClientRect().height;
+        row.querySelector('.kt-retry').remove();
+        if (tall - row.getBoundingClientRect().height > 12) lost++;
+      }
+      return lost;
+    });
+    console.log(`${dir}: ${lost} failed lines are a line taller for their hidden arrow`);
+    if (lost) failures.push(`${dir}: ${lost} failed lines are a line taller for their hidden arrow`);
     if (blank) failures.push(`${dir}: ${blank} of ${rows} translations end with a blank line`);
     if (outside) failures.push(`${dir}: ${outside} buttons are drawn outside their translation`);
     if (hidden) failures.push(`${dir}: ${hidden} buttons are under 24px`);

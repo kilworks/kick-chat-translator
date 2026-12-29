@@ -562,7 +562,7 @@ export function App() {
             asked: added on top it pushed the popup past its 600px budget in
             every language (measure-popup, 685 to 752px). */}
         {/* The update link takes it too (see `updating`), until installed. */}
-        {settings.popupShowsStats && stats && !access && !heldHere && !blockedHere && !firstRun && settings.usageStatsAsked && !updating && (
+        {settings.popupShowsStats && stats && !access && !heldHere && !blockedHere && !firstRun && !asking && !updating && (
           <section class="kt-card">
             <span class="kt-label">{t('Today')}</span>
             <StatsBar stats={stats} />

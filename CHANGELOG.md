@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- One translation in six ended with a blank line: the retry arrow, hidden until you point at the line, kept room after the last word and went to a line of its own. It now sits in the corner of the translation.
+- Some translations, about one in fifteen in our test chats, ended with a blank line, and so did lines marked "Translation failed": the retry arrow, hidden until you point at the line, went to a line of its own. The arrow and the report flag now appear just above the end of the translation.
 - When the services answered "too many requests" on a quiet chat, every line said "Translation failed" while the bar went on saying "Translating". After three such lines in a row, the bar says so too.
 - "Translation failed" on the bar was cut to a few letters when the on-device button came beside it, "Не…" in Russian. It now has a line to itself.
 - English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is so locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Ight" and "srsly" are said in full.

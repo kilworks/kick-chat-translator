@@ -61,7 +61,10 @@ describe('popup rules', () => {
 
   it('asks about the statistics from the third day of use, not on the first', async () => {
     settings = { ...settings, usageStatsAsked: false };
-    expect((await mount()).textContent).not.toContain('No thanks');
+    const first = (await mount()).textContent;
+    expect(first).not.toContain('No thanks');
+    // The question takes the place of the day's numbers: not asked yet, it leaves them.
+    expect(first).toContain('Today');
     stats.history = [{ day: '2026-12-27' }, { day: '2026-12-28' }];
     try {
       expect((await mount()).textContent).toContain('No thanks');

@@ -49,7 +49,7 @@ const REFUSED_PROBE_MS = 40_000;
 const LINE_REFUSALS = new Set(['channel_budget', 'unsupported', 'empty', 'bad_request']);
 /** Lines left because they are in the reader's language, with none translated, before the bar says so. */
 const OWN_LANG_MIN = 3;
-/** Lines throttled one after the other, with no answer in between, before the bar says the services are down. */
+/** Lines throttled one after the other, with no translation in between, before the bar says the services are down. */
 const THROTTLED_MIN = 3;
 
 export interface IncomingDomMessage {
@@ -790,8 +790,8 @@ export class TranslationPipeline {
       const code = outcome?.error.code;
       const ofLine = code !== undefined && LINE_REFUSALS.has(code);
       // A passing throttle is not down either, nor the blank answer to one odd line, which comes under the same code.
-      // Several lines in a row with no answer in between are an outage to whoever reads.
-      if (!ofLine && msg.channel === this.news.channel && (code !== 'rate_limit' || ++this.news.throttled >= THROTTLED_MIN)) this.noteDown(true);
+      // Several lines in a row with no translation in between are an outage to whoever reads. One asked again is the same line.
+      if (!ofLine && msg.channel === this.news.channel && (code !== 'rate_limit' || (!quiet && ++this.news.throttled >= THROTTLED_MIN))) this.noteDown(true);
       // Refused before any service was asked: a line asked again keeps its chance.
       const again = (code === 'channel_budget' || code === 'saturated') && this.askedBack.delete(msg);
       if (code !== 'channel_budget' || again) this.noteRefused(msg, () => this.translateAndApply(msg, real, sourceLang, hint), !ofLine);
@@ -1256,7 +1256,7 @@ export class TranslationPipeline {
     inject(msg.injectionTarget, full, this.settings, () => void this.forceRetranslate(msg, real), msg.text);
     this.note(msg.text, 'translated');
     if (this.firstCount(msg, this.shownCounted)) incrementFloatingCount();
-    if (msg.channel === this.news.channel) this.news.translated = true;
+    if (msg.channel === this.news.channel) Object.assign(this.news, { translated: true, throttled: 0 });
     this.tellBar();
     updateActiveProvider(result.provider);
     // Provider switch notification.

@@ -224,6 +224,18 @@ describe('every translation service down', () => {
     expect(barNews()).toBeUndefined();
   });
 
+  it('counts a line asked again by itself once, and starts over at a translation from a cache', async () => {
+    sendMock.mockResolvedValue(refusal('rate_limit'));
+    await read(foreign(0));
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(sendMock).toHaveBeenCalledTimes(2);
+    await read(foreign(1));
+    expect(barNews()).toBeUndefined();
+    sendMock.mockResolvedValueOnce({ ...answer, payload: { ok: true, result: { ...answer.payload.result, cached: true } } });
+    await read(foreign(2), foreign(3));
+    expect(barNews()).toBeUndefined();
+  });
+
   it('is not said of a throttle a service answers through, nor carried to another channel', async () => {
     sendMock.mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(answer).mockResolvedValue(refusal('rate_limit'));
     await read(foreign(0), foreign(1), foreign(2), foreign(3), foreign(4));

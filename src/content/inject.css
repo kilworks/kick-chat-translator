@@ -200,19 +200,11 @@
     border-radius: 4px;
     background: var(--kt-surface);
   }
-  /* Under a message the arrow leaves the text too, for the corner of the block. In the text it held
-     30px that nobody sees at rest: when they did not fit after the last word, one translation in six
-     ended with a blank line. The flag keeps its place just above it. */
-  .kt-translation .kt-retry {
-    position: absolute;
-    inset-block-end: 0;
-    inset-inline-end: 0;
-    margin: 0;
+  /* On the message's own line it comes over the end of the error, for no width of its own. */
+  .kt-error .kt-retry {
+    margin-inline-start: -24px;
     border-radius: 4px;
     background: var(--kt-surface);
-  }
-  .kt-translation .kt-report {
-    inset-block-end: 24px;
   }
 }
 
@@ -430,6 +422,28 @@ html[data-kt-scheme='light'].kt-hide-original .kt-translation,
 html[data-kt-scheme='light'].kt-hide-original .kt-translation-inline,
 html[data-kt-scheme='light'] .kt-translation-replace {
   color: var(--kt-text);
+}
+
+@media (hover: hover) {
+  /* Under a message both leave the text, side by side just above the end of the block. In the text the
+     arrow held 30px that nobody sees at rest: when they did not fit after the last word, the translation
+     ended with a blank line. Above it, they hide none of its words. Alone on the message's line
+     (kt-hide-original) there is nothing of its own above it: the arrow stays after the text. */
+  html:not(.kt-hide-original) .kt-translation .kt-retry {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    margin: 0;
+    border-radius: 4px;
+    background: var(--kt-surface);
+  }
+  html:not(.kt-hide-original) .kt-translation .kt-report {
+    inset-inline-end: 24px;
+  }
+  /* Unseen, it must not take a click meant for the message under it. */
+  html:not(.kt-hide-original) .kt-translation:not(:hover) .kt-retry {
+    pointer-events: none;
+  }
 }
 
 /* #7 Toast notification */
