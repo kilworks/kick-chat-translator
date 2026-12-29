@@ -729,7 +729,8 @@ export class ComposeController {
       const composer = this.composer;
       const before = readComposerText(composer).trim();
       clearTimeout(this.tabTimer);
-      this.tabFor = before;
+      // Only when the preview is of these words: else the Tab inserts nothing (handleInsert), and holds nothing.
+      this.tabFor = before === this.lastSource && this.lastTranslation ? before : undefined;
       this.tabTimer = setTimeout(() => {
         this.tabFor = undefined;
         if (readComposerText(composer).trim() === before && isComposePreviewVisible()) this.handleInsert();
@@ -753,6 +754,7 @@ export class ComposeController {
 
   /** Hide the preview and mark the current text handled (re-shows when it changes). */
   private dismiss(): void {
+    this.tabFor = undefined;
     this.lastSource = this.composer ? readComposerText(this.composer).trim() : undefined;
     this.lastTranslation = '';
     // An answer still on its way would bring the preview back.

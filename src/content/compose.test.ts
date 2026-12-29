@@ -1063,6 +1063,18 @@ describe('a key that sends, pressed while the translation is still being written
     expect(click()).toBe(false);
   });
 
+  it('is not held by a Tab on 7TV that will insert nothing: newer words, or a preview dismissed', async () => {
+    ui.seventv = true;
+    await previewFor(composer(), 'hola amigo');
+    typeInto(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(press({})).toBe(false);
+    await previewFor(composer(), 'hola amigo como estas hoy');
+    pressTab(composer());
+    composer().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    expect(press({})).toBe(false);
+  });
+
   it('is still held 2 s in while a slow write is on its way', async () => {
     let answer = (): void => undefined;
     ui.write = new Promise<void>((ok) => (answer = ok));
