@@ -310,10 +310,10 @@ export class TranslationPipeline {
 
   private dedupTimer: ReturnType<typeof setInterval> | undefined;
 
-  /** The copy of the script this belongs to was replaced: stop the timer it started. */
   /** Replaced by a newer copy, whose bar and rows these are now: an answer still on its way starts nothing. */
   private disposed = false;
 
+  /** The copy of the script this belongs to was replaced: stop the timer it started. */
   dispose(): void {
     this.disposed = true;
     clearInterval(this.dedupTimer);
