@@ -92,6 +92,7 @@ it.each([
   'he called me a (***) again', 'he called me a (***!) again', 'the (＊＊＊) word', 'so (* * *) dumb', 'he is a (***)m', 'com o (***) hoje', "I'm(***) done",
   'rated (★★★) by me', 'rated (★★★☆☆) by me', 'rated (★★☆) by me', 'solid phone (+++) overall', 'i write C(++) all day',
   'give or take (+/-) ten', 'the price ($/€) today', 'rated (★★★★☆) by me',
+  "I'm(***)m done", '10m(++)m wide', 'C:\\($$$) path', 'path\\(**) here', 'カジノ(***)っていい', '高い($$$)って',
 ])('sends "%s" whole', (line) => {
   expect(withoutFaces(line)).toBe(line);
   expect(trimForEngine(line)).toBe(line);
@@ -105,8 +106,8 @@ it('takes no legal mark for a face', () => expect(withoutFaces('their name (™ 
 
 // Two different signs, or an arm: on a side, or a letter on both.
 it.each([
-  '(*_*)', '(*^^*)', '(+_+)', '($_$)', '(*+*)', '($-$)', '(*-*)', '(* *)', '(++)ノ', '(**)ﾉ', '(★_★)', '(★ω★)', '(®_®)', '(*/ω＼*)', '(//∇//)', '(+-+)',
-  'm(**)m', 'm(++)m', '＼(**)／', '＼(★★)／', '\\(**)/', 'ヽ(**)ノ', 'ヽ(**)', 'o(**)o',
+  '(*_*)', '(*^^*)', '(+_+)', '($_$)', '(*+*)', '($-$)', '(*-*)', '(* *)', '(++)ノ', '(**)ﾉ', '(★_★)', '(★ω★)', '(®_®)', '(®ω®)', '(*/ω＼*)', '(//∇//)', '(+-+)',
+  'm(**)m', 'm(++)m', '＼(**)／', '＼(★★)／', '\\(**)/', '\\(^o^)', 'ヽ(**)ノ', 'ヽ(**)', 'o(**)o',
 ])('still takes "%s" for a face', (face) => {
   expect(withoutFaces(`nice one ${face}`).trim()).toBe('nice one');
   expect(withoutFaces(`${face} thanks`).trim()).toBe('thanks');
