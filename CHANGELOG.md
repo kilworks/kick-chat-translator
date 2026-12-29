@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The options page stayed empty when the settings could not be read at first: it now asks again until they come.
 - A face drawn with one sign was sent as words when it had arms, "m(**)m" or "＼(**)／", and a bow right after a Japanese or Korean word left its second "m".
 - "(★★★☆☆)", "($$/$$$)", "($$$+)" and "(+/-)" were taken for faces and left out of the translation.
+- So were "($$ - $$$)", "($/€/£)" and "(★/★★★)". And "ありがとうo(^_^)o" left its first "o" as a word.
 - Searching a language by its Korean name found nothing on the first consonant of a syllable.
 - Two quick changes of interface language could leave the bar in the first one, marked as the second.
 - A line refused because all channels together had reached the limit still used up one request of its own channel.
