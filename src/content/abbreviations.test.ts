@@ -54,14 +54,14 @@ const SENTENCES = [
   ['ily all good night', 'I love you all good night'],
   ['ilysm you made my day', 'I love you so much you made my day'],
   ['ty for the stream', 'thank you for the stream'],
-  ['tysm for the sub', 'thank you so much for the sub'],
-  ['tyvm for the raid', 'thank you very much for the raid'],
+  ['tysm for the sub', 'thank you so much for the subscription'],
+  ['tyvm for the raid', 'thank you very much for the RAID'],
   ['nty i already ate', 'no thank you i already ate'],
   ['np man you deserve it', 'no problem man you deserve it'],
-  ['yw enjoy the sub', "you're welcome enjoy the sub"],
+  ['yw enjoy the sub', "you're welcome enjoy the subscription"],
   ['gn everyone i am going to bed', 'good night everyone i am going to bed'],
   ['brb getting some food', 'be right back getting some food'],
-  ['i gtg see you tomorrow', 'i gotta go see you tomorrow'],
+  ['i gtg see you tomorrow', 'i gotta go, see you tomorrow'],
   ['i have to work ttyl', 'i have to work talk to you later'],
   ['omw to the store', 'on my way to the store'],
   ['hmu if you want to play', 'contact me if you want to play'],
@@ -101,7 +101,7 @@ describe('chat abbreviations in a sentence', () => {
     }
     // Lines of Czech, Polish and Slovak kind that the detector can read as English: "ty" is "you" there.
     for (const line of ['ty nikdy nejsi right', 'a ty vole', 'v ty hre', '1 ty stupid', 'ty elity za 1k', 'ty jestes super', 'co ty', 'a ty?']) expect(spellOutAbbreviations(line)).toBe(line);
-    expect(spellOutAbbreviations('Ty for the raid')).toBe('thank you for the raid');
+    expect(spellOutAbbreviations('Ty for the raid')).toBe('thank you for the RAID');
     expect(spellOutAbbreviations('Ty!')).toBe('thank you!');
   });
 });
@@ -109,7 +109,7 @@ describe('chat abbreviations in a sentence', () => {
 describe('chat abbreviations, by what stands beside them', () => {
   it.each([
     ['idts bro', "I don't think so bro"], ['idts', "I don't think so"],
-    ['ty sm for the raid', 'thank you so much for the raid'], ['i am good no ty', 'i am good no thank you'], ['ty lol', 'thank you lol'],
+    ['ty sm for the raid', 'thank you so much for the RAID'], ['i am good no ty', 'i am good no thank you'], ['ty lol', 'thank you lol'],
     ['nvm.he left the game', 'never mind.he left the game'], ['he is good.ngl', 'he is good.not gonna lie'], ['idc/idek what he said', "I don't care/I don't even know what he said"],
   ])('%s', (typed, plain) => {
     expect(spellOutAbbreviations(typed)).toBe(plain);

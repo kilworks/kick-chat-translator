@@ -290,4 +290,6 @@ export const ja: Record<string, string> = {
   "Allow access": "アクセスを許可",
   "Reload": "再読み込み",
   "Access to Kick is temporary in this tab.": "このタブでの Kick へのアクセスは一時的です。",
+  "Translate slang": "スラングを翻訳",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "スラングや略語を、先に普通の言葉に直します。「tysm for the sub」は「サブスク本当にありがとう」と読み取ります。オフにすると、入力されたまま翻訳します。",
 };

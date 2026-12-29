@@ -290,4 +290,6 @@ export const ms: Record<string, string> = {
   "Allow access": "Benarkan akses",
   "Reload": "Muat semula",
   "Access to Kick is temporary in this tab.": "Akses ke Kick dalam tab ini hanya sementara.",
+  "Translate slang": "Terjemah slanga",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slanga dan singkatan ditulis dahulu dalam perkataan biasa: \"tysm for the sub\" dibaca \"terima kasih banyak atas langganan\". Jika dimatikan, mesej diterjemah seperti yang ditaip.",
 };

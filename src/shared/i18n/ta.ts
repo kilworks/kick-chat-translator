@@ -290,4 +290,6 @@ export const ta: Record<string, string> = {
   "Allow access": "அனுமதி",
   "Reload": "மீண்டும் ஏற்று",
   "Access to Kick is temporary in this tab.": "இந்தத் தாவலில் Kick அணுகல் தற்காலிகமானது.",
+  "Translate slang": "கொச்சையை மொழிபெயர்",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "கொச்சைச் சொற்களும் சுருக்கங்களும் முதலில் எளிய சொற்களில் எழுதப்படும்: \"tysm for the sub\" என்பது \"சந்தாவுக்கு மிக்க நன்றி\" என்று படிக்கப்படும். அணைத்தால், செய்திகள் தட்டச்சு செய்தபடியே மொழிபெயர்க்கப்படும்.",
 };

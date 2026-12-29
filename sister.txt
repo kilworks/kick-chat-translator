@@ -81,6 +81,8 @@ src/content/botCommand.test.ts
 src/content/botCommand.ts
 src/content/chatSlang.test.ts
 src/content/chatSlang.ts
+src/content/englishInContext.test.ts
+src/content/englishInContext.ts
 src/content/composeHint.test.ts
 src/content/emojiFlood.test.ts
 src/content/engineMode.combos.test.ts
@@ -217,6 +219,7 @@ src/content/pipeline.glossary.test.ts
 src/content/pipeline.links.test.ts
 src/content/pipeline.local.test.ts
 src/content/pipeline.spelling.test.ts
+src/content/pipeline.slang.test.ts
 src/content/pipeline.switchedOff.test.ts
 src/content/pipeline.test.ts
 src/content/pipeline.ts

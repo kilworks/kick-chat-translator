@@ -30,12 +30,38 @@ chat abbreviations and words like "bro" or "lol", on any channel.
 
 [idec](https://en.wiktionary.org/wiki/idec) I don't even care, [wym](https://en.wiktionary.org/wiki/wym) what do you mean, [wtv](https://en.wiktionary.org/wiki/wtv) whatever, [wsp](https://en.wiktionary.org/wiki/wsp) what's up, [wsg](https://en.wiktionary.org/wiki/wsg) what's up, [hru](https://en.wiktionary.org/wiki/hru) how are you, [ffs](https://en.wiktionary.org/wiki/ffs) for fuck's sake, [fml](https://en.wiktionary.org/wiki/fml) my life is fucked, [jfc](https://en.wiktionary.org/wiki/jfc) fucking hell, [mfs](https://en.wiktionary.org/wiki/mfs) motherfuckers, [kys](https://en.wiktionary.org/wiki/kys) kill yourself, [ily](https://en.wiktionary.org/wiki/ily) I love you, [oml](https://en.wiktionary.org/wiki/oml) oh my god, [ty](https://en.wiktionary.org/wiki/ty) thank you, [np](https://en.wiktionary.org/wiki/np) no problem, [nbd](https://en.wiktionary.org/wiki/nbd) no big deal, [gn](https://en.wiktionary.org/wiki/gn) good night, [tmi](https://en.wiktionary.org/wiki/TMI) too much information, [ftw](https://en.wiktionary.org/wiki/ftw) for the win, [nvr](https://en.wiktionary.org/wiki/nvr) never, [tmr](https://en.wiktionary.org/wiki/tmr) tomorrow, [tmrw](https://en.wiktionary.org/wiki/tmrw) tomorrow, [lwk](https://en.wiktionary.org/wiki/lwk) (low-key).
 
+### From what the chat writes
+
+The second pass (2026-12-28) starts from 382,648 different lines of English channels: the short forms no dictionary holds, by frequency, crossed with the 57,346
+titles of the English Wiktionary's categories for abbreviations, internet slang, texting and video games. A form is added when Google gets it wrong today and right after.
+
+Measured on 220 rewritten lines drawn at random, before and after, on Google in French, Spanish and German (637 pairs that differ), read blind by two models that had
+to find the whole line right: both did for 89 before and 426 after. They preferred the line as it was in 37 and 31 pairs. Three kinds of line that lost were then corrected
+("go to b4", "sus someone", "WW subs"), and the sample was not read again.
+
+[tdy](https://en.wiktionary.org/wiki/tdy) today, [tn](https://en.wiktionary.org/wiki/tn) tonight, [g2g](https://en.wiktionary.org/wiki/G2G) gotta go, [l8r](https://en.wiktionary.org/wiki/l8r) later, [gr8](https://en.wiktionary.org/wiki/gr8) great, [w8](https://en.wiktionary.org/wiki/w8) wait, [any1](https://en.wiktionary.org/wiki/any1) anyone, [some1](https://en.wiktionary.org/wiki/some1) someone, [every1](https://en.wiktionary.org/wiki/every1) everyone, [cya](https://en.wiktionary.org/wiki/cya) see you, [otw](https://en.wiktionary.org/wiki/OTW) on the way, [atm](https://en.wiktionary.org/wiki/ATM) right now, [omds](https://en.wiktionary.org/wiki/omds) oh my god, [yk](https://en.wiktionary.org/wiki/yk) you know, [fym](https://en.wiktionary.org/wiki/fym) what the fuck do you mean, [wtaf](https://en.wiktionary.org/wiki/wtaf) what the actual fuck, [smd](https://en.wiktionary.org/wiki/smd) suck my dick, [tfw](https://en.wiktionary.org/wiki/tfw) that feeling when, [gj](https://en.wiktionary.org/wiki/gj) good job, [gz](https://en.wiktionary.org/wiki/gz) congratulations, [gratz](https://en.wiktionary.org/wiki/gratz) congratulations, [ull](https://en.wiktionary.org/wiki/ull) you'll, [bcs](https://en.wiktionary.org/wiki/bcs) because, [bouta](https://en.wiktionary.org/wiki/bouta) about to, [typa](https://en.wiktionary.org/wiki/typa) type of, [allat](https://en.wiktionary.org/wiki/allat) all that, [gaf](https://en.wiktionary.org/wiki/gaf) give a fuck, [smt](https://en.wiktionary.org/wiki/smt) something, [sumn](https://en.wiktionary.org/wiki/sumn) something, [gud](https://en.wiktionary.org/wiki/gud) good, [rly](https://en.wiktionary.org/wiki/rly) really, [rlly](https://en.wiktionary.org/wiki/rlly) really, [defo](https://en.wiktionary.org/wiki/defo) definitely, [deffo](https://en.wiktionary.org/wiki/deffo) definitely, [probs](https://en.wiktionary.org/wiki/probs) probably, [deadass](https://en.wiktionary.org/wiki/deadass) seriously, [sus](https://en.wiktionary.org/wiki/sus) suspicious, [ded](https://en.wiktionary.org/wiki/ded) dead, [crine](https://en.wiktionary.org/wiki/crine) crying, [bs](https://en.wiktionary.org/wiki/bs) bullshit, [fk](https://en.wiktionary.org/wiki/fk) fuck, [fuk](https://en.wiktionary.org/wiki/fuk) fuck, [fkn](https://en.wiktionary.org/wiki/fkn) fucking, [pmo](https://en.wiktionary.org/wiki/pmo) pisses me off, [dih](https://en.wiktionary.org/wiki/dih) dick, [shi](https://en.wiktionary.org/wiki/shi) shit, [cuh](https://en.wiktionary.org/wiki/cuh) bro, [bruv](https://en.wiktionary.org/wiki/bruv) bro, [blud](https://en.wiktionary.org/wiki/blud) bro, [gng](https://en.wiktionary.org/wiki/gng) bro, [vro](https://en.wiktionary.org/wiki/vro) bro, [unc](https://en.wiktionary.org/wiki/unc) old man, [vc](https://en.wiktionary.org/wiki/VC) voice chat, [afk](https://en.wiktionary.org/wiki/AFK) (kept, in capitals). `fkin`, `mfer` and `shii` are spellings of words above and have no page of their own. The last letter may be held down (`idgaff`, `frrr`).
+
+**In a sentence only** (`src/content/englishInContext.ts`), where the words beside them settle the sense: [ure](https://en.wiktionary.org/wiki/ure) (you're, or your), [alr](https://en.wiktionary.org/wiki/alr), [mb](https://en.wiktionary.org/wiki/mb), [rq](https://en.wiktionary.org/wiki/rq), [gm](https://en.wiktionary.org/wiki/gm), [sup](https://en.wiktionary.org/wiki/sup), [lfg](https://en.wiktionary.org/wiki/LFG), [b4](https://en.wiktionary.org/wiki/b4), [ion](https://en.wiktionary.org/wiki/ion) (I don't),
+[fam](https://en.wiktionary.org/wiki/fam), [stg](https://en.wiktionary.org/wiki/stg), [tf](https://en.wiktionary.org/wiki/tf), [cu](https://en.wiktionary.org/wiki/CU), [acc](https://en.wiktionary.org/wiki/acc), [cba](https://en.wiktionary.org/wiki/cba), [fw](https://en.wiktionary.org/wiki/fw), [ts](https://en.wiktionary.org/wiki/ts), [tuff](https://en.wiktionary.org/wiki/tuff), [type shi](https://en.wiktionary.org/wiki/type_shi), [ahh](https://en.wiktionary.org/wiki/ahh), [wb](https://en.wiktionary.org/wiki/wb), [nt](https://www.urbandictionary.com/define.php?term=nt) (nice try), `no1` (no one).
+
+**The words of a live stream**: "tysm for the sub" came back in French as "merci beaucoup pour le sous". `sub`, `subs`, `gifted`, `sub goal`, `subbed`, `prime sub`, `follow`, `raid`, `clip that`, `mod him`, `ban him`,
+`timeout`, `lurking` and `drops` are written so that a channel's subscription, raid or moderator is understood. Subtitles ("sub or dub", "eng sub"), a player ("sub him in"), the sandwich and "sub 50" stay as typed.
+
+**Slang in full words**, only where the line shows the chat sense: "I bet 5 bucks", "a baseball cap", "the peak of the mountain" and "he dipped his fries" go as typed.
+[bet](https://en.wiktionary.org/wiki/bet), [say less](https://en.wiktionary.org/wiki/say_less), [based](https://en.wiktionary.org/wiki/based), [facts](https://en.wiktionary.org/wiki/facts), [no shot](https://en.wiktionary.org/wiki/no_shot), [on God](https://en.wiktionary.org/wiki/on_God), [wild](https://en.wiktionary.org/wiki/wild), [take the L](https://en.wiktionary.org/wiki/take_the_L), [ass](https://en.wiktionary.org/wiki/ass), [dogwater](https://en.wiktionary.org/wiki/dogwater), [bussin'](https://en.wiktionary.org/wiki/bussin'), [drip](https://en.wiktionary.org/wiki/drip), [swag](https://en.wiktionary.org/wiki/swag), [rizz up](https://en.wiktionary.org/wiki/rizz_up), [peak](https://en.wiktionary.org/wiki/peak), [go hard](https://en.wiktionary.org/wiki/go_hard), [yap](https://en.wiktionary.org/wiki/yap), [crash out](https://en.wiktionary.org/wiki/crash_out), [aura farming](https://en.wiktionary.org/wiki/aura_farming), [ragebait](https://en.wiktionary.org/wiki/ragebait), [cope](https://en.wiktionary.org/wiki/cope), [malding](https://en.wiktionary.org/wiki/malding), [tweak](https://en.wiktionary.org/wiki/tweak), [backseat](https://en.wiktionary.org/wiki/backseat), [flex](https://en.wiktionary.org/wiki/flex), [mog](https://en.wiktionary.org/wiki/mog), [goon](https://en.wiktionary.org/wiki/goon), [jork](https://en.wiktionary.org/wiki/jork), [int](https://en.wiktionary.org/wiki/int), [throw](https://en.wiktionary.org/wiki/throw), [grief](https://en.wiktionary.org/wiki/grief), [dub](https://en.wiktionary.org/wiki/dub), [parlay](https://en.wiktionary.org/wiki/parlay), [dip](https://en.wiktionary.org/wiki/dip).
+`my g`, `run it back`, `run it down mid` and `smurf` have no page there with that sense: they were read in the chat itself.
+
+**Checked on ordinary English**: the 2,044,152 English sentences of [Tatoeba](https://tatoeba.org) (CC BY 2.0, read outside the repository) go through the same code. 599 changed with the second pass as first written, 491 of them already before it (416 for `goat`, the animal); 74 do now, each read and each in the chat sense ("Quit yapping!", "He looks sus.").
+
 What the same letters are elsewhere:
 
 | Word | Elsewhere |
 | --- | --- |
 | `ty` | "you" in [Czech, Polish and Slovak](https://en.wiktionary.org/wiki/ty), and a first name in English ("Ty won") |
 | `np` | [np.](https://en.wiktionary.org/wiki/np.), "for example" in Polish |
+| `w` | the key of a champion ("max w first"), and "with" ("w my mom"), which is written so; a small `w` is a win only where a verdict is due ("got the w") |
+| `VC`, `ATM` | in capitals, Vice City and the cash machine: they go as typed, unless the whole line is in capitals or, for `VC`, the line holds a sure sign of the voice chat ("join VC", "listen in VC", a mic, a teammate, League) |
+| `smd` | a part soldered on a circuit board ("my SMD order", "smd is hard to solder"): the insult is told to someone and ends there |
 | `hru` | "game" in [Czech](https://en.wiktionary.org/wiki/hru) and Slovak ("za hru") |
 | `kys` | "kiss" in [Danish](https://en.wiktionary.org/wiki/kys) |
 | `ong` | "bee" in [Vietnamese](https://en.wiktionary.org/wiki/ong), an NGO in French, Spanish and Portuguese |
@@ -58,14 +84,20 @@ Left as typed:
 
 | Word | Why |
 | --- | --- |
-| `lfg` | "let's fucking go", and "looking for group" in a game |
-| `mb` | "my bad", "maybe", and megabytes |
-| `rq` | "real quick", "request", "ragequit" |
-| `alr` | "already" and "alright" |
-| `g2g` | "got to go" and "good to go" |
-| `ts` `pmo` `og` `op` `js` `fw` `dm` `gm` | Several senses in English, and words or names elsewhere (`og` is "and" in Danish and Norwegian) |
-| `kms` | "kill myself", and kilometres |
-| `fwiw` `fafo` `gng` | Google is no better with them in full |
+| `lfg` beside a game or a rank | "looking for group" |
+| `mb` after a number, `kms` after a number or alone | Megabytes, kilometres; `kms` is also "kill myself", and a wrong guess there is worse than none |
+| `rq` in "he rq again" | "ragequit" as a verb: "real quick" only ends what is said |
+| `g2g` elsewhere than at the start of what is said | A shop for game accounts, and "good to go" |
+| `sum`, `ntm`, `wit`, `gc`, `wr`, `pb`, `pos`, `ign` | Several senses in English |
+| `og` `op` `js` `dm` `diff` `gg` `wp` | Understood, or words of games the reader knows; `og` is "and" in Danish and Norwegian |
+| `naw` `m8` `sth` `prob` `grats` `innit` `ye` | Google is no better with them in full |
+| `caught in 4k`, `ff`, `rizz`, `ragebaiting` alone, `huzz`, `type beat` | Two readings in three were no better, or worse, than Google alone |
+| `he sold`, `he choked`, `is cooking`, `locked in`, `cracked`, `feeding`, `ratio`, `sleeper`, `aura`, `down bad`, `skill issue` | An ordinary sense as often as the slang, or already understood |
+| `sold my game`, `smoked`, `roasted`, `racks`, `bands`, `bottled it`, `tapped in`, `salty`, `fair play`, `piss off`, `mental`, `crazy work`, `clutched`, `whiffed`, a "30 second timeout" | Nothing in the sentence tells the slang from the ordinary sense: they were in the second pass, and a reading on ordinary English took them out |
+| `on god` ending a sentence, `he timed out` | "He relies totally on God", and a connection that drops |
+| `goat` in small letters, unless someone is called one | The animal |
+| `smd`, `atm`, unless the words around them settle it | The soldered part, the cash machine |
+| `fwiw` `fafo` | Google is no better with them in full |
 | `idk` `omfg` `imho` `afaik` `asap` `smth` `srsly` `abt` `obv` `prolly` `finna` `boutta` `tryna` `imma` `lemme` | Google already gets them |
 | `istfg` `idfwu` `wydm` `hifw` `idkwym` | No page found |
 | `gg` `wp` `ez` `pog` `kekw` and the like | Emotes and game words stay as they are (`src/shared/glossary.ts`) |

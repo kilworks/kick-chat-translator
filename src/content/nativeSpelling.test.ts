@@ -112,6 +112,10 @@ describe('a line typed without its letters', () => {
     expect(written('el', typed)).toBe(plain);
   });
 
+  it('leaves both as typed when slang is not to be translated, and still writes the rest', () => {
+    expect(spelledIn('dn katalava tipota apo afto', 'el', TABLES.get('el')!, false)!.write('dn katalava tipota apo afto')).toBe('dn κατάλαβα τίποτα από αυτό');
+  });
+
   it('leaves "mn" when it counts, and both when no Greek word follows or they are a name', () => {
     for (const [typed, plain] of [
       ['perimene 5 mn re file, den katalava tipota', 'περίμενε 5 mn ρε φίλε, δεν κατάλαβα τίποτα'],
