@@ -453,6 +453,8 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       const tabId = sender.tab?.id;
       if (tabId === undefined) return { type: 'error', payload: { message: 'no tab' } };
       if (
+        typeof msg.box !== 'string' ||
+        msg.box.length > 64 ||
         !Array.isArray(msg.parts) ||
         msg.parts.length === 0 ||
         msg.parts.length > 200 ||
@@ -464,7 +466,7 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
         target: { tabId, frameIds: [sender.frameId ?? 0] },
         world: 'MAIN',
         func: ecrireAutourDesEmotes,
-        args: [msg.parts],
+        args: [msg.parts, msg.box],
       });
       return res?.result === true ? { type: 'ack' } : { type: 'error', payload: { message: 'no editor' } };
     }
