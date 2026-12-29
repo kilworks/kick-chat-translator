@@ -43,18 +43,18 @@ const BE = String.raw`(?:am|im|i['’]m|is|are|r|was|were|be|been|its|it['’]s|
 const FELT = 'funny|dumb|dum|hard|fast|good|cool|weird|fun|annoying|slow|boring|ugly|high|loud|hot|sick|lame|cringe|bad|fat|fake|old|stupid|easy|cute|weak|mad|drunk|scary|rich|clean|strong|broke|big|long|nasty|blind|dirty|crazy|expensive|cold|tired|sad|thick|scared|hungry|sexy|creepy|toxic|late|lazy|quick|messy|corny|wild|young|smart|short|dark|rude|cheap|gross|tall|low|cozy|random|lucky|nice|tight|chill|sweaty|deep|poor|close|heavy|happy|bored|early|overrated|smooth|horny|small|soft|lost|goofy|tasty|jealous|greedy|useless|thirsty|confused|childish|broken';
 
 const SHORTHAND = rules([
-  [`wild (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn crazy'],
+  [`${notAfter('too|not')}wild (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn crazy'],
   // "Hard as fuck" came back as "dur comme de la merde", and "hard af" without its force.
-  [`(?:(?:so|just|pretty|very|really|fuckin|fucking) )*(${FELT}) (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn $1'],
+  [`${notAfter('too|not|isnt|aint|so|as|just|pretty|very|really')}(?:(?:as|so|just|pretty|very|really|fuckin|fucking) )*(${FELT}) (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn $1'],
   [`(how|what|why|where|who) in (?:the )?tf`, '$1 the fuck'],
   [`${notAfter('or|x|and|the')}y (?:r|are) (?:u|you)`, 'why are you'],
   [`${START}((?:yo|bro) )?y (?:u|you)(?=\\s+(?:so|always|not|angry|mad|sad|here|crying|hating|playing|doing|in|on)(?!\\p{L}))`, '$1why are you'],
   [`(?<=^(?:${MARK_SOURCE}|[^\\p{L}\\p{N}])*(?:(?:yeah|yea|yh|but|and|cuz|bc|bro|fr|nah|lol|omg|omfg|ok|oh)[^\\p{L}\\p{N}]+)*)ik(?=${STOP}|\\s+(?:he|she|it|its|this|that|thats|u|you|ur|youre|they|we|im|i|hes|shes|his|her|my|the|what|why|how|who|but|right|lol)(?!\\p{L}))`, 'I know'],
-  [`${after('i|u|you|he|she|it|we|they|people|always|to|is|was|are|its|bro|chat|she|gotta|could|can|would')}js(?=\\s+(?!(?:code|coding|files?|scripts?|frameworks?|developers?|devs?|librar(?:y|ies)|and|or|is|are|vs|than|better|worse|with|for|from|in|on|to|react|node|python|ts|html|css)(?!\\p{L}))\\p{L})`, 'just'],
+  [`${after('i|u|you|he|she|we|they|people|always|bro|chat|gotta|could|would')}js(?=\\s+(?!(?:code|coding|files?|scripts?|frameworks?|developers?|devs?|librar(?:y|ies)|and|or|is|are|vs|than|better|worse|with|for|from|in|on|to|react|node|python|ts|html|css)(?!\\p{L}))\\p{L})`, 'just'],
   [`${START}js(?=\\s+(?:do|go|get|say|make|like|one|use|got|saw|want|let|stop|explain|check|watch|play|give|ask|put|tell|wait|ban)(?!\\p{L}))`, 'just'],
   // "Suspicious" said of someone came back as "mistrustful" in French and in German; of a thing it is right.
   [`(${after('i|you|u|he|she|they|we|guy|dude|man|bro|kid|chat|streamer')}(?:am|is|are|r|was|were|be|looks?|seems?|sounds?|acting)|i['’]?m|you['’]?re|ur|he['’]?s|she['’]?s|they['’]?re)((?: (?:so|kinda|really|very|pretty|acting|looking|being|just))*) sus${END}`, '$1$2 shady'],
-  [`(${after('he|she|you|u|guy|dude|man|bro|chat')}(?:is|are|r|was)|he['’]?s|she['’]?s|you['’]?re|ur) a goat${END}`, '$1 a legend'],
+  [`((?<!(?<!\\p{L})(?:there|here|this|that|it|where)\\s+)(?:is|are|r|was)(?: such)?|what|such|he['’]?s|she['’]?s|you['’]?re|ur) a goat${STOP}`, '$1 a legend'],
   // "My greatest of all time" is nobody.
   [`${after('my|our|your|ur|this|that')}goat(?=${STOP}|\\s+(?:is|was|fr|got|can|will|just|back|right|deserves?)(?!\\p{L}))`, 'legend'],
   // Already, before what is done; alright, everywhere else.

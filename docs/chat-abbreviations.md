@@ -55,7 +55,7 @@ to find the whole line right: both did for 89 before and 426 after. They preferr
 
 The lines the second pass left wrong were sorted by cause (2026-12-29), and the largest causes that a rule can settle were corrected:
 
-- `w` in small letters inside a sentence was read as "win" in 638 different lines. It is the key of a champion ("use w to farm") or "with" ("when i'm w my mom"). It is now the win only where one is due ("got the w", "a w"). 32 lines are left, nearly all wins.
+- `w` in small letters inside a sentence was read as "win" in 638 different lines. It is the key of a champion ("use w to farm") or "with" ("when i'm w my mom"). It is now the win only where one is due ("got the w", "a w"). 52 lines are left, nearly all wins.
 - `af`, `asf` and "as fuck" after an adjective: "so damn hard" keeps the force, where "hard as fuck" came back in French as "dur comme de la merde".
 - [goat](https://en.wiktionary.org/wiki/GOAT) is "legend" after "my" or "that", where "the greatest of all time" broke the sentence. Everywhere, "legend" lost to it in front of the judges (37 lines right for 51). The animal and an emote code (`:goat:`) stay.
 - [lock in](https://en.wiktionary.org/wiki/lock_in) at the end of what is said is "focus", and "he is locked in" is "he is focused": Google wrote "il est enfermé". Picking a champion ("lock in" and a name) and a door stay.

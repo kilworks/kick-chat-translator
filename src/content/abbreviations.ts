@@ -223,7 +223,8 @@ export function spellOutForLanguage(text: string, language: string | undefined):
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
 const INSTAGRAM_BEFORE = /(^|[^\p{L}])(my|on|his|her|their|your|ur|the|link|twitter|tiktok|snap|insta|twitter and|tiktok and|snap and)[^\p{L}]+$/iu;
-const INSTAGRAM_AFTER = /^(?:\s*:\s*(?:@\p{L}|\p{L}{3,}(?![\p{L}:]))|\s+(?:is the|stor(?:y|ies)|posts?|updates?|lives?|reels?|pages?|account|handle|username)(?!\p{L}))/iu;
+const INSTAGRAM_AFTER = /^\s+(?:stor(?:y|ies)|posts?|updates?|reels?|pages?|account|handle|username)(?!\p{L})/iu;
+const INSTAGRAM_FIRST = /^(?:\s*:\s*(?!l(?:ol|ma)|[pd](?!\p{L}))@?[\p{L}\p{N}]|\s+is the(?!\p{L}))/iu;
 /** "I'm gtg" is good to go. */
 const TO_BE_BEFORE = /(?:(?<!\p{L})(?:am|is|are|be|all|im|were|hes|shes)|['’](?:m|s|re))\s+$/iu;
 /** "ty nikdy nejsi right" and "a ty vole" read as English too: thanks end what is said, or go to someone or for something. */
@@ -233,13 +234,14 @@ const WHAT_THE_HELL_AFTER = /^\s*(?:$|[^\p{L}\p{N}\s]|(?:is|are|was|were|do|does
 /** "no prob", "a later prob", "99 probs". */
 const A_PROBLEM = /(?<!\p{L})(?:no|a|the|my|your|ur|his|her|their|big|biggest|another|later|other|main|only|got|get|have|has|had|any|many|some|more|these|those|with|of|same|solve|cause|causing|causes|health|money|trust|\d+)\s+$/iu;
 /** Read in 638 real lines where a small "w" stood inside a sentence: the key of a champion, or "with". */
-const KEY_BEFORE = /(?<!\p{L})(?:press(?:ing|ed)?|us(?:e|es|ed|ing)|max(?:ing|ed)?|level|lvl|hold(?:ing)?|start(?: with)?|read|spam (?:his|her|your|ur|my)|his|her|second|apply|sav(?:e|ing)|starting|you|u|can|to|with|(?:us(?:e|es|ed|ing)|read|max|hold|press) the|(?:use|using|read|max|with|after|on|and|to|of|hold|save) (?:your|ur|my)|your|ur|q|e|r)\s+$/iu;
+const KEY_BEFORE = /(?<!\p{L})(?:press(?:ing|ed)?|us(?:e|es|ed|ing)|max(?:ing|ed)?|level|lvl|hold(?:ing)?|start(?:ing)?(?: with)?|read(?:ing)?|apply|sav(?:e|ing)|can|(?:have|need|got) to|(?:us(?:e|es|ed|ing)|read(?:ing)?|max|hold|press|apply|sav(?:e|ing)|cast) (?:the|his|her|your|ur|my|second|a second|your second)|[qer])\s+$/iu;
 const KEY_AFTER = /^\s+(?:range|cooldown|cd|start|also|does|twice|first|max|lv|lvl|level|onto|[qer])(?!\p{L})/iu;
 /** "a l w a y s": a word spelled out, where "w w w" is not. */
 const SPACED_OUT = /(?<!\p{L})(?=(?:\p{L} +)*[^\P{L}wl] )(?:\p{L} +){3,}\p{L}(?!\p{L})/iu;
-const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|(?:got|get|take|took|takes|taking|for|need|want|with|on) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
+const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|its|it['’]s|thats|that['’]s|good|great|first|deserved|bro|nah|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|(?:got|get|take|took|takes|taking|for|need|want|with|on) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
 /** "When i'm w my mom", never "she w her" or "start w the". */
 const WITH_BEFORE = /(?<!(?<!\p{L})(?:us(?:e|es|ed|ing)|press|hold|max|level|the|an?|his|her|my|your|ur|q|e|r|then|no|w|l|big|and|she|he)\s+)(?<=[\p{L}\p{N}]\s+)$/iu;
+const WITH_SOMEONE = /^\s+(?:my|his|him|her|them|me|us)(?!\p{L})/iu;
 const WITH_AFTER = /^\s+(?:my|his|her|him|them|me|us|the|u|you|a|an|these|those|your|ur|our|their|some|all|it|that|this)(?!\p{L}|\s\p{L}\s\p{L}(?!\p{L}))/iu;
 const A_KEY = /^\s+(?:keys?|keybinds?)(?!\p{L})/iu;
 const SENTENCE_END = new RegExp(`^${END}`, 'iu');
@@ -254,14 +256,14 @@ const A_VOICE = /(?<!\p{L})(?:mics?|muted?|teammates?|league|lol ha(?:s|ve)|euw|
 
 /** Where one of them is something else in English too. */
 const NOT_THERE: Record<string, (word: string, before: string, after: string) => boolean> = {
-  ig: (_, before, after) => INSTAGRAM_BEFORE.test(before) || INSTAGRAM_AFTER.test(after),
+  ig: (_, before, after) => INSTAGRAM_BEFORE.test(before) || INSTAGRAM_AFTER.test(after) || (!/\p{L}/u.test(before) && INSTAGRAM_FIRST.test(after)) || (/(?<!\p{L})(?:in|new|from)\s+$/iu.test(before) && /^\s+live/iu.test(after)),
   // "I think Ty won": a first name.
   ty: (word, before, after) => !THANKS_AFTER.test(after) || YOU_BEFORE.test(before) || (word === 'Ty' && /[\p{L}\p{N}]/u.test(before)),
   // "playing wth others" is "with".
   wth: (_, before, after) => /[\p{L}\p{N}]\s+$/u.test(before) && !WHAT_THE_HELL_AFTER.test(after),
   // The key, not the verdict. In small letters inside a sentence it is the verdict only where one is due.
   w: (word, before, after) => A_KEY.test(after) || KEY_BEFORE.test(before) || (/\p{L}/u.test(before) && !VERDICT_BEFORE.test(before) && KEY_AFTER.test(after)) || (word === 'w' && (!VERDICT_BEFORE.test(before) || SPACED_OUT.test(before + word + after))),
-  l: (word, before, after) => A_KEY.test(after) || (word === 'l' && (!VERDICT_BEFORE.test(before) || SPACED_OUT.test(before + word + after))),
+  l: (word, before, after) => A_KEY.test(after) || (word === 'l' && (!(VERDICT_BEFORE.test(before) || (/\p{L}{3,}\s+$/u.test(before) && SENTENCE_END.test(after))) || SPACED_OUT.test(before + word + after))),
   np: (_, __, after) => /^\s*\?/.test(after),
   brb: (_, __, after) => /^\s+(?:screen|scene|music|song|overlay|timer)(?!\p{L})/iu.test(after),
   gtg: (_, before) => TO_BE_BEFORE.test(before),
@@ -376,8 +378,8 @@ const SAID_PLAINLY = rules([
   [String.raw`(stop|keep|keeps|${WHO}${IS}${VERY}) glazing (him|her|them|me|this guy|bro)`, '$1 flattering $2'],
   [`(${WHO}${IS}${VERY}) glazing${END}`, '$1 flattering people'],
   // "Lock in Garen" picks a champion, "put the lock in" is a door.
-  [`(?<!(?<!\\p{L})(?:the|a|this|that|my|your|ur|new|child|air|wheel|put) )lock in${STOP}`, 'focus'],
-  [`(${WHO}${IS}|(?<!\\p{L})(?:chat|everyone|everybody|unc|bro|dude|guy|man|team|kid|squad|boys|guys) (?:is|was|are|were))((?: so| fully| really| actually| finally)*) locked in${END}`, '$1$2 focused'],
+  [`(?<!(?<!\\p{L})(?:which|champs?|pick|click|press|hit|button)(?!\\p{L}).*)(?<!(?<!\\p{L})(?:the|a|this|that|my|your|ur|new|child|air|wheel|put) )lock in${STOP}`, 'focus'],
+  [`(?<!(?<!\\p{L})help(?!\\p{L}).*)(${WHO}${IS}|(?<!\\p{L})(?:chat|everyone|everybody|unc|bro|dude|guy|man|team|kid|squad|boys|guys) (?:is|was|are|were))((?: so| fully| really| actually| finally)*) locked in(?:${STOP}|(?=\\s+(?:rn|now|today|tonight)(?!\\p{L})))`, '$1$2 focused'],
   [`caught lacking${END}`, 'caught off guard'],
   [`(^|(?:that|this|it)(?:['’]?s| is| was) )crazy work${END}`, '$1insane'],
   ['a goated', 'an amazing'],
@@ -417,7 +419,7 @@ export function spellOutAbbreviations(text: string): string {
     if (!plain) return word;
     const before = text.slice(0, offset);
     const after = text.slice(offset + word.length);
-    if (word === 'w' && !VERDICT_BEFORE.test(before) && WITH_BEFORE.test(before) && WITH_AFTER.test(after)) return 'with';
+    if (word === 'w' && (!VERDICT_BEFORE.test(before) || (/(?<!\p{L})(?:is|was|this|chat)\s+$/iu.test(before) && WITH_SOMEONE.test(after))) && WITH_BEFORE.test(before) && WITH_AFTER.test(after)) return 'with';
     if (HELD_BEFORE.test(before) || HELD_AFTER.test(after) || NOT_THERE[key]?.(word, before, after)) return word;
     // A lone letter against a dot or a slash is an initial or a shorthand:
     // "L.A.", "w/ the boys". Only a free-standing W or L is the verdict.

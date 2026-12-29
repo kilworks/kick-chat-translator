@@ -176,6 +176,20 @@ describe('W the key, "with" and the win', () => {
   ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
 });
 
+describe('what the review of the third pass found', () => {
+  it.each([
+    'is js dead', 'the backend is js heavy', 'switch to JS instead', 'everything is JS now', 'not funny af', 'too slow af',
+    'he was locked in and couldnt get out', 'help im locked in', 'which champ did he lock in', 'click lock in', 'there is a goat in the yard',
+  ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([
+    ['it was as cold as fuck', 'it was so damn cold'], ['thank you W mods', 'thank you win mods'], ['he got his W', 'he got his win'], ['second W of the day', 'second win of the day'],
+    ['good w', 'good win'], ['bro w', 'bro win'], ['thats w', 'thats win'], ['first w of the day', 'first win of the day'], ['bro l', 'bro loss'], ['thats l', 'thats loss'], ['deserved l', 'deserved loss'],
+    ['what a goat', 'what a legend'], ['he is such a goat', 'he is such a legend'], ['that player is a goat', 'that player is a legend'],
+    ['he won ig: lmao', 'he won I guess: lmao'], ['the problem ig is the lag', 'the problem I guess is the lag'], ['they ig live together', 'they I guess live together'],
+    ['i was w my mom', 'i was with my mom'], ['he is w her', 'he is with her'], ['come chat w me', 'come chat with me'], ['hes locked in today', 'hes focused today'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
 describe('JavaScript', () => {
   it.each(['is js better than python', 'i switched to js and react', 'he is js dev'])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
 });
