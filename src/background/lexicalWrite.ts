@@ -12,8 +12,9 @@
  * they are.
  *
  * parts[i] is the text before emote i, the last part the text after the last.
+ * `box` is the mark of this very write (composeUi.ts writeFromPage): gone, the text changed since or the wait is over.
  */
-export function ecrireAutourDesEmotes(parts: string[]): boolean {
+export function ecrireAutourDesEmotes(parts: string[], box: string): boolean {
   type Node = { type: string; text?: string; children?: Node[] };
   type Editor = {
     getEditorState(): { toJSON(): { root: Node } };
@@ -21,7 +22,7 @@ export function ecrireAutourDesEmotes(parts: string[]): boolean {
     setEditorState(state: unknown): void;
     focus(cb?: () => void, opts?: { defaultSelection: 'rootEnd' }): void;
   };
-  const el = document.querySelector('[data-kt-composer]') as (Element & { __lexicalEditor?: Editor }) | null;
+  const el = document.querySelector(`[data-kt-composer="${CSS.escape(box)}"]`) as (Element & { __lexicalEditor?: Editor }) | null;
   const ed = el?.__lexicalEditor;
   if (!ed) return false;
 
@@ -68,6 +69,7 @@ export function ecrireAutourDesEmotes(parts: string[]): boolean {
   if (!ecrit.has(gap) && fin?.trim() && dernierParagraphe) dernierParagraphe.push(texte(fin));
 
   ed.setEditorState(ed.parseEditorState(json));
+  el.removeAttribute('data-kt-composer');
   ed.focus(undefined, { defaultSelection: 'rootEnd' });
   return true;
 }

@@ -17,7 +17,7 @@ import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguageWithBrowser, guessedLoneWord } from './langDetect';
-import { findComposer } from './selectors';
+import { findComposer, SEND_BUTTON } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { imeHasKey } from './langMenu';
 import { mountLangChip, unmountLangChip, updateLangChip } from './langChip';
@@ -39,6 +39,7 @@ import {
   remettreEmotes,
 } from './composeLogic';
 import {
+  abandonWrite,
   insertIntoComposer,
   isComposePreviewMounted,
   isComposePreviewVisible,
@@ -75,6 +76,12 @@ export class ComposeController {
   // A click on a chat line cannot change the composer or open its picker, and
   // each evaluate reads innerText, which forces a layout on a page a fast chat keeps dirty.
   private readonly onClick = (e: MouseEvent): void => {
+    // The button sends what the box holds, like Enter (handleKeydown).
+    if (this.writing && (e.target as Element | null)?.closest?.(SEND_BUTTON)) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if ((e.target as Element | null)?.closest?.('div[data-index]')) return;
     this.scheduleEvaluate();
   };
@@ -337,7 +344,11 @@ export class ComposeController {
 
   private bindComposer(composer: HTMLElement): void {
     // The site may wipe the panel and keep the box: a word open there is still open.
-    if (composer !== this.composer) this.forgetOpenWord();
+    if (composer !== this.composer) {
+      this.forgetOpenWord();
+      abandonWrite();
+      this.writing = undefined;
+    }
     this.detachComposer();
     this.composer = composer;
     composer.addEventListener('input', this.onInput);

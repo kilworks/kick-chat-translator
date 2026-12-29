@@ -10,8 +10,8 @@
 import { setChatWords } from './bidi';
 import { getLang } from '~/shared/languages';
 import { flagEl } from '~/shared/flags';
-import { COMPOSE_PANEL_GAP, chatReserve, computePanelGeom, morceauxPourEditeur, overlayCoversPanel } from './composeLogic';
-import { send } from '~/shared/messages';
+import { COMPOSE_PANEL_GAP, chatReserve, computePanelGeom, morceauxPourEditeur, overlayCoversPanel, WRITE_UNANSWERED_MS } from './composeLogic';
+import { send, type RuntimeMessage } from '~/shared/messages';
 import { showToast } from './injector';
 import { readInsertHint, writeInsertHint } from './pageStore';
 import { chatLang, msg } from './msg';
@@ -492,30 +492,84 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
     // Emotes in the box: a select-all replace would delete them, so the page
     // world rewrites the editor state around them (background/lexicalWrite).
     if (el.querySelector('img[data-emote-id]')) {
-      // One marked box: the page script takes the first, which can be the previous channel's, hidden.
-      document.querySelector('[data-kt-composer]')?.removeAttribute('data-kt-composer');
-      el.dataset.ktComposer = '';
-      // No editor reachable (another layout, a browser without world MAIN): the
-      // plain replace keeps the words, the emotes as [emote:id:name] text.
-      const done = send({ type: 'compose.write', parts: morceauxPourEditeur(text, readComposerText(el)) })
-        .then((r) => r.type === 'ack' || replaceAll(el, text))
-        .catch(() => replaceAll(el, text));
-      return { done };
+      // One write at a time: a box left with one on its way (the previous channel's) keeps its words.
+      abandonWrite();
+      return writeFromPage(el, text, before, (box) => ({
+        type: 'compose.write',
+        parts: morceauxPourEditeur(text, readComposerText(el)),
+        box,
+      }));
     }
     replaceAll(el, text);
-
-    // Fall back to clipboard only if the box is genuinely unchanged after the
-    // editor has had a frame to apply — a lenient check so editor-side transforms
-    // (emoji shortcodes, autolink) don't trigger a spurious "copied" toast.
-    // An unchanged box only means the insert failed when the translation would
-    // have changed it. When it matches what was typed there is nothing to rescue,
-    // and copying anyway would overwrite the user's clipboard for nothing.
-    window.setTimeout(() => {
-      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
-    }, 180);
+    void rescueIfUnchanged(el, text, before);
   } catch {
     copyAndToast(text);
   }
+}
+
+/** The box was left for another channel's: what is on its way to it is neither written nor copied. */
+export function abandonWrite(): void {
+  document.querySelector('[data-kt-composer]')?.removeAttribute('data-kt-composer');
+}
+
+/**
+ * Has the worker write in the page's world, for as long as the box holds what was typed. The mark on
+ * the box is the right to write: the page script takes it as it writes, and it is withdrawn here, for
+ * good, the moment the text changes or the wait runs out. An answer can then be as late as it likes.
+ */
+function writeFromPage(el: HTMLElement, text: string, before: string, ask: (box: string) => RuntimeMessage): PendingWrite {
+  const box = crypto.randomUUID();
+  el.dataset.ktComposer = box;
+  const unwritten = (): boolean => el.dataset.ktComposer === box;
+  const withdraw = (): void => {
+    if (unwritten()) delete el.dataset.ktComposer;
+  };
+  let change = (_end: string): void => undefined;
+  const changed = new Promise<string>((ok) => (change = ok));
+  const changes = new MutationObserver(() => {
+    if (readComposerText(el).trim() === before) return;
+    withdraw();
+    change('changed');
+  });
+  changes.observe(el, { childList: true, characterData: true, subtree: true });
+
+  const answer = send(ask(box)).then(
+    (r) => (r.type === 'ack' ? 'written' : 'refused'),
+    () => 'refused',
+  );
+  const late = new Promise<string>((ok) => setTimeout(() => ok('late'), WRITE_UNANSWERED_MS));
+  const done = Promise.race([answer, late, changed]).then((end) => {
+    const still = unwritten();
+    withdraw();
+    if (end === 'late') {
+      // Never written, and it never will be: the reader is still owed their translation.
+      if (still && el.isConnected && text.trim() !== before) copyAndToast(text);
+      return;
+    }
+    // Written: the editor itself has the words, however long the page takes to draw them. Changed: the text is the reader's.
+    if (end !== 'refused' || !still || !el.isConnected) return;
+    // No editor reachable (another layout, a browser without world MAIN): the DOM replace.
+    replaceAll(el, text);
+    return Promise.race([changed, rescueIfUnchanged(el, text, before)]);
+  });
+  void done.finally(() => changes.disconnect());
+  return { done };
+}
+
+/**
+ * Fall back to clipboard only if the box is genuinely unchanged after the editor has had a frame to
+ * apply, a lenient check so editor-side transforms (emoji shortcodes, autolink) don't trigger a
+ * spurious "copied" toast. An unchanged box only means the insert failed when the translation would
+ * have changed it. When it matches what was typed there is nothing to rescue, and copying anyway
+ * would overwrite the user's clipboard for nothing.
+ */
+function rescueIfUnchanged(el: HTMLElement, text: string, before: string): Promise<void> {
+  return new Promise((ok) =>
+    window.setTimeout(() => {
+      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
+      ok();
+    }, 180),
+  );
 }
 
 // Rich contenteditable: select-all so the translation replaces the typed
