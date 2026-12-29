@@ -7,7 +7,7 @@ import { defaultSettings } from '~/shared/settings';
 const sent: { type: string; payload?: Record<string, unknown> }[] = [];
 let settings = defaultSettings();
 let quota = { configured: true, count: 1_500_000, limit: 2_000_000 };
-const stats = { totalRequests: 3, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {}, byChannel: {}, charsSent: 0, todayKey: 'today', history: [] };
+const stats = { totalRequests: 3, totalCacheHits: 0, totalErrors: 0, byLang: {}, byProvider: {}, byChannel: {}, charsSent: 0, todayKey: 'today', history: [] as object[] };
 
 vi.mock('~/shared/messages', () => ({
   send: vi.fn(async (m: { type: string; payload?: Record<string, unknown> }) => {
@@ -57,6 +57,20 @@ describe('popup rules', () => {
   ])('writes the DeepL quota %i of %i', async (count, limit, shown) => {
     quota = { configured: true, count, limit };
     expect((await mount()).textContent).toContain(shown);
+  });
+
+  it('asks about the statistics from the third day of use, not on the first', async () => {
+    settings = { ...settings, usageStatsAsked: false };
+    const first = (await mount()).textContent;
+    expect(first).not.toContain('No thanks');
+    // The question takes the place of the day's numbers: not asked yet, it leaves them.
+    expect(first).toContain('Today');
+    stats.history = [{ day: '2026-12-27' }, { day: '2026-12-28' }];
+    try {
+      expect((await mount()).textContent).toContain('No thanks');
+    } finally {
+      stats.history = [];
+    }
   });
 
   it('shows the engines the worker names', async () => {

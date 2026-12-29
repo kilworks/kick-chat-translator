@@ -136,7 +136,15 @@ MANIFESTE = 'dist/manifest.json'
 # La seconde partie porte de 16_903 a 17_450 les lignes reecrites en clair sur
 # 382_648 lignes de vrai chat. Des listes plus courtes ont ete essayees : elles
 # perdaient des phrases justes.
-REFERENCE_OCTETS = 378445
+#
+# Relevee encore le 2026-12-29, de 378_445 a 386_616, mesuree sur Twitch (Kick :
+# 377_828). Master seul etait deja a 1.97 % pour 2 % de marge :
+#
+#     378_445 -> 385_916   +7_471 o   le reste de master depuis la ligne du dessus,
+#                                     non separe, +3_250 o en gzip
+#     385_916 -> 386_616     +700 o   le premier lancement : la panne dite en entier sur la
+#                                     barre, les fleches hors du texte, +132 o en gzip
+REFERENCE_OCTETS = 386616
 MARGE = 0.02
 
 if not os.path.exists(CIBLE):

@@ -210,6 +210,58 @@ describe('every translation service down', () => {
     expect(sendMock.mock.calls.length).toBeLessThanOrEqual(2);
   });
 
+  // A newcomer on a shared address: every service answers "too many requests", every line said "Translation failed"
+  // and the bar still said "Translating".
+  it('is said once three lines in a row are throttled, until a service answers', async () => {
+    sendMock.mockResolvedValue(refusal('rate_limit'));
+    await read(foreign(0), foreign(1));
+    expect(barNews()).toBeUndefined();
+    await read(foreign(2));
+    expect(barNews()).toBe('down');
+    // On a quiet chat too: one of them asks again, and its answer clears the bar.
+    sendMock.mockResolvedValue(answer);
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(barNews()).toBeUndefined();
+  });
+
+  it('counts a line asked again by itself once, and starts over at a translation from a cache', async () => {
+    sendMock.mockResolvedValue(refusal('rate_limit'));
+    await read(foreign(0));
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(sendMock).toHaveBeenCalledTimes(2);
+    await read(foreign(1));
+    expect(barNews()).toBeUndefined();
+    sendMock.mockResolvedValueOnce({ ...answer, payload: { ok: true, result: { ...answer.payload.result, cached: true } } });
+    await read(foreign(2), foreign(3));
+    expect(barNews()).toBeUndefined();
+  });
+
+  // More than a minute between lines: each one was asked again alone and refused before the next came, and the count went back to zero.
+  it('is said of throttled lines far apart, and again after they left the screen', async () => {
+    sendMock.mockResolvedValue(refusal('rate_limit'));
+    const lines = [foreign(0), foreign(1), foreign(2)];
+    for (const l of lines) {
+      expect(barNews()).toBeUndefined();
+      await read(l);
+      if (l !== lines[2]) await vi.advanceTimersByTimeAsync(90_000);
+    }
+    expect(barNews()).toBe('down');
+    for (const l of lines) l.rowElement.remove();
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(barNews()).toBeUndefined();
+    await read(foreign(3));
+    expect(barNews()).toBe('down');
+  });
+
+  it('is not said of a throttle a service answers through, nor carried to another channel', async () => {
+    sendMock.mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(answer).mockResolvedValue(refusal('rate_limit'));
+    await read(foreign(0), foreign(1), foreign(2), foreign(3), foreign(4));
+    expect(barNews()).toBeUndefined();
+    p.resetLangBlocked('other');
+    await read({ ...foreign(5), channel: 'other' }, { ...foreign(6), channel: 'other' });
+    expect(barNews()).toBeUndefined();
+  });
+
   it('shows its notice once, not again at each retry of its own', async () => {
     vi.mocked(showToast).mockClear();
     sendMock.mockResolvedValue(refusal('saturated'));
