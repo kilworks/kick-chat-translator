@@ -424,7 +424,7 @@ const SAID_PLAINLY = rules([
   ['so goated', 'so good'],
   [`(^|${WHO}${IS} )(?:the )?goated${END}`, '$1the best'],
   ['the goated', 'the best'],
-  [`(?<=^[^\\p{L}\\p{N}]*(?!(?:most|this|that|ts|really|very|pretty|kinda|is|was|and|just|lowkey|actually|holy|w+|my|ur)(?!\\p{L}))\\p{L}{2,}\\s)goated${STOP}`, 'is amazing'],
+  [`(?<=^[^\\p{L}\\p{N}]*(?!(?:not|aint|isnt|\\p{L}+ly|still|so|too|looks?|sounds?|seems?|feels?|be|are|am|most|this|that|ts|really|very|pretty|kinda|is|was|and|just|lowkey|actually|holy|w+|my|ur)(?!\\p{L}))\\p{L}{2,}\\s)goated${STOP}`, 'is amazing'],
   ['goated', 'amazing'],
   ['(got|get|gets|was|were|been) one[ -]?tapped', '$1 killed in one shot'],
   ['one[ -]?tapped (him|her|them|me|you|us)(?! (?:on|in|with))', 'killed $1 in one shot'],
@@ -456,7 +456,7 @@ function saysWith(before: string, after: string): boolean {
 }
 
 /** After these the word is part of what is said: "what does tbh mean", "be fr". */
-const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|really|just|some|with|like|hi|hey|yo))`;
+const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|you|u|it|really|just|some|with|like|hi|hey|yo|still|aint|\p{L}+n['’]t)|(?<!\p{L})(?:is|are|was) (?:bro|chat|he|she|this|that))`;
 /** What ends a line stands apart from it: "bro cannot calculate smh" came back as "cannot count with disappointments", "you good gng" as "good brother". */
 const ASIDE = new RegExp(String.raw`(?<=[\p{L}\p{N}'’)%])${NOT_ASIDE}\s+(?=(?:ngl|icl|tbh|tbf|smf?h|fr|frfr|idc|idgaf|idek|idfk|imo|iirc|istg|ong|fs|atp|cuh+|gng|vro|blud|bruv)(?![\p{L}\p{N}_])${STOP})`, 'giu');
 /** Said in passing: "fade tbh u can land it". */
@@ -469,7 +469,7 @@ const GOAT_OF = /^\s+(?:of|in|at)(?!\p{L})/iu;
 const REAL_LIFE_AFTER = /^\s+(?:friends?|bf|gf|boyfriend|girlfriend|streams?|streamers?|streaming|missions?|equipment|jobs?|money|content|fights?|girls?|setup)(?!\p{L})/iu;
 
 export function spellOutAbbreviations(text: string): string {
-  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![\p{L}\p{N}])(fr|smh)(?:\s+(?:fr|my head))+(?![\p{L}\p{N}])/giu, '$1').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![\p{L}\p{N}])(?:(fr)(?:\s+fr)+|(smh) my head)(?![\p{L}\p{N}])/giu, '$1$2').replace(/(?<![\p{L}\p{N}])i['’]?m ngl(?=\s+\p{L})/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;

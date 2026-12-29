@@ -298,4 +298,15 @@ describe('what a third of the judged lines still got wrong', () => {
     'yo mama', 'read the chat', 'we had a friendly chat', 'let us chat', 'a bout to remember', 'based on that', 'what do you mean', 'what the mean value is', 'to dis him', 'oo nga pala', 'gon is my main',
     'we reached the peak', 'my fat ass is tired',
   ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+
+  // Found by a review of the rules above.
+  it.each([
+    ['fr my head hurts', 'for real my head hurts'], ['the fuck you mean', 'what the fuck do you mean'], ['why the fuck you mean to me', 'why the fuck you mean to me'],
+    ['what does tf mean', 'what does tf mean'], ['bad ass guitar solo', 'bad ass guitar solo'], ['hard ass boss', 'hard ass boss'], ['what a crazy chat', 'what a crazy chat'], ['this is a real chat', 'this is a real chat'],
+    ['read the damn chat', 'read the damn chat'], ['late night chat', 'late night chat'], ['good night chat', 'good night, everyone'], ["that's a w bro", "that's a win bro"], ["it's a w already", "it's a win already"],
+    ['he has been w them', 'he has been with them'], ['not goated', 'not amazing'], ['absolutely goated', 'absolutely amazing'], ['looks goated', 'looks amazing'],
+    ['are you fr', 'are you for real'], ['is bro fr', 'is bro for real'], ["he ain't fr", "he ain't for real"], ['im ngl that was good', 'honestly, that was good'],
+    ['based solely on the clip', 'based solely on the clip'], ['its a tuff clip', 'its an awesome clip'], ['she dis everyone', 'she dis everyone'], ['LL Cool J is here', 'LL Cool J is here'],
+    ['he got 1000 subs gifted', 'he got 1000 subscriptions gifted'], ['yo nobody asked', 'hey, nobody asked'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
