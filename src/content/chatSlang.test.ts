@@ -472,6 +472,9 @@ describe('ordinary sentences the chat slang must not touch', () => {
     ['ru', ['Как сде\u0301лать мно\u0301го присоедине\u0301ний?', 'Я сыграю с вами в го.', 'игра го очень популярна', '24 го августа', 'Ответ прост.', 'Мой план был прост.', 'Английский прост в изучении.', 'я не прост в общении', 'Провода проводят ток.', 'Подождите, я выключу ток.', 'источника тока на его зажимах', 'двигатель постоянного тока сгорел', 'надо измерить силу тока', 'размер файла в мб', 'на катке играет музыка', 'ходишь по катку', 'ни че го, а экзита нет', 'патшасы деп неге жазган']],
     ['de', ['Das ist unnormal, so viel zu essen.', 'Du bist doch unnormal oder was?', 'Jetzt hab i ka Zeit!', 'hab ka lust', 'eigtl. hast du recht', 'grösse in kb angeben']],
     ['es', ['Perdió una mano en un accidente y se quedó manco.', 'un espadachín tuerto y manco', 'juegos para ps', 'juego con ps', 'Volvé a la moto nms', 'No deja nms']],
+    ['vi', ['Xin chờ một chút.'.normalize('NFD'), 'Tôi sắp chết rồi.'.normalize('NFD'), 'dùng chiêu r đi'.normalize('NFD'), 'Tôi có thể ăn bít tết', 'cửa sổ bị bít lại', 'bít tất đâu rồi', 'tuyết lở đã bít mất đường hầm', 'Hong Kong là một nơi nhỏ', 'cá hong khói', 'hong cho khô', 'tối thui về đêm', 'đen thui', 'rạch ròi', 'Xử vụ Bang Illinois v. Smith', 'theo thứ tự a b c']],
+    ['ko', ['방종한 생활에 젊음을 허비했으니', '탐욕과 방종으로 가득 차 있다', '방종과 음탕']],
+    ['zh', ['你是雅各布豪泽.']],
     ['pt', ['Eu não culpo Tom por estar brabo.', 'Ele parecia muito brabo, não?', 'No meio desta tropa?', 'Tropa 10, presente']],
     ['pl', ['artykuły o zw. zawodowym']],
     ['tr', ['Şu moruk çok yavaş', 'bir moruk geldi', 'bende 3 asas sg dönüyorum', 'torbacı sg de farmda']],
@@ -492,6 +495,8 @@ describe('ordinary sentences the chat slang must not touch', () => {
   it('still reads the slang beside them', () => {
     for (const [lang, typed, sent] of [
       ['ru', 'го катку', 'давай игру'], ['ru', 'я прост не понял', 'я просто не понял'], ['ru', 'прост забей', 'просто забей'], ['ru', 'ток не умирай', 'только не умирай'], ['ru', 'в этой катке', 'в этой игре'],
+      ['vi', 'k bít nx', 'k biết nữa'], ['vi', 'vui thui', 'vui thôi'], ['vi', 'xong ròi', 'xong rồi'], ['vi', 'hong có đâu', 'không có đâu'], ['vi', 'đẹp v', 'đẹp vậy'],
+      ['ko', '오늘 방종한다', '오늘 방송 종료한다'], ['ko', '방종 언제', '방송 종료 언제'],
       ['de', 'das war unnormal gut', 'das war extrem gut'], ['de', 'ka was er macht', 'keine Ahnung was er macht'],
       ['es', 'eres muy manco', 'eres muy noob'], ['es', 'ay nms we', 'ay no lo puedo creer bro'], ['ru', 'закинул деп', 'закинул депозит'], ['pt', 'esse jogo é brabo', 'esse jogo é incrível'], ['tr', 'naber moruk', 'naber kanka'],
     ] as const) expect(saySlangWords(typed, lang), typed).toBe(sent);
