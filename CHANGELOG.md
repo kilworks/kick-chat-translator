@@ -24,6 +24,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache. Like in Chrome, only a higher number is kept then.
+- Firefox: when you answered no to the browser's own question about usage statistics, the switch stayed on although nothing was shared. It goes back to off.
+- Firefox: every page, popup and chat opened left a "blocked eval" error in the console. The settings reader no longer tries it.
+- Firefox, in Korean, on a very narrow options page: the title of the engine card was cut in two.
 - Some translations, about one in fifteen in our test chats, ended with a blank line, and so did lines marked "Translation failed": the retry arrow, hidden until you point at the line, went to a line of its own. The arrow and the report flag now appear just above the end of the translation.
 - When the services answered "too many requests" on a quiet chat, every line said "Translation failed" while the bar went on saying "Translating". After three such lines in a row, the bar says so too.
 - "Translation failed" on the bar was cut to a few letters when the on-device button came beside it, "Не…" in Russian. It now has a line to itself.
