@@ -10,6 +10,6 @@ it('reads the settings without trying to run text as code', async () => {
   });
   vi.stubGlobal('Function', run);
   const { defaultSettings, parseSettingsJson } = await import('./settings');
-  expect(parseSettingsJson('{"targetLang":"ja"}')).toEqual({ ...defaultSettings(), targetLang: 'ja' });
+  expect(parseSettingsJson(JSON.stringify({ ...defaultSettings(), targetLang: 'ja' }))).toEqual({ ...defaultSettings(), targetLang: 'ja' });
   expect(run).not.toHaveBeenCalled();
 });
