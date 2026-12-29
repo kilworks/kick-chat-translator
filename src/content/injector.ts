@@ -966,7 +966,7 @@ function setBarEnabled(
     power.title = enabled
       ? msg('barPause', 'Pause on this channel')
       : offAll
-        ? msg('barResumeAll', 'Turn on for all channels (paused ones stay paused)')
+        ? msg('barResumeAll', 'Turn on for all channels (other paused ones stay paused)')
         : msg('barResume', 'Resume on this channel');
     power.setAttribute('aria-label', power.title);
   }
@@ -978,7 +978,6 @@ onBarNews(() => {
   if (bar && label) setBarEnabled(bar, label, bar.dataset.enabled === 'true', bar.dataset.lang ?? 'auto');
 });
 
-/** `offAll`: the general switch is off, so the button turns every channel on, not this one alone. */
 /** The bar's language, and the names it was drawn with: both follow a change of interface language. */
 function nameParts(bar: HTMLElement): void {
   bar.lang = chatLang();
@@ -993,6 +992,7 @@ function nameParts(bar: HTMLElement): void {
   }
 }
 
+/** `offAll`: the general switch is off, so the button turns every channel on, not this one alone. */
 export function updateFloatingBar(settings: Settings, waiting = false, offAll = false): void {
   const bar = findBar();
   const label = bar?.querySelector<HTMLElement>('.kt-float-label');

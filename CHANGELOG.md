@@ -63,6 +63,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After a change of interface language, the bar, its language lists and the mark of a deleted line still told a screen reader the old one, and two buttons of the bar kept their old names.
 - Searching a language by its Korean name found nothing until each syllable was whole.
 - Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
+- With translation off everywhere, the tooltip of the power button said paused channels stay paused, while the one being watched is turned back on: it now says the other ones do.
+- After a change of interface language, the preview of a message kept its old language for a screen reader and in its tooltips.
+- The options page stayed empty when the settings could not be read at first: it now asks again until they come.
 
 ## [3.11.0] - 2026-12-28
 

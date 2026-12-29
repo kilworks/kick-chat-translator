@@ -15,7 +15,7 @@ export const tr: Record<string, string> = {
   barOptionsTip: 'Seçenekler',
   barPause: 'Bu kanalda duraklat',
   barResume: 'Bu kanalda sürdür',
-  barResumeAll: 'Tüm kanallarda aç (duraklatılanlar duraklatılmış kalır)',
+  barResumeAll: 'Tüm kanallarda aç (diğer duraklatılanlar duraklatılmış kalır)',
   barPausedFull: 'Duraklatılmadı: zaten $N$ kanal duraklatılmış',
   barOwnLang: 'Sohbet senin dilinde',
   barThrottled: 'Hız sınırına takıldı, bazı mesajlar atlandı',

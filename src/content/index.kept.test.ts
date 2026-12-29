@@ -36,7 +36,7 @@ it('takes the kept lines away when translation is turned off', async () => {
   await wait(600);
 });
 
-it('writes the label of a kept line again in the interface language just chosen', async () => {
+it('writes the label of a kept line and the preview of a message again in the interface language just chosen', async () => {
   vi.resetModules();
   vi.stubGlobal('chrome', {
     runtime: {
@@ -54,8 +54,11 @@ it('writes the label of a kept line again in the interface language just chosen'
     '<div id="chat"><div class="kt-kept"><span class="kt-kept-mark">Deleted</span><span class="kt-kept-text">hola</span></div></div>';
   await import('./index');
   await wait(50);
+  const { mountComposePreview } = await import('./composeUi');
+  mountComposePreview(document.body.appendChild(document.createElement('textarea')), 'de', { onInsert: () => undefined });
   apply({ ...on, uiLang: 'fr' });
   await wait(20);
+  expect(document.querySelector('.kt-compose')?.getAttribute('lang')).toBe('fr');
   expect(document.querySelector('.kt-kept-mark')?.textContent).toBe('Supprimé');
   expect(document.querySelector('.kt-kept-text')?.textContent).toBe('hola');
   apply({ ...on, uiLang: 'en' });

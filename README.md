@@ -77,7 +77,7 @@ Seen a wrong translation? Point at the line and press the flag. The extension co
 ## Features
 
 - **Four display styles:** below the message (the default), on the same line, instead of the original, or only when you point at the line. The last one sends nothing until you do.
-- **Per channel:** pause one channel from the chat bar and leave the others running. When translation is off everywhere, the same button turns it back on, except on the channels you paused. You can also choose to have a channel translated only after you switch it on in the bar.
+- **Per channel:** pause one channel from the chat bar and leave the others running. When translation is off everywhere, the same button turns it back on, except on the other channels you paused. You can also choose to have a channel translated only after you switch it on in the bar.
 - **No reload:** changing channel or updating the extension leaves your open tabs translating.
 - **Emotes, links and names stay whole.** 7TV emotes, links and `@mentions` are kept out of the text sent for translation. Shouted lines of two words or more are lowercased first, because they translate better that way. You can add your own replacements for names the services get wrong.
 - **Fewer requests:** translations are kept for 72 hours (`15,000` by default), so a repeated line costs nothing.
