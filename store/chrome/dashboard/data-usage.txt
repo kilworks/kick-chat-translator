@@ -22,11 +22,11 @@ translate still go to the online engines in their settings.
 
 Website content: Yes, the same chat text described above.
 
-After removal, the browser opens a page on the developer's server that asks why
+After removal, the browser opens a page hosted on GitHub Pages that asks why
 (chrome.runtime.setUninstallURL). Opening it sends nothing about the extension.
 If the person clicks an answer, the server keeps the day, the extension's name and
 version, the page language, the reason and an optional text: no identifier, no IP
-address. This adds no "Yes" to the boxes above.
+address. GitHub, which hosts the page, logs the IP address of its visitors. This adds no "Yes" to the boxes above.
 
 The three certifications all apply: the data is not sold to third parties, it is
 not used or transferred for any purpose unrelated to translating chat, and it is

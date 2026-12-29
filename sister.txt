@@ -73,6 +73,8 @@ src/background/uninstall.test.ts
 src/background/uninstall.ts
 src/content/abbreviations.test.ts
 src/content/abbreviations.ts
+src/content/barNews.test.ts
+src/content/barNews.ts
 src/content/bidi.test.ts
 src/content/bidi.ts
 src/content/botCommand.test.ts
@@ -262,6 +264,7 @@ src/shared/glossary.ts
 src/shared/i18n.claims.test.ts
 src/shared/i18n.coverage.test.ts
 src/shared/i18n.messages.ts
+src/shared/i18n.register.test.ts
 src/shared/i18n.test.ts
 src/shared/i18n.ts
 src/shared/i18n.version.test.ts
