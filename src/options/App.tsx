@@ -66,7 +66,8 @@ export function App() {
 
   useEffect(() => {
     void refresh().then(() => {
-      if (!location.hash.includes('-')) return;
+      // Read late, the reader may be typing already: the focus stays theirs.
+      if (!location.hash.includes('-') || document.activeElement !== document.body) return;
       requestAnimationFrame(() => {
         const card = document.getElementById(location.hash.slice(1));
         if (!card) return;
@@ -94,25 +95,19 @@ export function App() {
     document.documentElement.dir = isRtlLocale(locale) ? 'rtl' : 'ltr';
   }, [locale]);
 
+  /** The worker can take a while to wake, or be busy: all asked again until the settings come, or this page stays empty. */
   async function refresh() {
-    // Together: three round trips in a row made the page wait for the sum.
-    // Settled, not all: the settings are asked again when the first answers fail, and the panel waits for them.
-    await Promise.allSettled([
-      readSettings(),
-      loadProviders(),
-      send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
-    ]);
-  }
-
-  /** The worker can take a while to wake, or be busy: asked until it answers, or this page stays empty. */
-  async function readSettings() {
     while (!closed.current) {
-      try {
-        return setSettings(await fetchSettings());
-      } catch {
-        setUnread(true);
-        await new Promise((r) => setTimeout(r, ASK_AGAIN_MS));
-      }
+      // Together: three round trips in a row made the page wait for the sum.
+      // Settled, not all: the panel waits for the settings alone.
+      const [read] = await Promise.allSettled([
+        fetchSettings().then(setSettings),
+        loadProviders(),
+        send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
+      ]);
+      if (read.status === 'fulfilled') return;
+      setUnread(true);
+      await new Promise((r) => setTimeout(r, ASK_AGAIN_MS));
     }
   }
 
