@@ -624,7 +624,7 @@ describe('TranslationPipeline: English chat abbreviations', () => {
   it('spells them out for a French reader', async () => {
     await reader('fr').onDomMessage(lineMsg('idc about the score ngl'));
     await flush();
-    expect(sentText()).toBe("I don't care about the score not gonna lie");
+    expect(sentText()).toBe("I don't care about the score, honestly");
   });
 
   // Alone, Google read "wdym" as Polish ("fumée"), "idgaf" as Welsh ("je vais"), "idgaf bro" as Dutch.

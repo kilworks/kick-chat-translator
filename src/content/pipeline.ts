@@ -1060,17 +1060,19 @@ export class TranslationPipeline {
 
   private noteRefused(msg: IncomingDomMessage, ask: () => Promise<void>, probe = true): void {
     if (this.disposed) return;
-    // Still failing: the others wait for the next answer.
     this.servicesDown = true;
-    clearTimeout(this.refusedTimer);
-    this.refusedTimer = undefined;
     // One is always kept while nothing answers, to see the services come back.
     if (!this.askedBack.has(msg) || (this.news.down && this.refused.size === 0)) {
       // As many as a chat shows at once, and more: the oldest goes.
       if (this.refused.size >= 200) this.refused.delete(this.refused.keys().next().value!);
       this.refused.set(msg, { asking: this.asking, ask });
     }
-    if (probe) this.askRefused(REFUSED_PROBE_MS);
+    // Still failing: the others wait for the next answer. A refusal about the line alone says nothing of the
+    // services: a retry already on its way is left to run, or nothing would ask the refused lines again.
+    if (!probe) return;
+    clearTimeout(this.refusedTimer);
+    this.refusedTimer = undefined;
+    this.askRefused(REFUSED_PROBE_MS);
   }
 
   /** A service answered: the refused lines still on screen are asked again, one at a time. The newest first: on a fast chat the oldest is about to leave. */

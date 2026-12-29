@@ -366,6 +366,8 @@ describe('filtering — 42 languages must never need a scrollbar', () => {
 describe('matchesQuery', () => {
   it('ignores accents in either direction', () => {
     expect(matchesQuery('français', 'fr', 'francais')).toBe(true);
+    // Typed one letter at a time, a Korean syllable is another character until it is whole.
+    for (const typed of ['하', '한', '한구', '한국']) expect(matchesQuery('한국어', 'ko', typed), typed).toBe(true);
     expect(matchesQuery('francais', 'fr', 'français')).toBe(true);
   });
 

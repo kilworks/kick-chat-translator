@@ -560,6 +560,29 @@ describe('TranslationPipeline, waiting on the worker', () => {
       expect(asked().slice(3)).toEqual([clicked.text]);
     });
 
+    it.each(['empty', 'unsupported'])('still asks them when another line is refused for itself just after (%s)', async (code) => {
+      const p = reader();
+      const kept = line(345);
+      sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValueOnce(success).mockResolvedValueOnce(refusal(code)).mockResolvedValue(success);
+      // Turned away, then the service answers the next line, and the one after has no translation.
+      await p.onDomMessage(kept);
+      await p.onDomMessage(line(346));
+      await p.onDomMessage(line(347));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked().filter((t) => t === kept.text)).toHaveLength(2);
+    });
+
+    it('keeps the slow retry of a quiet chat when a line is refused for itself', async () => {
+      const p = reader();
+      const kept = line(348);
+      sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValueOnce(refusal('empty')).mockResolvedValue(success);
+      await p.onDomMessage(kept);
+      await p.onDomMessage(line(349));
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(asked()).toContain(kept.text);
+      expect(asked().filter((t) => t === kept.text)).toHaveLength(2);
+    });
+
     it('sends nothing more once the reader keeps the chat on the device', async () => {
       const p = reader();
       sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValue(success);
