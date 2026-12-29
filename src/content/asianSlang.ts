@@ -151,7 +151,8 @@ export const ASIAN_LINES: Record<string, Record<string, string>> = {
   },
   ko: { '까비': '아깝다', '찐': '진짜', '혜자네': '가성비 좋네', '창렬이네': '가격에 비해 별로네' },
   zh: {
-    '主播': 'streamer', '台主': 'streamer', '直播主': 'streamer', '實況主': 'streamer', '实况主': 'streamer',
+    // Alone, "streamer" is a paper ribbon: "banderole", "serpentina".
+    '主播': 'The Streamer', '台主': 'The Streamer', '直播主': 'The Streamer', '實況主': 'The Streamer', '实况主': 'The Streamer',
     yyds: '最棒了', '寄了': '完蛋了', '开挂': '作弊', '開掛': '作弊', '有挂': '有人作弊', '吃瓜': '看热闹', '奥利给': '加油', '奧利給': '加油', '芜湖起飞': '太棒了',
     '太抽象了': '太离谱了', '母湯': '不行', '水啦': '太棒了', '北七': '白痴', '幹話': '胡說八道', '講幹話': '胡說八道', '红温': '气急败坏', '紅溫': '氣急敗壞',
   },
