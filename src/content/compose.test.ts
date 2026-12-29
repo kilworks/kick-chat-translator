@@ -9,6 +9,8 @@ const ui = vi.hoisted(() => ({
   onInsert: undefined as (() => void) | undefined,
   reads: 0,
   mounted: true,
+  /** The write into the editor, when it goes through the worker. */
+  write: undefined as Promise<void> | undefined,
   chip: false,
 }));
 const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
@@ -16,7 +18,10 @@ const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknow
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
 vi.mock('./composeUi', () => ({
-  insertIntoComposer: (_el: HTMLElement, text: string) => void ui.inserted.push(text),
+  insertIntoComposer: (_el: HTMLElement, text: string) => {
+    ui.inserted.push(text);
+    return ui.write && { done: ui.write };
+  },
   isComposePreviewMounted: () => ui.mounted,
   isComposePreviewVisible: () => ui.state !== 'hidden',
   isKickSuggestionOpen: () => false,
@@ -86,6 +91,7 @@ beforeEach(() => {
   ui.state = 'hidden';
   ui.inserted = [];
   ui.mounted = true;
+  ui.write = undefined;
   net.asked = [];
   net.hold = undefined;
   net.echo = false;
@@ -933,4 +939,72 @@ describe('one word already in the language of the chat', () => {
   };
   it.each([['dommage', 'fr'], ['Dobranoc!', 'pl']])('asks nothing for "%s"', async (word, lang) => expect(await typed(word, lang)).toEqual([]));
   it('still asks for it in another language', async () => expect(await typed('dommage', 'pl')).toEqual(['dommage']));
+});
+
+// The box holds what was typed until the worker has written it: 120 to 440 ms when it was asleep.
+describe('a key that sends, pressed while the translation is still being written', () => {
+  const press = (init: KeyboardEventInit): boolean => {
+    const e = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init });
+    composer().dispatchEvent(e);
+    return e.defaultPrevented;
+  };
+
+  it('is held back, then the site’s again once the words are there', async () => {
+    let done = (): void => undefined;
+    ui.write = new Promise<void>((ok) => (done = ok));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect([press({}), press({ ctrlKey: true }), press({ metaKey: true })]).toEqual([true, true, true]);
+    expect(press({ shiftKey: true })).toBe(false);
+    done();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(press({})).toBe(false);
+  });
+
+  it('is still held 2 s in while a slow write is on its way', async () => {
+    let answer = (): void => undefined;
+    ui.write = new Promise<void>((ok) => (answer = ok));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(press({})).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(press({})).toBe(false);
+  });
+
+  it('is given back after a moment when the write is never answered', async () => {
+    ui.write = new Promise<void>(() => undefined);
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(press({})).toBe(false);
+  });
+
+  it('passes as before when the write was immediate', async () => {
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(press({})).toBe(false);
+  });
+});
+
+// Both held by nothing until a mutation pass: the code could lose them with every test green.
+describe('what is dropped with the preview', () => {
+  it('hides it the moment the translation is inserted', async () => {
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(ui.state).toBe('hidden');
+  });
+
+  it('never shows the language left behind when the new one needs no translation', async () => {
+    let release = (): void => undefined;
+    net.hold = new Promise<void>((ok) => (release = ok));
+    typeInto(composer(), 'hola amigo como estas');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'es', showComposerChip: false });
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    release();
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    expect(ui.state).toBe('hidden');
+  });
 });
