@@ -319,4 +319,6 @@ export const zh: Record<string, string> = {
   "Allow access": "允许访问",
   "Reload": "重新加载",
   "Access to Kick is temporary in this tab.": "此标签页对 Kick 的访问权限是临时的。",
+  "Translate slang": "翻译俚语",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "俚语和缩写会先改写成通俗的说法：“tysm for the sub”会读作“非常感谢你的订阅”。关闭后，消息按原文翻译。",
 };

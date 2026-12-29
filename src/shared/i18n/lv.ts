@@ -290,4 +290,6 @@ export const lv: Record<string, string> = {
   "Allow access": "Atļaut piekļuvi",
   "Reload": "Pārlādēt",
   "Access to Kick is temporary in this tab.": "Piekļuve vietnei Kick šajā cilnē ir īslaicīga.",
+  "Translate slang": "Tulkot slengu",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slengs un saīsinājumi vispirms tiek uzrakstīti vienkāršos vārdos: “tysm for the sub” tiek lasīts kā “liels paldies par abonementu”. Ja izslēgts, ziņas tiek tulkotas tā, kā uzrakstītas.",
 };

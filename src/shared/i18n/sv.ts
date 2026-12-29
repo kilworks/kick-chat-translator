@@ -477,4 +477,6 @@ export const sv: Record<string, string> = {
   "Allow access": "Tillåt åtkomst",
   "Reload": "Ladda om",
   "Access to Kick is temporary in this tab.": "Åtkomsten till Kick är tillfällig på den här fliken.",
+  "Translate slang": "Översätt slang",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "Slang och förkortningar skrivs först om till vanliga ord: ”tysm for the sub” läses som ”tack så mycket för prenumerationen”. När det är av översätts meddelanden som de är skrivna.",
 };

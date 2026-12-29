@@ -1,0 +1,202 @@
+import { describe, expect, it } from 'vitest';
+import { linkMark } from '~/shared/links';
+import { spellOutAbbreviations } from './abbreviations';
+
+const read = (cases: readonly (readonly [string, string])[]): void => {
+  it.each(cases)('%s', (typed, plain) => {
+    expect(spellOutAbbreviations(typed)).toBe(plain);
+  });
+};
+const asTyped = (lines: readonly string[]): void => {
+  it.each(lines)('%s goes as typed', (line) => {
+    expect(spellOutAbbreviations(line)).toBe(line);
+  });
+};
+
+describe('short forms that the rest of the line settles', () => {
+  read([
+    ['alr i am here', 'alright i am here'], ['mb i missed it', 'my mistake, i missed it'], ['one more game rq', 'one more game real quick'],
+    ['nt bro', 'nice try bro'], ['gm chat', 'good morning chat'], ['lfg', "let's fucking go"], ['b4 the game', 'before the game'],
+    ['no1 cares', 'no one cares'], ['ion know what he said', "I don't know what he said"], ['i stg he is lying', 'I swear he is lying'],
+    ['wtf is this', 'what the fuck is this'], ['cu tomorrow', 'see you tomorrow'], ['is that your acc', 'is that your account'],
+    ['i fw this song', 'i like this song'], ['ts pmo', 'this pisses me off'], ['wb bro', 'welcome back bro'],
+    ['i am tired atm', 'i am tired right now'], ['otw home', 'on the way home'], ['this is sus', 'this is suspicious'],
+    ['are you afk', 'are you AFK'], ['get in vc', 'get in voice chat'], ['show ure cat', 'show your cat'], ['l8r chat', 'see you later chat'], ['WW SUBS', 'awesome subscriptions'], ['alr broke it', 'already broke it'], ['any1 here', 'anyone here'],
+  ]);
+  asTyped(['500 mb left', 'it is 5 kms away', 'kms', 'lfg for ranked', 'he rq again', 'where is the atm', 'watch this g2g tip', 'sum went wrong', 'jkkk', 'nice gz']);
+
+  // Lines of another language that the detector takes for English.
+  asTyped(['depois vc fica em vice city mano', 'tnn toli toli', 'ww best of sur la chaine']);
+  read([['w gta vie city jezdzilem lepszymi furami trzeba bylo miec pliki kuzyn', 'win gta vie city jezdzilem lepszymi furami trzeba bylo miec pliki kuzyn'], ['join the vc', 'join the voice chat'], ['how is vc in your elo', 'how is voice chat in your elo'], ['W mentality!!!', 'awesome mentality!!!']]);
+
+  it('are read with the last letter held down', () => {
+    expect(spellOutAbbreviations('idgaff what he says')).toBe("I don't give a fuck what he says");
+    expect(spellOutAbbreviations('frrr he is right')).toBe('for real he is right');
+    for (const line of ['suss him out', 'a gaff in the chat', 'solo vcc wins', 'WWWW']) expect(spellOutAbbreviations(line)).toBe(line);
+  });
+});
+
+it('starts a line after the name it answers', () => {
+  const name = linkMark(0);
+  for (const [typed, plain] of [['bet', 'got it'], ['based', 'well said'], ['W stream', 'awesome stream'], ['stg he is lying', 'I swear he is lying'], ['clip that', 'make a clip of that']])
+    expect(spellOutAbbreviations(`${name} ${typed}`)).toBe(`${name} ${plain}`);
+});
+
+describe('the same letters in their ordinary sense', () => {
+  asTyped([
+    'nice mod bro', 'which mod bro', 'he is no1', 'he is more gifted', 'i watched the dub', 'i like sub and i hate the dub', 'we saw 3 bands', 'the lid will pop off',
+    'w key is broken', 'w keys only', 'money from atm', 'where is atm', 'i got probs bro', 'too many probs', 'stg server is down', 'on stg', 'go to b4 now', 'how many miles to kms', 'convert miles to kms', 'up to kms', 'the stream just timed out', 'my internet is timed out', 'the server got timed out',
+    'i sold my game for 20 bucks', 'UNC won the game', 'UNC vs Duke tonight', 'the game is crashing out', 'im gonna crash out on the couch', 'they sus someone', 'WW rizz',
+    'my g key is broken', 'no shot on target', 'he got timed out by the server', 'smoked him a brisket', 'shi tzu', 'bs degree', 'nashville tn', 'the crash out there', 'ts file',
+  ]);
+  read([
+    ['alr done', 'already done'], ['yeah alr seen it', 'yeah already seen it'], ['i will take the L', 'i will accept defeat'], ['mod me pls', 'make me a moderator pls'],
+    ['whats ure name', 'whats your name'], ['ure stream is great', 'your stream is great'], ['ure so good', "you're so good"], ['ure 6k or below', "you're 6k or below"], ['i want to kms', 'i want to kill myself'],
+    ['go give him a follow', 'go follow him'], ['cba bro', 'too lazy bro'], ['cba anymore', 'too lazy'], ['cba to play', 'too lazy to play'],
+    ['he just got timed out', 'he just got temporarily banned'], ['my old unc', 'my old old man'],
+    ['he is about to pop off', 'he is about to do amazingly well'], ['stg he is lying', 'I swear he is lying'],
+  ]);
+});
+
+describe('subscriptions', () => {
+  read([
+    ['tysm for the sub', 'thank you so much for the subscription'], ['ty for the 5 gifted', 'thank you for the 5 gifted subscriptions'],
+    ['thanks for the gifted subs', 'thanks for the gifted subscriptions'], ['gift me a sub', 'gift me a subscription'],
+    ['whats the sub goal', 'whats the subscription goal'], ['sub count is wrong', 'subscriber count is wrong'], ['i just subbed', 'i just subscribed'],
+    ['tier 2 sub', 'tier 2 subscription'], ['use your prime sub', 'use your Prime subscription'], ['put chat on sub only', 'put chat on subscribers-only mode'],
+  ]);
+  asTyped(['sub or dub', 'is there an eng sub', 'sub him in for the second half', 'i ate a sub from subway', 'he is a gifted player', 'sub 50 seconds', '!sub', '@sub hello']);
+});
+
+describe('the words of a live stream', () => {
+  read([
+    ['thanks for the raid', 'thanks for the RAID'], ['thanks for the follow', 'thanks for following'], ['mods ban him', 'mods ban him from the chat'],
+    ['mod this guy', 'make this guy a moderator'], ['timeout this dude', 'temporarily ban this dude'], ['i am lurking', 'i am watching without chatting'],
+    ['thanks for the lurk', 'thanks for watching without chatting'], ['enjoy the lurk', 'enjoy watching without chatting'], ['have a good lurk', 'enjoy watching without chatting'],
+    ['give a follow to my friend', 'follow my friend'], ['drop a follow', 'follow the channel'], ['drop a follow to get notifications', 'follow the channel to get notifications'],
+    ['clip that', 'make a clip of that'], ['are drops on', 'are the DROPS enabled'],
+  ]);
+  asTyped(['we did the raid boss', 'i modded my game', '!clip that', 'he drops the ball', 'two bits of advice']);
+});
+
+describe('slang in full words, where the line shows the chat sense', () => {
+  read([
+    ['W stream', 'awesome stream'], ['bet', 'got it'], ['aight bet', 'alright, got it'], ['say less', 'got it'], ['based', 'well said'], ['facts', 'so true'], ['no shot', 'no way'],
+    ['on god he is good', 'I swear he is good'], ['be fr', 'be serious'], ['lmao im dead', "lmao I'm dying of laughter"],
+    ["that's wild", "that's crazy"], ['he took the L', 'he lost'], ['this game is ass', 'this game is terrible'], ['that looks bussin', 'that looks delicious'],
+    ['he got drip', 'he got style'], ['he rizzed her up', 'he charmed her'], ['this show is peak', 'this show is amazing'], ['that song goes hard', 'that song is amazing'],
+    ['stop yapping', 'stop talking nonstop'], ['he is crashing out', 'he is having a meltdown'], ['you are coping', 'you are in denial'],
+    ['bro is tweaking', 'bro is acting crazy'], ['he is flexing on us', 'he is showing off to us'], ['he got mogged', 'he got outclassed'],
+    ['he threw the game', 'he lost the game on purpose'], ['stop griefing', 'stop sabotaging the game'],
+    ['this is his smurf', 'this is his secondary account'], ['he is a smurf', 'he is playing on a low-rank account'], ["that's a dub", "that's a win"], ['my parlay died', 'my combined bet died'],
+    ['he dipped', 'he left'], ['thanks my g', 'thanks my friend'],
+  ]);
+  asTyped([
+    'I bet 5 bucks', 'a baseball cap', 'based on a true story', 'these are the facts', 'he has no shot at winning', 'you should trust on god alone',
+    'im dead in the game', 'caught in 4k', 'they should ff', 'he has rizz', 'a wild animal', 'i love your ass', 'the drip of the tap', 'the peak of the mountain', 'he goes hard on the brakes',
+    'the car crashed out of the race', 'how are you coping with it', 'i am tweaking my settings', 'the backseat of the car', 'he threw the ball', 'the clutch pedal',
+    'the smurf movie', 'he smoked a cigarette', 'he dipped his fries', 'my g string broke', 'stop you will piss off the boss', 'the gas is expensive',
+  ]);
+});
+
+describe('what a second reader of 200 lines sent back', () => {
+  // "great" came back as the size: "WW APE" as "grand singe", "W crash" as "grand accident". A name keeps its place.
+  read([
+    ['W crash', 'awesome crash'], ['WW APE', 'awesome APE'], ['w mods', 'awesome moderators'], ['W mods and chat', 'awesome mods and chat'],
+    ['WW gifted', 'awesome gift subscriptions'], ['W 5 gifted', 'awesome, 5 gifted subscriptions'],
+    ['W VICE CITY', 'Vice City is awesome'], ['w vice city', 'Vice City is awesome'], ['W Marcus', 'Marcus is awesome'], ['WW Marcus!!', 'Marcus is awesome!!'], ['W Uncle Sam', 'Uncle Sam is awesome'],
+    ['W Subs', 'awesome subscriptions'], ['W Mods', 'awesome moderators'], ['W Marcus for the trucks', 'awesome Marcus for the trucks'],
+  ]);
+  asTyped(['W Key', 'ww wasnt there', 'www thought we lost', 'WW dis that shit']);
+  // A sentence of its own after the verdict, and the verdict said again.
+  read([
+    ['WWW love you kai', 'awesome, love you kai'], ['WWWW HAPPY BIRTHDAY', 'awesome, HAPPY BIRTHDAY'], ['ww thank you', 'awesome, thank you'], ['WW not bad', 'awesome, not bad'],
+    ['WW mom WW dad', 'awesome mom, awesome dad'], ['WW gaben WW', 'awesome gaben'], ['WWW stream WWW!', 'awesome stream!'],
+  ]);
+
+  // Vice City, and the cash machine: capitals in a line that has small letters.
+  asTyped(['cant wait for him to be mayor of VC', 'i am at 48% in VC', 'VC was the best one', 'dont forget ATM', 'put it in a buckme ATM', 'he is at my ATM now', 'mayor of vc']);
+  read([['get in vc', 'get in voice chat'], ['what is he doing atm', 'what is he doing right now']]);
+
+  read([
+    ['leave the stream dumb ahh', 'leave the stream stupid'], ['shut up smd', 'shut up suck my dick'], ['SMD', 'suck my dick'],
+    ['most probs think you robbed it', 'most probably think you robbed it'],
+    ['ts ass', 'this is terrible'], ['thanks for the sub at 3 am', 'thanks for the subscription at 3 am'],
+  ]);
+  asTyped(['my SMD order arrived', 'an smd resistor', 'the popcorn is still salty', 'we got a sub at school', 'got a sub in class today', 'the sub teacher']);
+
+  it('reads the verdict beside a name or a link', () => {
+    const name = linkMark(0);
+    for (const [typed, plain] of [['WW mom WW dad', 'awesome mom, awesome dad'], ['WW stream WW', 'awesome stream']])
+      expect(spellOutAbbreviations(`${name} ${typed}`)).toBe(`${name} ${plain}`);
+    expect(spellOutAbbreviations(`W Marcus ${name}`)).toBe(`Marcus is awesome ${name}`);
+  });
+  asTyped(['WW I love WW games', 'WW he did it WW', 'mayor of vc', 'the fries are still salty', 'it is still salty']);
+  read([
+    ['get out of vc', 'get out of voice chat'], ['W craft and WW build', 'awesome craft and WW build'],
+    ['thanks for the sub at work', 'thanks for the subscription at work'], ['got gifted a sub at school lol', 'got gifted a subscription at school lol'], ['W game with Marcus', 'awesome game with Marcus'],
+    ['W happy hour', 'awesome happy hour'], ['W happy birthday', 'awesome, happy birthday'],
+    ['are you a smurf', 'are you playing on a low-rank account'], ['he is not a smurf', 'he is not playing on a low-rank account'], ['hes a smurf', 'hes playing on a low-rank account'],
+  ]);
+  it.each(['W You', 'W He', 'W Today', 'W Yapping'])('%s names nobody', (line) => {
+    expect(spellOutAbbreviations(line)).not.toContain('is awesome');
+  });
+
+  // In capitals it is Vice City until the line speaks of voices, a team or a match.
+  read([
+    ['my team doesnt join VC', 'my team doesnt join voice chat'], ['they can still listen in VC', 'they can still listen in voice chat'], ['he is laughing at you in the VC', 'he is laughing at you in the voice chat'],
+    ['if you arent using VC you are toxic', 'if you arent using voice chat you are toxic'], ['do people even talk on VC', 'do people even talk on voice chat'], ['does LoL have VC', 'does LoL have voice chat'],
+    ['W get the merchant', 'awesome, get the merchant'], ['WW TRUE', 'so true'], ['W them', 'awesome them'],
+  ]);
+  asTyped(['first mission in VC', 'dash in and out in GTA VC', 'they talk to the police in VC', 'you can sell cars when you get to VC', 'just another day in VC', 'VC here we come!', 'the VC map is huge']);
+
+  asTyped([
+    'the VC soundtrack is the best', 'i grew up with VC', 'i have VC on ps2', 'everyone talks about VC but San Andreas is better', 'the voices of the actors in VC were great',
+    'most probs are fixed now', 'most probs come from the server',
+  ]);
+  it.each(['W get items first', 'w get there fast', 'w him and his brother', 'w her all night'])('%s praises nobody', (line) => {
+    expect(spellOutAbbreviations(line)).not.toContain('awesome');
+  });
+});
+
+describe('an ordinary sentence stays as it is typed', () => {
+  it.each([
+    'we should lower its gas and electricity bills', "how on god's green earth did he win that", 'i sold my game', 'my car has no backseat', 'i smoked them for 12 hours',
+    'my fortnite just timed out', 'coach calls a 30 second timeout', 'the market has dipped', 'i was never a fan of the dub', 'they parlay it into money', 'he abandoned himself to grief',
+    'smd is hard to solder', 'is that smd or through hole', 'rob one atm', 'i need atm', 'using VC mods in the game',
+    // The same causes, elsewhere: a hyphen or an apostrophe goes on with the word.
+    'exports to sub-Saharan Africa', 'took the L-plate off the car', 'how can i find my G-spot', 'he is an ass-licking coward', 'the dog stopped in mid-yap', 'a multi-drug sub-species',
+    'he relies on God.', 'the dog is yapping', 'the yapping puppy next door', 'how are you coping?', 'he looked at his hands, flexing them', 'she was flexing her muscles',
+    'something might be lurking nearby', 'the monster got roasted and killed', 'they dipped and raised their oars', 'he clutched it', 'it was crazy work', 'the disease was mental',
+    'he hasnt made a single free throw this game', 'take the drops', 'he will slice the cheese for the subs', 'W repeated the same mistakes', 'W marked bills',
+    'the meal that he’s cooked', 'they were really salty', 'she milked a goat', 'the goat pushed the gate', 'we drink goat milk', 'the goat is in the garden',
+    'i got two Bs this semester', 'the synthesis of ATP', "I'm an RN", 'JK Rowling wrote it', 'soldering SMT components', 'my doctor is Tom Jackson, NP', 'the symbol Fr', 'Fr. Mulligan was there',
+    'published in SM', 'i always got Fs in maths', 'what does "iirc" mean', 'the letters q, w and x', 'a, b, k, l, m', 'is the letter W upside down', 'do you see the L with the line through it', 'is M an upside-down W', 'French magazine L’Express wrote', 'go to goated.com now', 'see ngl.example.com', '@goated hello', '!goated', 'that is good :fr: yes', 'what does "goated" mean', 'add yapping_pro please', 'the amount or sum placed there', 'a CC BY 2.0 FR license', 'he sold this game', 'he lost 3 bands', 'the fries are still salty',
+    'he was yapping from the yard', 'the terrier gave one yap', 'the island of Yap', 'the glue goes hard overnight', 'grab the rope and run it back to the start', 'my g clamp slipped', 'my g looks like a q',
+    'he is still griefing over his old dog', 'they were gooning around', 'the frame is made to flex', 'the floor was vibing with the pump', 'he had to crash out by the loading dock',
+    'the parlay with the enemy failed', 'i timed out', 'he timed out in the lobby', 'my father was relying on God', 'he turned his back on God', 'a wall of tuff stone', 'this tuff is volcanic', 'open brb.zip first', 'sup up',
+  ])('%s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([
+    ['smd bro', 'suck my dick bro'], ['they can smd', 'they can suck my dick'], ['i am tired atm', 'i am tired right now'], ['he got timed out', 'he got temporarily banned'], ['stop yapping bro', 'stop talking nonstop bro'],
+    ['on god he is good', 'I swear he is good'], ['ur coping', 'ur in denial'], ['he just dipped', 'he just left'], ['another big dub', 'another big win'], ['claim the kick drops', 'claim the kick DROPS'],
+    ['he is the goat', 'he is the greatest of all time'], ['you the goat', 'you the greatest of all time'], ['this song is gas', 'this song is amazing'], ['no backseating', 'no unsolicited advice'], ['my parlay lost', 'my combined bet lost'],
+    ['stop the yap', 'stop the talk'], ['bro loves to yap', 'bro loves to talk'], ['he keeps yapping about it', 'he keeps talking nonstop about it'], ['run it back', 'do it again'], ['lets run it back chat', 'lets do it again chat'],
+    ['thats a dub', 'thats a win'], ['why are you yapping', 'why are you talking nonstop'], ['quit yapping', 'quit talking nonstop'], ['yap yap yap', 'talk'],
+    ['he is the goat of football', 'he is the greatest of all time of football'], ['Fs bro', 'for sure bro'], ['Bs call', 'bullshit call'], ['@name Fr bro', '@name for real bro'],
+    ['my friend got timed out', 'my friend got temporarily banned'], ['i have no mic atm', 'i have no mic right now'], ['dont throw the game', 'dont lose the game on purpose'],
+    ['yo my g how are you', 'yo my friend how are you'], ['just take the l', 'just accept defeat'], ['he is griefing', 'he is sabotaging the game'], ['stop griefing my team', 'stop sabotaging my team'],
+    ['he is gonna crash out', 'he is gonna have a meltdown'], ['we are vibing', 'we are having a good time'], ["that's tuff", "that's cool"], ['this goes hard', 'this is amazing'],
+  ])('and %s is still read', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
+describe('W the key, "with" and the win', () => {
+  it.each([
+    ["when i'm w my mom", "when i'm with my mom"], ['off to a good start w the team', 'off to a good start with the team'], ['i was w my mom', 'i was with my mom'], ['come chat w me', 'come chat with me'],
+    ['got the w', 'got the win'], ['that was a big w bro', 'that was a big win bro'], ['huge w my guy', 'huge win my guy'], ['good w', 'good win'], ['w w w', 'win win win'], ['another W for us', 'another win for us'],
+    ['w or l chat?', 'win or loss chat?'], ['congrats on the W', 'congrats on the win'], ['he got his W', 'he got his win'], ['bro l', 'bro loss'], ['ez w', 'ez win'], ['yeah w', 'yeah win'], ['im good w that', 'im good with that'], ['that was w content', 'that was win content'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+  it.each([
+    'use w to farm', 'his w is toxic', 'start w on lee sin', 'u max w first', 'q then w', 'flank w q', 'a l w a y s here', 'b u t t h o l e',
+    'use your W on yourself', 'u have to max W', 'the W range is short', 'get closer then use W', 'read your W', 'If you W first', 'you can w him', 'he is going to w me', 'save w the whole fight', 'start w the jungle',
+  ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+});

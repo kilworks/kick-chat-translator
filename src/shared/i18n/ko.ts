@@ -290,4 +290,6 @@ export const ko: Record<string, string> = {
   "Allow access": "접근 허용",
   "Reload": "새로고침",
   "Access to Kick is temporary in this tab.": "이 탭의 Kick 접근은 일시적입니다.",
+  "Translate slang": "은어 번역",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "은어와 줄임말을 먼저 쉬운 말로 풀어 씁니다. \"tysm for the sub\"는 \"구독 정말 고마워요\"로 읽습니다. 끄면 메시지를 입력된 그대로 번역합니다.",
 };

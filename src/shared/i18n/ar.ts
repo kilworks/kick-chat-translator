@@ -290,4 +290,6 @@ export const ar: Record<string, string> = {
   "Allow access": "السماح بالوصول",
   "Reload": "إعادة التحميل",
   "Access to Kick is temporary in this tab.": "الوصول إلى Kick مؤقت في علامة التبويب هذه.",
+  "Translate slang": "ترجمة العامية",
+  "Slang and abbreviations are put in plain words first: \"tysm for the sub\" is read as \"thank you so much for the subscription\". Off, messages are translated as typed.": "تُكتب العامية والاختصارات بكلمات واضحة أولًا: «tysm for the sub» تُقرأ «شكرًا جزيلًا على الاشتراك». عند الإيقاف، تُترجم الرسائل كما كُتبت.",
 };
