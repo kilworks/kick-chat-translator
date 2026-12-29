@@ -47,7 +47,7 @@ function link(): string {
     case 1: return `http://${host}${path}`;
     case 2: return `www.${host}${path}`;
     case 3: return `${label()}@${label()}.${tld}`;
-    // Behind a subdomain, .gg, .me and .be are links only before a path (src/shared/links.ts).
+    // "bien.hecho.gg" is read as words, its "bien." sent (emoteParser.test.ts): behind a subdomain, .gg, .me and .be get a path here.
     default: return `${host}${path || (/\..+\.(?:gg|me|be)$/.test(host) ? '/x' : '')}`;
   }
 }
