@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Enter pressed while the translation was still being written into the box sent the line untranslated. The key is now held until the write answers, three seconds at most.
 - The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
 - "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
 - A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".

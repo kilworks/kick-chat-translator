@@ -961,11 +961,23 @@ describe('a key that sends, pressed while the translation is still being written
     expect(press({})).toBe(false);
   });
 
+  it('is still held 2 s in while a slow write is on its way', async () => {
+    let answer = (): void => undefined;
+    ui.write = new Promise<void>((ok) => (answer = ok));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(press({})).toBe(true);
+    answer();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(press({})).toBe(false);
+  });
+
   it('is given back after a moment when the write is never answered', async () => {
     ui.write = new Promise<void>(() => undefined);
     await previewFor(composer(), 'hola amigo como estas');
     pressTab(composer());
-    await vi.advanceTimersByTimeAsync(2_000);
+    await vi.advanceTimersByTimeAsync(3_100);
     expect(press({})).toBe(false);
   });
 
