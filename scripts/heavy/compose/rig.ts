@@ -36,7 +36,7 @@ export const net = {
 };
 
 vi.mock('~/shared/messages', () => ({
-  send: async (m: { type: string; payload?: Payload; text?: string; parts?: string[] }) => {
+  send: async (m: { type: string; payload?: Payload; text?: string; parts?: string[]; box?: string }) => {
     if (m.type === 'translate') {
       const p = m.payload!;
       net.asked.push({ ...p });
@@ -55,9 +55,11 @@ vi.mock('~/shared/messages', () => ({
       net.writes.push(m.parts ?? m.text);
       if (net.writeDelay) await new Promise((r) => setTimeout(r, net.writeDelay));
       if (!net.writeOk) return { type: 'error', payload: { message: 'no editor' } };
-      const el = document.querySelector<HTMLElement>('[data-kt-composer]')!;
+      const el = document.querySelector<HTMLElement>(`[data-kt-composer="${m.box}"]`);
+      if (!el) return { type: 'error', payload: { message: 'no editor' } };
       if (m.parts) writeAround(el, m.parts);
       else setBox(el, m.text!);
+      el.removeAttribute('data-kt-composer');
       return { type: 'ack' };
     }
     return { type: 'ack' };

@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { toastSpy } = vi.hoisted(() => ({ toastSpy: vi.fn() }));
+const { toastSpy, sendSpy } = vi.hoisted(() => ({ toastSpy: vi.fn(), sendSpy: vi.fn() }));
 vi.mock('./injector', () => ({ showToast: toastSpy }));
+vi.mock('~/shared/messages', () => ({ send: sendSpy }));
 
 import {
   insertIntoComposer,
@@ -11,11 +12,15 @@ import {
   unmountComposePreview,
   updateComposePreview,
 } from './composeUi';
+import { ecrireAutourDesEmotes } from '~/background/lexicalWrite';
 
 const writeText = vi.fn(() => Promise.resolve());
 
 beforeEach(() => {
   toastSpy.mockReset();
+  sendSpy.mockReset();
+  // No editor reachable in the page world unless a test says otherwise.
+  sendSpy.mockResolvedValue({ type: 'error', payload: { message: 'no editor' } });
   writeText.mockReset();
   writeText.mockResolvedValue(undefined);
   vi.stubGlobal('navigator', { ...globalThis.navigator, clipboard: { writeText } });
@@ -248,5 +253,136 @@ describe('the box the page script writes in', () => {
     insertIntoComposer(old, 'one', 'insert');
     insertIntoComposer(live, 'two', 'insert');
     expect([...document.querySelectorAll('[data-kt-composer]')]).toEqual([live]);
+  });
+});
+
+/** Kick's box with an emote in it, and a worker that answers when told to. */
+function slowBox() {
+  const el = document.createElement('div');
+  el.setAttribute('contenteditable', 'true');
+  el.innerHTML = 'bonjour <img data-emote-id="1" data-emote-name="hi">';
+  document.body.append(el);
+  let draw = (): void => undefined;
+  const emote = { type: 'custom-emote' };
+  Object.assign(el, {
+    __lexicalEditor: {
+      getEditorState: () => ({ toJSON: () => ({ root: { type: 'root', children: [{ type: 'paragraph', children: [{ type: 'text', text: 'bonjour ' }, emote] }] } }) }),
+      parseEditorState: (json: unknown) => json,
+      setEditorState: (s: { root: { children: { children: { text?: string }[] }[] } }) =>
+        void (draw = () => void (el.firstChild!.textContent = s.root.children[0]!.children[0]!.text ?? '')),
+      focus: () => undefined,
+    },
+  });
+  let settle = (_r: unknown): void => undefined;
+  let result = false;
+  sendSpy.mockImplementation(() => new Promise((ok) => (settle = ok)));
+  return {
+    el,
+    /** The page script runs: the editor has the words at once, the box once drawn. */
+    land: () => {
+      const m = sendSpy.mock.lastCall![0] as { parts: string[]; box: string };
+      result = ecrireAutourDesEmotes(m.parts, m.box);
+      return () => draw();
+    },
+    answer: () => settle({ type: result ? 'ack' : 'error' }),
+    sendFails: () => settle({ type: 'error' }),
+  };
+}
+
+// A worker asleep or busy answers late, and the page script then wrote whatever the box held by that time.
+describe('a write that is slow to land', () => {
+  let el: HTMLElement;
+  let land: () => () => void;
+  let answer: () => void;
+  let sendFails: () => void;
+  let typed: string;
+  beforeEach(() => {
+    vi.useFakeTimers();
+    ({ el, land, answer, sendFails } = slowBox());
+    typed = readComposerText(el);
+  });
+
+  it('gives up past the wait: the translation is copied once, and the late write touches nothing', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(writeText).toHaveBeenCalledExactlyOnceWith('hello');
+    land()();
+    answer();
+    await vi.advanceTimersByTimeAsync(300);
+    expect(readComposerText(el)).toBe(typed);
+    expect(writeText).toHaveBeenCalledTimes(1);
+  });
+
+  it('never replaces what was typed since, nor copies over the clipboard for it', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(500);
+    el.append(' y mas');
+    const now = readComposerText(el);
+    await vi.advanceTimersByTimeAsync(0);
+    land()();
+    answer();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(readComposerText(el)).toBe(now);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('does not write by the other way either once the text changed and the worker fails', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    el.append(' y mas');
+    const now = readComposerText(el);
+    el.addEventListener('beforeinput', (e) => (el.textContent = (e as InputEvent).data));
+    sendFails();
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect(readComposerText(el)).toBe(now);
+  });
+
+  it('copies nothing when it landed just before the wait ended', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(2_990);
+    // The editor holds the words, a busy page draws them late.
+    const draw = land();
+    answer();
+    await vi.advanceTimersByTimeAsync(400);
+    draw();
+    await vi.advanceTimersByTimeAsync(500);
+    expect(readComposerText(el)).toContain('hello');
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('is over as soon as the text changed: what sends is not held for nothing', async () => {
+    const over = vi.fn();
+    void insertIntoComposer(el, 'hello', 'insert')!.done.then(over);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(over).not.toHaveBeenCalled();
+    el.append(' y mas');
+    await vi.advanceTimersByTimeAsync(0);
+    expect(over).toHaveBeenCalled();
+  });
+
+  it('copies nothing for a box the reader left with its channel', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    el.remove();
+    await vi.advanceTimersByTimeAsync(3_100);
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it('is over once the other way has written, not after the look at the clipboard', async () => {
+    el.addEventListener('beforeinput', (e) => (el.textContent = (e as InputEvent).data));
+    const over = vi.fn();
+    void insertIntoComposer(el, 'hello', 'insert')!.done.then(over);
+    sendFails();
+    await vi.advanceTimersByTimeAsync(20);
+    expect(el.textContent).toBe('hello');
+    expect(over).toHaveBeenCalled();
+  });
+
+  it('lets a write that lands in time through', async () => {
+    insertIntoComposer(el, 'hello', 'insert');
+    await vi.advanceTimersByTimeAsync(2_000);
+    land()();
+    answer();
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(readComposerText(el)).toContain('hello');
+    expect(writeText).not.toHaveBeenCalled();
   });
 });

@@ -12,12 +12,14 @@ const ui = vi.hoisted(() => ({
   /** The write into the editor, when it goes through the worker. */
   write: undefined as Promise<void> | undefined,
   chip: false,
+  abandoned: 0,
 }));
 const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
 
 // The panel and the network are faked; what is under test is when the
 // controller decides to insert, and what.
 vi.mock('./composeUi', () => ({
+  abandonWrite: () => void ui.abandoned++,
   insertIntoComposer: (_el: HTMLElement, text: string) => {
     ui.inserted.push(text);
     return ui.write && { done: ui.write };
@@ -92,6 +94,7 @@ beforeEach(() => {
   ui.inserted = [];
   ui.mounted = true;
   ui.write = undefined;
+  ui.abandoned = 0;
   net.asked = [];
   net.hold = undefined;
   net.echo = false;
@@ -958,6 +961,39 @@ describe('a key that sends, pressed while the translation is still being written
     expect(press({ shiftKey: true })).toBe(false);
     done();
     await vi.advanceTimersByTimeAsync(0);
+    expect(press({})).toBe(false);
+  });
+
+  it('holds a click on the send button too, and only that one', async () => {
+    document.body.insertAdjacentHTML('beforeend', '<button id="send-message-button"><svg></svg></button><button id="other"></button>');
+    const sent = vi.fn();
+    document.body.addEventListener('click', sent);
+    const click = (at: string): void => void document.querySelector(at)!.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    let done = (): void => undefined;
+    ui.write = new Promise<void>((ok) => (done = ok));
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    click('button svg');
+    expect(sent).not.toHaveBeenCalled();
+    click('#other');
+    expect(sent).toHaveBeenCalledTimes(1);
+    done();
+    await vi.advanceTimersByTimeAsync(0);
+    click('button svg');
+    expect(sent).toHaveBeenCalledTimes(2);
+    document.body.removeEventListener('click', sent);
+  });
+
+  it('is not held in the box of the next channel', async () => {
+    ui.write = new Promise<void>(() => undefined);
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    expect(press({})).toBe(true);
+    document.body.innerHTML = '<div id="composer" contenteditable="true"></div>';
+    ui.abandoned = 0;
+    // As the page watcher finds it.
+    await vi.advanceTimersByTimeAsync(600);
+    expect(ui.abandoned).toBe(1);
     expect(press({})).toBe(false);
   });
 
