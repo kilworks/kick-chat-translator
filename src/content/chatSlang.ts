@@ -2,6 +2,7 @@ import { MAX_TEXT_LENGTH } from '~/shared/constants';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
 import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
+import { ASIAN_LINES, ASIAN_LINES_AT_HOME, sayAsianSlang } from './asianSlang';
 
 /**
  * Chat slang of languages other than English, said plainly in the same language before the line goes to
@@ -93,7 +94,21 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
     tmm: 'tamam', cnm: 'canım', moruk: 'kanka',
   },
   ro: { plm: 'pula mea', nush: 'nu știu', bn: 'bine', mn: 'mine' },
+  // Kept by what each word alone changes on Google, against the lines written in full by hand (docs/chat-abbreviations.md).
+  vi: {
+    khum: 'không', hok: 'không', hong: 'không', r: 'rồi', rùi: 'rồi', ròi: 'rồi', gòi: 'rồi', z: 'vậy', v: 'vậy', zậy: 'vậy', zị: 'vậy',
+    j: 'gì', t: 'tôi', b: 'bạn', mk: 'mình', ng: 'người', ngta: 'người ta', nta: 'người ta', mn: 'mọi người', mng: 'mọi người', ae: 'anh em', cta: 'chúng ta',
+    vk: 'vợ', ck: 'chồng', ny: 'người yêu', cx: 'cũng', nma: 'nhưng mà', nhma: 'nhưng mà', trc: 'trước', hqua: 'hôm qua', lm: 'làm', ms: 'mới', vs: 'với', nx: 'nữa',
+    nch: 'nói chuyện', ns: 'nói', bt: 'biết', bít: 'biết', bth: 'bình thường', iu: 'yêu', thui: 'thôi', zui: 'vui', xl: 'xin lỗi', sn: 'sinh nhật', qtam: 'quan tâm',
+    cty: 'công ty', đt: 'điện thoại', đ: 'đéo', vl: 'vãi lồn', vcl: 'vãi lồn',
+  },
+  id: {
+    mabar: 'main bareng', gabut: 'bosan', baper: 'terbawa perasaan', bocil: 'anak kecil', bucin: 'budak cinta', anjir: 'astaga', njir: 'astaga', bjir: 'astaga', sotoy: 'sok tahu',
+    komuk: 'muka', nolep: 'tidak punya kehidupan sosial', kuy: 'ayo', skuy: 'ayo', gws: 'cepat sembuh', bsk: 'besok', cupu: 'payah',
+  },
 };
+/** Written so in Indonesian and Malay only. A short Indonesian line is seldom named: 3,840 of 4,909 real ones were not. */
+const INDONESIAN_ALONE = /(?<![\p{L}\p{N}@#_])(?:mabar|gabut|baper|bocil|bucin|njir|bjir|sotoy|komuk|nolep)(?![\p{L}\p{N}_])/iu;
 
 /** A whole line that is nothing else in any other language: read when nothing says its language, or the same. */
 const LINES: Record<string, Record<string, string>> = {
@@ -187,8 +202,10 @@ const lineIndex = (tables: Record<string, Record<string, string>>): Map<string, 
   }
   return index;
 };
-const ANYWHERE = lineIndex(LINES);
-const AT_HOME = lineIndex(LINES_AT_HOME);
+const merged = (...tables: Record<string, Record<string, string>>[]): Record<string, Record<string, string>> =>
+  Object.fromEntries([...new Set(tables.flatMap(Object.keys))].map((lang) => [lang, Object.assign({}, ...tables.map((table) => table[lang]))]));
+const ANYWHERE = lineIndex(merged(LINES, ASIAN_LINES));
+const AT_HOME = lineIndex(merged(LINES_AT_HOME, ASIAN_LINES_AT_HOME));
 
 const GLUED_LAUGH = /(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])[wｗ]+$|(?<=\p{Script=Hangul})[ㅋㅎ]{2,}[ㅠㅜ]*$/u;
 
@@ -326,6 +343,8 @@ function isGameMusic(before: string, after: string): boolean {
 
 /** What an electric current is said with. */
 const CURRENT = /(?<!\p{L})(?:электри|источник|напряж|провод(?!и(?:л|м|шь))|ампер|вольт|замыкани|соленоид|диод|розетк|(?:пере|по)менн|постоянн\p{L}+\s+ток|измер)/iu;
+/** "vậy" ends what is said, or comes before a particle or someone: "sao v ạ", not "t1 v geng". */
+const SO_THERE = /^\s*(?:$|(?!\.\s*\p{L})[\p{P}\p{S}])|^\s+(?:à|ạ|a|á|ah|ta|anh|em|e|ae|chị|bạn|b|ông|bác|mn|mọi|má|trời|bro|ơi|nè|nhỉ|nhé|nha|ha|hả|hở|chứ|mà|luôn|là|thì|nên|rồi|r|đó|đây|th|thôi|thui|thằng|nhưng|chat)(?!\p{L})/iu;
 const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
 const rink = (before: string, after: string): boolean => /(?<!\p{L})(?:упал\p{L}*|падал\p{L}*|кататься|катал\p{L}*|катаюсь|катаемся|коньк\p{L}*|л[её]д|льду|хокке\p{L}*|ледов\p{L}*)(?!\p{L})/iu.test(before + ' ' + after);
 /**
@@ -412,6 +431,29 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // "Tak zwany", so-called.
   'pl zw': (_, after) => /^\.\s*\p{L}/u.test(after),
   'ro bn': (before, after) => /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu.test(before) || /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu.test(after),
+  // "20 ms": a number and its unit. "chiêu r", "qwer": a key of the game. "T1 vs Gen": two teams.
+  // "sn 99" is a year of birth.
+  'vi sn': (_, after) => /^\s*\d/.test(after),
+  'vi ms': (before) => /\d\s*$/.test(before),
+  'vi đ': (before, after) => /\d\s*(?:k|tr|triệu|nghìn|ngàn|tỷ|tỉ)?\s*$/iu.test(before) || !/^\s+\p{L}/u.test(after),
+  'vi r': (before) => /(?<!\p{L})(?:chiêu|skill|phím|nút|bấm|dùng|xài|nhấn|combo|có|hồi|tung|ulti|[qweadf]|\d+)\s+$/iu.test(before),
+  'vi v': (before, after) => /(?<!\p{L})(?:phím|nút|bấm|nhấn|gta|ctrl)\s+$|\d\s+$/iu.test(before) || !SO_THERE.test(after),
+  'vi z': (before, after) => !SO_THERE.test(after) || /(?<!\p{L})(?:gen|ball|phím|nút|bấm|nhấn|ctrl|từ a đến)\s+$/iu.test(before),
+  'vi vs': (_, after) => !/^\s+(?:t|e|a|m|b|c|n|tôi|em|anh|chị|mày|tao|bạn|mình|nhau|mn|ae|ai|mọi|người|ngta|nó|tụi|bọn|mấy|cả|con|thằng)(?!\p{L})/iu.test(after),
+  'vi t': (before) => /\d\s*$/.test(before),
+  // "bảng b", "đội b": the letter itself. "áo size xl": the size.
+  'vi b': (before) => /(?<!\p{L})(?:bảng|đội|team|vitamin|nhóm|hạng|kế hoạch|phương án|loại|phần|lớp|khối|gói|câu|đáp án|a,?|\d+)\s+$/iu.test(before),
+  'vi xl': (before) => /(?<!\p{L})(?:size|sz|áo|quần|cỡ|\d+)\s+$/iu.test(before),
+  // "chồng" beside the family only: it is a bank transfer and a final ("chung kết") too.
+  'vi ck': (before, after) =>
+    !/^\s+(?:em|e|mình|mk|t|tôi|tao|iu|yêu|ơi|nó|bả|chị)(?![\p{L}\p{N}])/iu.test(after) && !/(?<!\p{L})(?:vk|vợ|lấy|có)\s+$/iu.test(before),
+  // "biết", or "bình thường": only the first is known, not said, asked.
+  'vi bt': (before) => !/(?<!\p{L})(?:k|ko|kh|không|khum|hok|hong|chưa|ai|đâu|t|e|m|mình|tôi|em|đã|cũng|cx|mới|ms)\s+$/iu.test(before),
+  'vi hong': (_, after) => /^\s+(?:cho\s+|quần\s+)?(?:khô|khói|tóc|gió|nắng|váy|áo|kong)/iu.test(after),
+  // Dark ("tối thui"), clear-cut ("rạch ròi"), a steak or something blocked ("bít tết", "bít lại").
+  'vi thui': (before) => /(?<!\p{L})(?:tối|đen|bê)\s+$/iu.test(before),
+  'vi ròi': (before) => /(?<!\p{L})(?:rạch|con)\s+$/iu.test(before),
+  'vi bít': (before) => !/(?<!\p{L})(?:k|ko|kh|không|khum|hok|hong|hông|hổng|chưa|ai|t|e|m|mình|tôi|tui|em)\s+$/iu.test(before),
   'ro mn': (before) => !/(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+$/iu.test(before),
 };
 /** "ese ctm" is said of someone. */
@@ -445,13 +487,13 @@ function inFull(text: string, lang: string, shouted: boolean): string {
   const rule = ABBREVIATED_RULES.get(lang);
   if (!rule) return text;
   return text.replace(rule, (typed, at: number) => {
-    const before = text.slice(0, at);
+    const before = text.slice(0, at).normalize('NFC');
     // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered
     // before this, and `shouted` says so.
     if (typed === typed.toUpperCase() || typed === 'Ned' || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
     if (shouted && NAMES_SHOUTED.has(word)) return typed;
-    const after = text.slice(at + typed.length);
+    const after = text.slice(at + typed.length).normalize('NFC');
     if (NOT_THERE[`${lang} ${word}`]?.(before, after)) return typed;
     const other = SAID_THERE[`${lang} ${word}`]?.(before, after);
     if (other) return other;
@@ -503,13 +545,13 @@ function initialsInFull(text: string, line: string): string {
 
 /** The same for the words inside a sentence of a known language. The worker refuses a longer text: a wall of "tkt" goes as typed. `line` is the message before anything was trimmed off it. */
 export function saySlangWords(text: string, language: string | undefined, shouted = false, line = text): string {
-  const lang = base(language) ?? '';
+  const lang = base(language) ?? (INDONESIAN_ALONE.test(text) ? 'id' : '');
   const rule = WORD_RULES.get(lang);
   const said = !rule ? text : text.replace(rule, (word, at: number) => {
     const full = WORDS[lang]![word.toLowerCase().replace(/\s+pas$/, '')] ?? word;
     return /^t[kq]t$/i.test(word) && /^\s+pas(?![\p{L}\p{N}])/iu.test(text.slice(at + word.length)) ? `${full},` : full;
   });
   if (lang === 'ko' && APOLOGY.test(line)) return said.replace(/(?:ㅈㅅ)+(합|해|함)?/u, (_, next?: string) => (next ? `죄송${next}` : '죄송합니다'));
-  const plain = lang === 'ko' ? initialsInFull(said, line) : inFull(said, lang, shouted);
+  const plain = sayAsianSlang(lang === 'ko' ? initialsInFull(said, line) : inFull(said, lang, shouted), lang);
   return plain.length > MAX_TEXT_LENGTH ? text : plain;
 }
