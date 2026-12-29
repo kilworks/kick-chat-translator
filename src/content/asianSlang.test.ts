@@ -112,7 +112,7 @@ describe('Asian chat slang, said plainly', () => {
   });
 
   it('keeps the language of a line that is only the one who streams', () => {
-    for (const word of ['主播', '台主', '直播主', '實況主', '实况主']) expect(saySlangLine(word, [undefined, undefined]), word).toEqual({ text: 'streamer', language: 'zh' });
+    for (const word of ['主播', '台主', '直播主', '實況主', '实况主']) expect(saySlangLine(word, [undefined, undefined]), word).toEqual({ text: 'The Streamer', language: 'zh' });
     expect(saySlangWords('主播主播', undefined)).toBe('主播主播');
   });
 
