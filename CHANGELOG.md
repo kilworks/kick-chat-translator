@@ -50,6 +50,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
 - A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
 - A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
+- When Google refused and the next service had nothing to say about a line (too long for it, or left blank), the bar went on saying "Translating" over a chat left as it was. The refusal is now what counts.
+- Pausing translation while a translation was still being written into the message box did not stop it: the text could change after the pause.
+- A file of another program that shares one setting name with ours ("targetLang", "enabled") was accepted as a settings file, and put every other setting back to its default. It is refused; the files exported by every published version still come in.
 - On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
 - A Chinese visitor on a Japanese channel is translated as Chinese: "加油" came back in English as "Added oil" and "恭喜" as "Kyouki", and a Japanese reader got no translation of them at all. Now "come on" and "Congratulations".
 - A number with its unit, such as "x2", "1.5x", "200k" or "1080p", stays as typed. It got a translation that said the same ("1,5x") and the badge of a language nobody wrote.
