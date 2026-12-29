@@ -24,7 +24,7 @@ const HAN = String.raw`\p{Script=Han}`;
 const RULES: Record<string, readonly Rule[]> = {
   ko: [
     // "방종하면 자려고요": the end of the stream, not the vice.
-    ko('방종', '방송 종료'),
+    ko('방종(?!한(?!다)|과|으로|이라고)', '방송 종료'),
     ko('억까(?=당)', '억울하게 '),
     ko('억까하', '억지 부리'),
     ko('억까(?!지)', '억지'),
@@ -76,7 +76,7 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('彈幕(?!遊戲|射擊)', '聊天留言'),
     anywhere('[不布][响想]丸辣', '不想玩了'),
     anywhere('(?<![鱼魚肉牛虾蝦贡貢药藥])[丸完]辣(?!不|椒|的)', '完了'),
-    anywhere('(?<![进進跑一散脚腳瀑分公])[布步]豪(?![斯门門大华華])', '不好了'),
+    anywhere('(?<![进進跑一散脚腳瀑分公])[布步]豪(?![泽澤斯门門大华華])', '不好了'),
     anywhere('蚌埠住', '绷不住'),
     anywhere('红温了', '气急败坏了'),
     anywhere('紅溫了', '氣急敗壞了'),

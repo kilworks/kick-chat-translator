@@ -318,6 +318,7 @@ Nothing was copied from any of them: no line, no table. Meanings were looked up 
 | --- | --- | --- |
 | vi | `ko` `k` `kh` `đc` `dc` `e` `a` `lun` `hnay` | Google already gets them: no gain, word by word |
 | vi | `ck` away from the family | "chồng", a bank transfer (chuyển khoản) or a final (chung kết) |
+| vi | `bít` `hong` `thui` `ròi` in "bít tết", "Hong Kong", "tối thui", "rạch ròi" | A steak, a city, pitch dark, clear-cut. Read in 600,000 film subtitles, where an accent typed apart from its letter also cut "chút" into "chú" and `t` |
 | vi | `m` `c` `bh` `ntn` `bn` `tr` `cs` `s` `h` | Two senses each in the corpora (`m` is "mày" 294 times and "mình" 45) |
 | id | `yg` `bgt` `gk` `udh` `klo` `jgn` and thirty more | Google already gets them: measured one by one, no gain |
 | id | `mantap` `kocak` `gokil` `santuy` `mager` | Already understood |

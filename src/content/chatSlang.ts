@@ -434,19 +434,23 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   'vi ms': (before) => /\d\s*$/.test(before),
   'vi đ': (before, after) => /\d\s*$/.test(before) || !/^\s+\p{L}/u.test(after),
   'vi r': (before) => /(?<!\p{L})(?:chiêu|skill|phím|nút|bấm|dùng|xài|nhấn|combo|có|hồi|tung|ulti|[qweadf]|\d+)\s+$/iu.test(before),
-  'vi v': (before) => /(?<!\p{L})(?:phím|nút|bấm|nhấn|gta|ctrl|\d+)\s+$/iu.test(before),
+  'vi v': (before, after) => /(?<!\p{L})(?:phím|nút|bấm|nhấn|gta|ctrl|\d+)\s+$/iu.test(before) || /^\./.test(after),
   'vi z': (before) => /(?<!\p{L})(?:gen|phím|nút|bấm|nhấn|ctrl|từ a đến)\s+$/iu.test(before),
   'vi vs': (_, after) => !/^\s+(?:t|e|a|m|b|c|n|tôi|em|anh|chị|mày|tao|bạn|mình|nhau|mn|ae|ai|mọi|người|ngta|nó|tụi|bọn|mấy|cả|con|thằng)(?!\p{L})/iu.test(after),
   'vi t': (before) => /\d\s*$/.test(before),
   // "bảng b", "đội b": the letter itself. "áo size xl": the size.
-  'vi b': (before) => /(?<!\p{L})(?:bảng|đội|team|vitamin|nhóm|hạng|kế hoạch|phương án|loại|phần|lớp|khối|gói|câu|đáp án|\d+)\s+$/iu.test(before),
+  'vi b': (before) => /(?<!\p{L})(?:bảng|đội|team|vitamin|nhóm|hạng|kế hoạch|phương án|loại|phần|lớp|khối|gói|câu|đáp án|a,?|\d+)\s+$/iu.test(before),
   'vi xl': (before) => /(?<!\p{L})(?:size|sz|áo|quần|cỡ|\d+)\s+$/iu.test(before),
   // "chồng" beside the family only: it is a bank transfer and a final ("chung kết") too.
   'vi ck': (before, after) =>
     !/^\s+(?:em|e|mình|mk|t|tôi|tao|iu|yêu|ơi|nó|bả|chị)(?![\p{L}\p{N}])/iu.test(after) && !/(?<!\p{L})(?:vk|vợ|lấy|có)\s+$/iu.test(before),
   // "biết", or "bình thường": only the first is known, not said, asked.
   'vi bt': (before) => !/(?<!\p{L})(?:k|ko|kh|không|khum|hok|hong|chưa|ai|đâu|t|e|m|mình|tôi|em|đã|cũng|cx|mới|ms)\s+$/iu.test(before),
-  'vi hong': (_, after) => /^\s+(?:khô|tóc|gió|nắng)/iu.test(after),
+  'vi hong': (_, after) => /^\s+(?:cho\s+|quần\s+)?(?:khô|khói|tóc|gió|nắng|váy|áo|kong)/iu.test(after),
+  // Dark ("tối thui"), clear-cut ("rạch ròi"), a steak or something blocked ("bít tết", "bít lại").
+  'vi thui': (before) => /(?<!\p{L})(?:tối|đen|bê)\s+$/iu.test(before),
+  'vi ròi': (before) => /(?<!\p{L})(?:rạch|con)\s+$/iu.test(before),
+  'vi bít': (before) => !/(?<!\p{L})(?:k|ko|kh|không|khum|hok|hong|hông|hổng|chưa|ai|t|e|m|mình|tôi|tui|em)\s+$/iu.test(before),
   'ro mn': (before) => !/(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+$/iu.test(before),
 };
 /** "ese ctm" is said of someone. */
@@ -473,13 +477,13 @@ function inFull(text: string, lang: string, shouted: boolean): string {
   const rule = ABBREVIATED_RULES.get(lang);
   if (!rule) return text;
   return text.replace(rule, (typed, at: number) => {
-    const before = text.slice(0, at);
+    const before = text.slice(0, at).normalize('NFC');
     // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered
     // before this, and `shouted` says so.
     if (typed === typed.toUpperCase() || typed === 'Ned' || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
     if (shouted && NAMES_SHOUTED.has(word)) return typed;
-    const after = text.slice(at + typed.length);
+    const after = text.slice(at + typed.length).normalize('NFC');
     if (NOT_THERE[`${lang} ${word}`]?.(before, after)) return typed;
     const other = SAID_THERE[`${lang} ${word}`]?.(before, after);
     if (other) return other;
