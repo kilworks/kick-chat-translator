@@ -138,6 +138,7 @@ Run down this list:
    earlier, it may be hiding everything. Clear them, or hit
    **Options → Advanced → Reset all settings to defaults**.
 4. **Same language** — messages already in your target language aren't translated.
+   The bar then says **"Chat in your language"**.
 5. **DeepL not used?** Make sure the key is pasted **and** DeepL is added to the
    chain (Options → Providers), and **Plan = Free** for an `:fx` key.
 

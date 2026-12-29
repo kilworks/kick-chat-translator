@@ -267,3 +267,28 @@ describe('markers that touch', () => {
     expect(parseChatContent('what a play XQCLOVE').realText).toBe('what a play');
   });
 });
+
+// "cyberpunk2077 is so good" went out as "is so good": from thirteen characters, a digit made it an emote.
+describe('a game typed with its number is no emote', () => {
+  it.each(['cyberpunk2077', 'counterstrike2', 'residentevil4', 'battlefield2042', 'finalfantasy14', 'eurovision2026', 'playStation5', 'csGO2', 'eaFC26'])('keeps %s', (name) => {
+    expect(parseChatContent(`have you played ${name} yet`).realText).toBe(`have you played ${name} yet`);
+  });
+
+  it('still removes an emote with a number', () => {
+    for (const name of ['peepohappy2024', 'dogejammies2023', 'widepeepohappy2', 'monkagiga2023', 'peepoHappy2024', 'catJam2', 'abcdefghijk12']) {
+      expect(parseChatContent(`so funny ${name} really`).realText, name).toBe('so funny really');
+    }
+  });
+});
+
+// "ÇokGüzel bir oyun" went out as "Ç üzel bir oyun": an accented letter was taken for the edge of the word.
+describe('a word with an accent is not cut at it', () => {
+  it.each(['ÇokGüzel bir oyun', 'el señorIto que tal', 'das ist überhype oder', 'la águilasdelnorte12 gana'])('keeps "%s" whole', (line) => {
+    expect(parseChatContent(line).realText).toBe(line);
+  });
+
+  it('still removes an emote beside an accented word, or glued to another script', () => {
+    expect(parseChatContent('é catJam à').realText).toBe('é à');
+    expect(parseChatContent('진짜catJam 웃겨').realText).toBe('진짜 웃겨');
+  });
+});

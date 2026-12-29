@@ -1,7 +1,10 @@
 import { EXT_NAME } from '~/shared/constants';
 
-/** The only place the address is written: the gate, the release preflight and site/uninstall/deploy.sh read it here. */
-const PAGE = 'https://chat-translator-feedback.duckdns.org/';
+/**
+ * One page for both extensions, on GitHub Pages. A released version keeps this address for ever: never move the page.
+ * The server its answers go to can move (ANSWERS in site/uninstall/index.html).
+ */
+const PAGE = 'https://kilworks.github.io/kick-chat-translator/uninstall/';
 
 /**
  * The page the browser opens once the extension is removed: one optional question (site/uninstall).
