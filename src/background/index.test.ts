@@ -577,7 +577,7 @@ describe('malformed requests from a Kick tab', () => {
     const w = await loadWorker(stored, {});
     await settle();
     for (const parts of [[], 'not-array', [123], ['x'.repeat(1000)], Array(201).fill('a')]) {
-      expect((await w.ask({ type: 'compose.write', parts } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
+      expect((await w.ask({ type: 'compose.write', parts, box: 'b' } as unknown as RuntimeMessage, KICK_TAB)).type).toBe('error');
     }
   });
 

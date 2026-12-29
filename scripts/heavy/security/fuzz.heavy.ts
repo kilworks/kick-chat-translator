@@ -44,7 +44,7 @@ describe('router under garbage', () => {
     const tab = page(PAGE_URL);
     await w.ask({ type: 'settings.get' }, tab);
     const TYPES = ['translate', 'settings.get', 'settings.set', 'settings.reset', 'stats.local', 'stats.get', 'stats.reset', 'usage.add', 'cache.clear', 'deepl.usage', 'i18n.chat', 'compose.write', 'lastlang.get', 'lastlang.set', 'hint.get', 'hint.set', 'lid.detect', 'spelling.table', 'ping', 'emotes.get', 'open.options', 'update.status', '', 'constructor', '__proto__'];
-    const KEYS = ['type', 'payload', 'pause', 'parts', 'text', 'slug', 'lang', 'value', 'locale', 'counts', 'env', 'roomId', 'force', 'messageId', 'targetLang', 'channel', 'sourceLangHint', 'noCache', 'formal', 'skipCacheWrite', 'chars', 'on', 'deeplApiKey', 'lingvaInstance', 'providerOrder', 'engineMode', 'enabled', 'channelLangs', 'favoriteLangs', 'usageStats', 'usageStatsAsked', 'pausedChannels', 'debug', '__proto__', 'constructor', 'helpAsked', 'composeTargetLang'];
+    const KEYS = ['type', 'payload', 'pause', 'parts', 'text', 'box', 'slug', 'lang', 'value', 'locale', 'counts', 'env', 'roomId', 'force', 'messageId', 'targetLang', 'channel', 'sourceLangHint', 'noCache', 'formal', 'skipCacheWrite', 'chars', 'on', 'deeplApiKey', 'lingvaInstance', 'providerOrder', 'engineMode', 'enabled', 'channelLangs', 'favoriteLangs', 'usageStats', 'usageStatsAsked', 'pausedChannels', 'debug', '__proto__', 'constructor', 'helpAsked', 'composeTargetLang'];
     const ATOMS = () => [null, true, false, 0, -1, 1e308, 2.5, '', 'fr', 'auto', 'hola a todos', '__proto__', 'constructor', '../..', 'https://evil.example', 'x'.repeat(Math.floor(r() * 3000)), '\u0000\u202e\ud800', 'somechannel', letters(r, 6)];
     const value = (depth: number): unknown => {
       const k = r();
