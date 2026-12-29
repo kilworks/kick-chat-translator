@@ -21,7 +21,8 @@ vi.mock('idb-keyval', () => import('../network/idb'));
 vi.mock('~/background/updateChecker', () => ({ installUpdateCheck: () => undefined, getUpdateStatus: () => Promise.resolve({}) }));
 vi.stubGlobal('IDBKeyRange', { bound: (lower: string, upper: string) => ({ lower, upper }) });
 
-const RATES = (process.env.FAST_RATES ?? '3,5,8,12,20,30').split(',').map(Number);
+/** Not 30: past 800 lines a minute the ceiling on lines cuts on purpose, and Google's tolerance above it is unknown. */
+const RATES = (process.env.FAST_RATES ?? '3,5,8,12,20').split(',').map(Number);
 const MINUTES = Number(process.env.FAST_MINUTES ?? 6);
 const WINDOW = Number(process.env.FAST_WINDOW ?? 27);
 const SEED = Number(process.env.FAST_SEED ?? 1);

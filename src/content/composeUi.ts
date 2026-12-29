@@ -456,6 +456,11 @@ export function unmountComposePreview(): void {
 
 // ─── Writing the translation back into Kick's composer ───────────────────────
 
+/** A write still on its way: the box holds the old words until `done`. */
+export interface PendingWrite {
+  done: Promise<unknown>;
+}
+
 /**
  * Insert `text` into the composer, replacing its current content. Falls back to
  * the clipboard (with a toast) when the editor genuinely doesn't accept the write.
@@ -465,7 +470,7 @@ export function unmountComposePreview(): void {
  * synthetic `beforeinput`/insertText over a full selection is honoured and replaces
  * the content. Lexical reconciles a frame later, so success is checked async.
  */
-export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): void {
+export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert' | 'copy'): PendingWrite | void {
   if (mode === 'copy') {
     copyAndToast(text);
     return;
@@ -492,10 +497,10 @@ export function insertIntoComposer(el: HTMLElement, text: string, mode: 'insert'
       el.dataset.ktComposer = '';
       // No editor reachable (another layout, a browser without world MAIN): the
       // plain replace keeps the words, the emotes as [emote:id:name] text.
-      send({ type: 'compose.write', parts: morceauxPourEditeur(text, readComposerText(el)) })
+      const done = send({ type: 'compose.write', parts: morceauxPourEditeur(text, readComposerText(el)) })
         .then((r) => r.type === 'ack' || replaceAll(el, text))
         .catch(() => replaceAll(el, text));
-      return;
+      return { done };
     }
     replaceAll(el, text);
 

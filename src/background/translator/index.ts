@@ -411,12 +411,6 @@ export function getProviderStatus(settings: Settings): ProviderStatus[] {
   });
 }
 
-/** Whether a group leaves as one free request with the engine asked first. */
-export function groupsAreOneRequest(settings: Settings, targetLang: string): boolean {
-  const [first] = eligibleOrder(settings, buildContext(settings), targetLang);
-  return first !== undefined && PROVIDERS[first].groupIsOneRequest?.() === true;
-}
-
 export function anyProviderReady(settings: Settings): boolean {
   const ctx = buildContext(settings);
   // eligibleOrder falls back to the cooling providers when none is live (translate

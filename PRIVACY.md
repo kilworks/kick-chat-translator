@@ -1,12 +1,12 @@
 # Privacy Policy: Kick Chat Translator
 
-_Last updated: 2026-12-27_
+_Last updated: 2026-12-29_
 
 ## What we collect
 
 **Nothing, unless you say yes.** There is no account and no login, and the
 extension talks to no server of ours. It does not collect personal data. The one
-page we host is the question asked after you remove it, described below.
+page of ours is the question asked after you remove it, described below.
 
 ### Optional anonymous usage statistics (off by default)
 
@@ -64,20 +64,22 @@ sends to any HTTP endpoint), or any other metadata.
 
 ### The question asked after you remove the extension
 
-When you remove the extension, the browser opens a page on our server
-(its address is in [`uninstall.ts`](src/background/uninstall.ts)) that asks why. Answering is optional, and
-you can close the page.
+When you remove the extension, the browser opens
+[a page](https://kilworks.github.io/kick-chat-translator/uninstall/) that asks why. Answering is
+optional, and you can close the page.
 
-- **Opening it** tells the server nothing about the extension: its name, version
-  and interface language sit after the `#` of the address, which a browser keeps
-  to itself.
-- **If you click an answer**, the server stores the day, the extension's name and
+- **Opening it** contacts GitHub, which hosts the page (GitHub Pages) and
+  [logs and stores the IP address of its visitors for security](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection).
+  We do not receive that log. Nothing about the extension is sent: its name,
+  version and interface language sit after the `#` of the address, which a browser
+  keeps to itself. Our own server is not contacted.
+- **If you click an answer**, it goes to our own server, which stores the day, the extension's name and
   version, the language of the page, the reason you picked and the text you add,
   if any. The answers are deleted after about a year.
 - **Never:** an identifier, a username, a channel, a message from the chat or your
-  history. Your IP address is used to deliver the page, as for any website, and
-  held in memory for a few minutes to stop floods. It is not written down. The page
-  has no cookie and no analytics.
+  history. Our server sees your IP address when an answer arrives, as any server
+  does, and holds it in memory for a few minutes to stop floods. It does not write
+  it down. We put no cookie and no analytics on the page.
 
 Please leave personal details out of the text. The page and the server settings are
 in [`site/uninstall`](site/uninstall).

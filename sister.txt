@@ -81,6 +81,10 @@ src/content/botCommand.test.ts
 src/content/botCommand.ts
 src/content/chatSlang.test.ts
 src/content/chatSlang.ts
+src/content/chineseWords.test.ts
+src/content/chineseWords.ts
+src/content/englishInContext.test.ts
+src/content/englishInContext.ts
 src/content/composeHint.test.ts
 src/content/emojiFlood.test.ts
 src/content/engineMode.combos.test.ts
@@ -217,6 +221,7 @@ src/content/pipeline.glossary.test.ts
 src/content/pipeline.links.test.ts
 src/content/pipeline.local.test.ts
 src/content/pipeline.spelling.test.ts
+src/content/pipeline.slang.test.ts
 src/content/pipeline.switchedOff.test.ts
 src/content/pipeline.test.ts
 src/content/pipeline.ts
@@ -264,6 +269,7 @@ src/shared/glossary.ts
 src/shared/i18n.claims.test.ts
 src/shared/i18n.coverage.test.ts
 src/shared/i18n.messages.ts
+src/shared/i18n.register.test.ts
 src/shared/i18n.test.ts
 src/shared/i18n.ts
 src/shared/i18n.version.test.ts
@@ -435,4 +441,10 @@ test/e2e/options-typing.mjs
 src/options/App.typedKey.test.tsx
 src/options/App.early.test.tsx
 src/options/useOnLeave.ts
+scripts/heavy/compose/rig.ts
+scripts/heavy/compose/behaviors.heavy.ts
+scripts/heavy/compose/fuzz.heavy.ts
+scripts/heavy/compose/sequences.heavy.ts
+scripts/heavy/compose/live.mjs
+scripts/heavy/compose/panel.heavy.ts
 test/e2e/uninstall-page.mjs

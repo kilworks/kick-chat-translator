@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 
 const read = (path: string): string => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 
-/** These two need their pictures: one to prove the README images, one only when asked with `--shots`. */
-const KEEPS = new Set(['test/e2e/store-shots-fixture.mjs', 'test/e2e/measure-popup.mjs']);
+/** The first proves the README images; the others take pictures only when asked with `--shots`. */
+const KEEPS = new Set(['test/e2e/store-shots-fixture.mjs', 'test/e2e/measure-popup.mjs', 'test/e2e/slang-switch.mjs']);
 
 describe('the browser gates', () => {
   // Chromium sometimes gives up on a capture, and a gate that only saves it for nobody failed with it.

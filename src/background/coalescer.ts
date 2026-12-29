@@ -107,14 +107,9 @@ export class TranslationCoalescer {
     return chosen;
   }
 
-  /**
-   * True when this line adds no request: the same text is already asked, or a group for its language is still filling.
-   * With `channel`, only when a line of that channel is what it joins.
-   */
-  joins(cacheKey: string, targetLang: string, sourceLangHint?: string, channel?: string): boolean {
-    const counts = (e: Entry): boolean => channel === undefined || e.req.channel === channel;
-    const asked = this.byKey.get(dedupKey(cacheKey, sourceLangHint));
-    return (asked !== undefined && counts(asked)) || this.pending.some((e) => e.req.targetLang === targetLang && counts(e));
+  /** True when this line adds no request: the same text is already asked, or a group for its language is still filling. */
+  joins(cacheKey: string, targetLang: string, sourceLangHint?: string): boolean {
+    return this.byKey.has(dedupKey(cacheKey, sourceLangHint)) || this.pending.some((e) => e.req.targetLang === targetLang);
   }
 
   /** `knownKey` when the caller already derived the cache key (handleTranslate does, for its cache lookup). `scarce`: requests are running out, the group this line opens stays open for the longest window. */
