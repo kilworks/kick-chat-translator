@@ -393,10 +393,10 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       const started = Date.now();
       const outcome = __KT_METRICS__ ? await metrics.measure('leg.sw.total', run) : await run();
       // Opt-in usage statistics (no-ops without consent). Budget refusals and a
-      // disabled extension are choices, not failures, so they are not counted.
+      // disabled extension are choices, not failures, and no service is asked while all rest: not counted.
       if (outcome.ok) {
         void recordTranslation(outcome.result.provider, outcome.result.cached, Date.now() - started);
-      } else if (!['disabled', 'channel_budget'].includes(outcome.error.code)) {
+      } else if (!['disabled', 'channel_budget', 'saturated'].includes(outcome.error.code)) {
         void recordProviderError();
       }
       return { type: 'translate.result', payload: outcome };

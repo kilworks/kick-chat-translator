@@ -38,13 +38,14 @@ vi.mock('./updateChecker', () => ({
 vi.mock('./lid', () => ({
   classifyLine: async () => undefined,
 }));
+const counted = { providerErrors: 0 };
 vi.mock('./usage', () => ({
   installUsage: () => undefined,
   syncUsageAlarm: () => undefined,
   addUsage: async () => undefined,
   dropUsage: async () => undefined,
   flushUsage: async () => undefined,
-  recordProviderError: async () => undefined,
+  recordProviderError: async () => void counted.providerErrors++,
   recordTranslation: async () => undefined,
 }));
 vi.mock('./stats', () => ({
@@ -516,8 +517,10 @@ describe('malformed requests from a Kick tab', () => {
       };
       vi.stubGlobal('fetch', () => Promise.resolve(new Response('no', { status: 429 })));
       expect(await tr('refused by the service')).toContain('rate_limit');
+      const errors = counted.providerErrors;
       const resting = await Promise.all(Array.from({ length: 50 }, (_, i) => tr(`while it rests ${i}`)));
       expect(resting.every((o) => o.includes('saturated'))).toBe(true);
+      expect(counted.providerErrors, 'no service failed: none was asked').toBe(errors);
       await vi.advanceTimersByTimeAsync(3_000);
       vi.stubGlobal('fetch', googleAnswers);
       for (let i = 0; i < 5; i++) expect(await tr(`after its rest ${i}`)).toContain('"ok":true');

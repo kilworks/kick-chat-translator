@@ -19,7 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- A long fast chat spent its budget of requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
+- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
 - "i gtg see you tomorrow" was read as "I must go see you tomorrow".
 - A small "w" inside an English sentence was read as a win: "come chat w me" is now "with me", and "max w first" stays a key. "She milked a goat" is about the animal again, and a site, a name, a command or an emote that holds an abbreviation is left alone.

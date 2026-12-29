@@ -134,7 +134,7 @@ export class TranslationCoalescer {
     if (this.pending.length >= BATCH_MAX_ITEMS) {
       void this.flush();
     } else if (!this.timer) {
-      this.timer = setTimeout(() => void this.flush(), scarce ? MAX_BATCH_WINDOW_MS : this.adaptiveWindowMs());
+      this.timer = setTimeout(() => void this.flush(), Math.max(this.adaptiveWindowMs(), scarce ? MAX_BATCH_WINDOW_MS : 0));
     }
     return p;
   }
