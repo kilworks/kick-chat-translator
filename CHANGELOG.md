@@ -7,83 +7,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.12.0] - 2026-12-29
+
 ### Added
 
-- Some fifty more English chat abbreviations are spelled out before the translation: "idgaf what he says" came back in French as "idgaf ce qu'il dit", and now as "Je m'en fous de ce qu'il dit".
-- They are read alone too: "wdym" was taken for Polish and came back as "smoke". The letters that are a word elsewhere (`ty` in Czech, `hru`, `kys` in Danish) count only in a line or on a channel in English.
-- "Translate slang", in the popup and in Filters: on, slang and abbreviations are put in plain words before the translation, in every language that has a table; off, messages are translated as typed. It is on for everyone at first, and takes effect at once.
-- The words of a live stream are understood in English: "tysm for the sub" came back in French as "tysm pour le sous", and now thanks for the subscription. Subtitles, a player sent in and the sandwich stay what they are.
-- About sixty more English abbreviations ("g2g", "otw", "fkn", "deadass"), and slang written in full ("bet", "stop yapping", "he is crashing out") where the line shows the chat sense: "I bet 5 bucks" goes as typed.
-- Chat slang in Japanese, Korean, Chinese, Vietnamese, Thai and Indonesian is said plainly before the translation: 主播 (a streamer) came back as "anchor", 방종 (the end of the stream) as "self-indulgence", 鯖 (a server) as "mackerel", and `thua r` (lost already) as "lose r".
-- Chat slang and abbreviations in Spanish, Portuguese, German, Russian and Polish, and a few in Turkish, are understood inside a sentence: "wey" came back as "wow", "скок" (how much) as "jump", "beka" (funny) as a burp, and the German "nd" lost the "not" of its sentence.
-- When you remove the extension, a page asks why. One click answers, a text can be added, and you can close it. Opening it tells the server nothing about the extension. The page is in 43 languages.
+- English chat slang is understood, from "idgaf", "wdym", "tysm for the sub" and "g2g" to "bet", "stop yapping" and "he is crashing out". Words said in their ordinary sense stay as typed: "I bet 5 bucks", subtitles, the animal in "she milked a goat". Of 495 French, Spanish and German translations of chat lines not seen before, two blind judges found 339 fully right, against 75 before.
+- So is chat slang in Japanese, Korean, Chinese, Vietnamese, Thai and Indonesian: 主播 (a streamer) came back as "anchor", 鯖 (a server) as "mackerel", and `thua r` (lost already) as "lose r". Of 242 translations read blind, 166 are now fully right, against 34 before.
+- So are more slang and abbreviations in Spanish, Portuguese, German, Russian and Polish, and a few in Turkish: "wey" came back as "wow", "скок" (how much) as "jump", and the German "nd" lost the "not" of its sentence. Of 412 lines, 208 are now fully right, against 73 before.
+- "Translate slang", in the popup and in Filters, turns all of this off: messages are then translated as typed. It is on at first, and takes effect at once.
+- When you remove the extension, a page asks why, in 43 languages. One click answers, a text can be added, and you can close it. Opening it sends nothing about the extension.
 
 ### Changed
 
 - The question about usage statistics waits for your third day of use. It came with the twentieth translated line, seconds after the install on a lively chat, as a card over the messages.
+- The bar says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers. It read "Translating" in both cases.
+- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted".
+- The switches of the popup and its "order in options" link are easier to press with a finger, at the same popup size.
 
 ### Fixed
 
-- With 7TV: pausing the translation right after Tab still replaced your message with its translation. The pause now stops it.
-- With 7TV: Enter or the send button, pressed right after Tab, sent the message untranslated. That press is now ignored, and the next one sends the translation.
-- The switches of the popup and its "order in options" link are easier to press with a finger: 24 px high instead of 20 and 16, at the same popup size.
-- Japanese and Korean chat: `ﾅｲｽ` handed back as `ナイス` is no longer shown as a translation, an English line with `(づ￣ ³￣)づ` or `ヾ(´〇`)ノ` is no longer taken for Japanese, a name such as `yabai123` stays as typed inside a line of Japanese in Latin letters, and a Korean particle typed right after a link with a query goes back to the sentence.
-- Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache. Like in Chrome, only a higher number is kept then.
-- Firefox: when you answered no to the browser's own question about usage statistics, the switch stayed on although nothing was shared. It goes back to off.
-- Firefox: every page, popup and chat opened left a "blocked eval" error in the console. The settings reader no longer tries it.
-- Firefox, in Korean, on a very narrow options page: the title of the engine card was cut in two.
-- Some translations, about one in fifteen in our test chats, ended with a blank line, and so did lines marked "Translation failed": the retry arrow, hidden until you point at the line, went to a line of its own. The arrow and the report flag now appear just above the end of the translation.
-- When the services answered "too many requests" on a quiet chat, every line said "Translation failed" while the bar went on saying "Translating". After three such lines in a row, the bar says so too.
-- "Translation failed" on the bar was cut to a few letters when the on-device button came beside it, "Не…" in Russian. It now has a line to itself.
-- After an outage, a line refused for itself (no translation for it) cancelled the retry already on its way: on a quiet chat, the lines left untranslated were not asked again.
-- An English chat held about 40 MB of memory for the slang rules and froze for a moment on its first lines.
-- A line that is only 主播 (the streamer) came back in French as "banderole" and in Spanish as "serpentina".
-- English slang read with the words beside it: "bro cannot calculate smh" came back in German as "bro cannot count with disappointments", "L mods" as a loss, "yo what is this" with "yo" left as typed. They are now set apart or said plainly, and so are "tuff", "dis", "bout to" and "chat" when viewers are called.
-- English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is so locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Ight" and "srsly" are said in full.
-- With the default budget, a long fast chat spent its requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead, and only as long as the budget asks for.
-- While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
-- "i gtg see you tomorrow" was read as "I must go see you tomorrow".
-- A small "w" inside an English sentence was read as a win: "come chat w me" is now "with me", and "max w first" stays a key. "She milked a goat" is about the animal again, and a site, a name, a command or an emote that holds an abbreviation is left alone.
-- Enter, or a click on the site's send button, while the translation was still being written into the box sent the line untranslated. Both are now held until the write answers, three seconds at most.
-- A translation that took longer than that to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the words, and after three seconds it is copied instead, with a notice.
-- The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
-- "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
-- A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
-- A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
-- An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
-- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded. A question left under the bar by the version before goes away too.
-- A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
-- A JSON file that is no settings file ("{"foo":1}") is refused with a message. It was accepted, and put every setting back to its default.
-- When Google refused and the next service had nothing to say about a line (too long for it, or left blank), the bar went on saying "Translating" over a chat left as it was. The refusal is now what counts.
-- Pausing translation while a translation was still being written into the message box did not stop it: the text could change after the pause.
-- A file of another program that shares one setting name with ours ("targetLang", "enabled") was accepted as a settings file, and put every other setting back to its default. It is refused; the files exported by every published version still come in.
-- On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
+- On a fast chat, lines were left without translation once the request budget was spent. In our simulated test, four minutes at ten lines a second, 145 to 178 lines were refused, and now none: about 465 lines are translated a minute, against 385.
+- Lines left without translation while no service answered stayed that way for as long as the chat kept scrolling, and on a quiet chat until someone wrote. Each one still on screen is now asked again once a service answers, and one line tries every 40 seconds until then.
+- One dropped connection to Google no longer leaves a line without its translation: the request is made once more before the next service is asked.
+- MyMemory past its daily allowance is left alone for five minutes at a time, and a line too long for it no longer sets it aside for the lines that follow. A new contact email is tried at once.
+- A line refused while the services rested, or because all channels together had reached the limit, no longer uses up the budget of its channel.
+- Once a day, the clean-up of old translations held the new lines of the chat for up to 3 seconds, longer on a large store. They no longer wait for it.
+- A line whose translation took a second or so could be asked twice on a scrolling chat, and was then counted as a cache hit in the statistics.
+- Some translations, about one in fifteen in our test chats, ended with a blank line. The retry arrow and the report flag now appear just above the end of the translation when you point at the line.
+- Traditional Chinese could be taken for your own language, and the line then left as already readable.
 - A Chinese visitor on a Japanese channel is translated as Chinese: "加油" came back in English as "Added oil" and "恭喜" as "Kyouki", and a Japanese reader got no translation of them at all. Now "come on" and "Congratulations".
+- Japanese and Korean chat: `ﾅｲｽ` handed back as `ナイス` is no longer shown as a translation, a name such as `yabai123` stays as typed inside a line of Japanese in Latin letters, and a Korean particle typed right after a link goes back to the sentence.
+- Prices, ratings and censored words between brackets were taken for faces and left out: "that steak place ($$$)", "(★★★☆☆)", "he called me a (***)". The arms of faces such as "m(_ _)m" and "o(^_^)o" no longer leave a letter behind, and an English line with `(づ￣ ³￣)づ` is no longer taken for Japanese.
+- A game typed in one word with its number was left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
+- A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" was sent as "Ç üzel bir oyun".
 - A number with its unit, such as "x2", "1.5x", "200k" or "1080p", stays as typed. It got a translation that said the same ("1,5x") and the badge of a language nobody wrote.
-- When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
-- MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.
-- Traditional Chinese could be badged with your own language, and a line then left as already readable: asked for much of it, Google names the browser's first language as the source. A line written in Chinese characters is no longer taken for a language that does not use them.
-- One dropped connection to Google no longer leaves a line without its translation: the request is made once more before Google is set aside. With MyMemory out for the day, the line failed and the chat said every service was down.
-- MyMemory past its daily allowance is left alone for five minutes at a time. It was read as a passing throttle and asked again every few seconds. A new contact email is tried at once.
-- A line too long for MyMemory (500 bytes, about 250 letters in Russian or Greek) no longer sets it aside for the lines that follow.
-- Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
-- A line whose translation took a second or so could be asked twice on a chat that was scrolling to its newest message, and the second ask was counted as a cache hit in the statistics.
-- Once a day, the clean-up of old translations held the chat's new lines for 1 to 3 seconds, longer on a large store. They no longer wait for it.
-- The interface in 42 languages was read line by line and about a thousand texts were corrected. Four of them said the opposite of the English in Hungarian, Vietnamese, Tamil and Bulgarian, among them "chat text is never encrypted". The last texts added spoke to the reader formally in catalogues written informally, and options such as "On-device" were used as if they were the subject of a sentence.
-- "that steak place ($$$)" lost its "($$$)", and "he called me a (***)" its censored word: one sign repeated between brackets was taken for a face. The bow "m(_ _)m" left its second "m" as a word when others followed.
-- When Google went blank on a group of lines, then refused lines asked alone, it was asked again at once. It now rests, and the next service answers.
-- After a change of interface language, the bar, its language lists and the mark of a deleted line still told a screen reader the old one, and two buttons of the bar kept their old names.
-- Searching a language by its Korean name found nothing until each syllable was whole.
-- Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
-- With translation off everywhere, the tooltip of the power button said paused channels stay paused, while the one being watched is turned back on: it now says the other ones do.
-- After a change of interface language, the preview of a message kept its old language for a screen reader and in its tooltips.
+- An Arabic, Persian or Hebrew translation that starts with a link reads right to left, its punctuation on the right side.
+- Enter, or a click on the site's send button, while the translation was still being written into the box sent the line untranslated. Both now wait for the translation, three seconds at most. With 7TV, a press right after Tab is ignored, and the next one sends the translation.
+- A translation that took longer to reach the box was written there all the same, over whatever you had typed since. It is now dropped the moment you change the words, and after three seconds it is copied instead, with a notice.
+- Pausing the translation right after Tab, or while a translation was being written into the box, did not stop it: your message was still replaced.
+- A settings file is no longer refused whole for one value this version cannot read: that setting stays as it was. One saved before November 2026 no longer brings back the old default engine.
+- A JSON file that is no settings file of ours was accepted, and put every setting back to its default. It is refused with a message; the files exported by every published version still come in.
 - The options page stayed empty when the settings could not be read at first: it now asks again until they come.
-- A face drawn with one sign was sent as words when it had arms, "m(**)m" or "＼(**)／", and a bow right after a Japanese or Korean word left its second "m".
-- "(★★★☆☆)", "($$/$$$)", "($$$+)" and "(+/-)" were taken for faces and left out of the translation.
-- So were "($$ - $$$)", "($/€/£)" and "(★/★★★)". And "ありがとうo(^_^)o" left its first "o" as a word.
-- Searching a language by its Korean name found nothing on the first consonant of a syllable.
-- Two quick changes of interface language could leave the bar in the first one, marked as the second.
-- A line refused because all channels together had reached the limit still used up one request of its own channel.
+- What was typed in the options just before the page closed (a list, a server address, a number) is kept, and letters typed fast in the DeepL key are no longer lost.
+- Turning "Pause when the tab is hidden" off while a tab was in the background did nothing for that tab until it was shown again.
+- Searching a language by its Korean name works from the first consonant. It found nothing until each syllable was whole.
+- After a change of interface language, a screen reader still heard parts of the bar and of the preview in the old one, and two quick changes could leave the bar in the first.
+- With translation off everywhere, the tooltip of the power button said paused channels stay paused, while the one being watched is turned back on: it now says the other ones do.
+- After an update of the extension with the chat open, the bar could stay on screen with buttons that did nothing until the page was reloaded.
+- On a full disk, the first start of the day stopped halfway, and old translations were no longer cleaned up.
+- Korean text of the site itself was broken at its spaces only, a rule meant for our own text.
+- Firefox: closing the options with a number half typed saved it. 190 on the way to 19000 in the cache size deleted most of the cache.
+- Firefox: when you answered no to the browser's own question about usage statistics, the switch stayed on although nothing was shared.
+- Firefox: every page, popup and chat opened left an error in the console.
 
 ## [3.11.0] - 2026-12-28
 
