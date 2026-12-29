@@ -24,7 +24,7 @@ As definições abrangem ainda o tamanho do texto, o espaçamento entre linhas, 
 
 O QUE SAI DO TEU NAVEGADOR
 
-O texto do chat vai apenas para os motores online das tuas definições, e o seguinte assume quando um falha. Eles recebem o texto de cada mensagem, sem o canal nem o nome de quem a escreveu. É a isto que se refere a linha "conteúdo de sites" nas permissões acima. Não há conta nem servidor meu, e a extensão só comunica com o Kick e com os motores online das tuas definições. Se marcares a opção facultativa "dados técnicos e de interação", também envia ao Google Analytics uma contagem diária anónima de motores usados, erros e velocidade, nunca as tuas mensagens, nomes ou canais.
+O texto do chat vai apenas para os motores online das tuas definições, e o seguinte assume quando um falha. Eles recebem o texto de cada mensagem, sem o canal nem o nome de quem a escreveu. É a isto que se refere a linha "conteúdo de sites" nas permissões acima. Não há conta, e a extensão só comunica com o Kick e com os motores online das tuas definições. Se a removeres, uma página pergunta porquê: responder é opcional e anónimo. Se marcares a opção facultativa "dados técnicos e de interação", também envia ao Google Analytics uma contagem diária anónima de motores usados, erros e velocidade, nunca as tuas mensagens, nomes ou canais.
 
 GRATUITO E COM CÓDIGO-FONTE DISPONÍVEL
 

@@ -537,7 +537,7 @@ Historial completo por commit: [CHANGELOG.md](../../CHANGELOG.md) y [Releases](h
 
 ## 10. Privacidad, superficie de seguridad, aislamiento de secretos y procedencia de la cadena de suministro
 
-Sin cuenta, sin servidor backend propio y cero analítica por defecto. Especificación legal completa: [PRIVACY.md](../../PRIVACY.md) y [SECURITY.md](../../SECURITY.md).
+Sin cuenta, sin servidor backend propio y cero analítica por defecto. Si eliminas la extensión, una página pregunta por qué: responder es opcional y anónimo. Especificación legal completa: [PRIVACY.md](../../PRIVACY.md) y [SECURITY.md](../../SECURITY.md).
 
 ### 10.1 Superficie exacta de red saliente
 

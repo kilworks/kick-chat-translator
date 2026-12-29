@@ -537,7 +537,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 
 ## 10. 隐私、安全攻击面、密钥隔离与供应链溯源
 
-无需账号、无自有后端服务器、默认零统计。完整规范见 [PRIVACY.md](../../PRIVACY.md) 与 [SECURITY.md](../../SECURITY.md)。
+无需账号、无自有后端服务器、默认零统计。移除扩展后，会有一个页面询问原因：回答自愿且匿名。完整规范见 [PRIVACY.md](../../PRIVACY.md) 与 [SECURITY.md](../../SECURITY.md)。
 
 ### 10.1 精确外发网络边界
 

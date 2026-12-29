@@ -24,7 +24,7 @@ Asetuksista löytyvät lisäksi tekstin koko, riviväli, kirjasin, korostusväri
 
 MITÄ SELAIMESTASI LÄHTEE
 
-Chatin teksti menee vain asetustesi verkkokäännösmoottoreille, ja seuraava ottaa vuoron, kun yksi epäonnistuu. Ne saavat jokaisen viestin tekstin ilman kanavaa ja ilman kirjoittajan nimeä. Tähän viittaa yllä olevien käyttöoikeuksien rivi "verkkosivuston sisältö". Tiliä ei ole, eikä minulla ole palvelinta, ja laajennus keskustelee vain Kickin ja asetustesi verkkokäännösmoottoreiden kanssa. Jos valitset vapaaehtoisen kohdan "tekniset ja vuorovaikutustiedot", laajennus lähettää myös Google Analyticsiin päivittäisen nimettömän laskennan käytetyistä moottoreista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia.
+Chatin teksti menee vain asetustesi verkkokäännösmoottoreille, ja seuraava ottaa vuoron, kun yksi epäonnistuu. Ne saavat jokaisen viestin tekstin ilman kanavaa ja ilman kirjoittajan nimeä. Tähän viittaa yllä olevien käyttöoikeuksien rivi "verkkosivuston sisältö". Tiliä ei ole, ja laajennus keskustelee vain Kickin ja asetustesi verkkokäännösmoottoreiden kanssa. Jos poistat sen, sivu kysyy syytä: vastaaminen on vapaaehtoista ja nimetöntä. Jos valitset vapaaehtoisen kohdan "tekniset ja vuorovaikutustiedot", laajennus lähettää myös Google Analyticsiin päivittäisen nimettömän laskennan käytetyistä moottoreista, virheistä ja nopeudesta, ei koskaan viestejäsi, nimiä tai kanavia.
 
 ILMAINEN JA LÄHDEKOODI SAATAVILLA
 

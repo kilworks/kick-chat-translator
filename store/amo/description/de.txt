@@ -24,7 +24,7 @@ In den Einstellungen findest du außerdem Textgröße, Zeilenabstand, Schriftart
 
 WAS DEINEN BROWSER VERLÄSST
 
-Der Chattext geht nur an die Online-Engines in deinen Einstellungen, wobei die nächste einspringt, wenn eine ausfällt. Sie bekommen den Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto und keinen Server von mir, und die Erweiterung spricht nur mit Kick und mit den Online-Engines in deinen Einstellungen. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
+Der Chattext geht nur an die Online-Engines in deinen Einstellungen, wobei die nächste einspringt, wenn eine ausfällt. Sie bekommen den Text jeder Nachricht, ohne den Kanal und ohne den Namen des Schreibenden. Darauf bezieht sich die Zeile "Website-Inhalte" in den Berechtigungen oben. Es gibt kein Konto, und die Erweiterung spricht nur mit Kick und mit den Online-Engines in deinen Einstellungen. Wenn du sie entfernst, fragt eine Seite nach dem Grund: Die Antwort ist freiwillig und anonym. Wenn du die optionale Auswahl "Technische und Interaktionsdaten" ankreuzt, sendet sie außerdem einmal täglich eine anonyme Zählung von genutzten Engines, Fehlern und Geschwindigkeit an Google Analytics, nie deine Nachrichten, Namen oder Kanäle.
 
 KOSTENLOS, QUELLCODE EINSEHBAR
 
