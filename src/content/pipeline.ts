@@ -237,7 +237,6 @@ export class TranslationPipeline {
 
   private noteDown(down: boolean): void {
     this.news.down = down;
-    if (!down) this.news.throttled = 0;
     this.tellBar();
   }
 
@@ -1032,6 +1031,8 @@ export class TranslationPipeline {
       const outcome = res?.type === 'translate.result' ? res.payload : undefined;
       if (outcome?.ok && !outcome.result.cached && outcome.result.provider !== 'local') {
         this.servicesDown = false;
+        // Only an answer ends the count: with nothing left to ask again, the bar clears but the services may still refuse.
+        this.news.throttled = 0;
         this.noteDown(false);
         this.askRefused();
       }

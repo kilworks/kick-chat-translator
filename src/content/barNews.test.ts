@@ -236,6 +236,23 @@ describe('every translation service down', () => {
     expect(barNews()).toBeUndefined();
   });
 
+  // More than a minute between lines: each one was asked again alone and refused before the next came, and the count went back to zero.
+  it('is said of throttled lines far apart, and again after they left the screen', async () => {
+    sendMock.mockResolvedValue(refusal('rate_limit'));
+    const lines = [foreign(0), foreign(1), foreign(2)];
+    for (const l of lines) {
+      expect(barNews()).toBeUndefined();
+      await read(l);
+      if (l !== lines[2]) await vi.advanceTimersByTimeAsync(90_000);
+    }
+    expect(barNews()).toBe('down');
+    for (const l of lines) l.rowElement.remove();
+    await vi.advanceTimersByTimeAsync(41_000);
+    expect(barNews()).toBeUndefined();
+    await read(foreign(3));
+    expect(barNews()).toBe('down');
+  });
+
   it('is not said of a throttle a service answers through, nor carried to another channel', async () => {
     sendMock.mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(refusal('rate_limit')).mockResolvedValueOnce(answer).mockResolvedValue(refusal('rate_limit'));
     await read(foreign(0), foreign(1), foreign(2), foreign(3), foreign(4));
