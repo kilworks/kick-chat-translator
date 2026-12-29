@@ -47,7 +47,8 @@ function link(): string {
     case 1: return `http://${host}${path}`;
     case 2: return `www.${host}${path}`;
     case 3: return `${label()}@${label()}.${tld}`;
-    default: return `${host}${path}`;
+    // Behind a subdomain, .gg, .me and .be are links only before a path (src/shared/links.ts).
+    default: return `${host}${path || (/\..+\.(?:gg|me|be)$/.test(host) ? '/x' : '')}`;
   }
 }
 const mention = () => `@${many('abcdefghijklmnopqrstuvwxyz', 1, 1)}${many('abcdefghijklmnopqrstuvwxyzABCDEFGH0123456789_', 1, 14)}`;
