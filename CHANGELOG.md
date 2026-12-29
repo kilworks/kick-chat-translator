@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a very fast chat, lines were left without translation by our own ceiling: it cut one channel at 800 lines a minute, however few requests they left in. At 30 lines a second, three lines in ten were lost. Lines that leave together for Google now count as the one request they are. MyMemory, asked once a line, and DeepL, billed by the letter, keep the ceiling.
 - A long fast chat spent its budget of requests a little faster than it came back, then lost lines. Under a quarter of the budget, lines are grouped a little more instead.
 - While every translation service rested, each line it refused still used up the budget, and the lines after the rest were refused too.
+- The bar read "Translating" on a chat where nothing was translated. It now says "Chat in your language" when the first lines need no translation, and "Translation failed", with a grey dot, while no translation service answers.
+- "Retrying shortly" was not true on a quiet chat: a refused line waited for another message. One line now tries again on its own every 40 seconds until a service answers.
 - A game typed in one word with its number was taken for an emote and left out: "cyberpunk2077 is so good" was translated as "is so good". So were "counterstrike2", "residentevil4" and "playStation5".
 - A word with a capital inside is no longer cut at an accented letter: "ÇokGüzel bir oyun" went to the service as "Ç üzel bir oyun".
 - An Arabic, Persian or Hebrew translation that starts with a link was drawn left to right, its punctuation on the wrong side. It now reads right to left.
