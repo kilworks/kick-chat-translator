@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- After an outage, a line refused for itself (no translation for it) cancelled the retry already on its way: on a quiet chat, the lines left untranslated were not asked again.
 - An English chat held about 40 MB of memory for the slang rules and froze for a moment on its first lines.
 - A line that is only 主播 (the streamer) came back in French as "banderole" and in Spanish as "serpentina".
 - English slang read with the words beside it: "bro cannot calculate smh" came back in German as "bro cannot count with disappointments", "L mods" as a loss, "yo what is this" with "yo" left as typed. They are now set apart or said plainly, and so are "tuff", "dis", "bout to" and "chat" when viewers are called.
