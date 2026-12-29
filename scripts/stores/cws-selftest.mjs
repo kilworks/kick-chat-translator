@@ -154,6 +154,7 @@ expect(r.code === 1 && /zip introuvable/.test(r.out), 'zip absent : arret avant 
   put('store/chrome/description/en.txt', 'text\n');
   put('manifest.config.ts', manifest());
   // A data: address answers without a network, like the real page or like somebody else's.
+  put('site/uninstall/index.html', "const ANSWERS = 'data:,';\n");
   const uninstallPage = (body) => put('src/background/uninstall.ts', `const PAGE = 'data:text/html,${body}';\n`);
   uninstallPage('<p id="choices">');
   put(JUSTIFS, texts('Keeps the settings.', 'Reads the chat.'));
