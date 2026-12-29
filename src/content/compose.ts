@@ -77,7 +77,7 @@ export class ComposeController {
   // each evaluate reads innerText, which forces a layout on a page a fast chat keeps dirty.
   private readonly onClick = (e: MouseEvent): void => {
     // The button sends what the box holds, like Enter (handleKeydown).
-    if (this.writing && (e.target as Element | null)?.closest?.(SEND_BUTTON)) {
+    if ((e.target as Element | null)?.closest?.(SEND_BUTTON) && this.holdsSend()) {
       e.preventDefault();
       e.stopPropagation();
       return;
@@ -107,6 +107,10 @@ export class ComposeController {
   private insertOnClose = false;
   /** What the box held once the word closed into other letters (pinyin into Han): its translation is on its way. */
   private insertFor: string | undefined;
+  /** A Tab that lets the emote extension complete a word first, before it inserts. */
+  private tabTimer: ReturnType<typeof setTimeout> | undefined;
+  /** What the box held at that Tab, while it waits. */
+  private tabFor: string | undefined;
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
   private debounceTimer: ReturnType<typeof setTimeout> | undefined;
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -211,6 +215,8 @@ export class ComposeController {
 
   /** The box is left: a write still on its way to it is dropped, and holds nothing in the next one. */
   private abandon(): void {
+    clearTimeout(this.tabTimer);
+    this.tabFor = undefined;
     abandonWrite();
     this.writing = undefined;
   }
@@ -650,6 +656,12 @@ export class ComposeController {
     this.dismiss();
   }
 
+  /** The box still holds what was typed, and its translation is about to replace it. */
+  private holdsSend(): boolean {
+    if (this.writing) return true;
+    return this.tabFor !== undefined && !!this.composer && readComposerText(this.composer).trim() === this.tabFor;
+  }
+
   private holdEnter(written: Promise<unknown>): void {
     this.writing = written;
     const free = (): void => {
@@ -677,7 +689,7 @@ export class ComposeController {
     if (e.key !== 'Meta') this.cancelInsert();
     // The box still holds what was typed: an Enter now, a second Ctrl+Enter as much as a plain one,
     // would send it untranslated.
-    if (this.writing && e.key === 'Enter' && !e.shiftKey && !imeHasKey(e) && e.target instanceof Node && this.composer?.contains(e.target)) {
+    if (e.key === 'Enter' && !e.shiftKey && !imeHasKey(e) && e.target instanceof Node && this.composer?.contains(e.target) && this.holdsSend()) {
       e.preventDefault();
       e.stopPropagation();
       return;
@@ -716,7 +728,10 @@ export class ComposeController {
     if (e.key === 'Tab' && !e.shiftKey && this.settings.composeInsertKey === 'tab-and-enter' && refresh7TV()) {
       const composer = this.composer;
       const before = readComposerText(composer).trim();
-      window.setTimeout(() => {
+      clearTimeout(this.tabTimer);
+      this.tabFor = before;
+      this.tabTimer = setTimeout(() => {
+        this.tabFor = undefined;
         if (readComposerText(composer).trim() === before && isComposePreviewVisible()) this.handleInsert();
       }, 60);
       return;
