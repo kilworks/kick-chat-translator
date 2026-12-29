@@ -32,11 +32,12 @@ import { SITE, END, rules, sayInContext, STOP } from './englishInContext';
  * The pages, the other languages that write the same letters, and the words left out: docs/chat-abbreviations.md.
  */
 export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(Object.entries({
-  ngl: 'not gonna lie',
-  icl: "I can't lie",
+  // "Not gonna lie" at the end of a line was read with what stood before: "fair price not gonna lie" came back as a price that will not lie.
+  ngl: 'honestly',
+  icl: 'honestly',
   fr: 'for real',
   frfr: 'for real',
-  tbh: 'to be honest',
+  tbh: 'honestly',
   tbf: 'to be fair',
   imo: 'in my opinion',
   rn: 'right now',
@@ -60,10 +61,10 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   atp: 'at this point',
   fs: 'for sure',
   iirc: 'if I remember correctly',
-  goat: 'greatest of all time',
+  goat: 'best of all time',
   ig: 'I guess',
   gl: 'good luck',
-  smh: 'disappointing',
+  smh: 'what a shame',
   sm: 'so much',
   idgaf: "I don't give a fuck",
   idfk: "I don't fucking know",
@@ -89,10 +90,10 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   ffs: "for fuck's sake",
   fml: 'my life is fucked',
   jfc: 'fucking hell',
-  mfs: 'motherfuckers',
+  mfs: 'people',
   ikyfl: "you're fucking lying",
   kys: 'kill yourself',
-  smfh: 'disappointing',
+  smfh: 'what a shame',
   ihy: 'I hate you',
   ily: 'I love you',
   ilysm: 'I love you so much',
@@ -288,7 +289,7 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   },
   l: (word, line, rest) => {
     const before = near(line), after = rest.slice(0, NEAR);
-    return A_KEY.test(after) || A_LETTER.test(before + after) || (word === 'l' && (!(VERDICT_BEFORE.test(before) || (/\p{L}{3,}\s+$/u.test(before) && SENTENCE_END.test(after))) || SPACED_OUT.test(before + word + after)));
+    return A_KEY.test(after) || A_LETTER.test(before + after) || (word === 'l' && ((!/\p{L}/u.test(before) && /^\s+(?!(?:or|and)\s)\p{L}/iu.test(after)) || !(VERDICT_BEFORE.test(before) || (/\p{L}{3,}\s+$/u.test(before) && SENTENCE_END.test(after))) || SPACED_OUT.test(before + word + after)));
   },
   np: (word, before, after) => /^\s*\?/.test(after) || (word === 'NP' && inSentence(before)),
   brb: (_, __, after) => /^\s+(?:screen|scene|music|song|overlay|timer)(?!\p{L})/iu.test(after),
@@ -405,6 +406,7 @@ const SAID_PLAINLY = rules([
   [`((?:he|bro)(?:['’]?s| is| thinks he(?:['’]?s| is))) him${END}`, '$1 the best'],
   [`(^|${WHO}${IS}${VERY} )built different${END}`, '$1on another level'],
   ['^(?:lowkey|low-key|lwk|lowk|highkey|high-key)(?= (?:this|that|the|i|my|he|she|we|they|you|it|im|its)(?!\\p{L}))', 'honestly'],
+  [String.raw`(?<=^[^\p{L}\p{N}]*)(?:lowkey|low-key|lwk|lowk)(?= (?:need|want|wanna|love|hate|miss|think|feel|wish|hope|like)(?!\p{L}))`, 'I kind of'],
   [String.raw`(?<=^[^\p{L}\p{N}]*)lowk(?= \p{L})`, 'honestly'],
   [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:lowkey|low-key|lwk|lowk)(?= \p{L})`, 'kind of'],
   [String.raw`(?<=^|(?<!\p{L})(?:i|im|i['’]m|he|she|we|they|you|u|bro|is|was|are|am|['’]s|and|but) )(?:highkey|high-key)(?= \p{L})`, 'really'],
@@ -414,7 +416,7 @@ const SAID_PLAINLY = rules([
   [String.raw`(stop|keep|keeps|${WHO}${IS}${VERY}) glazing (him|her|them|me|this guy|bro)`, '$1 flattering $2'],
   [`(${WHO}${IS}${VERY}) glazing${END}`, '$1 flattering people'],
   // "Lock in Garen" picks a champion, "put the lock in" is a door.
-  [`(?<!(?<!\\p{L})(?:which|champs?|pick|click|press|hit|button)(?!\\p{L}).*)(?<!(?<!\\p{L})(?:the|a|this|that|my|your|ur|new|child|air|wheel|put) )lock in${STOP}`, 'focus'],
+  [`(?<!(?<!\\p{L})(?:which|champs?|pick|click|press|hit|button)(?!\\p{L}).*)(?<!(?<!\\p{L})(?:the|a|this|that|my|your|ur|new|child|air|wheel|put) )lock in${STOP}`, 'stay focused'],
   // "They're locked in" is as often a door.
   [`(${WHO}${IS}(?: (?:so|fully|really|actually|finally))+|(?<!\\p{L})(?:chat|everyone|everybody|unc|bro|team|squad|boys|guys) (?:is|was|are|were)) locked in(?=${STOP}|\\s+(?:rn|now|today|tonight)(?!\\p{L}))`, '$1 focused'],
   [`caught lacking${END}`, 'caught off guard'],
@@ -422,6 +424,7 @@ const SAID_PLAINLY = rules([
   ['so goated', 'so good'],
   [`(^|${WHO}${IS} )(?:the )?goated${END}`, '$1the best'],
   ['the goated', 'the best'],
+  [`(?<=^[^\\p{L}\\p{N}]*(?!(?:most|this|that|ts|really|very|pretty|kinda|is|was|and|just|lowkey|actually|holy|w+|my|ur)(?!\\p{L}))\\p{L}{2,}\\s)goated${STOP}`, 'is amazing'],
   ['goated', 'amazing'],
   ['(got|get|gets|was|were|been) one[ -]?tapped', '$1 killed in one shot'],
   ['one[ -]?tapped (him|her|them|me|you|us)(?! (?:on|in|with))', 'killed $1 in one shot'],
@@ -452,8 +455,21 @@ function saysWith(before: string, after: string): boolean {
   return (!VERDICT_BEFORE.test(before) || (/(?<!\p{L})(?:is|was|this|chat)\s+$/iu.test(before) && WITH_SOMEONE.test(after)) || /(?<!\p{L})(?:im|i['’]m|am|is|are|u|you|we|all) good\s+$/iu.test(before)) && WITH_BEFORE.test(before) && WITH_AFTER.test(after);
 }
 
+/** After these the word is part of what is said: "what does tbh mean", "be fr". */
+const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|really|just|some|with|like|hi|hey|yo))`;
+/** What ends a line stands apart from it: "bro cannot calculate smh" came back as "cannot count with disappointments", "you good gng" as "good brother". */
+const ASIDE = new RegExp(String.raw`(?<=[\p{L}\p{N}'’)%])${NOT_ASIDE}\s+(?=(?:ngl|icl|tbh|tbf|smf?h|fr|frfr|idc|idgaf|idek|idfk|imo|iirc|istg|ong|fs|atp|cuh+|gng|vro|blud|bruv)(?![\p{L}\p{N}_])${STOP})`, 'giu');
+/** Said in passing: "fade tbh u can land it". */
+const IN_PASSING = new RegExp(String.raw`(?<=[\p{L}\p{N}'’)%])${NOT_ASIDE}\s+(ngl|tbh)(?=\s+(?!(?:and|but|or|so|bro|chat|fr|lol|lmao)(?!\p{L}))\p{L})`, 'giu');
+/** And what opens it: "smh bring back". */
+const OPENS = new RegExp(String.raw`(?<=^(?:${MARK_SOURCE}|[^\p{L}\p{N}])*(?<![\p{L}\p{N}@#!/_])(?:ngl|icl|tbh|smf?h))\s+(?=(?!at(?!\p{L}))\p{L})`, 'iu');
+/** "The greatest of all time" came back as a size, "the best of all time" does not. "The goat of football" is the best of football. */
+const GOAT_OF = /^\s+(?:of|in|at)(?!\p{L})/iu;
+/** "My irl friend": "my in real life friend" broke the sentence. */
+const REAL_LIFE_AFTER = /^\s+(?:friends?|bf|gf|boyfriend|girlfriend|streams?|streamers?|streaming|missions?|equipment|jobs?|money|content|fights?|girls?|setup)(?!\p{L})/iu;
+
 export function spellOutAbbreviations(text: string): string {
-  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![\p{L}\p{N}])(fr|smh)(?:\s+(?:fr|my head))+(?![\p{L}\p{N}])/giu, '$1').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[\p{L}\p{N}']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;
@@ -465,6 +481,8 @@ export function spellOutAbbreviations(text: string): string {
     // "L.A.", "w/ the boys". Only a free-standing W or L is the verdict.
     if (word.length === 1 && /[./&-]/.test((text[offset - 1] ?? '') + (text[offset + 1] ?? ''))) return word;
     if (plain === SPELLED_OUT.get('idts') && CLAUSE_AFTER.test(after)) return "I don't think";
+    if (key === 'goat' && GOAT_OF.test(after)) return 'best';
+    if (key === 'irl' && REAL_LIFE_AFTER.test(after)) return 'real-life';
     if (plain === 'gotta go' && GOODBYE_AFTER.test(after)) return 'gotta go,';
     return plain;
   });

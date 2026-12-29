@@ -94,7 +94,7 @@ describe('prepare', () => {
     const { lines } = await prepared();
     // Abbreviations, slang, capitals, a link kept, the language announced: A as shipped, B with the stretch gone.
     expect(lines.map((l) => [l.a, l.b])).toEqual([
-      ['not gonna lie that was soooo clean', 'not gonna lie that was so clean', 'en'],
+      ['honestly, that was soooo clean', 'honestly, that was so clean', 'en'],
       ['he is doomed for real, soooo bad', 'he is doomed for real, so bad', 'en'],
       ['what a plaaaay man', 'what a play man', 'en'],
       ['look at ⟦2⟧ it is soooo good', 'look at ⟦2⟧ it is so good', 'en'],
