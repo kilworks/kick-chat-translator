@@ -62,12 +62,12 @@ The lines the second pass left wrong were sorted by cause (2026-12-29), and the 
 - [lock in](https://en.wiktionary.org/wiki/lock_in) at the end of what is said is "focus", and "he is so locked in" or "chat is locked in" is focused: Google wrote "enfermé". "He is locked in" alone stays: the ordinary sentences of Tatoeba say it of a door. So does picking a champion ("lock in" and a name).
 - [sus](https://en.wiktionary.org/wiki/sus) said of someone is "shady": "suspicious" came back as "méfiant", which is said of the one who suspects. Of a thing it stays "suspicious".
 - [ik](https://en.wiktionary.org/wiki/ik) I know, [js](https://en.wiktionary.org/wiki/js) just, `y r u` why are you, `how in tf` how the fuck, in a sentence only.
-- [finna](https://en.wiktionary.org/wiki/finna) going to, [boutta](https://en.wiktionary.org/wiki/boutta) about to, [ight](https://en.wiktionary.org/wiki/ight) alright, [srsly](https://en.wiktionary.org/wiki/srsly) seriously: twenty words that MultiLexNorm puts in full were tried on real chat lines, and only these did better in French, Spanish and German. `tryna`, `gunna`, `ima`, `hella`, `bruh`, `convo` and `n` did not.
+- [ight](https://en.wiktionary.org/wiki/ight) alright, [srsly](https://en.wiktionary.org/wiki/srsly) seriously: twenty words that MultiLexNorm puts in full were tried on real chat lines. `finna` and `boutta` did better too, but word for word they give "I going to go": they wait for the variant that adds the verb (`phonetic-english`, docs/translation-variants.md). `tryna`, `gunna`, `ima`, `hella`, `bruh`, `convo` and `n` did not.
 - `ig` beside "link", "story" or a colon is Instagram.
 
 Measured on 130 lines never judged before (390 translations by Google into French, Spanish and German), read blind by two models that had to find the whole line right:
 both did for 127 before and 263 after, and 9 were lost. On another 90 lines about `w`, `l` and `ig`: 8 of 268 before, 152 after. What the judges and a code review found
-in those samples was then corrected, and the four words above were added; the samples were not read again.
+in those samples was then corrected, and the words above were added; the samples were not read again.
 
 ### What exists already
 

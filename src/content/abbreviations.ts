@@ -172,8 +172,6 @@ export const SPELLED_OUT: ReadonlyMap<string, string> = new Map<string, string>(
   gng: 'bro',
   vro: 'bro',
   unc: 'old man',
-  finna: 'going to',
-  boutta: 'about to',
   ight: 'alright',
   srsly: 'seriously',
   vc: 'voice chat',
@@ -243,7 +241,7 @@ const SPACED_OUT = /(?<!\p{L})(?=(?:\p{L}[ ,]+)*[^\P{L}wl][ ,])(?:\p{L}[ ,]+){3,
 const A_LETTER = /(?<!\p{L})(?:letters?|alphabet|symbol|upside[- ]down|(?:line|strike) through)(?!\p{L})/iu;
 const QUOTED = /["“«']$/u;
 const UNQUOTED = /^["”»']/u;
-const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|its|it['’]s|thats|that['’]s|good|great|first|deserved|bro|nah|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|ez|yeah|yea|speed|fuck(?:ing|in)|(?:got|get|take|took|takes|taking|for|need|want|with|on) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
+const VERDICT_BEFORE = /(?:^|[^\p{L}\p{N}\s'’&]\s*|(?<!\p{L})(?:an?|was|is|its|it['’]s|thats|that['’]s|good|great|first|deserved|bro|nah|this|such|two|three|more|\d+|another|big|huge|massive|fat|easy|nice|common|actual|def|definite|real|certified|straight|absolute|total|pure|insane|crazy|major|solid|rare|biggest|free|quick|ez|yeah|yea|speed|fuck(?:ing|in)|(?:got|get|take|took|takes|taking|for|need|want|with|on|gimme|give me|give us|deserves?) the|[wl] or|gimme|gimme that|chat|put|type|spam|drop|[wl])\s+)$/iu;
 /** "When i'm w my mom", never "she w her" or "start w the". */
 const WITH_BEFORE = /(?<!(?<!\p{L})(?:us(?:e|es|ed|ing)|press|hold|max|level|the|an?|his|her|my|your|ur|q|e|r|then|no|w|l|big|and|she|he|can|to|read(?:ing)?|apply|sav(?:e|ing)|(?<!(?:good|great|bad|nice|the) )start)\s+)(?<=[\p{L}\p{N}]\s+)$/iu;
 const WITH_SOMEONE = /^\s+(?:my|his|him|her|them|me|us)(?!\p{L})/iu;
@@ -313,9 +311,10 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   jk: (word, _, after) => word === 'JK' && /^\s+\p{Lu}\p{Ll}/u.test(after),
   fr: (word, before, after) => (word === 'Fr' && (inSentence(before) || /^\.\s*\p{L}/u.test(after))) || (word === 'FR' && /[\p{L}\p{N}]\s*$/u.test(before) && /^\s*\p{Ll}/u.test(after)) || (/\($/.test(before) && /^\)/.test(after)),
   // The animal, unless someone is called one.
-  goat: (word, before, after) => word !== 'GOAT' && !((GOAT_BEFORE.test(before) || !/\p{L}/u.test(before)) && (SENTENCE_END.test(after) || /^ (?:of|at)(?!\p{L})/iu.test(after))),
+  goat: (word, before, after) => word !== 'GOAT' && !((GOAT_BEFORE.test(before) || !/\p{L}/u.test(before) || /^[^\p{L}\p{N}]*(?:the|da)\s+$/iu.test(before)) && (SENTENCE_END.test(after) || /^ (?:of|at)(?!\p{L})/iu.test(after))),
   probs: (_, before, after) => A_PROBLEM.test(before) || (/(?<!\p{L})most\s+$/iu.test(before) && /^\s+(?:are|were|come|came|of|with|in|on|can|get|got|have|start)(?!\p{L})/iu.test(after)),
-  fk: (_, before) => /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
+  // "From the fk" is a free kick, "what the fk" is not.
+  fk: (_, before) => (/(?<!\p{L})the\s+$/iu.test(before) && !/(?<!\p{L})(?:wh?[au]t|who|how|why|where|when|which|shut|get|as)(?: (?:is|in|are|did|do|does))? the\s+$/iu.test(before)) || /(?<!\p{L})(?:a|an|nice|good|great|direct|his|free|messi|ronaldo)\s+$/iu.test(before),
   ded: (_, before) => !/(?<!\p{L})(?:im|am|is|are|was|be|so|got|look|looks|almost|he|she|bro|chat|game|stream|['’](?:m|s|re))\s+$/iu.test(before),
   w8: (_, before) => /\d\s*$/.test(before),
   // "Nice gz" is not a nice congratulations.
@@ -328,7 +327,7 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   shi: (word, before, after) => (word === 'Shi' && /\p{L}/u.test(before)) || /^(?:-\p{L}| ?tzu)/iu.test(after),
   shii: (_, __, after) => /^-\p{L}/u.test(after),
   // The college team.
-  unc: (_, __, after) => /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
+  unc: (word, before, after) => (word === 'UNC' && /\p{Ll}/u.test(before + after)) || /^\s+(?:vs|v|basketball|football|duke|won|beat|plays|[-+]\d)(?!\p{L})/iu.test(after),
   // Battlecruisers.
   bcs: (word) => word === 'BCs',
 };
@@ -448,6 +447,8 @@ function tableWord(word: string): string {
 }
 
 function saysWith(before: string, after: string): boolean {
+  // "W ur mom": the verdict is not said of someone's own.
+  if (!/\p{L}/u.test(before) && /^\s+(?:my|ur|your|his|our|their)\s+\p{L}/iu.test(after)) return true;
   return (!VERDICT_BEFORE.test(before) || (/(?<!\p{L})(?:is|was|this|chat)\s+$/iu.test(before) && WITH_SOMEONE.test(after)) || /(?<!\p{L})(?:im|i['’]m|am|is|are|u|you|we|all) good\s+$/iu.test(before)) && WITH_BEFORE.test(before) && WITH_AFTER.test(after);
 }
 

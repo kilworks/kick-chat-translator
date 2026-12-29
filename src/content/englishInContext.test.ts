@@ -159,13 +159,13 @@ describe('what a second reader of 200 lines sent back', () => {
   });
 });
 
-describe('W, and the four new words', () => {
+describe('W, and the new words', () => {
   it.each([
     ["when i'm w my mom", "when i'm with my mom"], ['off to a good start w the team', 'off to a good start with the team'],
     ['playing w you is fun', 'playing with you is fun'], ['got the w', 'got the win'], ['that was a big w bro', 'that was a big win bro'],
     ['w w w', 'win win win'], ['put w in the chat', 'put win in the chat'], ['another W for us', 'another win for us'], ['that is an L', 'that is an loss'],
     ['take the l', 'accept defeat'], ['that was fun, w', 'that was fun, win'],
-    ['w or l chat?', 'win or loss chat?'], ['im finna eat', 'im going to eat'], ['we boutta win', 'we about to win'], ['ight im out', 'alright im out'], ['srsly bro', 'seriously bro'], ['ight bet', 'alright, got it'], ['that was w content', 'that was win content'], ['that’s wild asf', 'that’s so damn crazy'], ['actual w i told you', 'actual win i told you'], ['oh yeah this a def w', 'oh yeah this a def win'], ['l or w', 'loss or win'], ['huge w my guy', 'huge win my guy'], ['easy w that was clean', 'easy win that was clean'],
+    ['w or l chat?', 'win or loss chat?'], ['ight im out', 'alright im out'], ['srsly bro', 'seriously bro'], ['ight bet', 'alright, got it'], ['that was w content', 'that was win content'], ['that’s wild asf', 'that’s so damn crazy'], ['actual w i told you', 'actual win i told you'], ['oh yeah this a def w', 'oh yeah this a def win'], ['l or w', 'loss or win'], ['huge w my guy', 'huge win my guy'], ['easy w that was clean', 'easy win that was clean'],
     ['congrats on the W', 'congrats on the win'], ['he left with the W', 'he left with the win'], ['huge W after that fight', 'huge win after that fight'],
     ['this is so fucking funny af', 'this is so damn funny'],
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
@@ -256,4 +256,17 @@ describe('W the key, "with" and the win', () => {
     'use w to farm', 'his w is toxic', 'start w on lee sin', 'u max w first', 'q then w', 'flank w q', 'a l w a y s here', 'b u t t h o l e',
     'use your W on yourself', 'u have to max W', 'the W range is short', 'get closer then use W', 'read your W', 'If you W first', 'you can w him', 'he is going to w me', 'save w the whole fight', 'start w the jungle',
   ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+});
+
+describe('what the last reader of the second pass found', () => {
+  it.each([
+    'leave a follow up question', 'give me a follow up call tomorrow', 'he is crashing out of the tournament', 'they made 3 subs at half time', 'he scored from the fk', 'b4 is a good move', 'bishop b4 check',
+    'UNC game tonight', 'your acc is insane', 'no shot was fired during the robbery', 'i write everything in ts', 'ts error on line 5',
+  ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([
+    ['does a gifted sub count', 'does a gifted subscription count'], ['w ur mom', 'with ur mom'], ['W mom W dad', 'awesome mom, awesome dad'], ['the goat fr', 'the greatest of all time for real'], ['gimme the w', 'gimme the win'],
+    ['leave a follow', 'follow the channel'], ['he is crashing out over a game', 'he is having a meltdown over a game'], ['3 subs for you', '3 subscriptions for you'], ['what the fk', 'what the fuck'], ['get in b4 he ends', 'get in before he ends'],
+    ['unc is old', 'old man is old'], ['UNC IS OLD', 'old man IS OLD'], ['my acc got hacked', 'my account got hacked'], ['your acc is banned', 'your account is banned'], ['no shot he did that', 'no way he did that'],
+    ['ts is crazy', 'this is crazy'], ['ts game is hard', 'this game is hard'], ['i hate ts', 'i hate this'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
