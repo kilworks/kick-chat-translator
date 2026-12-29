@@ -81,6 +81,8 @@ src/content/botCommand.test.ts
 src/content/botCommand.ts
 src/content/chatSlang.test.ts
 src/content/chatSlang.ts
+src/content/chineseWords.test.ts
+src/content/chineseWords.ts
 src/content/composeHint.test.ts
 src/content/emojiFlood.test.ts
 src/content/engineMode.combos.test.ts
