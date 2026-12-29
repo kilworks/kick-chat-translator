@@ -2,8 +2,19 @@
  * What the Chrome dashboard's Privacy tab says, read the same way by
  * cws-listing.mjs in the page and by cws-selftest.mjs outside it. justificationField
  * and saveConfirmed are sent into the page as text: each one stands alone, no import,
- * no closure.
+ * no closure. pageProblem is about every tab, and cws-images.mjs asks it too.
  */
+
+/**
+ * Why the page the browser ended on is no answer from the dashboard, or '' when it may be
+ * one. `page` is { url, text }, `under` the address it must be at or below. A signed-out
+ * browser lands on Google's sign-in page, where every search of the page finds nothing.
+ */
+export function pageProblem({ url, text }, under) {
+  if (URL.parse(url)?.hostname === 'accounts.google.com') return 'Google is asking for a sign-in: do it by hand in that window, then run the command again.';
+  if (!url.startsWith(under)) return `The browser is on ${url.split(/[?#]/)[0]}, not on the dashboard page asked for: nothing was read.`;
+  return text.trim() ? '' : 'The dashboard page is empty: nothing was read.';
+}
 
 /**
  * The text of each justification field, from permission-justifications.txt: one per
