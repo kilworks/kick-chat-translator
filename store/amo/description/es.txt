@@ -24,7 +24,7 @@ Los ajustes incluyen también el tamaño del texto, el interlineado, la tipograf
 
 QUÉ SALE DE TU NAVEGADOR
 
-El texto del chat va solo a los motores en línea de tu configuración, y el siguiente toma el relevo cuando uno falla. Reciben el texto de cada mensaje, sin el canal ni el nombre de quien lo escribió. A eso se refiere la línea «contenido del sitio» en los permisos de arriba. No hay cuenta ni servidor mío, y la extensión solo habla con Kick y con los motores en línea de tu configuración. Si marcas la opción opcional "datos técnicos y de interacción", también envía a Google Analytics un recuento diario anónimo de motores usados, errores y velocidad, nunca tus mensajes, nombres ni canales.
+El texto del chat va solo a los motores en línea de tu configuración, y el siguiente toma el relevo cuando uno falla. Reciben el texto de cada mensaje, sin el canal ni el nombre de quien lo escribió. A eso se refiere la línea «contenido del sitio» en los permisos de arriba. No hay cuenta, y la extensión solo habla con Kick y con los motores en línea de tu configuración. Si la eliminas, una página pregunta por qué: responder es opcional y anónimo. Si marcas la opción opcional "datos técnicos y de interacción", también envía a Google Analytics un recuento diario anónimo de motores usados, errores y velocidad, nunca tus mensajes, nombres ni canales.
 
 GRATIS Y CON EL CÓDIGO DISPONIBLE
 

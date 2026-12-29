@@ -24,7 +24,7 @@ V nastavitvah so še velikost besedila, razmik med vrsticami, pisava, barva poud
 
 KAJ ZAPUSTI VAŠ BRSKALNIK
 
-Besedilo chata gre samo k spletnim prevajalnikom v vaših nastavitvah, in ko eden odpove, ga zamenja naslednji. Dobijo besedilo vsakega sporočila, brez kanala in brez imena avtorja. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni in mojega strežnika tudi ne, razširitev pa komunicira samo s Kickom in s spletnimi prevajalniki v vaših nastavitvah. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
+Besedilo chata gre samo k spletnim prevajalnikom v vaših nastavitvah, in ko eden odpove, ga zamenja naslednji. Dobijo besedilo vsakega sporočila, brez kanala in brez imena avtorja. Na to se nanaša vrstica „vsebina spletnih mest“ med dovoljenji zgoraj. Računa ni, razširitev pa komunicira samo s Kickom in s spletnimi prevajalniki v vaših nastavitvah. Če jo odstranite, vas stran vpraša, zakaj: odgovor je neobvezen in anonimen. Če označite izbirno možnost "tehnični podatki in podatki o interakciji", Google Analytics pošlje tudi dnevno anonimno štetje uporabljenih pogonov, napak in hitrosti, nikoli vaših sporočil, imen ali kanalov.
 
 BREZPLAČNO IN Z DOSTOPNO IZVORNO KODO
 

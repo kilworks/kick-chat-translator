@@ -24,7 +24,7 @@ Le impostazioni comprendono anche dimensione del testo, interlinea, carattere, c
 
 COSA ESCE DAL TUO BROWSER
 
-Il testo della chat va solo ai motori online delle tue impostazioni, con il successivo che subentra quando uno non risponde. Ricevono il testo di ogni messaggio, senza il canale e senza il nome di chi l'ha scritto. È a questo che si riferisce la voce "contenuto del sito web" nei permessi qui sopra. Non c'è nessun account né un server mio, e l'estensione parla solo con Kick e con i motori online delle tue impostazioni. Se spunti la scelta facoltativa "dati tecnici e di interazione", invia anche a Google Analytics un conteggio giornaliero anonimo di motori usati, errori e velocità, mai i tuoi messaggi, nomi o canali.
+Il testo della chat va solo ai motori online delle tue impostazioni, con il successivo che subentra quando uno non risponde. Ricevono il testo di ogni messaggio, senza il canale e senza il nome di chi l'ha scritto. È a questo che si riferisce la voce "contenuto del sito web" nei permessi qui sopra. Non c'è nessun account, e l'estensione parla solo con Kick e con i motori online delle tue impostazioni. Se la rimuovi, una pagina ti chiede perché: la risposta è facoltativa e anonima. Se spunti la scelta facoltativa "dati tecnici e di interazione", invia anche a Google Analytics un conteggio giornaliero anonimo di motori usati, errori e velocità, mai i tuoi messaggi, nomi o canali.
 
 GRATUITO, CODICE SORGENTE DISPONIBILE
 

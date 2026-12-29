@@ -24,7 +24,7 @@ Ayarlar ayrıca yazı boyutunu, satır aralığını, yazı tipini, vurgu rengin
 
 TARAYICINDAN NE ÇIKIYOR
 
-Sohbet metni yalnızca ayarlarındaki çevrimiçi çeviri motorlarına gider (biri başarısız olursa sıradaki devralır). Bu motorlar, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnini alır. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, bana ait sunucu yok, eklenti yalnızca Kick ile ve ayarlarındaki çevrimiçi çeviri motorlarıyla konuşur. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
+Sohbet metni yalnızca ayarlarındaki çevrimiçi çeviri motorlarına gider (biri başarısız olursa sıradaki devralır). Bu motorlar, kanal ve mesajı yazanın adı olmadan yalnızca her mesajın metnini alır. Yukarıdaki izinlerdeki “site içeriği” satırı bunu kasteder. Hesap yok, eklenti yalnızca Kick ile ve ayarlarındaki çevrimiçi çeviri motorlarıyla konuşur. Eklentiyi kaldırırsan bir sayfa nedenini sorar: yanıt isteğe bağlı ve anonimdir. İsteğe bağlı "teknik ve etkileşim verileri" seçeneğini işaretlersen, Google Analytics'e de kullanılan motorların, hataların ve hızın günlük anonim sayımını gönderir, asla mesajlarını, adları veya kanalları değil.
 
 ÜCRETSİZ VE KAYNAK KODU ERİŞİLEBİLİR
 

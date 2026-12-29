@@ -537,7 +537,7 @@ Histórico completo por commit: [CHANGELOG.md](../../CHANGELOG.md) e [Releases](
 
 ## 10. Privacidade, Superfície de Segurança, Isolamento de Segredos e Proveniência da Cadeia de Suprimentos
 
-Sem conta, sem servidor próprio e zero telemetria por padrão. Especificação legal completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
+Sem conta, sem servidor próprio e zero telemetria por padrão. Se você remover a extensão, uma página pergunta por quê: responder é opcional e anônimo. Especificação legal completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
 
 ### 10.1 Superfície Exata de Rede de Saída
 
