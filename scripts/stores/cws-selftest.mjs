@@ -2,9 +2,10 @@
  * cws.mjs against a fake Google: the token endpoint checks the JWT signature
  * with the public half of a throwaway key, the store endpoints check the
  * bearer token and the bytes of the zip. No network, no real credentials. Then the
- * Privacy tab's readers, and preflight.mjs in a throwaway repository.
+ * Privacy tab's readers, cws-listing.mjs against a fake browser, and preflight.mjs in a
+ * throwaway repository.
  *
- *   node .claude/skills/publish-stores/cws-selftest.mjs
+ *   node scripts/stores/cws-selftest.mjs
  */
 import { execFileSync, spawn } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -13,7 +14,9 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Window } from 'happy-dom';
 import { justificationField, notKept, saveConfirmed } from './privacy-form.mjs';
+import { LISTINGS, chromeCode } from './languages.mjs';
 
 const CWS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'cws.mjs');
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cws-selftest-'));
@@ -50,7 +53,7 @@ const srv = http.createServer(async (req, res) => {
   }
   if (req.method === 'GET' && req.url === `${item}:fetchStatus`) {
     seen.push('status');
-    return send(200, { itemId: 'nkkjmbkmacbdkboijmnhjnblcaiclhni', lastAsyncUploadState: 'SUCCEEDED' });
+    return send(200, { itemId: 'nkkjmbkmacbdkboijmnhjnblcaiclhni', lastAsyncUploadState: 'SUCCEEDED', submittedItemRevisionStatus: { state: 'PENDING_REVIEW' } });
   }
   if (req.method === 'POST' && req.url === `${item}:publish`) {
     seen.push('publish');
@@ -74,7 +77,8 @@ const run = (args, keyFile = 'key.json') =>
   });
 
 const fails = [];
-const expect = (cond, what) => (cond ? console.log('  ok  ' + what) : fails.push(what));
+let passed = 0;
+const expect = (cond, what) => (cond ? (passed++, console.log('  ok  ' + what)) : fails.push(what));
 
 let r = await run(['status']);
 expect(r.code === 0 && seen.includes('token:true') && seen.includes('status'), 'status : JWT signe accepte, fetchStatus appele');
@@ -179,10 +183,112 @@ expect(r.code === 1 && /zip introuvable/.test(r.out), 'zip absent : arret avant 
   expect(/new permission `scripting`/.test(out) && !/of `scripting` changed/.test(out) && /new permission `activeTab`/.test(out) && />Reads one tab\.</.test(html), 'preflight : une permission ajoutee est annoncee une seule fois, avec son texte');
 }
 
+// cws-listing.mjs against a fake browser: the DevTools protocol over a WebSocket, each expression run in happy-dom.
+{
+  const EDIT = 'https://dashboard.example/devconsole/pub-1/item-1/edit';
+  /** A browser whose every navigation ends where `land(url)` says: [url, html]. */
+  const browser = async (land) => {
+    let win;
+    let at;
+    const go = (url) => {
+      const [href, html] = land(url);
+      at = href;
+      win = new Window({ url: href });
+      win.Element.prototype.getClientRects = () => [1]; // happy-dom lays nothing out
+      win.document.body.innerHTML = html;
+    };
+    const answer = ({ method, params }) => {
+      if (method === 'Page.navigate') go(params.url);
+      if (method !== 'Runtime.evaluate') return {};
+      try {
+        const value = new Function('window', 'document', 'location', 'Event', `return (${params.expression})`)(win, win.document, win.location, win.Event);
+        return { result: { value } };
+      } catch (e) {
+        return { exceptionDetails: { text: String(e) } };
+      }
+    };
+    const web = http.createServer((req, res) => {
+      const tab = () => ({ type: 'page', url: at, webSocketDebuggerUrl: `ws://127.0.0.1:${web.address().port}/tab` });
+      if (req.url.startsWith('/json/new?')) go(decodeURIComponent(req.url.slice(10)));
+      res.end(JSON.stringify(req.url === '/json' ? (at ? [tab()] : []) : tab()));
+    });
+    web.on('upgrade', (req, sock) => {
+      const accept = crypto.createHash('sha1').update(`${req.headers['sec-websocket-key']}258EAFA5-E914-47DA-95CA-C5AB0DC85B11`).digest('base64');
+      sock.write(`HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: ${accept}\r\n\r\n`);
+      sock.on('error', () => {});
+      let buf = Buffer.alloc(0);
+      sock.on('data', (d) => {
+        buf = Buffer.concat([buf, d]);
+        // shortcut: unfragmented messages under 64 KB, enough for the expressions this script sends.
+        while (buf.length > 1) {
+          const long = (buf[1] & 127) === 126;
+          if (long && buf.length < 4) return;
+          const len = long ? buf.readUInt16BE(2) : buf[1] & 127;
+          const start = (long ? 4 : 2) + 4;
+          if (buf.length < start + len) return;
+          const mask = buf.subarray(start - 4, start);
+          const text = Buffer.from(buf.subarray(start, start + len).map((b, n) => b ^ mask[n % 4])).toString();
+          const opcode = buf[0] & 15;
+          buf = buf.subarray(start + len);
+          if (opcode === 8) return sock.end();
+          if (opcode !== 1) continue;
+          const msg = JSON.parse(text);
+          const out = Buffer.from(JSON.stringify({ id: msg.id, result: answer(msg) }));
+          const head = Buffer.from([0x81, out.length < 126 ? out.length : 126, 0, 0]);
+          head.writeUInt16BE(out.length, 2);
+          sock.write(Buffer.concat([out.length < 126 ? head.subarray(0, 2) : head, out]));
+        }
+      });
+    });
+    await new Promise((ok) => web.listen(0, '127.0.0.1', ok));
+    return web;
+  };
+  const listing = async (args, land) => {
+    const web = await browser(land);
+    const p = spawn(process.execPath, [path.join(path.dirname(CWS), 'cws-listing.mjs'), ...args], {
+      env: { ...process.env, CWS_CDP_PORT: String(web.address().port), CWS_EDIT_URL: EDIT, CWS_SA_KEY: path.join(dir, 'key.json'), CWS_PUBLISHER_ID: 'pub-1', CWS_TOKEN_URL: `${base}/token`, CWS_API: base },
+    });
+    let out = '';
+    p.stdout.on('data', (d) => (out += d));
+    p.stderr.on('data', (d) => (out += d));
+    const code = await new Promise((ok) => p.on('close', ok));
+    web.close();
+    return { name: args.join(' '), code, out };
+  };
+
+  const picker = Object.keys(LISTINGS).map((l) => `<option>x \u2013 ${chromeCode(l)}</option>`).join('');
+  const FORM = `<a href="${EDIT}/privacy">Privacy</a><select aria-label="Language">${picker}</select><textarea aria-label="Description">text</textarea><button>Save draft</button>`;
+  const good = (url) => [url, url.endsWith('/status') ? '<p>Pending review</p>' : url.endsWith('/privacy') ? '<textarea aria-label="Permission justification storage">x</textarea>' : FORM];
+  const wrong = {
+    'sign-in page': () => ['https://accounts.google.com/v3/signin/identifier?continue=x', '<h1>Sign in</h1><button>Next</button>'],
+    'blank page': (url) => [url, ''],
+    'page of another item': () => ['https://dashboard.example/devconsole/pub-1', FORM],
+    'unknown page': (url) => [url, '<p>Something went wrong</p>'],
+    'listing instead of the tab asked for': () => [EDIT, FORM],
+    'menu without the status': (url) => [url, url.endsWith('/status') ? '<nav><a href="/x">Publisher</a></nav><button>Submit for review</button>' : FORM],
+  };
+  const commands = [['status'], ['why'], ['links'], ['verify'], ['inspect'], ['paste', '--dry'], ['justify', '--dry']];
+  // Each command waits for its pages to load, 7 s each: all of them run at once.
+  const answers = Promise.all(commands.filter(([c]) => c !== 'verify').map((args) => listing(args, good)));
+  await Promise.all(Object.entries(wrong).map(async ([page, land]) => {
+    // inspect describes whatever the item's page holds: only it may answer on an unknown one.
+    const only = { 'listing instead of the tab asked for': ['status', 'justify', 'privacy'], 'menu without the status': ['status'] }[page];
+    const asked = commands.filter(([c]) => (only ? only.includes(c) : page !== 'unknown page' || c !== 'inspect'));
+    const all = await Promise.all(asked.map((args) => listing(args, land)));
+    const silent = all.filter((x) => x.code !== 3 || (page === 'sign-in page' && !/asking for a sign-in/.test(x.out)));
+    expect(!silent.length, `${page}: refused by ${all.length} commands${silent.map((x) => `\n        ${x.name} -> exit ${x.code}: ${x.out.trim().split('\n').slice(-2).join(' / ').slice(0, 200)}`).join('')}`);
+    expect(/PENDING_REVIEW/.test(all[0].out), `${page}: status still gives the state the API holds`);
+  }));
+  // verify is left out: a stand-in would have to hold 42 descriptions.
+  const all = await answers;
+  const red = all.filter((x) => x.code !== 0);
+  expect(!red.length && /Pending review/.test(all[0].out) && /nothing blocking/.test(all[1].out), `real pages: ${all.length} commands answer${red.map((x) => `\n        ${x.name} -> exit ${x.code}: ${x.out.trim().slice(-200)}`).join('')}`);
+}
+
 srv.close();
 fs.rmSync(dir, { recursive: true, force: true });
 if (fails.length) {
   for (const f of fails) console.error('  x   ' + f);
   process.exit(1);
 }
-console.log('cws-selftest : 13/13');
+console.log(`cws-selftest : ${passed}/${passed}`);

@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import { pageProblem } from '../../../../scripts/stores/privacy-form.mjs'
 
 const [ITEM, IMGDIR, OUT] = process.argv.slice(2)
 const K = path.join(os.homedir(), '.config/kick-chat-translator')
@@ -24,17 +25,27 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; pendi
 const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result?.result?.value
 
 let imgs = []
+let problem = ''
+let signIn = false
 try {
   for (let i = 0; i < 40; i++) {
     await new Promise((r) => setTimeout(r, 1500))
     imgs = await evaluate(`[...document.querySelectorAll('img')].map(i => i.currentSrc || i.src).filter(s => /googleusercontent/.test(s))`) || []
-    if (imgs.length >= 5) break
+    problem = pageProblem((await evaluate(`({ url: location.href, text: document.body?.innerText ?? '' })`)) ?? { url: '', text: '' }, url)
+    signIn = /sign-in/.test(problem)
+    if (signIn || imgs.length >= 5) break
   }
 } finally {
   // Closing the browser's last tab quits it, and the next CDP step then gets ECONNREFUSED (2026-12-03).
   const pages = (await (await fetch(`${base}/json`)).json()).filter((x) => x.type === 'page')
-  if (pages.length > 1) await fetch(`${base}/json/close/${t.id}`).catch(() => {})
+  // The sign-in page stays open: a person has to use it.
+  if (pages.length > 1 && !signIn) await fetch(`${base}/json/close/${t.id}`).catch(() => {})
   ws.close()
+}
+if (!problem && imgs.length < 5) problem = `Only ${imgs.length} image(s) after a minute: the listing did not load, nothing was compared.`
+if (problem) {
+  console.error(problem)
+  process.exit(3)
 }
 imgs = [...new Set(imgs.map((s) => s.replace(/=[^/=]*$/, '')))]
 console.log('dashboard images:', imgs.length)
