@@ -47,12 +47,12 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('(?<![ァ-ヶー])メン限(?=に)', 'メンバー限定'),
     anywhere('(?<![ァ-ヶー])メン限(?:定)?(?:配信)?', 'メンバー限定配信'),
     anywhere('ワンチャンある', '可能性ある'),
-    anywhere('ワンチャン(?!ス|[ぁ-んァ-ヶー]?$)', 'もしかしたら'),
+    anywhere('ワンチャン(?!ス|かわい|カワイ|可愛|[がのはをとも]|さん|[ぁ-んァ-ヶー]?$)', 'もしかしたら'),
     anywhere('詰んだ(?!荷|車|箱)', '完全に終わった'),
     anywhere('台パン(?=し|す|さ|は|を|$|[ｗw!！。])', '机叩き'),
     anywhere('萎え(?=た|て)', 'やる気なくなっ'),
     anywhere('萎える', 'やる気なくなる'),
-    anywhere('チーター(?=だ|じゃ|に|多|い|おる|死|め|か|$|[ｗw!！?？])', '不正プレイヤー'),
+    anywhere('チーター(?=だ|じゃ|に|多|い|おる|死|め|か(?:$|[よな?？!！。])|$|[ｗw!！?？])', '不正プレイヤー'),
     anywhere('垢(?=BAN|バン|消|凍結|停止)', 'アカウント'),
     anywhere('(?<=サブ|メイン|本|別|裏|複)垢(?!抜)', 'アカウント'),
     anywhere('(?<=PC|pc|CS|cs|海外|東京|日本|NA|アジア)鯖', 'サーバー'),
@@ -75,7 +75,7 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('弹幕(?!游戏|射击)', '聊天留言'),
     anywhere('彈幕(?!遊戲|射擊)', '聊天留言'),
     anywhere('[不布][响想]丸辣', '不想玩了'),
-    anywhere('(?<![鱼魚肉牛虾蝦贡貢药藥])[丸完]辣(?!不|椒|的)', '完了'),
+    anywhere('(?<![鱼魚肉牛虾蝦贡貢药藥吃喝看买買做煮嗦啃])[丸完]辣(?![不椒的条條鸡雞锅鍋酱醬味串])', '完了'),
     anywhere('(?<![进進跑一散脚腳瀑分公])[布步]豪(?![泽澤斯门門大华華])', '不好了'),
     anywhere('蚌埠住', '绷不住'),
     anywhere('红温了', '气急败坏了'),
@@ -93,7 +93,7 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('拉胯', '很差劲'),
     anywhere('沙雕网友', '搞笑网友'),
     anywhere('白嫖', '免费蹭'),
-    anywhere('(?<!一)下播(?![放客])', '结束直播'),
+    anywhere('(?<![一线線以])下播(?![放客出报報种種音])', '结束直播'),
     anywhere('舔狗', '卑微的追求者'),
     anywhere('火[钳鉗][刘劉]明', '先留个名'),
     anywhere('開台(?![灣北中南詞燈電機式])', '開直播'),
@@ -102,7 +102,7 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('母湯(?=喔|啦|哦|$|[\\s\\p{P}])', '不行'),
     anywhere('洗版', '一直重複留言'),
     anywhere('(?<=[衝看公工供啥]|什麼|在)三小(?![時时])', '什麼鬼'),
-    anywhere('(?<![\\p{N}\\p{Script=Latin}.])484(?=[\\p{Script=Han}])(?![元块塊個个年分人天次])', '是不是'),
+    anywhere('(?<![\\p{N}\\p{Script=Latin}.])484(?=[在要有很不会會該该沒没想被真說说太又都可能喜覺觉你我他她它這这那傻壞坏瘋疯故忘])', '是不是'),
     anywhere('(?<![\\p{N}\\p{Script=Latin}.])94(?=狂|這|愛|要|說|強|猛|想|喜)', '就是'),
     anywhere('(?<=好|很|超|有夠)87(?![\\p{N}\\p{Script=Latin}分%公块塊元个個级級人次天歲岁斤度])', '白痴'),
     pinyin('yyds', '最棒了'),
@@ -151,6 +151,7 @@ export const ASIAN_LINES: Record<string, Record<string, string>> = {
   },
   ko: { '까비': '아깝다', '찐': '진짜', '혜자네': '가성비 좋네', '창렬이네': '가격에 비해 별로네' },
   zh: {
+    '主播': 'streamer', '台主': 'streamer', '直播主': 'streamer', '實況主': 'streamer', '实况主': 'streamer',
     yyds: '最棒了', '寄了': '完蛋了', '开挂': '作弊', '開掛': '作弊', '有挂': '有人作弊', '吃瓜': '看热闹', '奥利给': '加油', '奧利給': '加油', '芜湖起飞': '太棒了',
     '太抽象了': '太离谱了', '母湯': '不行', '水啦': '太棒了', '北七': '白痴', '幹話': '胡說八道', '講幹話': '胡說八道', '红温': '气急败坏', '紅溫': '氣急敗壞',
   },
@@ -177,5 +178,7 @@ const LOOKS_CHINESE = /^(?=[^]*\p{Script=Han})(?![^]*[\p{Script=Hiragana}\p{Scri
 /** The slang of `language` said plainly. Without a language, only Chinese is known by its letters. */
 export function sayAsianSlang(text: string, language: string): string {
   const rules = RULES[language || (LOOKS_CHINESE.test(text) ? 'zh' : '')];
-  return rules ? rules.reduce((line, [said, plain]) => line.replace(said, plain), text) : text;
+  const plainly = rules ? rules.reduce((line, [said, plain]) => line.replace(said, plain), text) : text;
+  // "主播主播" would leave as English words, taken for a line already read.
+  return /\p{Script=Han}/u.test(text) && !/\P{ASCII}/u.test(plainly) ? text : plainly;
 }

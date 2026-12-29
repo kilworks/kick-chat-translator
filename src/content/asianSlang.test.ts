@@ -103,6 +103,36 @@ describe('Asian chat slang, said plainly', () => {
     for (const line of ['streamer', 'streamers rock', 'streamer好 bro']) expect(HAN_ONLY.test(line), line).toBe(false);
   });
 
+  it('reads a hostile line of streamers at once', () => {
+    const line = `好${'streamer好'.repeat(24)}a`;
+    const start = performance.now();
+    expect(HAN_ONLY.test(line)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(100);
+    expect(HAN_ONLY.test('123 !')).toBe(true);
+  });
+
+  it('keeps the language of a line that is only the one who streams', () => {
+    for (const word of ['主播', '台主', '直播主', '實況主', '实况主']) expect(saySlangLine(word, [undefined, undefined]), word).toEqual({ text: 'streamer', language: 'zh' });
+    expect(saySlangWords('主播主播', undefined)).toBe('主播主播');
+  });
+
+  it.each([
+    ['zh', '我抽到484號'], ['zh', '484號選手好強'], ['zh', '抽到484名'], ['zh', '吃完辣条再来'], ['zh', '吃完辣鍋'], ['zh', '今晚在线下播出'], ['zh', '以下播出的內容'],
+    ['ja', 'チーターかわいい'], ['ja', 'チーターかっこいいね'], ['ja', 'ワンチャンかわいいね'], ['ja', 'ワンチャンが寝てる'],
+    ['vi', 'mua 100k đ thôi anh ơi'], ['vi', 't1 v geng hay quá anh ơi'], ['vi', 'xem dragon ball z đi anh em'], ['vi', 'nrg v fnatic căng quá'],
+    [undefined, 'anjir pishdi'],
+  ])('an ordinary sentence (%s): %s', (lang, line) => {
+    expect(saySlangWords(line, lang)).toBe(line);
+  });
+
+  it.each([
+    ['zh', '你484在開玩笑', '你是不是在開玩笑'], ['zh', '這局完辣', '這局完了'], ['zh', '主播要下播了', 'streamer要结束直播了'],
+    ['ja', 'これチーターか？', 'これ不正プレイヤーか？'], ['ja', 'ワンチャン勝てる', 'もしかしたら勝てる'],
+    ['vi', 'sao v ạ', 'sao vậy ạ'], ['vi', 'đẹp z ta', 'đẹp vậy ta'], ['vi', 'sao lại thế z?', 'sao lại thế vậy?'],
+  ])('and the slang beside it (%s): %s', (lang, line, plain) => {
+    expect(saySlangWords(line, lang)).toBe(plain);
+  });
+
   it('waits for the channel where the letters mean something elsewhere', () => {
     for (const [line, lang, plain] of [['nb', 'zh', '牛逼'], ['寄', 'zh', '完蛋了'], ['初見', 'ja', '初めて来ました'], ['vl', 'vi', 'vãi lồn'], ['kuy', 'id', 'ayo'], ['484', 'zh-tw', '是不是']] as const) {
       expect(sent(line), line).toBe(line);

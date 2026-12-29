@@ -108,7 +108,7 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
   },
 };
 /** Written so in Indonesian and Malay only. A short Indonesian line is seldom named: 3,840 of 4,909 real ones were not. */
-const INDONESIAN_ALONE = /(?<![\p{L}\p{N}@#_])(?:mabar|gabut|baper|bocil|bucin|anjir|njir|bjir|sotoy|komuk|nolep)(?![\p{L}\p{N}_])/iu;
+const INDONESIAN_ALONE = /(?<![\p{L}\p{N}@#_])(?:mabar|gabut|baper|bocil|bucin|njir|bjir|sotoy|komuk|nolep)(?![\p{L}\p{N}_])/iu;
 
 /** A whole line that is nothing else in any other language: read when nothing says its language, or the same. */
 const LINES: Record<string, Record<string, string>> = {
@@ -343,6 +343,8 @@ function isGameMusic(before: string, after: string): boolean {
 
 /** What an electric current is said with. */
 const CURRENT = /(?<!\p{L})(?:электри|источник|напряж|провод(?!и(?:л|м|шь))|ампер|вольт|замыкани|соленоид|диод|розетк|(?:пере|по)менн|постоянн\p{L}+\s+ток|измер)/iu;
+/** "vậy" ends what is said, or comes before a particle or someone: "sao v ạ", not "t1 v geng". */
+const SO_THERE = /^\s*(?:$|(?!\.\s*\p{L})[\p{P}\p{S}])|^\s+(?:à|ạ|a|á|ah|ta|anh|em|e|ae|chị|bạn|b|ông|bác|mn|mọi|má|trời|bro|ơi|nè|nhỉ|nhé|nha|ha|hả|hở|chứ|mà|luôn|là|thì|nên|rồi|r|đó|đây|th|thôi|thui|thằng|nhưng|chat)(?!\p{L})/iu;
 const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
 const rink = (before: string, after: string): boolean => /(?<!\p{L})(?:упал\p{L}*|падал\p{L}*|кататься|катал\p{L}*|катаюсь|катаемся|коньк\p{L}*|л[её]д|льду|хокке\p{L}*|ледов\p{L}*)(?!\p{L})/iu.test(before + ' ' + after);
 /**
@@ -433,10 +435,10 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // "sn 99" is a year of birth.
   'vi sn': (_, after) => /^\s*\d/.test(after),
   'vi ms': (before) => /\d\s*$/.test(before),
-  'vi đ': (before, after) => /\d\s*$/.test(before) || !/^\s+\p{L}/u.test(after),
+  'vi đ': (before, after) => /\d\s*(?:k|tr|triệu|nghìn|ngàn|tỷ|tỉ)?\s*$/iu.test(before) || !/^\s+\p{L}/u.test(after),
   'vi r': (before) => /(?<!\p{L})(?:chiêu|skill|phím|nút|bấm|dùng|xài|nhấn|combo|có|hồi|tung|ulti|[qweadf]|\d+)\s+$/iu.test(before),
-  'vi v': (before, after) => /(?<!\p{L})(?:phím|nút|bấm|nhấn|gta|ctrl|\d+)\s+$/iu.test(before) || /^\./.test(after),
-  'vi z': (before) => /(?<!\p{L})(?:gen|phím|nút|bấm|nhấn|ctrl|từ a đến)\s+$/iu.test(before),
+  'vi v': (before, after) => /(?<!\p{L})(?:phím|nút|bấm|nhấn|gta|ctrl)\s+$|\d\s+$/iu.test(before) || !SO_THERE.test(after),
+  'vi z': (before, after) => !SO_THERE.test(after) || /(?<!\p{L})(?:gen|ball|phím|nút|bấm|nhấn|ctrl|từ a đến)\s+$/iu.test(before),
   'vi vs': (_, after) => !/^\s+(?:t|e|a|m|b|c|n|tôi|em|anh|chị|mày|tao|bạn|mình|nhau|mn|ae|ai|mọi|người|ngta|nó|tụi|bọn|mấy|cả|con|thằng)(?!\p{L})/iu.test(after),
   'vi t': (before) => /\d\s*$/.test(before),
   // "bảng b", "đội b": the letter itself. "áo size xl": the size.
