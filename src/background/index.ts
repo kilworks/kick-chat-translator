@@ -1,5 +1,6 @@
 import { defaultSettings, loadSettings, resetSettings, saveSettings, watchSettings, withoutKey, type Settings } from '~/shared/settings';
 import type { ChannelPause } from '~/shared/channelLang';
+import { mayAskUsage } from '~/shared/usageAsk';
 import { onMessage, SETTINGS_CHANGED, type RuntimeMessage, type RuntimeResponse } from '~/shared/messages';
 import { rootLogger } from '~/shared/logger';
 import { createMetrics } from '~/shared/metrics';
@@ -236,6 +237,9 @@ const CACHE_PRUNE_ALARM = 'kt.cachePrune';
 /** Settled once the settings are read: what a cold worker answers first, before the cache warms. */
 let settingsLoaded: () => void = () => undefined;
 const settingsReady = new Promise<void>((r) => (settingsLoaded = r));
+/** Opens once the days of use are read, or could not be. */
+let statsLoaded: () => void = () => undefined;
+const statsReady = new Promise<void>((r) => (statsLoaded = r));
 
 /** Tried again: after one failed read, the factory settings stayed for the worker's life, cloud engines included. */
 async function readSettings(): Promise<Settings> {
@@ -257,6 +261,7 @@ async function init(): Promise<void> {
     settingsLoaded();
   }
   await stats.load();
+  statsLoaded();
   await cache.warm(200, warmTargets(resolveTargetLang(settings.targetLang), stats.current().byLang));
   log.info('Service worker initialized');
   void installKeepalive();
@@ -296,6 +301,7 @@ if (__KT_DEV__) {
 // An event can wake the worker and arrive before init() has read storage:
 // every handler waits for it, or it would act on the defaults.
 const ready = init().catch((e: unknown) => log.error('init failed', e));
+void ready.then(statsLoaded);
 watchSettings((next) => {
   applySettings(next);
   void tellTabs();
@@ -349,7 +355,12 @@ const PAGE_SETTINGS = new Set<string>([
 /** The stats question the chat asks once: a page may answer it while it is open, never change the answer. */
 const ASKED_ONCE = new Set<string>(['usageStats', 'usageStatsAsked']);
 /** What a Kick tab reads: no DeepL key, no MyMemory contact email, no Lingva address (a compromised page must not harvest them). */
-const forPage = (s: Settings): Settings => ({ ...withoutKey(s), lingvaInstance: '' });
+const forPage = (s: Settings): Settings => ({
+  ...withoutKey(s),
+  lingvaInstance: '',
+  // Too early for the stats question: the page is told it was asked, and does not bring the next one in its place.
+  ...(s.usageStatsAsked || mayAskUsage(stats.current()) ? {} : { usageStatsAsked: true, helpAsked: true }),
+});
 const pageMayWrite = (patch: Partial<Settings>): boolean =>
   Object.keys(patch).every(
     (k) =>
@@ -416,6 +427,8 @@ onMessage(async (msg, sender): Promise<RuntimeResponse | void> => {
       // An own key only: "constructor" or "__proto__" are not catalogues.
       return { type: 'i18n.chat', payload: Object.hasOwn(CHAT_MESSAGES, msg.locale) ? CHAT_MESSAGES[msg.locale] : undefined };
     case 'settings.get':
+      // The days of use say whether the stats question may be asked, and a worker just started has not read them.
+      if (fromPage && !settings.usageStatsAsked) await statsReady;
       return { type: 'settings', payload: fromPage ? forPage(settings) : settings };
     case 'settings.set': {
       if (fromPage && !pageMayWrite(msg.payload)) return NOT_ALLOWED;

@@ -49,6 +49,8 @@ const REFUSED_PROBE_MS = 40_000;
 const LINE_REFUSALS = new Set(['channel_budget', 'unsupported', 'empty', 'bad_request']);
 /** Lines left because they are in the reader's language, with none translated, before the bar says so. */
 const OWN_LANG_MIN = 3;
+/** Lines throttled one after the other, with no answer in between, before the bar says the services are down. */
+const THROTTLED_MIN = 3;
 
 export interface IncomingDomMessage {
   rowElement: Element;
@@ -202,13 +204,13 @@ export class TranslationPipeline {
   }
 
   /** What the bar says while nothing is translated on this channel, see barNews.ts. Only the route changes the channel: a late answer for the last one says nothing here. */
-  private news = { channel: '', own: 0, translated: false, down: false };
+  private news = { channel: '', own: 0, translated: false, down: false, throttled: 0 };
   private ownCounted = new WeakMap<Element, string>();
   /** Lines that wanted a translation, until they turn out not to: a chat in several languages is not the reader's. */
   private wanting = new Set<string>();
 
   private startNews(channel: string): void {
-    this.news = { channel, own: 0, translated: false, down: false };
+    this.news = { channel, own: 0, translated: false, down: false, throttled: 0 };
     this.ownCounted = new WeakMap();
     this.wanting.clear();
     this.tellBar();
@@ -235,6 +237,7 @@ export class TranslationPipeline {
 
   private noteDown(down: boolean): void {
     this.news.down = down;
+    if (!down) this.news.throttled = 0;
     this.tellBar();
   }
 
@@ -787,7 +790,8 @@ export class TranslationPipeline {
       const code = outcome?.error.code;
       const ofLine = code !== undefined && LINE_REFUSALS.has(code);
       // A passing throttle is not down either, nor the blank answer to one odd line, which comes under the same code.
-      if (!ofLine && code !== 'rate_limit' && msg.channel === this.news.channel) this.noteDown(true);
+      // Several lines in a row with no answer in between are an outage to whoever reads.
+      if (!ofLine && msg.channel === this.news.channel && (code !== 'rate_limit' || ++this.news.throttled >= THROTTLED_MIN)) this.noteDown(true);
       // Refused before any service was asked: a line asked again keeps its chance.
       const again = (code === 'channel_budget' || code === 'saturated') && this.askedBack.delete(msg);
       if (code !== 'channel_budget' || again) this.noteRefused(msg, () => this.translateAndApply(msg, real, sourceLang, hint), !ofLine);

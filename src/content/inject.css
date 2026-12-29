@@ -200,6 +200,20 @@
     border-radius: 4px;
     background: var(--kt-surface);
   }
+  /* Under a message the arrow leaves the text too, for the corner of the block. In the text it held
+     30px that nobody sees at rest: when they did not fit after the last word, one translation in six
+     ended with a blank line. The flag keeps its place just above it. */
+  .kt-translation .kt-retry {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    margin: 0;
+    border-radius: 4px;
+    background: var(--kt-surface);
+  }
+  .kt-translation .kt-report {
+    inset-block-end: 24px;
+  }
 }
 
 /* The report of one line, a native modal dialog. */
@@ -496,6 +510,17 @@ html[data-kt-scheme='light'] .kt-translation-replace {
   white-space: nowrap;
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+/* No service answers: these are the words to read, so they get a line and the controls go under it.
+   Beside the on-device button, which comes at that very moment, a Russian reader saw 27px of them. */
+.kt-float[data-news='down'] {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+.kt-float[data-news='down'] .kt-float-label {
+  /* The line but the dot and its gap. */
+  flex-basis: calc(100% - 16px);
+  white-space: normal;
 }
 
 .kt-float-opts {

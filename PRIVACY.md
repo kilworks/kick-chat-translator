@@ -10,7 +10,8 @@ page of ours is the question asked after you remove it, described below.
 
 ### Optional anonymous usage statistics (off by default)
 
-The extension asks once whether you want to share anonymous usage statistics.
+The extension asks once whether you want to share anonymous usage statistics,
+not before your third day of use.
 They stay off unless you accept (Chrome and other Chromium browsers: the question
 shown once under the chat bar, the popup, or Options > About; Firefox: the optional "technical and interaction data"
 choice in Firefox's own install prompt or add-on settings). You can turn them

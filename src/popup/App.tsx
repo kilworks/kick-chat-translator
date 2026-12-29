@@ -11,6 +11,7 @@ import { DiscordLink } from '~/shared/discord';
 import { makeT, resolveUiLocale, isRtlLocale } from '~/shared/i18n';
 import type { ProviderStatus, UsageStats } from '~/shared/types';
 import type { UpdateStatus } from '~/shared/version';
+import { mayAskUsage } from '~/shared/usageAsk';
 import { canRequestAccess, requestAccess, siteAccessOff } from '~/shared/siteAccess';
 import { Toggle } from './components/Toggle';
 import { ProviderPill } from './components/ProviderPill';
@@ -218,7 +219,7 @@ export function App() {
   // Added on top, it put the popup at 612 to 642px (Tamil, measure-popup).
   const updating = !!update?.updateAvailable;
   const asking =
-    !settings.usageStatsAsked && !access && !heldHere && !firstRun && !blockedHere && !updating;
+    !settings.usageStatsAsked && mayAskUsage(stats) && !access && !heldHere && !firstRun && !blockedHere && !updating;
   // One green button per state: the action this state is about takes it, and
   // Options steps down to a ghost while that action is on screen. The stats
   // question has no green of its own (equal answers), so Options steps down
