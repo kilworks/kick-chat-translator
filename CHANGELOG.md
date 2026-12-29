@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A small "w" inside an English sentence was read as "win": it is the key ("use w to farm") or "with" ("w my mom"), and a win only where one is due ("got the w").
+- English slang that came back wrong: "hard af" as "dur comme de la merde", "my goat" as the animal or a broken phrase, "he is locked in" as locked up, "he looks sus" as wary, and "ig" for Instagram as "I guess". "Finna", "boutta", "ight" and "srsly" are said in full.
 - "i gtg see you tomorrow" was read as "I must go see you tomorrow".
 - When every translation service was down, the lines refused meanwhile stayed without translation for as long as the chat kept scrolling, and those marked "Translation failed" were never asked again. Once a service answers, each one still on screen is asked again, once and one at a time.
 - MyMemory past its allowance for the day is no longer asked once for every line of a group: the first refusal answers for the others.

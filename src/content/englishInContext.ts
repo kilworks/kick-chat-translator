@@ -39,7 +39,24 @@ const WORD_NEXT = String.raw`(?=\s+\p{L})`;
 const HIM = '(him|her|them|me|us|u|you|this guy|that guy|this dude|that dude|bro)';
 const BE = String.raw`(?:am|im|i['’]m|is|are|r|was|were|be|been|its|it['’]s|thats|that['’]s|hes|he['’]s|shes|she['’]s|ur|youre|you['’]re)`;
 
+/** What "af" follows: "hard af", never "the af button". */
+const FELT = 'funny|dumb|dum|hard|fast|good|cool|weird|fun|annoying|slow|boring|ugly|high|loud|hot|sick|lame|cringe|bad|fat|fake|old|stupid|easy|cute|weak|mad|drunk|scary|rich|clean|strong|broke|big|long|nasty|blind|dirty|crazy|expensive|cold|tired|sad|thick|scared|hungry|sexy|creepy|toxic|late|lazy|quick|messy|corny|wild|young|smart|short|dark|rude|cheap|gross|tall|low|cozy|random|lucky|nice|tight|chill|sweaty|deep|poor|close|heavy|happy|bored|early|overrated|smooth|horny|small|soft|lost|goofy|tasty|jealous|greedy|useless|thirsty|confused|childish|broken';
+
 const SHORTHAND = rules([
+  [`wild (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn crazy'],
+  // "Hard as fuck" came back as "dur comme de la merde", and "hard af" without its force.
+  [`(?:(?:so|just|pretty|very|really|fuckin|fucking) )*(${FELT}) (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn $1'],
+  [`(how|what|why|where|who) in (?:the )?tf`, '$1 the fuck'],
+  [`${notAfter('or|x|and|the')}y (?:r|are) (?:u|you)`, 'why are you'],
+  [`${START}((?:yo|bro) )?y (?:u|you)(?=\\s+(?:so|always|not|angry|mad|sad|here|crying|hating|playing|doing|in|on)(?!\\p{L}))`, '$1why are you'],
+  [`(?<=^(?:${MARK_SOURCE}|[^\\p{L}\\p{N}])*(?:(?:yeah|yea|yh|but|and|cuz|bc|bro|fr|nah|lol|omg|omfg|ok|oh)[^\\p{L}\\p{N}]+)*)ik(?=${STOP}|\\s+(?:he|she|it|its|this|that|thats|u|you|ur|youre|they|we|im|i|hes|shes|his|her|my|the|what|why|how|who|but|right|lol)(?!\\p{L}))`, 'I know'],
+  [`${after('i|u|you|he|she|it|we|they|people|always|to|is|was|are|its|bro|chat|she|gotta|could|can|would')}js(?=\\s+(?!(?:code|coding|files?|scripts?|frameworks?|developers?|devs?|librar(?:y|ies)|and|or|is|are|vs|than|better|worse|with|for|from|in|on|to|react|node|python|ts|html|css)(?!\\p{L}))\\p{L})`, 'just'],
+  [`${START}js(?=\\s+(?:do|go|get|say|make|like|one|use|got|saw|want|let|stop|explain|check|watch|play|give|ask|put|tell|wait|ban)(?!\\p{L}))`, 'just'],
+  // "Suspicious" said of someone came back as "mistrustful" in French and in German; of a thing it is right.
+  [`(${after('i|you|u|he|she|they|we|guy|dude|man|bro|kid|chat|streamer')}(?:am|is|are|r|was|were|be|looks?|seems?|sounds?|acting)|i['’]?m|you['’]?re|ur|he['’]?s|she['’]?s|they['’]?re)((?: (?:so|kinda|really|very|pretty|acting|looking|being|just))*) sus${END}`, '$1$2 shady'],
+  [`(${after('he|she|you|u|guy|dude|man|bro|chat')}(?:is|are|r|was)|he['’]?s|she['’]?s|you['’]?re|ur) a goat${END}`, '$1 a legend'],
+  // "My greatest of all time" is nobody.
+  [`${after('my|our|your|ur|this|that')}goat(?=${STOP}|\\s+(?:is|was|fr|got|can|will|just|back|right|deserves?)(?!\\p{L}))`, 'legend'],
   // Already, before what is done; alright, everywhere else.
   [`${OPENING}alr(?!\\s+(?:done|did|seen|saw|ate|eaten|gone|know|knew|had|been|was|were|broke|left|took|gave|died|paid|bought|beat|said|told|lost|won|made|have|has|\\p{L}+ed)(?!\\p{L}))`, 'alright'],
   [`${after(`${BE}|an|feel|looks?|doing`)}alr${END}`, 'alright'],
@@ -99,7 +116,7 @@ const SHORTHAND = rules([
   [String.raw`${after(`${BE}|really|actually|just|so|always|keeps?|stop`)}pmo`, 'pissing me off'],
   [`(${BE}|so|looks?|sh+i+t*|this|kinda|pretty|lowkey|lowk) tuff${END}`, '$1 cool'],
   [`((?:im|i['’]m|i am|he is|hes|he['’]s|she is|shes|she['’]s|they are|they['’]re|you are|youre|you['’]re|u are|ur|bro is|bros)(?: so| lowkey| lowk| really| actually)*) chopped${END}`, '$1 ugly'],
-  [`${START}type shi+t?${END}`, 'that kind of shit'],
+  [`${START}type shi+t?${STOP}`, 'exactly'],
   // Said for the sound: "goofy ahh" is goofy.
   // "Dumb" that ends a line is "mute" elsewhere.
   [`dumb ahh${END}`, 'stupid'],
@@ -110,7 +127,7 @@ const SHORTHAND = rules([
 ], HELD);
 
 const MAYBE_SHORTHAND =
-  /(?<![\p{L}\p{N}])(?:alr|mb|rq|nt|gm|sup|lfg|l8r|b4|ure|no1|sum|ion|fam|stg|w?tf|kms|cu|acc|cba|fw|ts|pmo|tuff|chopped|shi+t?|ahh|wb)(?![\p{L}\p{N}])/iu;
+  /(?<![\p{L}\p{N}])(?:goat|as?f|asf|as fu?c?k|tf|y|ik|js|sus|alr|mb|rq|nt|gm|sup|lfg|l8r|b4|ure|no1|sum|ion|fam|stg|w?tf|kms|cu|acc|cba|fw|ts|pmo|tuff|chopped|shi+t?|ahh|wb)(?![\p{L}\p{N}])/iu;
 
 /** Subtitles, a sandwich, a submarine, a teacher: nobody paid for that one. */
 const OTHER_SUB =
@@ -201,7 +218,7 @@ const SLANG_WORDS = rules([
   [`${START}w{1,6}(?=\\s+(?:happy (?:birthday|bday|b-day|new year|holidays|christmas|for|to)|love (?:you|u|this|that|it|the)|thanks?|ty|tysm|congrats|congratulations|finally|alright|not (?:bad|gonna|even)|get (?:the|him|her|them|it|that)|about time|welcome|glad|proud)(?!\\p{L}))`, 'awesome,'],
   [`${START}w{1,6} true${STOP}`, 'so true'],
   [PRAISE, 'awesome'],
-  [`${START}(?:alr|alright|aight|ok|okay) bet${STOP}`, 'alright, got it'],
+  [`${START}(?:alr|alright|aight|ight|ok|okay) bet${STOP}`, 'alright, got it'],
   [`${START}((?:yeah|yea|oh|say less) )?bet${STOP}`, '$1got it'],
   [`${START}say less${STOP}`, 'got it'],
   [String.raw`(?<=^(?:${MARK_SOURCE}|[^\p{L}\p{N}])*(?:(?:so|very|actually|holy|w|ww) )*)based${STOP}`, 'well said'],

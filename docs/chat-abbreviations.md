@@ -51,6 +51,40 @@ to find the whole line right: both did for 89 before and 426 after. They preferr
 [bet](https://en.wiktionary.org/wiki/bet), [say less](https://en.wiktionary.org/wiki/say_less), [based](https://en.wiktionary.org/wiki/based), [facts](https://en.wiktionary.org/wiki/facts), [no shot](https://en.wiktionary.org/wiki/no_shot), [on God](https://en.wiktionary.org/wiki/on_God), [wild](https://en.wiktionary.org/wiki/wild), [take the L](https://en.wiktionary.org/wiki/take_the_L), [ass](https://en.wiktionary.org/wiki/ass), [dogwater](https://en.wiktionary.org/wiki/dogwater), [bussin'](https://en.wiktionary.org/wiki/bussin'), [drip](https://en.wiktionary.org/wiki/drip), [swag](https://en.wiktionary.org/wiki/swag), [rizz up](https://en.wiktionary.org/wiki/rizz_up), [peak](https://en.wiktionary.org/wiki/peak), [go hard](https://en.wiktionary.org/wiki/go_hard), [mental](https://en.wiktionary.org/wiki/mental), [yap](https://en.wiktionary.org/wiki/yap), [crash out](https://en.wiktionary.org/wiki/crash_out), [aura farming](https://en.wiktionary.org/wiki/aura_farming), [ragebait](https://en.wiktionary.org/wiki/ragebait), [cope](https://en.wiktionary.org/wiki/cope), [malding](https://en.wiktionary.org/wiki/malding), [tweak](https://en.wiktionary.org/wiki/tweak), [backseat](https://en.wiktionary.org/wiki/backseat), [flex](https://en.wiktionary.org/wiki/flex), [mog](https://en.wiktionary.org/wiki/mog), [goon](https://en.wiktionary.org/wiki/goon), [jork](https://en.wiktionary.org/wiki/jork), [int](https://en.wiktionary.org/wiki/int), [throw](https://en.wiktionary.org/wiki/throw), [grief](https://en.wiktionary.org/wiki/grief), [dub](https://en.wiktionary.org/wiki/dub), [rack](https://en.wiktionary.org/wiki/rack), [parlay](https://en.wiktionary.org/wiki/parlay), [bottle it](https://en.wiktionary.org/wiki/bottle_it), [dip](https://en.wiktionary.org/wiki/dip), [salty](https://en.wiktionary.org/wiki/salty), [fair play](https://en.wiktionary.org/wiki/fair_play), [piss off](https://en.wiktionary.org/wiki/piss_off).
 `crazy work`, `my g`, `run it back`, `run it down mid`, `smurf`, `clutch` and `whiffed` have no page there with that sense: they were read in the chat itself.
 
+### Third pass: what the judges still refused
+
+The lines the second pass left wrong were sorted by cause (2026-12-29), and the largest causes that a rule can settle were corrected:
+
+- `w` in small letters inside a sentence was read as "win" in 638 different lines. It is the key of a champion ("use w to farm") or "with" ("when i'm w my mom"). It is now the win only where one is due ("got the w", "a w"). 32 lines are left, nearly all wins.
+- `af`, `asf` and "as fuck" after an adjective: "so damn hard" keeps the force, where "hard as fuck" came back in French as "dur comme de la merde".
+- [goat](https://en.wiktionary.org/wiki/GOAT) is "legend" after "my" or "that", where "the greatest of all time" broke the sentence. Everywhere, "legend" lost to it in front of the judges (37 lines right for 51). The animal and an emote code (`:goat:`) stay.
+- [lock in](https://en.wiktionary.org/wiki/lock_in) at the end of what is said is "focus", and "he is locked in" is "he is focused": Google wrote "il est enfermé". Picking a champion ("lock in" and a name) and a door stay.
+- [sus](https://en.wiktionary.org/wiki/sus) said of someone is "shady": "suspicious" came back as "méfiant", which is said of the one who suspects. Of a thing it stays "suspicious".
+- [ik](https://en.wiktionary.org/wiki/ik) I know, [js](https://en.wiktionary.org/wiki/js) just, `y r u` why are you, `how in tf` how the fuck, in a sentence only.
+- [finna](https://en.wiktionary.org/wiki/finna) going to, [boutta](https://en.wiktionary.org/wiki/boutta) about to, [ight](https://en.wiktionary.org/wiki/ight) alright, [srsly](https://en.wiktionary.org/wiki/srsly) seriously: twenty words that MultiLexNorm puts in full were tried on real chat lines, and only these did better in French, Spanish and German. `tryna`, `gunna`, `ima`, `hella`, `bruh`, `convo` and `n` did not.
+- `ig` beside "link", "story" or a colon is Instagram.
+
+Measured on 130 lines never judged before (390 translations by Google into French, Spanish and German), read blind by two models that had to find the whole line right:
+both did for 127 before and 263 after, and 9 were lost. On another 90 lines about `w`, `l` and `ig`: 8 of 268 before, 152 after. What the judges and a code review found
+in those samples was then corrected, and the four words above were added; the samples were not read again.
+
+### What exists already
+
+Read on 2026-12-28 and 2026-12-29, complete projects first. None is copied here.
+
+| Project | Licence | Why it is not used |
+| --- | --- | --- |
+| [ekphrasis](https://github.com/cbaziotis/ekphrasis) (Python, 2025) | MIT | The nearest whole project. Its slang is a list of 5,441 entries replaced word by word. On 120 lines drawn at random among those it or this table changes (269 pairs), both judges found 81 right with it and 174 with this table: "sus" becomes "see you soon", "up" becomes "what is up" |
+| [TwitchChatTranslator](https://github.com/Alban1911/TwitchChatTranslator) (JavaScript, 2026) | MIT | Translates chat, with nothing for slang |
+| [WoW-Translator](https://github.com/Pirson-s-Addons/WoW-Translator) (Lua, 2026) | MIT | 173 words of one game |
+| [byt5-small-multilexnorm2021-en](https://huggingface.co/ufal/byt5-small-multilexnorm2021-en) (model, 2023) | Apache-2.0 | 1.2 GB: too heavy for a browser. Not measured |
+| [genz-slang-t5-small](https://huggingface.co/universalgamingfen1/genz-slang-t5-small) (model) | Apache-2.0 | 242 MB, trained on data its page does not name. Not measured |
+| [MoNoise](https://bitbucket.org/robvanderg/monoise) (C++) | GPL-3.0 | The licence does not fit an MIT extension, and it needs 4 to 8 GB of memory |
+| [internet-slang](https://www.npmjs.com/package/internet-slang) (npm, 2020) | ISC | A list of 2,864 entries, without the sense a sentence gives |
+
+Corpora were used to measure and to find gaps, never copied: [MultiLexNorm](https://bitbucket.org/robvanderg/multilexnorm) (4,917 English messages put in full by hand), a public set of Twitch lines (CC BY-SA) and
+Wiktionary as extracted by [kaikki.org](https://kaikki.org) (CC BY-SA). MultiLexNorm is what showed the `w` that means "with".
+
 What the same letters are elsewhere:
 
 | Word | Elsewhere |
@@ -86,12 +120,12 @@ Left as typed:
 | `rq` in "he rq again" | "ragequit" as a verb: "real quick" only ends what is said |
 | `g2g` elsewhere than at the start of what is said | A shop for game accounts, and "good to go" |
 | `sum`, `ntm`, `wit`, `gc`, `wr`, `pb`, `pos`, `ign` | Several senses in English |
-| `og` `op` `js` `dm` `diff` `gg` `wp` | Understood, or words of games the reader knows; `og` is "and" in Danish and Norwegian |
+| `og` `op` `dm` `diff` `gg` `wp` | Understood, or words of games the reader knows; `og` is "and" in Danish and Norwegian |
 | `naw` `m8` `sth` `prob` `grats` `innit` `ye` | Google is no better with them in full |
 | `caught in 4k`, `ff`, `rizz`, `ragebaiting` alone, `huzz`, `type beat` | Two readings in three were no better, or worse, than Google alone |
-| `he sold`, `he choked`, `is cooking`, `locked in`, `cracked`, `feeding`, `ratio`, `sleeper`, `aura`, `down bad`, `skill issue` | An ordinary sense as often as the slang, or already understood |
+| `he sold`, `he choked`, `is cooking`, `cracked`, `feeding`, `ratio`, `sleeper`, `aura`, `down bad`, `skill issue` | An ordinary sense as often as the slang, or already understood |
 | `fwiw` `fafo` | Google is no better with them in full |
-| `idk` `omfg` `imho` `afaik` `asap` `smth` `srsly` `abt` `obv` `prolly` `finna` `boutta` `tryna` `imma` `lemme` | Google already gets them |
+| `idk` `omfg` `imho` `afaik` `asap` `smth` `abt` `obv` `prolly` `tryna` `imma` `lemme` | Google already gets them |
 | `istfg` `idfwu` `wydm` `hifw` `idkwym` | No page found |
 | `gg` `wp` `ez` `pog` `kekw` and the like | Emotes and game words stay as they are (`src/shared/glossary.ts`) |
 

@@ -159,3 +159,47 @@ describe('what a second reader of 200 lines sent back', () => {
     expect(spellOutAbbreviations(line)).not.toContain('awesome');
   });
 });
+
+describe('W the key, "with" and the win', () => {
+  it.each([
+    ["when i'm w my mom", "when i'm with my mom"], ['off to a good start w the team', 'off to a good start with the team'],
+    ['playing w you is fun', 'playing with you is fun'], ['got the w', 'got the win'], ['that was a big w bro', 'that was a big win bro'],
+    ['w w w', 'win win win'], ['put w in the chat', 'put win in the chat'], ['another W for us', 'another win for us'], ['that is an L', 'that is an loss'],
+    ['take the l', 'accept defeat'], ['that was fun, w', 'that was fun, win'],
+    ['w or l chat?', 'win or loss chat?'], ['im finna eat', 'im going to eat'], ['we boutta win', 'we about to win'], ['ight im out', 'alright im out'], ['srsly bro', 'seriously bro'], ['ight bet', 'alright, got it'], ['that was w content', 'that was win content'], ['not two l’s', 'not two loss’s'], ['that’s wild asf', 'that’s so damn crazy'], ['actual w i told you', 'actual win i told you'], ['oh yeah this a def w', 'oh yeah this a def win'], ['l or w', 'loss or win'], ['huge w my guy', 'huge win my guy'], ['easy w that was clean', 'easy win that was clean'],
+    ['congrats on the W', 'congrats on the win'], ['he left with the W', 'he left with the win'], ['huge W after that fight', 'huge win after that fight'],
+    ['this is so fucking funny af', 'this is so damn funny'],
+  ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+  it.each([
+    'use w to farm', 'his w is toxic', 'start w on lee sin', 'u max w first', 'q then w', 'flank w q', 'a l w a y s here', 'b u t t h o l e', 'size m to l',
+    'use your W on yourself', 'u have to max W', 'the W range is short', 'get closer then use W', 'keep pressing W', 'read your W', 'If you W first', 'his W also gives speed', 'save W for later',
+  ])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+});
+
+describe('JavaScript', () => {
+  it.each(['is js better than python', 'i switched to js and react', 'he is js dev'])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+});
+
+describe('Instagram, not a guess', () => {
+  it.each(['please link ig', 'my twitter & ig', 'ig: somebody', 'the new ig update', 'ig story is up', 'send me ur stuff in ig live'])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([['time to go live ig', 'time to go live I guess'], ['its fine ig :/', 'its fine I guess :/'], ['he is new ig', 'he is new I guess'], ['count me in ig', 'count me in I guess'], ['ok im in, ig', 'ok im in, I guess']])(
+    'still guesses in %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
+describe('what 500 judged lines still got wrong', () => {
+  read([
+    // "as fuck" came back as "comme de la merde", "af" as nothing at all.
+    ['this game is hard af', 'this game is so damn hard'], ['it was cold as fuck', 'it was so damn cold'], ['funny asf', 'so damn funny'], ['he is so slow as fk lol', 'he is so damn slow lol'],
+    ['my goat', 'my legend'], ['he is the GOAT', 'he is the greatest of all time'], ['ur a goat', 'ur a legend'],
+    ['lock in', 'focus'], ['we need to lock in', 'we need to focus'], ['mods lock in pls', 'mods focus pls'], ['hes locked in', 'hes focused'], ['unc was locked in', 'old man was focused'],
+    ['y r u watching this', 'why are you watching this'], ['y u angry', 'why are you angry'],
+    ['ik he is bad', 'I know he is bad'], ['yeah ik lol', 'yeah I know lol'], ['but ik u can do it', 'but I know u can do it'],
+    ['i js got here', 'i just got here'], ['js go to the bank', 'just go to the bank'],
+    ['she is sus', 'she is shady'], ['this guy is sus', 'this guy is shady'], ['u look sus', 'u look shady'],
+    ['yw bro', "you're welcome bro"], ['type shit', 'exactly'], ['how in tf do you know', 'how the fuck do you know'], ['what in tf', 'what the fuck'],
+  ]);
+  asTyped([
+    'the goats are eating', 'i play goat simulator', ':goat: this guy', 'request a clip of a screaming goat', 'play the goat screaming', 'the screaming goat again', 'a goat on the hill', 'as fuck', 'the af button on the camera', 'lock in draven', 'time to lock in Garen', 'put the lock in', 'he is locked in his room',
+    'x or y are you dumb', 'js is a bad language', 'i write js code', 'ik ben hier', 'monty python type shit',
+  ]);
+});
