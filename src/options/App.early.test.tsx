@@ -108,6 +108,17 @@ describe('before the settings are read', () => {
     expect(list()!.value).toBe('one\ntwo');
     expect(said()).not.toContain('unavailable');
   });
+
+  it('asks again by itself once the worker is back, with no change to tell it', async () => {
+    deaf = 3;
+    await open('#filters');
+    await wait(750);
+    expect(list()).toBeNull();
+    await wait(1_300);
+    answer();
+    await wait();
+    expect(list()!.value).toBe('one\ntwo');
+  });
 });
 
 describe('a field still being typed in when the page closes', () => {

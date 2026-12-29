@@ -24,6 +24,7 @@ import {
   type LocalChipState,
 } from './injector';
 import { ChatObserver, INSTANCE, holdsMarkedMessage, type DomMessage } from './observer';
+import { relabelCompose } from './composeUi';
 import { KeptLines, relabelKept, removeKept } from './kept';
 import { mountMetricsBridge } from './metricsBridge';
 import { ComposeController } from './compose';
@@ -896,6 +897,7 @@ async function main(): Promise<void> {
       paintBar();
       refreshChip();
       relabelKept(document);
+      relabelCompose();
     });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the

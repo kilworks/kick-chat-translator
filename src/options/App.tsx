@@ -34,6 +34,8 @@ const TABS: { id: Tab; label: string }[] = [
 const ENGINE_SETTINGS = ['providerOrder', 'deeplApiKey', 'lingvaInstance'] as const satisfies readonly (keyof Settings)[];
 
 const DEFAULTS = defaultSettings();
+/** Between two rounds of asking for the settings, when a whole round got no answer. */
+const ASK_AGAIN_MS = 1000;
 
 export function App() {
   // Nothing until the worker answers: a list typed over the defaults was saved in place of the real one.
@@ -54,6 +56,8 @@ export function App() {
   const [savedAt, setSavedAt] = useState<number | undefined>(undefined);
   const [saveError, setSaveError] = useState<string | undefined>(undefined);
   const [unread, setUnread] = useState(false);
+  const closed = useRef(false);
+  useEffect(() => () => void (closed.current = true), []);
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
   const locale = useLoadedLocale(resolveUiLocale(settings.uiLang));
@@ -94,10 +98,22 @@ export function App() {
     // Together: three round trips in a row made the page wait for the sum.
     // Settled, not all: the settings are asked again when the first answers fail, and the panel waits for them.
     await Promise.allSettled([
-      fetchSettings().then(setSettings, () => setUnread(true)),
+      readSettings(),
       loadProviders(),
       send({ type: 'stats.get' }).then((res) => res.type === 'stats' && setStats(res.payload)),
     ]);
+  }
+
+  /** The worker can take a while to wake, or be busy: asked until it answers, or this page stays empty. */
+  async function readSettings() {
+    while (!closed.current) {
+      try {
+        return setSettings(await fetchSettings());
+      } catch {
+        setUnread(true);
+        await new Promise((r) => setTimeout(r, ASK_AGAIN_MS));
+      }
+    }
   }
 
   async function loadProviders() {
