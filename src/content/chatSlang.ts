@@ -74,7 +74,7 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
     катка: 'игра', катку: 'игру', катке: 'игре', катки: 'игры', каток: 'игр',
   },
   pl: {
-    beka: 'śmieszne', 'beka z': 'śmiech z', rel: 'zgadzam się', wsm: 'w sumie', zw: 'zaraz wracam', nwm: 'nie wiem', okurwa: 'o kurwa', mordo: 'stary',
+    beka: 'śmieszne', 'beka z': 'śmiech z', 'beka ze': 'śmiech ze', rel: 'zgadzam się', wsm: 'w sumie', zw: 'zaraz wracam', nwm: 'nie wiem', okurwa: 'o kurwa', mordo: 'stary',
   },
   fr: {
     bcp: 'beaucoup', mtn: 'maintenant', dcp: 'du coup', ducoup: 'du coup', qd: 'quand', vrm: 'vraiment', msg: 'message',
@@ -325,7 +325,7 @@ function isGameMusic(before: string, after: string): boolean {
 }
 
 /** What an electric current is said with. */
-const CURRENT = /(?<!\p{L})(?:электри|источник|напряж|провод(?!и(?:л|м|шь))|ампер|вольт|замыкани|соленоид|диод|розетк|(?:пере|по)менн|постоянн\p{L}+\s+$)/iu;
+const CURRENT = /(?<!\p{L})(?:электри|источник|напряж|провод(?!и(?:л|м|шь))|ампер|вольт|замыкани|соленоид|диод|розетк|(?:пере|по)менн|постоянн\p{L}+\s+ток|измер)/iu;
 const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
 const rink = (before: string, after: string): boolean => /(?<!\p{L})(?:упал\p{L}*|падал\p{L}*|кататься|катал\p{L}*|катаюсь|катаемся|коньк\p{L}*|л[её]д|льду|хокке\p{L}*|ледов\p{L}*)(?!\p{L})/iu.test(before + ' ' + after);
 /**
@@ -350,7 +350,7 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // "We are the champions, amigos": the English word.
   'es we': (before, after) => /(?<!\p{L})(?:that|when|if|what|how|as|because|here|and|now)\s+$/iu.test(before) || /^\s+(?:are|were|have|had|got|gotta|can|can't|will|would|could|should|must|need|want|wanna|love|like|know|see|go|going|do|did|don't|don|all|just|win|won|lost|up|the|found|came|made|say|play|still|never|be|both|back|out)(?!\p{L})/iu.test(after),
   // The console, its health points, a score.
-  'es ps': (before, after) => /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|de|en))\s*$/iu.test(before),
+  'es ps': (before, after) => /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|su|de|en|el|para|con))\s*$/iu.test(before),
   'es pto': (before) => /(?:\d|(?<!\p{L})(?:un|otro|cada|medio|por|falta|faltan))\s*$/iu.test(before),
   // One who lost a hand.
   'es manco': (before, after) => /(?<!\p{L})(?:manos|(?:la|una)\s+mano|brazos?|tuert[oa]|coj[oa]|espada\p{L}*|lepanto|cervantes)(?!\p{L})/iu.test(before + ' ' + after),
@@ -382,17 +382,18 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // Not normal, unless it makes the next word stronger: "unnormal gut".
   'de unnormal': (before, after) => /(?<!\p{L})(?:ist|bist|bin|sind|seid|war|waren|wäre)\s+(?:\p{L}+\s+){0,2}$/iu.test(before) && !/^\s+(?!(?:für|oder|und|aber|dass|wenn|weil|wie|zu|so|viel|ist|war)(?!\p{L}))\p{L}/iu.test(after),
   'de kp': (before) => /(?:\d|(?<!\p{L})(?:viele?|wenig|wenige|kaum|mehr|volle?|seine?|meine?|deine?|ihre?|alle|die|der|den|null|paar|weniger|genug|pro|auf|an|mit|ohne))\s*$/iu.test(before),
-  'de kb': (before) => /\d\s*$/.test(before),
+  'de kb': (before) => /(?:\d|(?<!\p{L})(?:in|pro|viele?))\s*$/iu.test(before),
   // "vll. hat er": Google reads it with its stop, which said in full would end the sentence.
   'de vll': (_, after) => /^\./.test(after),
+  'de eigtl': (_, after) => /^\./.test(after),
   'de eig': (_, after) => /^\.\s*\p{L}/u.test(after),
   'de digger': (before) => /gold\s+$/iu.test(before),
   // Windows runs Linux in it.
   'de wsl': (before) => /(?<!\p{L})(?:nutze|nutzt|benutze|in|im|unter|mit|über|per|von|das|die|mein|windows|linux|ubuntu)\s+$/iu.test(before),
   'de safe': (before, after) => /(?<!\p{L})(?:de[rnms]|das|ein(?:en|em|es)?|'?nen|im|mein(?:en|em)?|dein(?:en|em)?|sein(?:en|em)?|zum|vom|stay|be|is)\s+$/iu.test(before) || /^\s+(?:zone|zones|room|spot|house|space|word|mode)(?!\p{L})/iu.test(after),
-  'ru мб': (before) => /(?:\d|(?<!\p{L})(?:сколько|скок|скока|пару|несколько|много|мало|сто|тысяч\p{L}?))\s*$/iu.test(before),
-  'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^\s*(?:$|[\p{P}\p{S}])|^[\s-]*шоу/iu.test(after) || CURRENT.test(before + ' ' + after),
-  'ru тока': (before, after) => /(?<!\p{L})(?:тик|удар\p{L}*|сила|подач\p{L}|без|от)\s+$/iu.test(before) || CURRENT.test(before + ' ' + after),
+  'ru мб': (before) => /(?:\d|(?<!\p{L})(?:размер|объ[её]м|вес|файл)\p{L}*\s+(?:\p{L}+\s+)?(?:в\s+)?|(?<!\p{L})(?:сколько|скок|скока|пару|несколько|много|мало|сто|тысяч\p{L}?))\s*$/iu.test(before),
+  'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^\s*(?:$|[\p{P}\p{S}])|^[\s-]*шоу/iu.test(after) || CURRENT.test(before + 'ток ' + after),
+  'ru тока': (before, after) => /(?<!\p{L})(?:тик|удар\p{L}*|сил\p{L}*|подач\p{L}|без|от)\s+$/iu.test(before) || CURRENT.test(before + 'ток ' + after),
 // "Ответ прост": simple. "Just" opens what is said or follows who says it, and something comes after.
   'ru прост': (before, after) => !/(?:^|[\p{P}\p{S}]|(?<!\p{L})(?:я|ты|мы|вы|они|мне|это|эт|а|и|да|ну|там|тут|щас|ща|же|бы|чтоб|чтобы|потому\s+что))\s*$/iu.test(before) || !/^\s+(?!(?:как|и|но|до)(?!\p{L}))\p{L}/iu.test(after),
   'ru лан': (before, after) => /(?<!\p{L})(?:на|еб|по|в|\p{L}+(?:ый|ий|ой)|или)\s+$/iu.test(before) || /^\s+(?:или|турнир\p{L}*|финал\p{L}*|сервер\p{L}*|пати|парти|кабель)(?!\p{L})/iu.test(after),
@@ -415,23 +416,30 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
 };
 /** "ese ctm" is said of someone. */
 const SOMEONE = /(?<!\p{L})(?:el|ese|este|un|al|del|esos|estos|los)\s+$/iu;
-const cursed = (before: string): string | false => (SOMEONE.test(before) ? 'hijo de puta' : /(?<!\p{L})la\s+$/iu.test(before) && 'mierda');
+/** "los wey" are several. */
+const THEY = /(?<!\p{L})(?:esos|estos|los)\s+$/iu;
+const cursed = (before: string): string | false => (THEY.test(before) ? 'hijos de puta' : SOMEONE.test(before) ? 'hijo de puta' : /(?<!\p{L})la\s+$/iu.test(before) && 'mierda');
 /** Said another way beside these words: "ese ctm" is someone, "го в пермь" goes somewhere, "tenho ctz" has a certainty. */
 const SAID_THERE: Record<string, (before: string, after: string) => string | false> = {
   'es ctm': cursed,
   'es csm': cursed,
   // "el güey" is a guy, where "el bro" is someone's brother.
-  'es we': (before) => SOMEONE.test(before) && 'güey',
-  'es wey': (before) => SOMEONE.test(before) && 'güey',
+  'es we': (before) => SOMEONE.test(before) && (THEY.test(before) ? 'güeyes' : 'güey'),
+  'es wey': (before) => SOMEONE.test(before) && (THEY.test(before) ? 'güeyes' : 'güey'),
   // "Está de la ptm" praises.
   'es ptm': (before) => /(?<!\p{L})la\s+$/iu.test(before) && 'puta madre',
   'pt tlg': (before) => /(?<!\p{L})(?:t[oôaá]|tou|est[aá]|estou|t[aá]s)\s+$/iu.test(before) && 'ligado',
-  'pt ctz': (before) => /(?<!\p{L})(?:t[eê]m|tenho|ter|tinha|tenha|de)\s+$/iu.test(before) && 'certeza',
+  'pt ctz': (before) => /(?<!\p{L})(?:t[eê]m|tenho|ter|tinha|tenha|de|com|a|uma|toda)\s+$/iu.test(before) && 'certeza',
+  // "Vai tnc": the verb is typed already.
+  'pt tnc': (before) => /(?<!\p{L})vai\s+$/iu.test(before) && 'tomar no cu',
+  'pt vsf': (before) => /(?<!\p{L})vai\s+$/iu.test(before) && 'se foder',
+  // "Niezła beka": a noun there.
+  'pl beka': (before) => /(?<!\p{L})(?:niez[łl]a|du[żz]a|taka|jaka|sama|dobra|straszna|wielka|by[łl]a|jest)\s+$/iu.test(before) && 'zabawa',
   // "Кто го в кс": who is in.
   'ru го': (before, after) => (/(?<!\p{L})кто\s+$/iu.test(before) ? 'хочет' : /^\s+(?:в|на|к|во|ко)\s/iu.test(after) && 'пошли'),
 };
 /** As often a company, a channel or music in a line all in capitals, where nothing tells them apart. */
-const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn', 'ps', 'ns', 'ka', 'tnc', 'sla', 'csm', 'nms', 'safe', 'rel']);
+const NAMES_SHOUTED = new Set(['mtn', 'bcp', 'dcp', 'vrm', 'stv', 'vgm', 'sws', 'krl', 'tamo', 'carai', 'plm', 'bn', 'ps', 'ns', 'ka', 'tnc', 'sla', 'csm', 'nms', 'safe', 'rel', 'ned']);
 
 function inFull(text: string, lang: string, shouted: boolean): string {
   const rule = ABBREVIATED_RULES.get(lang);
