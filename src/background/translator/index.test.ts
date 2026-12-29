@@ -540,6 +540,32 @@ describe('a line only the refusing engine could have taken', () => {
     expect(await ask()).toEqual(['rate_limit']);
     expect(await ask()).toEqual(['rate_limit']);
   });
+
+  it('is the line\'s own fault when only a fallback rests', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      if (u.host.includes('mymemory')) return new Response('', { status: 429 });
+      return new Response(u.pathname.endsWith('/single') ? googleBody('') : JSON.stringify([['un', 'es'], ['', 'es']]));
+    }) as unknown as typeof fetch;
+    const ask = async () => (await fresh(['uno', 'dos'].map((text) => ({ messageId: text, text, targetLang: 'fr' })), settings(['google', 'mymemory']), 1)).map((o) => o.ok || o.error.code);
+    await ask(); // MyMemory refuses, and rests from here on
+    expect(await ask()).toEqual([true, 'empty']);
+  });
+
+  it('is a refusal for the lines of a group Google throttled one by one', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      if (u.host.includes('mymemory')) return new Response(JSON.stringify({ responseStatus: 200, responseData: { translatedText: '' } }));
+      if (!u.pathname.endsWith('/single')) return new Response(JSON.stringify([['one answer for two lines', 'en']]));
+      return u.searchParams.get('q') === 'dos' ? new Response('', { status: 429 }) : new Response(googleBody('un'));
+    }) as unknown as typeof fetch;
+    const out = await fresh(['uno', 'dos'].map((text) => ({ messageId: text, text, targetLang: 'fr' })), settings(['google', 'mymemory']), 1);
+    expect(out.map((o) => o.ok || o.error.code)).toEqual([true, 'rate_limit']);
+  });
 });
 
 describe('translateGroup, a service out for the day', () => {

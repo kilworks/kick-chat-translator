@@ -29,6 +29,7 @@ const PROVIDERS: Record<CloudProviderId, TranslationProvider> = {
 
 interface ProviderHealth {
   lastError?: string;
+  lastCode?: string;
   lastErrorMs?: number;
   lastUsedMs?: number;
   consecutiveFailures: number;
@@ -86,6 +87,7 @@ function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, messa
   // problem. Skip it for this request without cooling the provider down.
   if (code === 'unsupported') return;
   h.lastError = message;
+  h.lastCode = code;
   h.lastErrorMs = Date.now();
   h.consecutiveFailures += 1;
   const cf = h.consecutiveFailures;
@@ -242,9 +244,10 @@ async function translateMasked(
   const results = new Array<TranslationOutcome | undefined>(reqs.length);
   const unresolved = new Set<number>(reqs.map((_, i) => i));
   const order = eligibleOrder(settings, ctx, reqs[0]?.targetLang);
-  // An engine left out because it rests is a refusal too: what the others cannot say about a line does not hide it.
-  const resting = settings.providerOrder.find((id) => !order.includes(id) && isConfiguredAndAllowed(id, ctx));
-  let lastError = resting && new ProviderError(resting, 'rate_limit', health[resting].lastError ?? 'resting');
+  // The first engine resting on a throttle is a refusal too: what the others cannot say about a line does not hide it.
+  const first = settings.providerOrder.find((id) => isConfiguredAndAllowed(id, ctx));
+  let lastError =
+    first && !order.includes(first) && health[first].lastCode === 'rate_limit' ? new ProviderError(first, 'rate_limit', health[first].lastError ?? 'resting') : undefined;
   const failed = (err: ProviderError): void => {
     if (!lastError || (err.code !== 'unsupported' && err.code !== 'empty')) lastError = err;
   };
@@ -303,7 +306,7 @@ async function translateMasked(
         out.forEach((r, k) => {
           const idx = indices[k]!;
           if (!r.translatedText.trim()) {
-            failed(new ProviderError(id, 'empty', 'empty'));
+            failed(r.throttled ?? new ProviderError(id, 'empty', 'empty'));
             return;
           }
           const outcome = ok(reqs[idx]!, id, saidTo(reqs[idx]!, r.translatedText), r.detectedLang);
