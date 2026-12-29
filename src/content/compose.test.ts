@@ -997,6 +997,17 @@ describe('a key that sends, pressed while the translation is still being written
     expect(press({})).toBe(false);
   });
 
+  it('is given up when the preview stops, off or away from the chat', async () => {
+    ui.write = new Promise<void>(() => undefined);
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    ui.abandoned = 0;
+    controller!.stop();
+    expect(ui.abandoned).toBe(1);
+    controller!.start();
+    expect(press({})).toBe(false);
+  });
+
   it('is still held 2 s in while a slow write is on its way', async () => {
     let answer = (): void => undefined;
     ui.write = new Promise<void>((ok) => (answer = ok));
