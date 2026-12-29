@@ -185,7 +185,7 @@ const IN_FULL: Record<string, [typed: string, sent: string][]> = {
     ['naber knk nasılsın', 'naber kanka nasılsın'], ['ne yaptın amk', 'ne yaptın amına koyayım'], ['olm ne yapıyorsun', 'oğlum ne yapıyorsun'],
     ['adam geliyo dikkat et', 'adam geliyor dikkat et'], ['ne diyo bu adam', 'ne diyor bu adam'], ['burada ne oluyo', 'burada ne oluyor'],
     ['sana bişi soracağım', 'sana bir şey soracağım'], ['Bişi mi oldu', 'bir şey mi oldu'],
-    ['sg buradan', 'siktir git buradan'], ['tmm geliyorum', 'tamam geliyorum'], ['iyi geceler cnm', 'iyi geceler canım'], ['ne yapıyorsun moruk', 'ne yapıyorsun kanka'],
+    ['tmm geliyorum', 'tamam geliyorum'], ['iyi geceler cnm', 'iyi geceler canım'], ['ne yapıyorsun moruk', 'ne yapıyorsun kanka'],
   ],
   ro: [
     ['ce plm faci acolo', 'ce pula mea faci acolo'], ['nush ce face', 'nu știu ce face'], ['joci foarte bn azi', 'joci foarte bine azi'], ['vino la mn', 'vino la mine'],
@@ -463,5 +463,27 @@ describe('an English abbreviation that is a word elsewhere, alone on a line', ()
     expect(saySlangLine('ty', ['cs', 'en'])).toBeUndefined();
     // "my ig" is Instagram, and so may "ig" be alone.
     for (const line of ['ig', 'np?', '#ftw', '!gn']) expect(saySlangLine(line, [undefined, 'en']), line).toBeUndefined();
+  });
+});
+
+describe('ordinary sentences the chat slang must not touch', () => {
+  // Read in Tatoeba and film subtitles, in each language.
+  it.each([
+    ['ru', ['Как сде\u0301лать мно\u0301го присоедине\u0301ний?', 'Я сыграю с вами в го.', 'игра го очень популярна', '24 го августа', 'Ответ прост.', 'Мой план был прост.', 'Английский прост в изучении.', 'я не прост в общении', 'Провода проводят ток.', 'Подождите, я выключу ток.', 'источника тока на его зажимах', 'на катке играет музыка', 'ходишь по катку', 'ни че го, а экзита нет', 'патшасы деп неге жазган']],
+    ['de', ['Das ist unnormal, so viel zu essen.', 'Du bist doch unnormal oder was?', 'Jetzt hab i ka Zeit!', 'hab ka lust']],
+    ['es', ['Perdió una mano en un accidente y se quedó manco.', 'un espadachín tuerto y manco', 'Volvé a la moto nms', 'No deja nms']],
+    ['pt', ['Eu não culpo Tom por estar brabo.', 'Ele parecia muito brabo, não?', 'No meio desta tropa?', 'Tropa 10, presente']],
+    ['pl', ['artykuły o zw. zawodowym']],
+    ['tr', ['Şu moruk çok yavaş', 'bir moruk geldi', 'bende 3 asas sg dönüyorum', 'torbacı sg de farmda']],
+  ])('%s', (lang, lines) => {
+    for (const line of lines) expect(saySlangWords(line, lang), line).toBe(line);
+  });
+
+  it('still reads the slang beside them', () => {
+    for (const [lang, typed, sent] of [
+      ['ru', 'го катку', 'давай игру'], ['ru', 'я прост не понял', 'я просто не понял'], ['ru', 'прост забей', 'просто забей'], ['ru', 'ток не умирай', 'только не умирай'], ['ru', 'в этой катке', 'в этой игре'],
+      ['de', 'das war unnormal gut', 'das war extrem gut'], ['de', 'ka was er macht', 'keine Ahnung was er macht'],
+      ['es', 'eres muy manco', 'eres muy noob'], ['es', 'ay nms we', 'ay no lo puedo creer bro'], ['ru', 'закинул деп', 'закинул депозит'], ['pt', 'esse jogo é brabo', 'esse jogo é incrível'], ['tr', 'naber moruk', 'naber kanka'],
+    ] as const) expect(saySlangWords(typed, lang), typed).toBe(sent);
   });
 });

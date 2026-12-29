@@ -90,7 +90,6 @@ const ABBREVIATED: Record<string, Record<string, string>> = {
   },
   tr: {
     knk: 'kanka', amk: 'amına koyayım', olm: 'oğlum', geliyo: 'geliyor', diyo: 'diyor', oluyo: 'oluyor', bişi: 'bir şey',
-    sg: 'siktir git',
     tmm: 'tamam', cnm: 'canım', moruk: 'kanka',
   },
   ro: { plm: 'pula mea', nush: 'nu știu', bn: 'bine', mn: 'mine' },
@@ -223,10 +222,12 @@ const VERB_BEFORE = String.raw`(?<!\p{L})(?:ne|te|me|se|je|tu|en|on|jme|jte)\s+`
 const TKT_PAS = String.raw`t[kq]t\s+pas(?=\s*(?:$|[\p{P}\p{S}]|${MARK_SOURCE})|\s+(?:[jtc]['’]|(?:je|tu|il|ils|on|ça va|ca va|mec|frr|frère|reuf|bro|poto|gros|mdr|lol)(?![\p{L}\p{N}])))`;
 /** "tape !msg dans le chat": a command is typed as it is. */
 const NO_COMMAND = String.raw`(?<!(?<![\p{L}\p{N}])!)`;
+/** Accents typed apart from their letter, as Vietnamese keyboards do: "chu\u0301t" is one word, whose "t" stands alone for no one. */
+const ACCENTS = String.raw`\u0300-\u036f`;
 const WORD_RULES = new Map(
   Object.entries(WORDS).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length);
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’.-])${NO_COMMAND}(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${[...(lang === 'fr' ? [TKT_PAS] : []), ...said].join('|')})(?![\p{L}\p{N}_'’-])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}${ACCENTS}@#_'’.-])${NO_COMMAND}(?<!${lang === 'fr' ? VERB_BEFORE : '$^'})(?:${[...(lang === 'fr' ? [TKT_PAS] : []), ...said].join('|')})(?![\p{L}\p{N}${ACCENTS}_'’-])`, 'giu')] as const;
   }),
 );
 
@@ -234,7 +235,7 @@ const WORD_RULES = new Map(
 const ABBREVIATED_RULES = new Map(
   Object.entries(ABBREVIATED).map(([lang, words]) => {
     const said = Object.keys(words).sort((a, b) => b.length - a.length).map((w) => w.replace(/ /g, String.raw`\s+`).replace(/'/g, "['’]"));
-    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}@#_'’./-])${NO_COMMAND}(?:${said.join('|')})(?![\p{L}\p{N}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
+    return [lang, new RegExp(String.raw`(?<![\p{L}\p{N}${ACCENTS}@#_'’./-])${NO_COMMAND}(?:${said.join('|')})(?![\p{L}\p{N}${ACCENTS}_'’/-]|\.[\p{L}\p{N}])`, 'giu')] as const;
   }),
 );
 const wordsIn = (words: string): string => String.raw`(?<!\p{L})(?:${words})`;
@@ -323,6 +324,8 @@ function isGameMusic(before: string, after: string): boolean {
   return !NL.afterVerb.test(clause) || (NL.owned.test(clause) && NL.kept.test(after));
 }
 
+/** What an electric current is said with. */
+const CURRENT = /(?<!\p{L})(?:электри|источник|напряж|провод(?!и(?:л|м|шь))|ампер|вольт|замыкани|соленоид|диод|розетк|(?:пере|по)менн|постоянн\p{L}+\s+$)/iu;
 const GOOD_PLAYER = /^\s+(?!(?:com|gente|por|e|mano|mn|aqui|pra|a[ií]|chat|galera|pessoal|contigo)(?!\p{L}))\p{L}/iu;
 const rink = (before: string, after: string): boolean => /(?<!\p{L})(?:упал\p{L}*|падал\p{L}*|кататься|катал\p{L}*|катаюсь|катаемся|коньк\p{L}*|л[её]д|льду|хокке\p{L}*|ледов\p{L}*)(?!\p{L})/iu.test(before + ' ' + after);
 /**
@@ -349,6 +352,8 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // The console, its health points, a score.
   'es ps': (before, after) => /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|de|en))\s*$/iu.test(before),
   'es pto': (before) => /(?:\d|(?<!\p{L})(?:un|otro|cada|medio|por|falta|faltan))\s*$/iu.test(before),
+  // One who lost a hand.
+  'es manco': (before, after) => /(?<!\p{L})(?:manos|(?:la|una)\s+mano|brazos?|tuert[oa]|coj[oa]|espada\p{L}*|lepanto|cervantes)(?!\p{L})/iu.test(before + ' ' + after),
   // A manga.
   'es csm': (before, after) => /(?<!\p{L})(?:manga|anime|leer|leyendo|cap[ií]tulo|temporada)(?!\p{L})/iu.test(before + ' ' + after),
   'es ns': (before, after) => /\d\s*$|(?<!\p{L})(?:la|una|mi)\s+$/iu.test(before) || /^\s*\d/.test(after),
@@ -359,18 +364,23 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // Kills to deaths.
   'pt kd': (before, after) => !/(?:^|@\S+|[\p{P}\p{S}]|(?<!\p{L})(?:mas|e|ue|ué|mano|chat|gente|galera))\s*$/iu.test(before) || /^\s*(?:$|\d|[\p{P}\p{S}]|(?:alt|baix|bo[mn]|positiv|negativ|ruim|dele|dela|é|eh|t[aá]|está)\p{L}*(?!\p{L}))/iu.test(after),
   // Angry.
-  'pt brabo': (before) => /(?<!\p{L})(?:fic\p{L}+|t[aá]|est[aá]|estava|tava|deix\p{L}+)\s+(?:muito\s+|mt\s+|mto\s+)?$/iu.test(before),
+  'pt brabo': (before) => /(?<!\p{L})(?:fic\p{L}+|t[aá]|est[aá]|estar|estou|estava|tava|parec\p{L}+|deix\p{L}+)\s+(?:muito\s+|mt\s+|mto\s+)?$/iu.test(before),
   // A review.
   'pt resenha': (before, after) => /(?<!\p{L})(?:faz\p{L}*|fez|fiz|ler|li|leu|escrev\p{L}+)\s+(?:a|uma|sua|minha)\s+$/iu.test(before) || /^\s+(?:cr[ií]tica|d[oae]s?\s+(?:filme|livro|jogo|s[eé]rie|produto|anime))/iu.test(after),
   // A sausage: bad only where the line says of something that it is.
   'pt paia': (before) => !/(?<!\p{L})(?:[eé]|eh|foi|era|t[aá]|est[aá]|m[oó]|mt|mto|muito|bem|t[aã]o|fic\p{L}+|achei|acho|mas|que|q|jogo|meio)\s+$/iu.test(before),
   // Soldiers, or someone's crew: the chat only when it is spoken to.
-  'pt tropa': (before, after) => /(?<!\p{L})(?:a|à|da|na|uma|minha|nossa|essa|dessa|nessa|toda|pra|com|de)\s+$/iu.test(before) || /^\s+(?:d[aeo]s?|que)(?!\p{L})/iu.test(after),
+  'pt tropa': (before, after) => /^\s+\d/.test(after) || /(?<!\p{L})(?:a|à|da|na|uma?|minha|nossa|ess?[at]a?|d?est[ae]|dessa|nest[ae]|nessa|toda|pra|com|de)\s+$/iu.test(before) || /^\s+(?:d[aeo]s?|que)(?!\p{L})/iu.test(after),
   // "Do nada", out of nowhere, or of rank.
   'pt nd': (before) => /(?<!\p{L})do\s+$/iu.test(before),
-  // An actor.
-  'ru деп': (before) => /(?<!\p{L})(?:дж?он\p{L}*)\s+$/iu.test(before),
-  'de ka': (before) => /\d\s*$/.test(before),
+  // An actor, and "that" in Kazakh, which is often taken for Russian.
+  'ru деп': (before) => !/(?:^|\d|(?<!\p{L})(?:на|за|мой|твой|его|новый|какой|этот|первый|последний|мин|минимальный|без|через|сделал\p{L}*|закин\p{L}*|дай|дал|сделай|нужен|был|под))\s*$/iu.test(before),
+  // "Nomás" at the end of what is said.
+  'es nms': (before) => !/(?:^|[\p{P}\p{S}]|(?<!\p{L})(?:ay|no|nah|pero|we|wey|bro|jaja\p{L}*))\s*$/iu.test(before),
+  // "I hab ka Zeit" is "keine Zeit", in the south.
+  'de ka': (before, after) => /\d\s*$/.test(before) || /^\s+(?:\p{Lu}|(?:zeit|lust|bock|geld|problem|stress|chance|plan|ahnung)(?!\p{L}))/u.test(after),
+  // Not normal, unless it makes the next word stronger: "unnormal gut".
+  'de unnormal': (before, after) => /(?<!\p{L})(?:ist|bist|bin|sind|seid|war|waren|wäre)\s+(?:\p{L}+\s+){0,2}$/iu.test(before) && !/^\s+(?!(?:für|oder|und|aber|dass|wenn|weil|wie|zu|so|viel|ist|war)(?!\p{L}))\p{L}/iu.test(after),
   'de kp': (before) => /(?:\d|(?<!\p{L})(?:viele?|wenig|wenige|kaum|mehr|volle?|seine?|meine?|deine?|ihre?|alle|die|der|den|null|paar|weniger|genug|pro|auf|an|mit|ohne))\s*$/iu.test(before),
   'de kb': (before) => /\d\s*$/.test(before),
   // "vll. hat er": Google reads it with its stop, which said in full would end the sentence.
@@ -381,21 +391,25 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   'de wsl': (before) => /(?<!\p{L})(?:nutze|nutzt|benutze|in|im|unter|mit|über|per|von|das|die|mein|windows|linux|ubuntu)\s+$/iu.test(before),
   'de safe': (before, after) => /(?<!\p{L})(?:de[rnms]|das|ein(?:en|em|es)?|'?nen|im|mein(?:en|em)?|dein(?:en|em)?|sein(?:en|em)?|zum|vom|stay|be|is)\s+$/iu.test(before) || /^\s+(?:zone|zones|room|spot|house|space|word|mode)(?!\p{L})/iu.test(after),
   'ru мб': (before) => /(?:\d|(?<!\p{L})(?:сколько|скок|скока|пару|несколько|много|мало|сто|тысяч\p{L}?))\s*$/iu.test(before),
-  'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^[\s-]*шоу/iu.test(after),
-  'ru тока': (before) => /(?<!\p{L})(?:тик|удар\p{L}*|сила|подач\p{L}|без|от)\s+$/iu.test(before),
-  'ru прост': (before, after) => /(?<!\p{L})(?:не\s+так|очень|слишком|так|он)\s+$/iu.test(before) || (/(?<!\p{L})(?:этот|тот|как|босс|сюжет)\s+(?:\p{L}+\s+)?$/iu.test(before) && /^\s*(?:$|[\p{P}\p{S}]|как|и(?!\p{L}))/iu.test(after)),
+  'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^\s*(?:$|[\p{P}\p{S}])|^[\s-]*шоу/iu.test(after) || CURRENT.test(before + ' ' + after),
+  'ru тока': (before, after) => /(?<!\p{L})(?:тик|удар\p{L}*|сила|подач\p{L}|без|от)\s+$/iu.test(before) || CURRENT.test(before + ' ' + after),
+// "Ответ прост": simple. "Just" opens what is said or follows who says it, and something comes after.
+  'ru прост': (before, after) => !/(?:^|[\p{P}\p{S}]|(?<!\p{L})(?:я|ты|мы|вы|они|мне|это|эт|а|и|да|ну|там|тут|щас|ща|же|бы|чтоб|чтобы|потому\s+что))\s*$/iu.test(before) || !/^\s+(?!(?:как|и|но|до)(?!\p{L}))\p{L}/iu.test(after),
   'ru лан': (before, after) => /(?<!\p{L})(?:на|еб|по|в|\p{L}+(?:ый|ий|ой)|или)\s+$/iu.test(before) || /^\s+(?:или|турнир\p{L}*|финал\p{L}*|сервер\p{L}*|пати|парти|кабель)(?!\p{L})/iu.test(after),
-  'ru го': (before) => /(?<!\p{L})(?:летс|лэтс|вэри|игр\p{L}+\s+в)\s+$/iu.test(before),
+  'ru го': (before) => /(?<!\p{L})(?:летс|лэтс|вэри|игр\p{L}*|в|для|ни\s+ч[её])\s+$|\d[\s-]*$/iu.test(before),
   // "С др. людьми": with other people.
   'ru с др': (_, after) => /^\.\s*\p{L}|^\s+\p{L}+(?:ами|ями|ьми)(?!\p{L})/iu.test(after),
   // An ice rink, where one falls and skates.
-  'ru катке': rink,
+  'ru катке': (before, after) => /(?<!\p{L})на\s+$/iu.test(before) || rink(before, after),
   'ru катки': rink,
-  'ru катку': rink,
+  'ru катку': (before, after) => /(?<!\p{L})по\s+$/iu.test(before) || rink(before, after),
   'ru катка': rink,
   // An ice rink, unless they are counted or wished.
   'ru каток': (before) => !/(?:\d|(?<!\p{L})(?:\p{L}+[ыи]х|несколько|пару|много|мало|сколько|скок|скока|пять|шесть|десять))\s+$/iu.test(before),
-  'tr sg': (before) => /(?<!\p{L})paris\s+$/iu.test(before),
+  // An old man, unless he is spoken to.
+  'tr moruk': (before) => /(?<!\p{L})(?:şu|bu|o|bir|yaşlı|ihtiyar)\s+$/iu.test(before),
+  // "Tak zwany", so-called.
+  'pl zw': (_, after) => /^\.\s*\p{L}/u.test(after),
   'ro bn': (before, after) => /(?:\d|(?<!\p{L})(?:noapte|sear[aă]|zi|ziua))\s*$/iu.test(before) || /^\s+(?:seara|ziua|diminea[tțţ]a|tuturor|la\s+to[tțţ])/iu.test(after),
   'ro mn': (before) => !/(?<!\p{L})(?:la|cu|ca|despre|l[aâ]ng[aă]|f[aă]r[aă]|spre|dup[aă])\s+$/iu.test(before),
 };
