@@ -15,8 +15,8 @@
  * Usage, after `npm run build`:
  *   node test/e2e/measure-popup.mjs
  * `--part 2/5` measures every fifth language starting at the second: the five parts together are all of them.
- * Exits 1 if any state x language overflows, in height or out of a card's side, 2 if a state's required card
- * did not render (that state was not measured).
+ * Exits 1 if any state x language overflows, in height or out of a card's side, or draws a control under 24px,
+ * 2 if a state's required card did not render (that state was not measured).
  *
  * Needs playwright, which lives with the UX kit rather than in this repo:
  *   node --experimental-default-type=module ... or run from the kit directory.
@@ -242,6 +242,18 @@ function outside() {
   return found;
 }
 
+/** Runs in the page: every control under 24px tall or wide (WCAG 2.5.8), its label counted. A link inside a sentence is exempt. */
+function tooSmall() {
+  const found = [];
+  for (const e of document.querySelectorAll('button, a, select, input')) {
+    const box = (e.closest('label') ?? e).getBoundingClientRect();
+    const inSentence = [...e.parentNode.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.data.trim());
+    if (!e.checkVisibility() || inSentence || (box.width >= 24 && box.height >= 24)) continue;
+    found.push(`"${(e.textContent || e.closest('label')?.textContent || e.getAttribute('aria-label') || e.tagName).trim().slice(0, 30)}" at ${Math.round(box.width)}x${Math.round(box.height)}px, too small for a finger`);
+  }
+  return found;
+}
+
 const browser = await chromium.launch();
 const over = [];
 const muettes = [];
@@ -259,8 +271,10 @@ async function measure([name, st, locale]) {
     await page.goto(`http://localhost:${port}/src/popup/index.html`);
     await page.waitForTimeout(1300);
     const sideways = new Set();
+    const small = new Set();
     const height = async () => {
       for (const o of await page.evaluate(outside)) sideways.add(o);
+      for (const o of await page.evaluate(tooSmall)) small.add(o);
       return page.evaluate(() => document.body.scrollHeight);
     };
     let h = await height();
@@ -296,6 +310,7 @@ async function measure([name, st, locale]) {
     const banned = (st.bans ?? []).filter((n) => seen.includes(n));
     if (banned.length) over.push(`${name}/${locale} shows ${banned.join('+')}`);
     for (const o of sideways) over.push(`${name}/${locale} lets out ${o}`);
+    for (const o of small) over.push(`${name}/${locale} has ${o}`);
     if (h > BUDGET) over.push(`${name}/${locale} ${h}px`);
     table[name][locale] = h;
     await page.close();
@@ -327,7 +342,7 @@ if (muettes.length) {
   process.exit(2);
 }
 if (over.length) {
-  console.error(`\nFAIL: ${over.length} overflow(s) in height or width:\n  ${over.join('\n  ')}`);
+  console.error(`\nFAIL: ${over.length} overflow(s) in height or width, or control(s) under 24px:\n  ${over.join('\n  ')}`);
   process.exit(1);
 }
-console.log('\nOK: every state fits, without a scrollbar or anything out of its card, in every interface language.');
+console.log('\nOK: every state fits, without a scrollbar anything out of its card or a control under 24px, in every interface language.');

@@ -13,6 +13,7 @@ const ui = vi.hoisted(() => ({
   write: undefined as Promise<void> | undefined,
   chip: false,
   abandoned: 0,
+  seventv: false,
 }));
 const net = vi.hoisted(() => ({ asked: [] as string[], last: undefined as unknown, hold: undefined as Promise<void> | undefined, echo: false, answer: undefined as ((asked: string) => string) | undefined, detects: undefined as string | undefined, hints: [] as (string | undefined)[], second: undefined as (() => Promise<unknown>) | undefined, provider: 'google' }));
 
@@ -48,7 +49,7 @@ vi.mock('./langChip', () => ({
   unmountLangChip: () => void (ui.chip = false),
   updateLangChip: () => undefined,
 }));
-vi.mock('./platform', () => ({ refresh7TV: () => false }));
+vi.mock('./platform', () => ({ refresh7TV: () => ui.seventv }));
 vi.mock('./usage', () => ({ countUsage: () => undefined }));
 vi.mock('./selectors', async (orig) => ({
   ...(await orig<typeof Selectors>()),
@@ -95,6 +96,7 @@ beforeEach(() => {
   ui.mounted = true;
   ui.write = undefined;
   ui.abandoned = 0;
+  ui.seventv = false;
   net.asked = [];
   net.hold = undefined;
   net.echo = false;
@@ -1023,6 +1025,22 @@ describe('a key that sends, pressed while the translation is still being written
     composer().dispatchEvent(new KeyboardEvent('keyup', { key: 'Shift', bubbles: true }));
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     expect(ui.state).toBe('ready');
+  });
+
+  // With 7TV, Tab waits 60 ms for 7TV to complete a word first: the pause came in that wait, and the box changed after it.
+  it('calls off a Tab still waiting on 7TV when translation is paused', async () => {
+    const base = { ...defaultSettings(), composeTargetLang: 'en', showComposerChip: false } as const;
+    ui.seventv = true;
+    await previewFor(composer(), 'hola amigo como estas');
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(30);
+    controller!.updateSettings({ ...base, enabled: false });
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toEqual([]);
+    controller!.updateSettings({ ...base });
+    pressTab(composer());
+    await vi.advanceTimersByTimeAsync(100);
+    expect(ui.inserted).toHaveLength(1);
   });
 
   it('is still held 2 s in while a slow write is on its way', async () => {

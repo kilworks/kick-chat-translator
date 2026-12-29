@@ -107,6 +107,8 @@ export class ComposeController {
   private insertOnClose = false;
   /** What the box held once the word closed into other letters (pinyin into Han): its translation is on its way. */
   private insertFor: string | undefined;
+  /** A Tab that lets the emote extension complete a word first, before it inserts. */
+  private tabTimer: ReturnType<typeof setTimeout> | undefined;
   private settleTimer: ReturnType<typeof setTimeout> | undefined;
   private debounceTimer: ReturnType<typeof setTimeout> | undefined;
   private pollTimer: ReturnType<typeof setTimeout> | undefined;
@@ -211,6 +213,7 @@ export class ComposeController {
 
   /** The box is left: a write still on its way to it is dropped, and holds nothing in the next one. */
   private abandon(): void {
+    clearTimeout(this.tabTimer);
     abandonWrite();
     this.writing = undefined;
   }
@@ -716,7 +719,8 @@ export class ComposeController {
     if (e.key === 'Tab' && !e.shiftKey && this.settings.composeInsertKey === 'tab-and-enter' && refresh7TV()) {
       const composer = this.composer;
       const before = readComposerText(composer).trim();
-      window.setTimeout(() => {
+      clearTimeout(this.tabTimer);
+      this.tabTimer = setTimeout(() => {
         if (readComposerText(composer).trim() === before && isComposePreviewVisible()) this.handleInsert();
       }, 60);
       return;
