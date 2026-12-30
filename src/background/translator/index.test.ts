@@ -555,6 +555,34 @@ describe('a line only the refusing engine could have taken', () => {
     expect(await ask()).toEqual([code]);
   });
 
+  // Google rested an hour, and the engine that stood in for it kept the lead as long.
+  it('asks Google again after its rest though the clock was set back', async () => {
+    vi.resetModules();
+    const { translateGroup: fresh, getProviderStatus: status } = await import('./index');
+    const seen: string[] = [];
+    let up = false;
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const google = !url.includes('mymemory');
+      seen.push(google ? 'google' : 'mymemory');
+      if (google) return up ? new Response(googleBody('un')) : new Response('', { status: 429 });
+      return new Response(myMemoryBody('un'));
+    }) as unknown as typeof fetch;
+    const s = settings(['google', 'mymemory']);
+    const ask = () => fresh([{ messageId: '1', text: 'uno', targetLang: 'fr' }], s, 1);
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      await ask();
+      up = true;
+      seen.length = 0;
+      vi.setSystemTime(Date.now() - 3_600_000);
+      expect(status(s)[0]!.available).toBe(true);
+      await ask();
+      expect(seen).toEqual(['google']);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is the line\'s own fault when only a fallback rests', async () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');

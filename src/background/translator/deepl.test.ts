@@ -238,6 +238,19 @@ describe('deeplProvider', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('keeps the polite tone of a draft sent among chat lines, and their order', async () => {
+    const calls: [string[], string | null][] = [];
+    globalThis.fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const form = new URLSearchParams(String(init.body));
+      calls.push([form.getAll('text'), form.get('formality')]);
+      return new Response(JSON.stringify({ translations: form.getAll('text').map((text) => ({ text: `${text}!`, detected_source_language: 'EN' })) }));
+    }) as unknown as typeof fetch;
+    const line = (text: string, formal?: boolean) => ({ messageId: text, text, targetLang: 'fr', ...(formal && { formal }) });
+    const out = await deeplProvider.translateBatch!([line('one'), line('draft', true), line('two')], { ...baseCtx, deeplApiKey: 'k:fx' });
+    expect(calls).toEqual([[['draft'], 'prefer_more'], [['one', 'two'], null]]);
+    expect(out.map((r) => r.translatedText)).toEqual(['one!', 'draft!', 'two!']);
+  });
+
   it('omits formality on targets DeepL does not support it on (fi)', async () => {
     let sentBody = '';
     globalThis.fetch = vi.fn(async (_url: unknown, init: { body?: string }) => {

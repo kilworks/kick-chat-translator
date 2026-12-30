@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On a channel in your own language, one of its words that the service took for English was shown with a translation of it: "son" as "fils" to a French reader, "con" as "estafa" to a Spanish one. It now stays as typed, unless it does look like English.
 - On such a channel, "ok", "bro", "stream", "clip", "hmm" and the chat's own abbreviations ("slt", "vlw", "nbr") alone on a line are no longer sent to the service, which gave them back unchanged or as something else.
 - A long line refused while Google was down after a lost connection or an error of its own was never asked again. It is now, as after a throttle.
+- Chat slang of your own language alone on a line no longer gets an invented meaning on a channel of another or unknown language: "slt" was shown to a French reader as "salope", "nd" to a Spanish one as "Dakota del Norte".
+- "nossaa", "vixe", "ruckelt" and "bogoss" are translated for what they mean. Some readers got an insult.
+- When the computer's clock was set back, translation could stop until the time had caught up, up to an hour for a clock one hour ahead.
+- DeepL: a draft sent at the same moment as chat lines in its language keeps its polite tone.
 
 ## [3.12.0] - 2026-12-29
 

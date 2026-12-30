@@ -181,6 +181,23 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual(['une traduction']);
   });
 
+  // Google read "slt" as the English "slut", and "nan" as a grandmother.
+  it.each([
+    ['slt', undefined, 'salope', 'en'],
+    ['slt', 'es', 'salope', 'en'],
+    ['slt', 'en', 'salope', 'en'],
+    ['tkt', undefined, 'merci', 'es'],
+    ['ptn', 'es', 'point de rep\u00e8re', 'en'],
+  ])('shows a French reader no invented meaning of French slang: "%s" on a channel in %s', async (text, lang, tr, said) => {
+    await read(text, lang, [tr, said]);
+    expect(asked()).toEqual([undefined]);
+    expect(shown()).toEqual([]);
+  });
+  it('still shows a word the named language has too', async () => {
+    await read('cheh', 'it', ['tiens', 'it']);
+    expect(shown()).toEqual(['tiens']);
+  });
+
   it.each(['slt', 'ptn !!', 'ok', 'OK ok', 'bro', 'rip', 'pfff', 'ahhh', 'chat', 'Clip!'])('asks nothing for "%s" on a channel of the reader', async (text) => {
     await read(text, 'fr', ['une traduction', 'en']);
     expect(asked()).toEqual([]);
