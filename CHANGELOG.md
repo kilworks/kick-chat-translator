@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- With "On-device only" chosen while lines waited to be hovered, hovering one still sent it to a cloud service.
+- A line being counted at the moment you turned usage statistics off could be written to your computer again. Nothing was sent.
+- When the computer's clock went back by a few minutes, a translation service that was resting for a second or two stayed out for as long.
+- A message made of a single web address without "https://" was sent to the translation service as words.
+- A message with one emote between its words could be left untranslated.
+
 ## [3.12.0] - 2026-12-30
 
 ### Added

@@ -217,16 +217,17 @@ function isAddress(node: Node): boolean {
 
 function joinTexts(els: HTMLElement[]): string {
   const texts = els.map((e) => {
-    // Skip elements that are just emote image alt-text containers.
-    // Kick renders custom emotes as <img alt="emoteName"> inside text spans.
-    if (e.children.length === 1 && e.children[0] instanceof HTMLImageElement) return '';
     // Only the words of a mixed span: an emote stands for a space, or
     // "luno<emote>pregunta" typed without one was read as the single word "lunopregunta".
     const text = Array.from(e.childNodes)
       // Kick draws an address as an <a> inside the span.
       .map((n) => (n.nodeType === Node.TEXT_NODE || isAddress(n) ? (n.textContent ?? '') : n.nodeType === Node.ELEMENT_NODE ? ' ' : ''))
       .join('');
-    return text.trim() ? text : (e.textContent ?? '');
+    if (text.trim()) return text;
+    // Words held deeper than the span itself, still without the address left out above.
+    const deeper = e.cloneNode(true) as HTMLElement;
+    for (const link of deeper.querySelectorAll('a')) if (!isAddress(link)) link.remove();
+    return deeper.textContent ?? '';
   });
   return asRead(texts.join(' '));
 }

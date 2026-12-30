@@ -496,7 +496,7 @@ function saysWith(before: string, after: string): boolean {
 }
 
 /** After these the word is part of what is said: "what does tbh mean", "be fr". */
-const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|really|just|some|with|like|hi|hey|yo|still|aint|\p{L}+n['’]t)|(?<!\p{L})(?:is|are|r|was) (?:you|u|bro|chat|he|she|it|this|that)|^(?:you|u)|(?<!\p{L})(?:(?<!(?:got|get|gets|getting|was|were|been|being|be|is|are|am|im) )killed|let)(?=\s+(?:cuh+|gng|vro|blud|bruv)(?!\p{L})))`;
+const NOT_ASIDE = String.raw`(?<!(?<!\p{L})(?:be|for|is|are|was|and|or|but|so|because|cuz|if|when|that|this|the|an?|my|your|ur|his|her|their|our|aka|young|what|which|of|to|mean|means|say|says|said|saying|word|does|do|not|no|i|he|she|they|we|really|just|some|with|like|hi|hey|yo|still|aint|\p{L}+n['’]t)|(?<!\p{L})(?:is|are|r|was) (?:you|u|bro|chat|he|she|it|this|that)|^(?:you|u)|(?<!\p{L})(?:(?<!(?:got|get|gets|getting|was|were|been|being|be|is|are|am|im) )killed|let)(?=\s+(?:cuh+|gng|vro|blud|bruv)(?!\p{L})))`;
 /** What ends a line stands apart from it: "bro cannot calculate smh" came back as "cannot count with disappointments", "you good gng" as "good brother". */
 const ASIDE = new RegExp(latin(String.raw`(?<=[\p{L}\p{N}'’)%])${NOT_ASIDE}\s+(?=(?:ngl|icl|tbh|tbf|smf?h|fr|frfr|idc|idgaf|idek|idfk|imo|iirc|istg|ong|fs|atp|cuh+|gng|vro|blud|bruv)(?![\p{L}\p{N}_])${STOP})`), 'giu');
 /** Said in passing: "fade tbh u can land it". */

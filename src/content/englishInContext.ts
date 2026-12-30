@@ -359,7 +359,7 @@ const SLANG_WORDS = rules([
   ['yappers', 'chatterboxes'],
   ['yapper', 'chatterbox'],
   [`${NO_DOG}(?:(?<=^(?:${MARK_SOURCE}|[^\\p{L}\\p{N}])*)|${after("to|just|always|u|you|they|we|i|dont|don['’]t|gonna|can|lets|let['’]s|will|the|all|this|and")})yap(?: yap)*(?=${END}|\\s+(?:about|so|too|all|a lot|like|to|session)(?!\\p{L}))`, 'talk'],
-  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?=${END}|\\s+(?:over|because|bc|cuz|soon|any|like|so|on (?:him|her|them|me|us|you|u|chat|stream|everyone))(?!\\p{L}))`, '$1 have a tantrum'],
+  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|gon|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?=${END}|\\s+(?:over|because|bc|cuz|soon|any|like|so|on (?:him|her|them|me|us|you|u|chat|stream|everyone))(?!\\p{L}))`, '$1 have a tantrum'],
   // "High and crashing out" falls asleep.
   [`(?<!(?<!\\p{L})(?:high|drunk|tired|sleepy|exhausted) and )${NOT_A_THING}crashing out(?! (?:of(?! nowhere)|from|at the)(?!\\p{L}))`, 'having a tantrum'],
   // Said of people: "they are both crashouts", not "he had two crashouts".
@@ -423,7 +423,7 @@ const MAYBE_SLANG_WORD =
 
 const PRAISING = new RegExp(PRAISE, 'iu');
 /** The verdict said again: "WW mom WW dad", "WW stream WW". Not "WW craft and WW build". */
-const PRAISED_TOO = new RegExp(latin(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|[oO]r|[tT]he|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+${NO_PRAISE}\p{L})`), 'gu');
+const PRAISED_TOO = new RegExp(latin(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|AND|[oO]r|OR|[tT]he|THE|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+(?!(?:OR|AND)(?!\p{L}))${NO_PRAISE}\p{L})`), 'gu');
 const PRAISED_AGAIN = new RegExp(latin(String.raw`\s+(?:w{2,6}|l{2,6})(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'giu');
 /** "W Marcus": a name alone, in capitals, holds better as the subject ("awesome Marcus" came back as a "marco", a frame). */
 const PRAISED_NAME = new RegExp(latin(String.raw`^\s+(?!(?:Subs?|Mods?)(?!\p{L}))(\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?)(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'u');
