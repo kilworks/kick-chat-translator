@@ -16,7 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
 - Options, Providers: DeepL could stay on "Paused" after its refused key or its plan was corrected, until the page was opened again.
 - Options, About: a long word no longer runs out of its card in a narrow window.
-- Writing in a language you read: a short word the engine took for a third language no longer brings a wrong preview. On a French channel, "tkt" typed by a French reader was read as Malay and offered as "indiquer". It is now left as typed.
+- Writing in a language you read: a short word the engine took for a third language no longer brings a wrong preview. On a French channel, "tkt" typed by a French reader was read as Malay and offered as "indiquer". It is now left as typed. So is slang the engine took for English: "slt" (hi) came back as an insult.
+- Popup: on a channel paused before "Translate a channel only after I switch it on" was chosen, "Resume" left the chat untranslated until a second press, on "Start". One press now does both, as on the bar.
 
 ## [3.12.0] - 2026-12-29
 

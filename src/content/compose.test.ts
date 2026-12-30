@@ -954,6 +954,20 @@ describe('one word already in the language of the chat', () => {
     net.detects = undefined;
     expect([net.asked, ui.state]).toEqual([['tkt'], state]);
   });
+
+  // "slt" came back as "salope", "digga was" as "Digga war": slang of the channel's language, taken for English.
+  it.each([
+    ['slt', 'fr', 'fr', 'hidden'], ['digga was', 'de', 'de', 'hidden'], ['Flw!', 'pt-br', 'pt-br', 'hidden'],
+    // Someone who does not read the channel's language, a real English word, and slang that is one too.
+    ['slt', 'fr', 'en', 'ready'], ['nice', 'fr', 'fr', 'ready'], ['bet', 'fr', 'fr', 'ready'], ['we', 'es', 'es', 'ready'], ['salve', 'pt-br', 'pt-br', 'ready'],
+  ])('taken for English by the engine: "%s" on a channel in %s, for someone who reads %s: %s', async (word, composeTargetLang, targetLang, state) => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang, targetLang, showComposerChip: false });
+    net.detects = 'en';
+    typeInto(composer(), word);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    net.detects = undefined;
+    expect([net.asked, ui.state]).toEqual([[word], state]);
+  });
 });
 
 // The box holds what was typed until the worker has written it: 120 to 440 ms when it was asleep.
