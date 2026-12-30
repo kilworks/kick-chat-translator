@@ -138,6 +138,11 @@ describe('decideComposeAction', () => {
     ['!tts 今日はとてもいい天気ですね', '!tts ', '今日はとてもいい天気ですね'],
     ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
     ['!tts:hola amigo como estas hoy', '!tts', ':hola amigo como estas hoy'],
+    ['!tts:no way he did that again', '!tts', ':no way he did that again'],
+    ['!tts:je suis vraiment content', '!tts', ':je suis vraiment content'],
+    ['!tts:fr hola amigo como estas hoy', '!tts:fr ', 'hola amigo como estas hoy'],
+    ['!tts:pt-BR hola amigo como estas hoy', '!tts:pt-BR ', 'hola amigo como estas hoy'],
+    ['!rank.eu hola amigo como estas hoy', '!rank.eu ', 'hola amigo como estas hoy'],
     ['!加油，大家一起努力吧朋友们', '!加油', '，大家一起努力吧朋友们'],
   ])('keeps the command of "%s" apart from its sentence', (text, command, body) => {
     expect(splitCommand(text)).toEqual({ command, body });

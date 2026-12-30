@@ -218,7 +218,7 @@ const SUBSCRIPTION = rules([
   [`${after("i|we|you|u|(?:want|need|have|how|going|able|like|used|forgot) to|can|cant|can['’]t|will|would|please|pls")}prime sub`, 'subscribe with Prime'],
   ['(?:twitch )?prime sub', 'Prime subscription'],
   // The one who pays, not what is paid.
-  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
+  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur(?= (?:not|an?|new) )|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
   [`(used?|using|have|got) (${MINE}) (?:free |twitch )?prime(?: sub)?${END}`, '$1 $2 Prime subscription'],
   // The one who writes: "new sub love the videos".
   ['new sub(?= (?:love|loving|loved|enjoying)(?!\\p{L}))', 'new subscriber'],
@@ -359,7 +359,7 @@ const SLANG_WORDS = rules([
   ['yappers', 'chatterboxes'],
   ['yapper', 'chatterbox'],
   [`${NO_DOG}(?:(?<=^(?:${MARK_SOURCE}|[^\\p{L}\\p{N}])*)|${after("to|just|always|u|you|they|we|i|dont|don['’]t|gonna|can|lets|let['’]s|will|the|all|this|and")})yap(?: yap)*(?=${END}|\\s+(?:about|so|too|all|a lot|like|to|session)(?!\\p{L}))`, 'talk'],
-  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?=${END}|\\s+(?:over|because|bc|cuz|soon|any|like|so|on (?:him|her|them|me|us|you|u|chat|stream|everyone))(?!\\p{L}))`, '$1 have a tantrum'],
+  [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|gon|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?=${END}|\\s+(?:over|because|bc|cuz|soon|any|like|so|on (?:him|her|them|me|us|you|u|chat|stream|everyone))(?!\\p{L}))`, '$1 have a tantrum'],
   // "High and crashing out" falls asleep.
   [`(?<!(?<!\\p{L})(?:high|drunk|tired|sleepy|exhausted) and )${NOT_A_THING}crashing out(?! (?:of(?! nowhere)|from|at the)(?!\\p{L}))`, 'having a tantrum'],
   // Said of people: "they are both crashouts", not "he had two crashouts".
@@ -423,7 +423,7 @@ const MAYBE_SLANG_WORD =
 
 const PRAISING = new RegExp(PRAISE, 'iu');
 /** The verdict said again: "WW mom WW dad", "WW stream WW". Not "WW craft and WW build". */
-const PRAISED_TOO = new RegExp(latin(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|[oO]r|[tT]he|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+${NO_PRAISE}\p{L})`), 'gu');
+const PRAISED_TOO = new RegExp(latin(String.raw`(?<=[^\s,])(?<!(?<!\p{L})(?:[aA]nd|AND|[oO]r|OR|[tT]he|THE|[aA]n?|[iI]s|[tT]o|[fF]or|[bB]ut|[wW]ith|[bB]ig|[pP]ress|[uU]se|[hH]old|[mM]y|[uU]r|[yY]our|[hH]is|[hH]er))\s+(?:[wW]{2,6}|W)(?=\s+(?!(?:OR|AND)(?!\p{L}))${NO_PRAISE}\p{L})`), 'gu');
 const PRAISED_AGAIN = new RegExp(latin(String.raw`\s+(?:w{2,6}|l{2,6})(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'giu');
 /** "W Marcus": a name alone, in capitals, holds better as the subject ("awesome Marcus" came back as a "marco", a frame). */
 const PRAISED_NAME = new RegExp(latin(String.raw`^\s+(?!(?:Subs?|Mods?)(?!\p{L}))(\p{Lu}\p{Ll}+(?: \p{Lu}\p{Ll}+)?)(?=(?:${MARK_SOURCE}|[^\p{L}\p{N}])*$)`), 'u');
@@ -441,7 +441,7 @@ function say(text: string, list: Rule[]): string {
 /** "That's a W stream", never an emote ("that's a W LULW") nor a reason. */
 const A_PRAISED = new RegExp(latin(String.raw`(?<!\p{L})((?:[tT]hat['’]?s|[iI]t['’]?s|[tT]his is|[hH]e['’]?s|[sS]he['’]?s) a) [wW](?!\s+(?:cause|cuz|because|since|wtf|not)(?!\p{L}))(?=\s+[a-z]{3,}(?!\p{L}))${GOOD_THING}`), 'gu');
 /** In capitals too, before a word no emote is: "THATS A W STREAM". */
-const A_PRAISED_LOUD = new RegExp(latin(String.raw`(?<!\p{L})(that['’]?s|it['’]?s|this is|s?he['’]?s) a w(?=\s+(?:streamer|stream|song|game|mod|take|play|move|guy)s?(?!\p{L}))`), 'giu');
+const A_PRAISED_LOUD = new RegExp(latin(String.raw`(?<!\p{L})(that['’]?s|it['’]?s|this is|s?he['’]?s) a w(?=\s+(?:streamer|stream|clip|video|song|game|mod|take|play|move|guy)s?(?!\p{L}))`), 'giu');
 /** "w ur mom" is "with"; "W ur mom" praises. */
 const WITH_SOMEONES = new RegExp(latin(String.raw`${START}w(?=\s+(?:my|ur|your|his|our|their)\s+\p{L})`), 'u');
 

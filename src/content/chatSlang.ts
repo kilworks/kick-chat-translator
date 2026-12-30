@@ -256,8 +256,8 @@ export function isSlangOf(text: string, language: string): boolean {
  * table or for the classifier. An engine that names none is held to the channel's.
  */
 export function inventedFromSlang(text: string, language: string, detected: string, home?: string): boolean {
-  if (base(detected) === base(language) || (base(detected) === base(home) && base(home) !== 'en')) return false;
   const named = detected === 'auto' ? home : detected;
+  if (base(detected) === base(language) || (named && base(named) === base(home) && base(home) !== 'en')) return false;
   return isSlangOf(text, language) && !confidentLanguage(text) && (!named || (!isSlangOf(text, named) && base(leaningLanguage(text)) !== base(named)));
 }
 

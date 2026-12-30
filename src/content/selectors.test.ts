@@ -122,7 +122,15 @@ describe('extractMessageText on the live Kick layout', () => {
     expect(extractMessageText(liveRow(`${link}`))).toBe('https://example.com/a');
   });
 
+  it('reads the words around a single emote drawn in the same span', () => {
+    expect(extractMessageText(liveRow('luno<img alt="KEKW">pregunta'))).toBe('luno pregunta');
+    expect(extractMessageText(liveRow('<img alt="KEKW">'))).toBe('');
+    expect(extractMessageText(liveRow('<b>luno<img alt="KEKW">pregunta</b>'))).toBe('luno pregunta');
+    expect(extractMessageText(liveRow('<b>visit<a class="underline">example.dev</a>today</b>'))).toBe('visit today');
+  });
+
   it('leaves out an anchor the parser does not know for a link, which would reach an engine as words', () => {
+    expect(extractMessageText(liveRow('<a class="underline">example.dev</a>'))).toBe('');
     expect(extractMessageText(liveRow('visit <a class="underline">example.dev</a> today'))).toBe('visit today');
     // A Korean particle the site took into the address: the parser cuts it later, the line keeps both.
     expect(extractMessageText(liveRow('<a class="underline">https://example.com/a?b=1에서</a> 봤어'))).toBe('https://example.com/a?b=1에서 봤어');
