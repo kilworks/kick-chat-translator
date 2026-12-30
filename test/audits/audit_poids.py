@@ -144,7 +144,20 @@ MANIFESTE = 'dist/manifest.json'
 #                                     non separe, +3_250 o en gzip
 #     385_916 -> 386_616     +700 o   le premier lancement : la panne dite en entier sur la
 #                                     barre, les fleches hors du texte, +132 o en gzip
-REFERENCE_OCTETS = 386616
+#
+# Relevee le 2026-12-30, de 386_616 a 399_161, mesuree sur Twitch (Kick :
+# 390_371), dans les paquets construits par GitHub :
+#
+#     386_616 -> 388_595   +1_979 o   le reste de master depuis la ligne du dessus,
+#                                     non separe
+#     388_595 -> 399_161  +10_566 o   presque tout en regles d'argot anglais lues dans
+#                                     leur phrase (abbreviations.ts et
+#                                     englishInContext.ts, +14_477 o de source sur
+#                                     +15_951 dans src/content), +4_024 o en gzip
+#
+# Ces regles retirent des contresens : sur 9_978 lignes reecrites et relues, 263
+# disaient autre chose, il en reste 29 (docs/chat-abbreviations.md).
+REFERENCE_OCTETS = 399161
 MARGE = 0.02
 
 if not os.path.exists(CIBLE):
