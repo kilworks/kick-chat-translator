@@ -144,7 +144,8 @@ const SHORTHAND = rules([
   ['(goofy|long|lil|little|big|ugly|freaky|lame|old|broke|corny|weird|sorry|dumb|stupid|boring|trash|bum|crusty|bald|fat|confusing|greedy|musty|random|loud|slow|fake|dry|basic|nerdy|childish) ahh', '$1'],
   [`${START}wb${STOP}`, 'welcome back'],
   [String.raw`${START}wb(?=\s+\p{L}+[^\p{L}]*$)`, 'welcome back'],
-  [`${notAfter('why|how|who|where|when|why the|how the|who the|does|did|is|like|as')}(?:(?:what )?the |what )?(?:tf|fuck|hell) (?:do )?(?:(?:u|you) )?mean(?! by|t)`, 'what the fuck do you mean'],
+  [`${notAfter('why|how|who|where|when|why the|how the|who the|does|did|is|like|as')}(?:(?:what )?the |what )?(?:tf (?:do )?(?:(?:u|you) )?|fuck (?:do )?(?:u|you) )mean(?! by|t)`, 'what the fuck do you mean'],
+  [`${notAfter('why|how|who|where|when|why the|how the|who the|does|did|is|like|as')}(?:(?:what )?the |what )?hell (?:do )?(?:u|you) mean(?! by|t)`, 'what the hell do you mean'],
   [`((?:\\p{L}+[^\\p{L}\\p{N},]*?))\\s+wtf${STOP}`, '$1, what the fuck'],
   ['ngas', 'dudes'],
   // Tagalog says "nga" in every other sentence: "oo nga pala".

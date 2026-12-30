@@ -324,6 +324,12 @@ it.each(['lol', 'gg', 'wow', 'omg', 'yeah', 'bro', 'chat', 'haha', 'you', 'they'
 });
 it.each([['ngl goated', 'honestly, amazing'], ['fr goated', 'for real amazing']])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 
+// "Hell" and "fuck" before "mean" are a question only when it is put to someone.
+describe('what someone means', () => {
+  it.each(['heaven and hell mean nothing to him', 'these lyrics about hell mean a lot to me', 'people who give a fuck mean well', 'that was a hell mean tackle'])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([['the hell u mean', 'what the hell do you mean'], ['what the hell do you mean', 'what the hell do you mean'], ['tf mean', 'what the fuck do you mean'], ['fuck you mean', 'what the fuck do you mean']])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
 describe('the weight of the rules', () => {
   it('leaves a line that holds another letter, as its callers do', () => { expect(spellOutAbbreviations('Léa gave L to Zoë ngl')).toBe('Léa gave L to Zoë ngl'); });
   // Each \p{L} is some 600 ranges: three hundred rules full of them held 40 MB and froze the first lines for 380 ms.
