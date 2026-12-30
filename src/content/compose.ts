@@ -17,6 +17,7 @@ import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguageWithBrowser, guessedLoneWord } from './langDetect';
+import { isDoubtfulVerdict, isSameLanguageAsTarget } from './filters';
 import { findComposer, SEND_BUTTON } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { imeHasKey } from './langMenu';
@@ -592,7 +593,10 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), body);
+        // Someone who reads the chat's language types a few of its words, and the engine takes them for a third
+        // language ("tkt" on a French channel as Malay): left as typed, as the same line is when it is read.
+        const misread = isSameLanguageAsTarget(reads, target) && !confident && isDoubtfulVerdict(r.detectedLang, words, target);
+        const finalText = misread ? body : remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), body);
         setComposeThrottle(false);
         if (settled) {
           if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);

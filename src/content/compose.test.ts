@@ -944,6 +944,16 @@ describe('one word already in the language of the chat', () => {
   };
   it.each([['dommage', 'fr'], ['Dobranoc!', 'pl']])('asks nothing for "%s"', async (word, lang) => expect(await typed(word, lang)).toEqual([]));
   it('still asks for it in another language', async () => expect(await typed('dommage', 'pl')).toEqual(['dommage']));
+
+  // "tkt" on a French channel came back as "indiquer": the engine read Malay, and Tab would have sent that.
+  it.each([['fr', 'hidden'], ['en', 'ready']])('named in a third language by the engine, for someone who reads %s: %s', async (targetLang, state) => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'fr', targetLang, showComposerChip: false });
+    net.detects = 'ms';
+    typeInto(composer(), 'tkt');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    net.detects = undefined;
+    expect([net.asked, ui.state]).toEqual([['tkt'], state]);
+  });
 });
 
 // The box holds what was typed until the worker has written it: 120 to 440 ms when it was asleep.
