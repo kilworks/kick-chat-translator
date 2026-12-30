@@ -5,7 +5,7 @@
 # Kick Chat Translator：实证架构、本地语言识别与实时聊天翻译
 
 **用你自己的语言阅读任何 Kick 聊天室，并用频道语言回复。**<br>
-免费、无需账号、零自有服务器。聊天与界面均支持 43 种语言，背后由 20+ 项实证研究、2,550 项单元测试与自动化浏览器门禁支撑。
+免费、无需账号。聊天与界面均支持 43 种语言，背后由 20+ 项实证研究、2,550 项单元测试与自动化浏览器门禁支撑。
 
 [![添加到 Chrome、Brave 或 Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![添加到 Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -537,7 +537,7 @@ Total          3,014,974   bytes (3.01 MB raw binary, zero base64, zero WAR)
 
 ## 10. 隐私、安全攻击面、密钥隔离与供应链溯源
 
-无需账号、无自有后端服务器、默认零统计。移除扩展后，会有一个页面询问原因：回答自愿且匿名。完整规范见 [PRIVACY.md](../../PRIVACY.md) 与 [SECURITY.md](../../SECURITY.md)。
+无需账号、默认零统计，扩展也不会与我的任何服务器通信。移除扩展后，会有一个页面询问原因：回答自愿且匿名。完整规范见 [PRIVACY.md](../../PRIVACY.md) 与 [SECURITY.md](../../SECURITY.md)。
 
 ### 10.1 精确外发网络边界
 
