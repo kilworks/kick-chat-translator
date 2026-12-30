@@ -82,13 +82,10 @@ function withDeadline<T>(id: CloudProviderId, ms: number, ctx: ProviderContext, 
   });
 }
 
-/** The longest rest given below. */
-const MAX_REST_MS = 5 * 60_000;
-
-/** How long an engine still rests. More than the longest rest means the clock was set back: the rest is over. */
+/** How long an engine still rests. Before the failure itself means the clock was set back: the rest is over. */
 function restLeftMs(h: ProviderHealth): number {
-  const left = h.cooldownUntilMs - Date.now();
-  return left > MAX_REST_MS ? 0 : Math.max(0, left);
+  const now = Date.now();
+  return now < (h.lastErrorMs ?? 0) ? 0 : Math.max(0, h.cooldownUntilMs - now);
 }
 
 function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, message: string): void {
@@ -106,7 +103,7 @@ function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, messa
     backoffMs = Math.min(10_000, 1500 * 2 ** (cf - 1));
   } else if (code === 'quota' || code === 'daily_cap' || code === 'auth' || code === 'no_key') {
     // Configuration / monthly-quota problems won't fix themselves soon.
-    backoffMs = MAX_REST_MS;
+    backoffMs = 5 * 60_000;
   } else {
     // Network / unknown — moderate exponential, capped at 1 min.
     backoffMs = Math.min(60_000, 2000 * 2 ** (cf - 1));

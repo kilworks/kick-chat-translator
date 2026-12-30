@@ -195,8 +195,8 @@ export function splitCommand(text: string): { command: string; body: string } | 
   const full = text.trim();
   const name = COMMAND.exec(full)?.[0];
   if (!name) return { command: '', body: full };
-  // Its name ends where the letters do, or its suffix ("!tts-es"): "!好，大家" has no space before its sentence.
-  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+)*\s*/u.exec(full.slice(name.length))![0]}`;
+  // Its name ends where the letters do, or its suffix ("!tts-es", "!tts:fr"): "!好，大家" has no space before its sentence.
+  const command = `${name}${/^(?:-[\p{L}\p{M}\d_]+|[:.][A-Za-z]{2}(?=[\s-]))*\s*/u.exec(full.slice(name.length))![0]}`;
   const body = full.slice(command.length);
   // Counted like the incoming side: a name, a link or an emote is not a word of the sentence.
   const words = withoutMarks(markKept(body).marked).replace(ANY_EMOTE_RE, ' ');

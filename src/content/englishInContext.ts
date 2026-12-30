@@ -218,7 +218,7 @@ const SUBSCRIPTION = rules([
   [`${after("i|we|you|u|(?:want|need|have|how|going|able|like|used|forgot) to|can|cant|can['’]t|will|would|please|pls")}prime sub`, 'subscribe with Prime'],
   ['(?:twitch )?prime sub', 'Prime subscription'],
   // The one who pays, not what is paid.
-  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
+  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur(?= (?:not|an?) )|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
   [`(used?|using|have|got) (${MINE}) (?:free |twitch )?prime(?: sub)?${END}`, '$1 $2 Prime subscription'],
   // The one who writes: "new sub love the videos".
   ['new sub(?= (?:love|loving|loved|enjoying)(?!\\p{L}))', 'new subscriber'],
@@ -441,7 +441,7 @@ function say(text: string, list: Rule[]): string {
 /** "That's a W stream", never an emote ("that's a W LULW") nor a reason. */
 const A_PRAISED = new RegExp(latin(String.raw`(?<!\p{L})((?:[tT]hat['’]?s|[iI]t['’]?s|[tT]his is|[hH]e['’]?s|[sS]he['’]?s) a) [wW](?!\s+(?:cause|cuz|because|since|wtf|not)(?!\p{L}))(?=\s+[a-z]{3,}(?!\p{L}))${GOOD_THING}`), 'gu');
 /** In capitals too, before a word no emote is: "THATS A W STREAM". */
-const A_PRAISED_LOUD = new RegExp(latin(String.raw`(?<!\p{L})(that['’]?s|it['’]?s|this is|s?he['’]?s) a w(?=\s+(?:streamer|stream|song|game|mod|take|play|move|guy)s?(?!\p{L}))`), 'giu');
+const A_PRAISED_LOUD = new RegExp(latin(String.raw`(?<!\p{L})(that['’]?s|it['’]?s|this is|s?he['’]?s) a w(?=\s+(?:streamer|stream|clip|video|song|game|mod|take|play|move|guy)s?(?!\p{L}))`), 'giu');
 /** "w ur mom" is "with"; "W ur mom" praises. */
 const WITH_SOMEONES = new RegExp(latin(String.raw`${START}w(?=\s+(?:my|ur|your|his|our|their)\s+\p{L})`), 'u');
 

@@ -143,13 +143,13 @@ describe('TranslationPipeline, a few words the engine takes for another language
   });
   const asked = () => sendMock.mock.calls.map((c) => c[0]).filter((m) => m?.type === 'translate').map((m) => m.payload.sourceLangHint);
   const shown = () => vi.mocked(inject).mock.calls.map((c) => c[1].translatedText);
-  const read = async (text: string, channelLang: string | undefined, first: [string, string], then?: [string, string]) => {
+  const read = async (text: string, channelLang: string | undefined, first: [string, string], then?: [string, string], targetLang = 'fr') => {
     sendMock.mockReset();
     vi.mocked(inject).mockClear();
     sendMock.mockImplementation(async (m: { payload: { sourceLangHint?: string } }) =>
       !m.payload?.sourceLangHint ? answer(...first) : then ? answer(...then) : { type: 'translate.result', payload: { ok: false, error: { code: 'channel_budget', message: '' } } },
     );
-    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang: 'fr', pauseWhenHidden: false, localEnabled: false });
+    const p = new TranslationPipeline({ ...defaultSettings(), enabled: true, targetLang, pauseWhenHidden: false, localEnabled: false });
     p.setChannelLang('chan', channelLang);
     await p.onDomMessage(line(text));
     await flush();
@@ -181,6 +181,11 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual(['une traduction']);
   });
 
+  it('still shows English to a reader of another alphabet, on a channel of their language', async () => {
+    await read('son', 'ru', ['\u0441\u044b\u043d', 'en'], undefined, 'ru');
+    expect(shown()).toEqual(['\u0441\u044b\u043d']);
+  });
+
   // Google read "slt" as the English "slut", and "nan" as a grandmother.
   it.each([
     ['slt', undefined, 'salope', 'en'],
@@ -201,6 +206,9 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual(['une traduction']);
     await read('cheh', 'it', ['tiens', 'auto']);
     expect(shown()).toEqual(['tiens']);
+    // The classifier does not back this one: the channel alone does.
+    await read('ptn', 'es', ['une traduction', 'auto']);
+    expect(shown()).toEqual(['une traduction']);
   });
 
   it.each(['slt', 'ptn !!', 'ok', 'OK ok', 'bro', 'rip', 'pfff', 'ahhh', 'chat', 'Clip!'])('asks nothing for "%s" on a channel of the reader', async (text) => {
