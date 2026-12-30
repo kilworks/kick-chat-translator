@@ -369,7 +369,7 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   // "We are the champions, amigos": the English word.
   'es we': (before, after) => /(?<!\p{L})(?:that|when|if|what|how|as|because|here|and|now)\s+$/iu.test(before) || /^\s+(?:are|were|have|had|got|gotta|can|can't|will|would|could|should|must|need|want|wanna|love|like|know|see|go|going|do|did|don't|don|all|just|win|won|lost|up|the|found|came|made|say|play|still|never|be|both|back|out)(?!\p{L})/iu.test(after),
   // The console, its health points, a score.
-  'es ps': (before, after) => /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|su|de|en|el|para|con))\s*$/iu.test(before),
+  'es ps': (before, after) => /^\s*(?:[,/]|(?:o|u|y|vs|que)\s)\s*(?:la\s+)?(?:xbox|pc|switch|nintendo)(?!\p{L})/iu.test(after) || /(?<!\p{L})(?:xbox|pc|switch|nintendo)\s*(?:[,/]|\s(?:o|u|y|vs|que))\s*$/iu.test(before) || /^\s*\d|^\s+(?:plus|store|vita|now|portal|network|one|move|vr)(?!\p{L})/iu.test(after) || /(?:\d|(?<!\p{L})(?:la|una|play|mi|tu|su|de|en|el|para|con))\s*$/iu.test(before),
   'es pto': (before) => /(?:\d|(?<!\p{L})(?:un|otro|cada|medio|por|falta|faltan))\s*$/iu.test(before),
   // One who lost a hand.
   'es manco': (before, after) => /(?<!\p{L})(?:manos|(?:la|una)\s+mano|brazos?|tuert[oa]|coj[oa]|espada\p{L}*|lepanto|cervantes)(?!\p{L})/iu.test(before + ' ' + after),
@@ -409,7 +409,7 @@ const NOT_THERE: Record<string, (before: string, after: string) => boolean> = {
   'de digger': (before) => /gold\s+$/iu.test(before),
   // Windows runs Linux in it.
   'de wsl': (before) => /(?<!\p{L})(?:nutze|nutzt|benutze|in|im|unter|mit|über|per|von|das|die|mein|windows|linux|ubuntu)\s+$/iu.test(before),
-  'de safe': (before, after) => /(?<!\p{L})(?:de[rnms]|das|ein(?:en|em|es)?|'?nen|im|mein(?:en|em)?|dein(?:en|em)?|sein(?:en|em)?|zum|vom|stay|be|is)\s+$/iu.test(before) || /^\s+(?:zone|zones|room|spot|house|space|word|mode)(?!\p{L})/iu.test(after),
+  'de safe': (before, after) => /(?<!\p{L})(?:de[rnms]|das|ein(?:en|em|es)?|'?nen|im|mein(?:en|em)?|dein(?:en|em)?|sein(?:en|em)?|zum|vom|stay|be|is)\s+$/iu.test(before) || /^\s+(?:zone|zones|places?|room|spot|house|space|word|mode)(?!\p{L})/iu.test(after),
   'ru мб': (before) => /(?:\d|(?<!\p{L})(?:размер|объ[её]м|вес|файл)\p{L}*\s+(?:\p{L}+\s+)?(?:в\s+)?|(?<!\p{L})(?:сколько|скок|скока|пару|несколько|много|мало|сто|тысяч\p{L}?))\s*$/iu.test(before),
   'ru ток': (before, after) => /(?<!\p{L})(?:тик|бь[её]т|проходит|ид[её]т|подают|удар\p{L}*|переменный|постоянный|электрический|под|есть|нет|этот)\s+$/iu.test(before) || /^\s*(?:$|[\p{P}\p{S}])|^[\s-]*шоу/iu.test(after) || CURRENT.test(before + 'ток ' + after),
   'ru тока': (before, after) => /(?<!\p{L})(?:тик|удар\p{L}*|сил\p{L}*|подач\p{L}|без|от)\s+$/iu.test(before) || CURRENT.test(before + 'ток ' + after),

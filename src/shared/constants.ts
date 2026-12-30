@@ -78,6 +78,9 @@ export const CLOUD_ANSWER_DEADLINE_MS = 20_000;
 export const DEEPL_USAGE_FREE = 'https://api-free.deepl.com/v2/usage';
 export const DEEPL_USAGE_PRO = 'https://api.deepl.com/v2/usage';
 
+/** How long DeepL's key and plan must stay the same before DeepL is tried again: the field saves at every character. */
+export const DEEPL_SETTLED_MS = 1_000;
+
 export const CACHE_DB = 'kt-cache';
 export const CACHE_STORE = 'translations';
 

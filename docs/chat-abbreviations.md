@@ -53,6 +53,12 @@ to find the whole line right: both did for 89 before and 426 after. They preferr
 
 **Checked on ordinary English**: the 2,044,152 English sentences of [Tatoeba](https://tatoeba.org) (CC BY 2.0, read outside the repository) go through the same code. 599 changed with the second pass as first written, 491 of them already before it (416 for `goat`, the animal); 74 do now, each read and each in the chat sense ("Quit yapping!", "He looks sus.").
 
+**Every rule on real chat** (2026-12-30): the 451 English rules went over 2,192,110 different English lines of [twitch_chat](https://huggingface.co/datasets/lparkourer10/twitch_chat) (CC BY-SA 4.0) and
+2,020,878 of Tatoeba, both read outside the repository. 78,439 chat lines were rewritten, and 106 of Tatoeba. Up to 40 rewritten lines per rule were read, 9,978 in all, by one reader model, with known mistakes hidden among them (30 of 30 found):
+263 said something else, 208 were only clumsy. What went wrong most, and what changed: `W` in capitals inside a sentence is a champion's key more often than a win, so a verdict has to be due there too; `ure` is "you're" unless
+a preposition or the like stands before it; `rq` is a thing after "a good" or "can i"; `bussin` is not only said of food; "threw the game" is seldom on purpose; and the rule that made "X is amazing" of "X goated" is gone, since the word before is not always a name.
+Of the 263, 76 still come out the same: "crashing out" for falling asleep, `mogs` the creatures, `TMI` the chat interface, `np` a game server, a word split by an emote. Each was seen once or twice, and nothing beside the word tells them apart.
+
 ### Third pass: what the judges still refused
 
 The lines the second pass left wrong were sorted by cause (2026-12-29), and the largest causes that a rule can settle were corrected:
@@ -96,6 +102,18 @@ of 408: the reader has to understand the line, and each of these lines fails on 
 
 On ordinary English, 117 of the 2,044,152 sentences of Tatoeba change, 110 before: the new ones hold "some weird ass coincidence" and "my nigga". On 409,652 lines of channels in
 other languages, 58 more change, and all 58 are written in English.
+
+### Fifth pass: every rule on two million chat lines
+
+9,978 rewritten lines, up to 40 per rule, were read by a model (2026-12-30): 263 said something else. A first round of corrections left 76 of them, this one leaves 29, and 4 of those 29 are right (the reading noted the wrong number).
+Of the 9,506 lines read without a complaint, 6 change, none for the worse. Over 5.4 million lines and sentences, 159 change.
+
+- **W is a key** when the line names another one, a passive or a cast ("drop W to reset Q"), or says what it does ("W gives lifesteal").
+- **An emote that stands for an O**: "W OMEGALUL W", "L OMEGALUL SER" go as typed.
+- **"Smurfing" a game, or hard**, is dominating. Alone it stays "playing on a low-rank account".
+- **A thing, not a clause**: "on np" (a server), "tmi list" (the chat interface of Twitch), "need nvr" (a recorder), "smt reference" (a game).
+
+Left, because nothing beside the word settles it: "that tuff" (tough or awesome), "I have 3 subs" (paid by or to), "alr cant" (already or alright), "smurfing" that ends the line, "backseating" as a pun, "lets do recursive rq", "check X ig" (Instagram or I guess), an emote after W ("W Chatting").
 
 ### What exists already
 
