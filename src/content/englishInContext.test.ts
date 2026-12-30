@@ -312,6 +312,12 @@ describe('what a third of the judged lines still got wrong', () => {
   ])('reads %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
 });
 
+// Seen on merged rules: "chat" after "let me" is the verb, not the people watching.
+describe('chat as a verb', () => {
+  it.each(['mods let me chat', 'why wont it let me chat', 'dont let him chat', 'it makes me chat', 'finally i can now chat', 'why cant i now chat'])('leaves %s', (line) => { expect(spellOutAbbreviations(line)).toBe(line); });
+  it.each([['did you see him chat', 'did you see him, everyone'], ['watch me chat', 'watch me, everyone'], ['help me chat', 'help me, everyone']])('still calls the chat in %s', (line, plain) => { expect(spellOutAbbreviations(line)).toBe(plain); });
+});
+
 describe('the weight of the rules', () => {
   it('leaves a line that holds another letter, as its callers do', () => { expect(spellOutAbbreviations('Léa gave L to Zoë ngl')).toBe('Léa gave L to Zoë ngl'); });
   // Each \p{L} is some 600 ranges: three hundred rules full of them held 40 MB and froze the first lines for 380 ms.
