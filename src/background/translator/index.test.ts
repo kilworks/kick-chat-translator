@@ -541,6 +541,20 @@ describe('a line only the refusing engine could have taken', () => {
     expect(await ask()).toEqual(['rate_limit']);
   });
 
+  // Told "too long for MyMemory" while Google rested, the line was never asked again once Google was back.
+  it.each([
+    ['network', () => Promise.reject(new TypeError('Failed to fetch'))],
+    ['http_503', () => Promise.resolve(new Response('', { status: 503 }))],
+  ])('is refused while Google rests after an outage (%s)', async (code, google) => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    const tooLong = { responseStatus: '403', responseDetails: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS' };
+    globalThis.fetch = vi.fn((url: string) => (url.includes('mymemory') ? Promise.resolve(new Response(JSON.stringify(tooLong))) : google())) as unknown as typeof fetch;
+    const ask = async () => (await fresh([{ messageId: '1', text: 'una linea', targetLang: 'fr' }], settings(['google', 'mymemory']), 1)).map((o) => !o.ok && o.error.code);
+    expect(await ask()).toEqual([code]);
+    expect(await ask()).toEqual([code]);
+  });
+
   it('is the line\'s own fault when only a fallback rests', async () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');

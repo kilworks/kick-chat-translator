@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
 - Options, Providers: DeepL could stay on "Paused" after its refused key or its plan was corrected, until the page was opened again.
 - Options, About: a long word no longer runs out of its card in a narrow window.
+- On a channel in your own language, one of its words that the service took for English was shown with a translation of it: "son" as "fils" to a French reader, "con" as "estafa" to a Spanish one. It now stays as typed, unless it does look like English.
+- On such a channel, "ok", "bro", "stream", "clip", "hmm" and the chat's own abbreviations ("slt", "vlw", "nbr") alone on a line are no longer sent to the service, which gave them back unchanged or as something else.
+- A long line refused while Google was down after a lost connection or an error of its own was never asked again. It is now, as after a throttle.
 
 ## [3.12.0] - 2026-12-29
 

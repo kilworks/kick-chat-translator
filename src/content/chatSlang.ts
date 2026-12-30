@@ -1,4 +1,5 @@
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
+import { NON_LATIN_TARGETS } from '~/shared/languages';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
 import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
@@ -231,6 +232,19 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
     if (found) return { text: before + found[1] + laugh + marks, language: found[0] };
   }
   return undefined;
+}
+
+/** Typed alone in chats of every language: "ok" came back to a French reader as "d'accord", "rip" as "déchirer", "stream" to a Spanish one as "arroyo". */
+const EVERYWHERE = /^(?:ok(?:ay)?|bro|bruh|yo|omg|wtf|rip|wow|chat|streams?|streamer|live|clips?|subs?|mods?|ban|lag|h+m+|a+h+|o+h+|e+h+|u+h+|u+f+|p+f+|br{2,})$/;
+
+/**
+ * One word or expression that a chat in `language` types as its own, so a reader of that language needs no translation
+ * of it. Only for a channel in the reader's language: elsewhere "slt" and "bro" are worth translating. So is "bro" in a chat of another alphabet.
+ */
+export function isOwnChatWord(text: string, language: string): boolean {
+  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  if (word && more.length === 0 && ((!NON_LATIN_TARGETS.has(language.toLowerCase()) && EVERYWHERE.test(word)) || saySlangWords(word, base(language)) !== word)) return true;
+  return saySlangLine(text, [language])?.language === base(language);
 }
 
 /** "ne te tkt pas", "jme tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */

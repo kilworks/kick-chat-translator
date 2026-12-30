@@ -10,17 +10,17 @@ import { asRead, lowerShouted } from '~/shared/normalize';
 import { hasBrackets, linkFree, linkMark, placeholders, placeLinks, trimAroundMarks, withoutMarks, wordsAlone } from '~/shared/links';
 import { phraseLanguage, rowLanguage } from '~/shared/transliterationGuard';
 import { createMetrics } from '~/shared/metrics';
-import { CYRILLIC_LANGS, isSharedCyrillic } from '~/shared/languages';
+import { CYRILLIC_LANGS, isSharedCyrillic, NON_LATIN_TARGETS } from '~/shared/languages';
 import { isAsking, whileAsking, withinDeadline } from './asking';
 import { parseChatContent } from './emoteParser';
 import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { sayOnBar } from './barNews';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
-import { saySlangLine, saySlangWords } from './chatSlang';
+import { isOwnChatWord, saySlangLine, saySlangWords } from './chatSlang';
 import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
-import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord, unlikeEnglish } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
 import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, JAJA_IS_A_WORD, trimForEngine, trustedVerdict } from './filters';
@@ -554,6 +554,10 @@ export class TranslationPipeline {
     if (isReadLang(hint, this.settings) && skipOnHintForStream(hint, hint!, realText, this.prior.family(), this.prior.cantonese())) {
       return leave(localised('skipReadLang', 'you already read its language'), 'skip_lang');
     }
+    // Nor does "ok" or "slt" on a channel of the reader's language, whatever language the word is from.
+    if (home !== undefined && isSameLanguageAsTarget(home, this.effTarget) && isOwnChatWord(realText, home)) {
+      return leaveOwn(localised('skipSameLang', 'it is already in your language'));
+    }
     // A lone word names no language, but guessed in the channel's own, which is the reader's too, it needs no request.
     const guess = hint === undefined && home !== undefined ? guessedLoneWord(realText) : undefined;
     if (guess !== undefined && isSameLanguageAsTarget(guess, home!)) {
@@ -954,6 +958,11 @@ export class TranslationPipeline {
     return lang;
   }
 
+  /** "son" on a French channel comes back as "fils", read as English: a French reader has nothing to be told. */
+  private falseEnglish(detected: string, words: string, home: string): boolean {
+    return isSameLanguageAsTarget(detected, 'en') && isSameLanguageAsTarget(home, this.effTarget) && !NON_LATIN_TARGETS.has(home) && unlikeEnglish(words) && spellOutAbbreviations(words) === words;
+  }
+
   /** `first` is the answer in hand: a second request refused falls back on it. */
   private async retryInChannelLanguage(msg: IncomingDomMessage, real: string, lang: string, first: RawResult): Promise<void> {
     // Forced in this channel's language: never overwrite the shared cross-channel cache.
@@ -1207,7 +1216,7 @@ export class TranslationPipeline {
       const same = readsTheSame(said, slang?.typed ?? restoreNames(words, words));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
       // The phrase table's row is no guess: nothing to doubt, nothing to ask the channel again.
-      const doubt = !slang && !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(words) && isDoubtfulVerdict(result.detectedLang, words, home);
+      const doubt = !slang && !same && !opts.channelAsked && result.provider !== 'local' && home !== undefined && !confidentLanguage(words) && (isDoubtfulVerdict(result.detectedLang, words, home) || this.falseEnglish(result.detectedLang, words, home));
       const left = this.leftByVerdict(result, words, this.langAwaited.has(msg), opts.channelAsked);
       // A doubted answer names no language to act on until the channel's own has been asked.
       if (left?.group === 'skip_lang' && !doubt) return this.leaveLine(msg, left);
