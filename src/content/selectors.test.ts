@@ -125,6 +125,8 @@ describe('extractMessageText on the live Kick layout', () => {
   it('reads the words around a single emote drawn in the same span', () => {
     expect(extractMessageText(liveRow('luno<img alt="KEKW">pregunta'))).toBe('luno pregunta');
     expect(extractMessageText(liveRow('<img alt="KEKW">'))).toBe('');
+    expect(extractMessageText(liveRow('<b>luno<img alt="KEKW">pregunta</b>'))).toBe('luno pregunta');
+    expect(extractMessageText(liveRow('<b>visit<a class="underline">example.dev</a>today</b>'))).toBe('visit today');
   });
 
   it('leaves out an anchor the parser does not know for a link, which would reach an engine as words', () => {

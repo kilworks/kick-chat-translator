@@ -218,7 +218,7 @@ const SUBSCRIPTION = rules([
   [`${after("i|we|you|u|(?:want|need|have|how|going|able|like|used|forgot) to|can|cant|can['’]t|will|would|please|pls")}prime sub`, 'subscribe with Prime'],
   ['(?:twitch )?prime sub', 'Prime subscription'],
   // The one who pays, not what is paid.
-  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur(?= (?:not|an?) )|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
+  [String.raw`((?:im|i['’]m|i am|(?:he|she|you|u|we|they) (?:is|are|r|was|were)|hes|he['’]s|shes|she['’]s|ur(?= (?:not|an?|new) )|youre|you['’]re|theyre|they['’]re) (?:not )?(?:an? )?(?:new |tier (?:\d|one|two|three) |t[123] |(?:\d+ )?month |monthly |yearly |kick |twitch )+)sub${NOT_PLAYER}`, '$1subscriber'],
   [`(used?|using|have|got) (${MINE}) (?:free |twitch )?prime(?: sub)?${END}`, '$1 $2 Prime subscription'],
   // The one who writes: "new sub love the videos".
   ['new sub(?= (?:love|loving|loved|enjoying)(?!\\p{L}))', 'new subscriber'],

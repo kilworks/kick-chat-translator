@@ -511,7 +511,7 @@ const PLURAL_BEFORE = /(?<![A-Za-z])(?:i|you|u|we|they|yall|y['’]all|people|to
 const REAL_LIFE_AFTER = /^\s+(?:friends?|bf|gf|boyfriend|girlfriend|streams?|streamers?|streaming|missions?|equipment|jobs?|money|content|fights?|girls?|setup)(?![A-Za-z])/iu;
 
 /** "What does ngl mean", "whats tbh", "ngl means not gonna lie": the letters themselves are asked about. In "what does unc mean by that" someone is. */
-const ASKED_ABOUT = new RegExp(latin(String.raw`(?<!\p{L})what(?: does|['’]?s| is) (\p{L}[\p{L}\d]+) (?:even |actually )?(?:mean(?!\p{L}|\s+by(?!\p{L}))|stand for(?!\p{L}))|(?:what(?:['’]?s| is)|define) (ngl|icl|tbh|tbf|smf?h|idc|idgaf|idek|idfk|imo|iirc|istg|ong|atp|brb|gtg|kys|wsg|fym|iykyk|pmo|hmu)[\s?!.]*$|^[^\p{L}\p{N}]*(\p{L}[\p{L}\d]+) (?:means|stands for|is short for)(?!\p{L})`), 'iu');
+const ASKED_ABOUT = new RegExp(latin(String.raw`(?<!\p{L})what(?: does|['’]?s| is) (\p{L}[\p{L}\d]+) (?:even |actually )?(?:mean(?:s|ing)?(?!\p{L}|\s+by(?!\p{L}))|stand(?:s|ing)? for(?!\p{L}))|(?:what(?:['’]?s| is)|define) (ngl|icl|tbh|tbf|smf?h|idc|idgaf|idek|idfk|imo|iirc|istg|ong|atp|brb|gtg|kys|wsg|fym|iykyk|pmo|hmu)[\s?!.]*$|^[^\p{L}\p{N}]*(\p{L}[\p{L}\d]+) (?:means|stands for|is short for)(?!\p{L})`), 'iu');
 
 function isAskedAbout(text: string): boolean {
   const asked = ASKED_ABOUT.exec(text);

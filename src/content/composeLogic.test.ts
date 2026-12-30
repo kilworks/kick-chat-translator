@@ -138,6 +138,8 @@ describe('decideComposeAction', () => {
     ['!tts 今日はとてもいい天気ですね', '!tts ', '今日はとてもいい天気ですね'],
     ['!tts-es hola amigo como estas hoy', '!tts-es ', 'hola amigo como estas hoy'],
     ['!tts:hola amigo como estas hoy', '!tts', ':hola amigo como estas hoy'],
+    ['!tts:no way he did that again', '!tts', ':no way he did that again'],
+    ['!tts:je suis vraiment content', '!tts', ':je suis vraiment content'],
     ['!tts:fr hola amigo como estas hoy', '!tts:fr ', 'hola amigo como estas hoy'],
     ['!tts:pt-BR hola amigo como estas hoy', '!tts:pt-BR ', 'hola amigo como estas hoy'],
     ['!rank.eu hola amigo como estas hoy', '!rank.eu ', 'hola amigo como estas hoy'],

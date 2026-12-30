@@ -226,7 +226,7 @@ function joinTexts(els: HTMLElement[]): string {
     if (text.trim()) return text;
     // Words held deeper than the span itself, still without the address left out above.
     const deeper = e.cloneNode(true) as HTMLElement;
-    for (const link of deeper.querySelectorAll('a')) if (!isAddress(link)) link.remove();
+    for (const el of deeper.querySelectorAll('a, img')) if (!isAddress(el)) el.replaceWith(' ');
     return deeper.textContent ?? '';
   });
   return asRead(texts.join(' '));

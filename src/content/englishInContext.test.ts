@@ -367,6 +367,7 @@ describe('what every rule did to two million chat lines', () => {
     ['he had two crashouts today', 'he had two tantrums today'], ['smurfing this morning', 'playing on a low-rank account this morning'],
     ['thanks for ur twitch sub', 'thanks for ur twitch subscription'], ['ur tier 3 sub expired', 'ur tier 3 subscription expired'], ['ur a tier 3 sub', 'ur a tier 3 subscriber'],
     ['what does unc mean by that ngl', 'what does old man mean by that honestly'], ['what is blud standing on ngl', 'what is bro standing on, honestly'], ['what does ngl stand for', 'what does ngl stand for'],
+    ['what does ngl means', 'what does ngl means'], ['whats tbh meaning', 'whats tbh meaning'], ['what does smh stands for', 'what does smh stands for'], ['ur new sub loves the stream', 'ur new subscriber loves the stream'],
     ['young blud', 'young blud'], ['check their imo', 'check their imo'], ['he gon crash out', 'he going to have a tantrum'],
     ['W STREAM W OR L', 'awesome STREAM W OR loss'], ['W STREAM AND W MODS', 'awesome STREAM AND win MODS'],
     ['big W o7', 'big win o7'], ['big W T1', 'big win T1'], ['huge L G2', 'huge loss G2'],
