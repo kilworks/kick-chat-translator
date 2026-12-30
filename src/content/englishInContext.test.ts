@@ -362,6 +362,10 @@ describe('what every rule did to two million chat lines', () => {
     // The words around settle the form.
     ['they pmo', 'they piss me off'], ['that would pmo', 'that would piss me off'], ['this pmo', 'this pisses me off'], ['thanks for pmo', 'thanks for pissing me off'],
     ['tfw when he leaves', 'that feeling when he leaves'], ['nbd will know', 'nobody will know'], ['nbd bro', 'no big deal bro'], ['smh my head', 'what a shame'],
+    ['wash ure hands', 'wash your hands'], ['shut ure mouth', 'shut your mouth'], ['open ure eyes', 'open your eyes'], ['i want ure job', 'i want your job'], ['bro ure hands down the best', "bro you're hands down the best"],
+    ['nbd will do', 'no big deal will do'], ['its nbd will fix', 'its no big deal will fix'], ['nbd can you help', 'no big deal can you help'],
+    ['he had two crashouts today', 'he had two tantrums today'], ['smurfing this morning', 'playing on a low-rank account this morning'],
+    ['THATS A W STREAM', 'THATS an awesome STREAM'], ['thats a W Stream', 'thats an awesome Stream'],
     ['ure cooked', "you're cooked"], ['ure hungry', "you're hungry"], ['ure young', "you're young"], ['what is in ure bag', 'what is in your bag'],
     ['thats ure problem', 'thats your problem'], ["that's ure problem", "that's your problem"], ['is that ure dog', 'is that your dog'],
     ['ure supposed to win', "you're supposed to win"], ['cuz ure bad at it', "cuz you're bad at it"], ['hope ure ok', "hope you're ok"],

@@ -11,7 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - English slang is read by the words around it: "drop W to reset Q" names a key, "smurfing this game" is dominating it, "alr spoke about it" is already, "make ure" is make sure, "thats ure problem" is your problem. "mods let me chat", "smm panel", "the rnn model", "lol goated" and "heaven and hell mean nothing" no longer change meaning.
 - Korean slang keeps its verb ending: 억까해 and 말넘심해 were rewritten into broken Korean.
-- During a long outage, each failed try threw away one of the waiting lines, which was never asked again. Every line now keeps its place until a service answers.
+- During a long outage, each failed try threw away one of the waiting lines, which was never asked again. Every line now keeps its place until a service answers, and one that goes on failing no longer holds up the others.
 - A line no service can translate no longer passes for an outage, and no longer makes the other waiting lines wait 40 seconds.
 - A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
 - Options, Providers: DeepL could stay on "Paused" after its refused key or its plan was corrected, until the page was opened again.

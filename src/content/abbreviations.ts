@@ -540,7 +540,8 @@ export function spellOutAbbreviations(text: string): string {
     if (key === 'pmo' && PLURAL_BEFORE.test(before)) return 'piss me off';
     if (key === 'tfw' && /^\s+when(?![A-Za-z])/iu.test(after)) return 'that feeling';
     if (key === 'ull' && /(?<![A-Za-z])(?:you|u)\s+$/iu.test(before)) return 'will';
-    if (key === 'nbd' && /^\s+(?:will|can|cares?|knows?|gonn?a?)(?![A-Za-z])/iu.test(after)) return 'nobody';
+    // Not "nbd will do", "its nbd will fix" nor "nbd can you help", where a second thought starts.
+    if (key === 'nbd' && !/(?<![A-Za-z])(?:its|it['’]s|is|was|thats|that['’]s)\s+$/iu.test(before) && /^\s+(?:will(?!\s+do[^A-Za-z]*$)|can(?!\s+(?:you|u|i|we|he|she|they|someone)(?![A-Za-z]))|cares?|knows?|gonn?a?)(?![A-Za-z])/iu.test(after)) return 'nobody';
     if (key === 'irl' && REAL_LIFE_AFTER.test(after)) return 'real-life';
     if (plain === 'gotta go' && GOODBYE_AFTER.test(after)) return 'gotta go,';
     return plain;

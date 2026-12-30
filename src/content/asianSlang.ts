@@ -25,6 +25,9 @@ const anywhere = (word: string, plain: string): Rule => [new RegExp(word, 'gu'),
 
 const HAN = String.raw`\p{Script=Han}`;
 
+/** What makes a plant or another word of 草 (仕草, 煙草). Behind any other word it is the laugh: 正直草すぎる. */
+const GRASS = '雑水海薬干牧仕煙浅野毒若香除芝枯乾道夏秋';
+
 const RULES: Record<string, readonly Rule[]> = {
   ko: [
     // "방종하면 자려고요": the end of the stream, not the vice.
@@ -74,8 +77,8 @@ const RULES: Record<string, readonly Rule[]> = {
     anywhere('オワコン', '時代遅れ'),
     anywhere('ガチャで?爆死', 'ガチャで大失敗'),
     anywhere('(?<=[がはもで])草(?=[ｗw!！。、]*$)', '笑える'),
-    anywhere(`(?<!${HAN})草(?=すぎ)`, '笑え'),
-    anywhere(`(?<!${HAN}|[のこそ])草なん(?=だ(?!ろ|っけ|と)|よ)`, '笑えるん'),
+    anywhere(`(?<![${GRASS}])草(?=すぎ)`, '笑え'),
+    anywhere(`(?<![${GRASS}のこそ])草なん(?=だ(?!ろ|っけ|と)|よ)`, '笑えるん'),
     anywhere('神回(?!避|復|線|転|答)', '最高の回'),
     anywhere('神ゲー(?![ムマ])', '最高のゲーム'),
   ],

@@ -1068,7 +1068,13 @@ export class TranslationPipeline {
     if (!this.askedBack.has(msg) || (!ofLine && this.news.down)) {
       // As many as a chat shows at once, and more: the oldest goes.
       if (this.refused.size >= 200) this.refused.delete(this.refused.keys().next().value!);
+      const behind = this.askedBack.has(msg) ? [...this.refused] : [];
       this.refused.set(msg, { asking: this.asking, ask });
+      // The newest is asked first: one that failed again goes behind the others, or a line that always fails would hold them all.
+      for (const [other, how] of behind) {
+        this.refused.delete(other);
+        this.refused.set(other, how);
+      }
     }
     // Still failing: the others wait for the next answer. A refusal about the line alone says nothing of the
     // services: a retry already on its way is left to run, or nothing would ask the refused lines again.

@@ -122,7 +122,7 @@ const SHORTHAND = rules([
   [`make ure${next('your|ur|you|u|youre|you[\'’]re|that|it|its|the|they|he|she|we|i|to|this|everyone')}`, 'make sure'],
   // Written for "you're" four times in five, and for "your" after a preposition.
   [`(?<!-)ure(?=\\s+(?:(?!king|thing|ring|wing|string|morning|evening)\\p{L}+ing|an?|the|so|not|just|too|very|really|right|wrong|good|bad|mad|crazy|funny|cute|slow|fast|late|\\d+k?|such|way|never|always|jsut|on|in|at|gonna|welcome|all|still|already|like|like(?:ly)?|doing|done|kidding)(?!\\p{L}))`, "you're"],
-  [`${after('with|of|for|in|on|to|from|thru|through|about|at|by|is|are|was|make|love|like|tell|give|fix|change|nice|get|got|do|whats|what[\'’]s|wheres|hows|show|use|check|watch|see|that[\'’]?s|its|it[\'’]s')}ure${WORD_NEXT}|${ASKED}ure${WORD_NEXT}|ure(?= (?:mom|mum|mother|dad|father|sister|brother|wife|gf|bf|friends?|hair|face|voice|name|stream|chat|team|game|mic|cam|title)(?!\\p{L})| \\p{L}+ (?:is|are|was|were|looks|has)(?!\\p{L}))`, 'your'],
+  [`${after('with|of|for|in|on|to|from|thru|through|about|at|by|is|are|was|make|love|like|tell|give|fix|change|nice|get|got|do|whats|what[\'’]s|wheres|hows|show|use|check|watch|see|that[\'’]?s|its|it[\'’]s|wash|shut|send|want|need|keep|hold|put|bring|raise')}ure${WORD_NEXT}|${ASKED}ure${WORD_NEXT}|ure(?= (?:mom|mum|mother|dad|father|sister|brother|wife|gf|bf|friends?|hair|face|voice|name|stream|chat|team|game|mic|cam|title|mouth|eyes|mind|fault|own|house|phone|account|address|volume|gameplay|sens|job|room|food|life)(?!\\p{L})| \\p{L}+ (?:is|are|was|were|looks|has)(?!\\p{L}))`, 'your'],
   [`(?<!-)ure${WORD_NEXT}`, "you're"],
   [`${START}((?:yo|bro|nah|and|but|chat|wait) )?tf${next('is|are|was|were|am|do|does|did|u|you|y|r|happened|he|she|they|we|this|that')}`, '$1what the fuck'],
   [`${notAfter('who|what|whats|where|why|how|when|the|a|y|were|this')}tf(?! (?:is|are|was|were) not(?!\\p{L}))${next('is|are|was|were|do|does|did')}`, 'what the fuck'],
@@ -354,8 +354,8 @@ const SLANG_WORDS = rules([
   [`((?:gonna|to|will|would|bouta|boutta|about to|might|finna|he['’]?ll|i['’]?ll|ill|you['’]?ll|dont|don['’]t|bro)) crash ?out(?=${END}|\\s+(?:over|because|bc|cuz|soon|any|like|so|on (?:him|her|them|me|us|you|u|chat|stream|everyone))(?!\\p{L}))`, '$1 have a tantrum'],
   // "High and crashing out" falls asleep.
   [`(?<!(?<!\\p{L})(?:high|drunk|tired|sleepy|exhausted) and )${NOT_A_THING}crashing out(?! (?:of(?! nowhere)|from|at the)(?!\\p{L}))`, 'having a tantrum'],
-  // Said of people: "they are both crashouts".
-  [`${after(`${BE}|both|two|all|they|blown|these|those`)}crash ?outs`, 'hotheads'],
+  // Said of people: "they are both crashouts", not "he had two crashouts".
+  [`(?<!(?<!\\p{L})(?:had|has|after) (?:two|all|these|those) )${after(`${BE}|both|two|all|they|blown|these|those`)}crash ?outs`, 'hotheads'],
   ['crash ?outs', 'tantrums'],
   [String.raw`(?<!(?:car|plane|race|will|servers?|games?|to)\s+)(?:crashout|crash out(?! (?:there|here|of|on|in)(?!\p{L})))`, 'tantrum'],
   ['aura farming', 'showing off'],
@@ -398,7 +398,7 @@ const SLANG_WORDS = rules([
   [`((?:(?:he|she|bro|u|you|i|this guy|that guy) ${BE}|${BE} (?:he|she|bro|u|you|they|this guy|that guy)|im|i['’]m|hes|he['’]s|shes|she['’]s|ur|youre|you['’]re)(?: not| just| probably| clearly| definitely)?) a smurf${END}`, '$1 playing on a low-rank account'],
   [`(on (?:his|my|your|ur|her|a)|his|my|your|ur) smurf(?: acc(?:ount)?)?${END}`, '$1 secondary account'],
   // Said of a game or of how hard, it is playing far above the others.
-  [`smurfing(?=\\s+(?:(?:so|really|too) )?hard(?!\\p{L})|\\s+(?:on )?(?:this|that|the|every) (?!accounts?|accs?|is|was|(?:single |whole |entire )?(?:time|day|night|week|month|year|season)(?!\\p{L}))\\p{L})`, 'dominating'],
+  [`smurfing(?=\\s+(?:(?:so|really|too) )?hard(?!\\p{L})|\\s+(?:on )?(?:this|that|the|every) (?!accounts?|accs?|is|was|(?:single |whole |entire )?(?:time|day|night|morning|afternoon|evening|week|weekend|month|year|season)(?!\\p{L}))\\p{L})`, 'dominating'],
   ['smurfing', 'playing on a low-rank account'],
   [String.raw`(?=(?:big|ez|easy|huge|another|massive|get|got|take|took|that['’]?s?)(?!\p{L}))(?<!(?<!\p{L})(?:subs?|subbed|dubbed|anime|watch\p{L}*|hate|prefer|like|love|hear|heard|english|voices?|episodes?)(?!\p{L}).*)((?:big|ez|easy|huge|another|massive|(?:get|got|take|took) (?:the|a|that)|that['’]?s a)) dub${END}`, '$1 win'],
   ['((?:(?:my|your|ur|his|this|that|a|the|leg|game|\\d+) ))parlay(s?)(?! with(?!\\p{L}))', '$1combined bet$2'],
@@ -432,6 +432,8 @@ function say(text: string, list: Rule[]): string {
 
 /** "That's a W stream", never an emote ("that's a W LULW") nor a reason. */
 const A_PRAISED = new RegExp(latin(String.raw`(?<!\p{L})((?:[tT]hat['’]?s|[iI]t['’]?s|[tT]his is|[hH]e['’]?s|[sS]he['’]?s) a) [wW](?!\s+(?:cause|cuz|because|since|wtf|not)(?!\p{L}))(?=\s+[a-z]{3,}(?!\p{L}))${GOOD_THING}`), 'gu');
+/** In capitals too, before a word no emote is: "THATS A W STREAM". */
+const A_PRAISED_LOUD = new RegExp(latin(String.raw`(?<!\p{L})(that['’]?s|it['’]?s|this is|s?he['’]?s) a w(?=\s+(?:streamer|stream|song|game|mod|take|play|move|guy)s?(?!\p{L}))`), 'giu');
 /** "w ur mom" is "with"; "W ur mom" praises. */
 const WITH_SOMEONES = new RegExp(latin(String.raw`${START}w(?=\s+(?:my|ur|your|his|our|their)\s+\p{L})`), 'u');
 
@@ -445,7 +447,7 @@ function sayPraise(text: string): string {
 }
 
 export function sayInContext(text: string): string {
-  let out = sayPraise(text.replace(WITH_SOMEONES, 'with').replace(A_PRAISED, '$1n awesome'));
+  let out = sayPraise(text.replace(WITH_SOMEONES, 'with').replace(A_PRAISED, '$1n awesome').replace(A_PRAISED_LOUD, '$1 an awesome'));
   if (MAYBE_SLANG_WORD.test(out)) out = say(out, SLANG_WORDS);
   if (MAYBE_SHORTHAND.test(out)) out = say(out, SHORTHAND);
   if (!MAYBE_LIVE.test(out)) return out;

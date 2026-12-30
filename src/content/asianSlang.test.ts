@@ -49,6 +49,8 @@ describe('Asian chat slang, said plainly', () => {
     ['負けすぎて萎えた', '負けすぎてやる気なくなった'],
     ['初見です！', '初めて来ました！'],
     ['せやなｗ', 'そうだねｗ'],
+    ['正直草すぎる', '正直笑えすぎる'],
+    ['今日草なんだけど', '今日笑えるんだけど'],
     // Chinese: "anchor", "barrage", "spicy pills", "live in Bengbu", "red temperature", "mother soup".
     ['主播今天几点下播', 'streamer今天几点结束直播'],
     ['弹幕好快', '聊天留言好快'],

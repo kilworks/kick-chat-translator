@@ -227,6 +227,20 @@ describe('every translation service down', () => {
 
   // A newcomer on a shared address: every service answers "too many requests", every line said "Translation failed"
   // and the bar still said "Translating".
+  // The newest line, a blank from Google every time, was asked again for ever and the others never.
+  it('gives the others their turn when one line goes on failing after an outage', async () => {
+    sendMock.mockResolvedValue(refusal('network'));
+    const lines = [foreign(0), foreign(1), foreign(2)];
+    await read(...lines);
+    sendMock.mockClear();
+    const [first, second, stuck] = lines.map((l) => l.text);
+    const asked = () => sendMock.mock.calls.map(([m]) => (m as { payload: { text: string } }).payload.text);
+    sendMock.mockImplementation(async (m: unknown) => ((m as { payload: { text: string } }).payload.text === stuck ? refusal('rate_limit') : answer));
+    await vi.advanceTimersByTimeAsync(5 * 60_000);
+    expect(asked()).toEqual([stuck, second, first, stuck]);
+    expect(barNews()).toBeUndefined();
+  });
+
   it.each(['unsupported', 'empty', 'bad_request'])('does not go on for a lone line refused for itself after an outage (%s)', async (code) => {
     sendMock.mockResolvedValueOnce(refusal('network')).mockResolvedValue(refusal(code));
     await read(foreign(0));
