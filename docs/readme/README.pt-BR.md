@@ -5,7 +5,7 @@
 # Kick Chat Translator: Arquitetura Empírica, Identificação de Idioma no Dispositivo e Tradução de Chat em Tempo Real
 
 **Leia qualquer chat do Kick no seu próprio idioma e responda no idioma do canal.**<br>
-Gratuito, sem conta e sem servidor próprio. 43 idiomas no chat e na interface, sustentados por mais de 20 estudos empíricos, 2.550 testes unitários e portões automatizados de navegador.
+Gratuito, sem conta. 43 idiomas no chat e na interface, sustentados por mais de 20 estudos empíricos, 2.550 testes unitários e portões automatizados de navegador.
 
 [![Adicionar ao Chrome, Brave ou Edge](https://img.shields.io/badge/Add_to-Chrome%2C_Brave%2C_Edge-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/kick-chat-translator/nkkjmbkmacbdkboijmnhjnblcaiclhni)
 [![Adicionar ao Firefox](https://img.shields.io/badge/Add_to-Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white)](https://addons.mozilla.org/firefox/addon/kick-chat-translator/)
@@ -537,7 +537,7 @@ Histórico completo por commit: [CHANGELOG.md](../../CHANGELOG.md) e [Releases](
 
 ## 10. Privacidade, Superfície de Segurança, Isolamento de Segredos e Proveniência da Cadeia de Suprimentos
 
-Sem conta, sem servidor próprio e zero telemetria por padrão. Se você remover a extensão, uma página pergunta por quê: responder é opcional e anônimo. Especificação legal completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
+Sem conta e zero telemetria por padrão, e a extensão não fala com nenhum servidor meu. Se você remover a extensão, uma página pergunta por quê: responder é opcional e anônimo. Especificação legal completa: [PRIVACY.md](../../PRIVACY.md) e [SECURITY.md](../../SECURITY.md).
 
 ### 10.1 Superfície Exata de Rede de Saída
 
