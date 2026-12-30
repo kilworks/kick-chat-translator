@@ -241,7 +241,7 @@ describe('deeplProvider', () => {
   it('keeps the polite tone of a draft sent among chat lines, and their order', async () => {
     const calls: [string[], string | null][] = [];
     globalThis.fetch = vi.fn(async (_url: string, init: RequestInit) => {
-      const form = new URLSearchParams(String(init.body));
+      const form = new URLSearchParams(init.body as string);
       calls.push([form.getAll('text'), form.get('formality')]);
       return new Response(JSON.stringify({ translations: form.getAll('text').map((text) => ({ text: `${text}!`, detected_source_language: 'EN' })) }));
     }) as unknown as typeof fetch;
@@ -253,7 +253,7 @@ describe('deeplProvider', () => {
 
   it('keeps the chat lines when the draft beside them is refused', async () => {
     globalThis.fetch = vi.fn(async (_url: string, init: RequestInit) => {
-      const form = new URLSearchParams(String(init.body));
+      const form = new URLSearchParams(init.body as string);
       if (form.get('formality')) return new Response('', { status: 429 });
       return new Response(JSON.stringify({ translations: form.getAll('text').map((text) => ({ text: `${text}!`, detected_source_language: 'EN' })) }));
     }) as unknown as typeof fetch;
