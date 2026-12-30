@@ -297,7 +297,7 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   // The key of a champion, or "with", more often than the verdict: inside a sentence it is one only where a verdict is due, in capitals too.
   w: (word, line, rest) => {
     const before = near(line), after = rest.slice(0, NEAR);
-    return A_KEY.test(after) || (word.length === 1 && KIT.test(`${before} ${after}${rest.length > NEAR ? 'a' : ''}`)) || /[A-Za-z\d]\s*\+\s*$/u.test(before) || /^\s+(?:and|or|then|into)\s+[qer](?![A-Za-z])/iu.test(after) || /^[+>][A-Za-z]/u.test(after) || LETTER_AFTER.test(after) || (!/[A-Za-z]/u.test(before) && (KEY_SUBJECT.test(after) || /^\s+[A-Za-z]+[a-df-z]ed(?![A-Za-z])/iu.test(after))) || A_LETTER.test(before + after) || (!VERDICT_BEFORE.test(before) && (word === 'w' || !(VERDICT_AFTER.test(after) || (/[A-Za-z\d]\s+$/u.test(before) && SENTENCE_END.test(after) && !KEY_LAST.test(before))))) || SPACED_OUT.test(before + word + after);
+    return A_KEY.test(after) || (word.length === 1 && KIT.test(`${before} ${after}${rest.length > NEAR ? 'a' : ''}`)) || /[A-Za-z\d]\s*\+\s*$/u.test(before) || /^\s+(?:and|or|then|into)\s+[qer](?![A-Za-z])/iu.test(after) || /^[+>][A-Za-z]/u.test(after) || LETTER_AFTER.test(after) || (!/[A-Za-z]/u.test(before) && (KEY_SUBJECT.test(after) || /^\s+[A-Za-z]+[a-df-z]ed(?![A-Za-z])/iu.test(after))) || A_LETTER.test(before + after) || (!VERDICT_BEFORE.test(before) && (word === 'w' || !(VERDICT_AFTER.test(after) || /(?<![A-Za-z])one\s+$/u.test(before) || (/[A-Za-z\d]\s+$/u.test(before) && SENTENCE_END.test(after) && !KEY_LAST.test(before))))) || SPACED_OUT.test(before + word + after);
   },
   l: (word, line, rest) => {
     const before = near(line), after = rest.slice(0, NEAR);
@@ -305,7 +305,7 @@ const NOT_THERE: Record<string, (word: string, before: string, after: string) =>
   },
   // A server, a team: the answer to thanks opens, or ends what is said.
   np: (word, before, after) => /^\s*\?/.test(after) || /(?<!(?<![A-Za-z])(?:go|goes|going|come|hold|carry) )(?<![A-Za-z])on\s+$/iu.test(before) || (word === 'NP' && inSentence(before)) || (/[A-Za-z]\s+$/u.test(before.replace(MENTION, '')) && !SENTENCE_END.test(after) && !/(?<![A-Za-z])(?:yea|yeah|yep|yes|of course|its|it['’]s|oh|ok|okay|lol|thanks|ty|sure|bro|man|no|np)\s+$/iu.test(before)),
-  gl: (_, before, after) => /\/$/.test(before) || /^[/;]/.test(after),
+  gl: (_, before, after) => /\/$/.test(before) || /^[/;](?!\s*hf(?![A-Za-z]))/iu.test(after),
   // The name of a game.
   gtfo: (_, before) => /(?<![A-Za-z])play(?:s|ed|ing)?\s+$/iu.test(before),
   // Told as "keep yourself safe", the letters are what the joke is about.
@@ -484,11 +484,11 @@ function sayPlainly(text: string): string {
   return out;
 }
 
-/** "idgaff", "tyyy": the last letter held down. Two letters need it three times: "rnn" and "smm" are words of their own. "Suss", "gaff" and "vcc" are words of their own, "jkkk" laughs in Portuguese, and "WWW" is not one W. */
+/** "idgaff", "tyyy", "tyy": the last letter held down. "Rnn", "smm", "gnn" and "npp" are words of their own; so are "suss", "gaff" and "vcc", "jkkk" laughs in Portuguese, and "WWW" is not one W. */
 function tableWord(word: string): string {
   if (SPELLED_OUT.has(word)) return word;
   const once = word.replace(/([A-Za-z])\1+$/u, '$1');
-  return once.length > (word.length - once.length > 1 ? 1 : 2) && !/^(?:sus|gaf|vc|jk|tn)$/.test(once) ? once : word;
+  return once.length > 1 && !/^(?:rnn|smm|gnn|npp)$/.test(word) && !/^(?:sus|gaf|vc|jk|tn)$/.test(once) ? once : word;
 }
 
 function saysWith(before: string, after: string): boolean {
@@ -506,7 +506,7 @@ const OPENS = new RegExp(latin(String.raw`(?<=^(?:${MARK_SOURCE}|[^\p{L}\p{N}])*
 /** "The greatest of all time" came back as a size, "the best of all time" does not. "The goat of football" is the best of football. */
 const GOAT_OF = /^\s+(?:of|in|at)(?![A-Za-z])/iu;
 /** "They pmo", "that would pmo": not "they pisses me off". */
-const PLURAL_BEFORE = /(?<![A-Za-z])(?:i|you|u|we|they|yall|y['’]all|people|to|not|do|dont|dnt|don['’]t|will|would|can|could|might|gon|gonna|finna|bouta|[A-Za-z]{2,}(?<!thi|hi|i|s|u)s)\s+$/iu;
+const PLURAL_BEFORE = /(?<![A-Za-z])(?:i|you|u|we|they|yall|y['’]all|people|to|not|do|dont|dnt|don['’]t|will|would|can|could|might|gon|gonna|finna|bouta|(?!(?:jonas|lucas|thomas|nicolas|nicholas|james|charles|matias|andreas|elias)\s)[A-Za-z]{2,}(?<!thi|hi|i|s|u)s)\s+$/iu;
 /** "My irl friend": "my in real life friend" broke the sentence. */
 const REAL_LIFE_AFTER = /^\s+(?:friends?|bf|gf|boyfriend|girlfriend|streams?|streamers?|streaming|missions?|equipment|jobs?|money|content|fights?|girls?|setup)(?![A-Za-z])/iu;
 
@@ -521,7 +521,7 @@ function isAskedAbout(text: string): boolean {
 export function spellOutAbbreviations(text: string): string {
   // The rules count A to Z as the letters (`latin`): "Léa" would read as an L.
   if (/(?![A-Za-z])\p{L}/u.test(text) || isAskedAbout(text)) return text;
-  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![A-Za-z\d])(?:(fr)(?:\s+fr)+|(smh) (?:my )?head)(?![A-Za-z\d])/giu, '$1$2').replace(/(?<![A-Za-z\d])i['’]?m ngl(?=\s+[A-Za-z])/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[A-Za-z\d']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![A-Za-z\d])(?:(fr)(?:\s+fr)+|(smh) (?:my head(?!\s+(?:hurts?|hurting|is|was|aches?|feels?|spins?|spinning)(?![A-Za-z]))|head(?=\s*(?:$|[^A-Za-z\d\s]))))(?![A-Za-z\d])/giu, '$1$2').replace(/(?<![A-Za-z\d])i['’]?m ngl(?=\s+[A-Za-z])/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[A-Za-z\d']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;

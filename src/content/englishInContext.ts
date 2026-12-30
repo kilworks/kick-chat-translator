@@ -65,6 +65,9 @@ const FELT = 'funny|dumb|dum|hard|fast|good|cool|weird|fun|annoying|slow|boring|
 /** Takes in the "so" already said, and refuses what is denied or measured: "not funny af", "that funny af". */
 const NOT_SO = String.raw`(?<!(?<!\p{L})(?:too|not|never|that|\p{L}+n['’]t|isnt|aint|wasnt|arent|dont|so|as|just|pretty|very|really|damn|fuckin|fucking)\s+)(?:(?:so|as|just|pretty|very|really|damn|fuckin|fucking) )*`;
 
+/** "Got sum of it" is some of it, "get sum of all" and "sum of the numbers" add up. */
+const A_TOTAL_OF = String.raw`of(?! (?:(?:it|that|this|these|those|them|us|you|my|your|ur|his|her|their|our|dat|dis|em)(?!\p{L})|the(?! (?:numbers?|digits?|values?|two|array|elements?|first|last)(?!\p{L}))))`;
+
 const SHORTHAND = rules([
   [`${NOT_SO}wild (?:af|asf|as (?:fuck|fk|fck|fuk))${END}`, 'so damn crazy'],
   // "Hard as fuck" came back as "dur comme de la merde", and "hard af" without its force.
@@ -108,9 +111,11 @@ const SHORTHAND = rules([
   [`${after('cares|care|theres|there is|there|with|for')}no1${END}`, 'no one'],
   [`${after('or')}sum${END}`, 'something'],
   [`${after('or')}sum${STOP}`, 'some'],
-  [`${notAfter('the|a|to')}sum${next(`like|about|else|wrong|to do|going|(?:new|crazy)${END}`)}`, 'something'],
+  [`${notAfter('the|a|to')}sum${next(`like|about|else|wrong|to do|going|(?:new|crazy)(?:${END}|\\s+(?:is|was|happen(?:s|ed|ing)?|dropp?(?:s|ed|ing)?|came|comes|coming|going|about|for|to|in|on|with|like|just|every)(?!\\p{L}))`)}`, 'something'],
+  // "Sum new stuff dropped".
+  [`${START}sum(?=\\s+(?:new|crazy)\\s+\\p{L})`, 'some'],
   [`${after('do|doing|did|say|said|saying|eat|need|want|got|get|see|hear|know|him|me|us|u|you')}sum${END}`, 'something'],
-  [`${after('got|get|want|need|eat|buy|me|us|him|for|throw|least|have|had|make|makes|made|smoke|take|dew|play|done')}sum(?=\\s+(?!(?:up|of)(?!\\p{L}))\\p{L})`, 'some'],
+  [`${after('got|get|want|need|eat|buy|me|us|him|for|throw|least|have|had|make|makes|made|smoke|take|dew|play|done')}sum(?=\\s+(?!(?:up|${A_TOTAL_OF})(?!\\p{L}))\\p{L})`, 'some'],
   // "This sum is wrong" is a sum.
   [`${after('this')}sum(?=\\s+(?!(?:up|of|is|was|for|in|on|to|that|from)(?!\\p{L}))\\p{L})`, 'some'],
   [`(?<=^(?:${MARK_SOURCE}|[^\\p{L}\\p{N}])*|(?<!\\p{L})(?:but|and|cuz|because|so|bro|nah|naw|no|lol|fr|yeah|btw|me|if|that|what|gang|chat)[^\\p{L}\\p{N}]+)ion${next('(?:even |really |ever |be )?(?:know|care|wanna|want|like|think|feel|see|get|need|have|got|give|trust|believe|understand|mind|play|watch|fw|do|gaf|remember|blame|mess|hate|love|eat|drink|mean|gotta|speak)')}`, "I don't"],
@@ -276,12 +281,13 @@ const LIVE = rules([
 ]);
 
 const IT_IS = String.raw`(?:that|this|it|shit|song|game|show|movie|stream|food|map|update|he|she|bro)(?:['’]?s| is| was)`;
+const HITS = 'beat|beats|kick|kicks|kicked|whoop|whooped';
 const GAME = '(?:game|match|round|lead|series|map|set|finals?)';
 
 /** Another key, or what a champion does, in the line: "drop W to reset Q". */
 export const OF_A_KIT = String.raw`(?<![\p{L}\p{N}'’&])(?:[qe]|passive(?! income)|procs?|recasts?)(?![\p{L}\p{N}'’&-])`;
-/** "W OMEGALUL rth", "L OMEGALUL SER", "W OMEGALUL W": the emote stands for an O. */
-export const CUT_BY_EMOTE = String.raw`omegalul\s+(?:\p{L}{1,2}|sers?|r(?:th|ms|ked))(?!\p{L})`;
+/** "W OMEGALUL rth", "L OMEGALUL SER", "W OMEGALUL W": the emote stands for an O. Not before a word of two letters: "L OMEGALUL he died". */
+export const CUT_BY_EMOTE = String.raw`omegalul\s+(?!(?:he|we|so|it|is|my|me|no|go|u|i|in|on|at|to|of|or|if|as|by|do|be|an|a|am|us|up|ur|yo|ya|gg|ez|im|rq|rn|ty|gn|hi|oh|ff|fr|gl|np|ts|bc|af|tf)(?!\p{L}))(?:\p{L}{1,2}|sers?|r(?:th|ms|ked))(?!\p{L})`;
 /** What the key does. */
 export const KEY_DOES = String.raw`(?:gives|has|does|doesn['’]?t|makes(?! sense)|heals(?=\s+\p{L})|deals(?=.*(?:damage|dmg))|procs|stuns|lets (?:them|you|u|him|her|me|us|it))`;
 
@@ -327,8 +333,10 @@ const SLANG_WORDS = rules([
   [`((?:that|this|it)(?:['’]?s| is)(?: so| actually| pretty| just| absolutely)*) wild${END}`, '$1 crazy'],
   [`(${OPENING}|(?:just|gotta|to|bro|and|will|ill|i['’]ll|gonna|should|can) )(?:take|hold) (?:the|that|this|your|ur) l${STOP}`, '$1accept defeat'],
   [`took (?:the|that|an|a) l${END}`, 'lost'],
-  [String.raw`((?:absolute|complete|pure|straight|actual)) ass${END}`, '$1 garbage'],
-  [String.raw`${notAfter('beat|beats|kick|kicks|kicked|whoop|whooped')}(${IT_IS}|are|so|looks?|pure|straight|absolute|actual|gun|car|skin)((?: is)?(?: so| such| pure| straight| actual| absolute| complete| lowkey| kinda)*) ass${END}`, '$1$2 terrible'],
+  // "He is a complete ass" is a fool, and stays.
+  [String.raw`${notAfter(`an?|${HITS}`)}((?:absolute|complete|pure|straight|actual)) ass${END}`, '$1 garbage'],
+  // "The beat so ass" is music, "kick pure ass" and "kick it's ass" are not.
+  [String.raw`(are|so|looks?|${notAfter(`an?|${HITS}`)}(?:${IT_IS}|pure|straight|absolute|actual|gun|car|skin))((?: is)?(?: so| such| pure| straight| actual| absolute| complete| lowkey| kinda)*) ass${END}`, '$1$2 terrible'],
   ['dogwater', 'garbage'],
   [`(is|be|was|looks|look|so|absolutely)((?: so| absolutely| frickin['’g]?| fucking)*) bussin['’g]?${END}`, '$1$2 amazing'],
   [`((?:got|no|your|ur|clean|hard|insane|crazy)) drip${STOP}`, '$1 style'],

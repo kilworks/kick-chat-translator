@@ -170,6 +170,49 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual([]);
   });
 
+  // Google calls these English: "fils" and "casquette" stood under a word every reader of the channel knows.
+  it.each([['son', 'fr', 'fils'], ['cap', 'fr', 'casquette']])('leaves "%s" alone on a channel of the reader, called English or not', async (text, lang, tr) => {
+    await read(text, lang, [tr, 'en']);
+    expect(asked()).toEqual([undefined]);
+    expect(shown()).toEqual([]);
+  });
+  it.each([['on a channel in another language', 'son', 'es'], ['in more than one word', 'son of a gun', 'fr'], ['in another alphabet than the channel', 'son', 'ru'], ['in its abbreviations', 'imo', 'fr']])('still shows English %s', async (_why, text, lang) => {
+    await read(text, lang, ['une traduction', 'en'], ['une traduction', 'en']);
+    expect(shown()).toEqual(['une traduction']);
+  });
+
+  // Google read "slt" as the English "slut", and "nan" as a grandmother.
+  it.each([
+    ['slt', undefined, 'salope', 'en'],
+    ['slt', 'es', 'salope', 'en'],
+    ['slt', 'en', 'salope', 'en'],
+    ['tkt', undefined, 'merci', 'es'],
+    ['ptn', 'es', 'point de rep\u00e8re', 'en'],
+  ])('shows a French reader no invented meaning of French slang: "%s" on a channel in %s', async (text, lang, tr, said) => {
+    await read(text, lang, [tr, said]);
+    expect(asked()).toEqual([undefined]);
+    expect(shown()).toEqual([]);
+  });
+  it('still shows a word the named language has too', async () => {
+    await read('cheh', undefined, ['tiens', 'it']);
+    expect(shown()).toEqual(['tiens']);
+    // The channel's own word, whatever the classifier thinks of it, named or not by the engine.
+    await read('ptn', 'es', ['une traduction', 'es']);
+    expect(shown()).toEqual(['une traduction']);
+    await read('cheh', 'it', ['tiens', 'auto']);
+    expect(shown()).toEqual(['tiens']);
+  });
+
+  it.each(['slt', 'ptn !!', 'ok', 'OK ok', 'bro', 'rip', 'pfff', 'ahhh', 'chat', 'Clip!'])('asks nothing for "%s" on a channel of the reader', async (text) => {
+    await read(text, 'fr', ['une traduction', 'en']);
+    expect(asked()).toEqual([]);
+    expect(shown()).toEqual([]);
+  });
+  it.each([['bro', 'es'], ['slt', undefined], ['vlw', 'fr'], ['bro is cooked', 'fr'], ['ok but why', 'fr']])('still asks for "%s" on a channel in %s', async (text, lang) => {
+    await read(text, lang, ['une traduction', 'en']);
+    expect(asked().length).toBeGreaterThan(0);
+  });
+
   it('keeps the first answer when the second request is refused', async () => {
     await read('banida', 'pt', ['Je ne peux pas', 'ha']);
     expect(shown()).toEqual(['Je ne peux pas']);

@@ -238,6 +238,30 @@ describe('deeplProvider', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
+  it('keeps the polite tone of a draft sent among chat lines, and their order', async () => {
+    const calls: [string[], string | null][] = [];
+    globalThis.fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const form = new URLSearchParams(init.body as string);
+      calls.push([form.getAll('text'), form.get('formality')]);
+      return new Response(JSON.stringify({ translations: form.getAll('text').map((text) => ({ text: `${text}!`, detected_source_language: 'EN' })) }));
+    }) as unknown as typeof fetch;
+    const line = (text: string, formal?: boolean) => ({ messageId: text, text, targetLang: 'fr', ...(formal && { formal }) });
+    const out = await deeplProvider.translateBatch!([line('one'), line('draft', true), line('two')], { ...baseCtx, deeplApiKey: 'k:fx' });
+    expect(calls).toEqual([[['draft'], 'prefer_more'], [['one', 'two'], null]]);
+    expect(out.map((r) => r.translatedText)).toEqual(['one!', 'draft!', 'two!']);
+  });
+
+  it('keeps the chat lines when the draft beside them is refused', async () => {
+    globalThis.fetch = vi.fn(async (_url: string, init: RequestInit) => {
+      const form = new URLSearchParams(init.body as string);
+      if (form.get('formality')) return new Response('', { status: 429 });
+      return new Response(JSON.stringify({ translations: form.getAll('text').map((text) => ({ text: `${text}!`, detected_source_language: 'EN' })) }));
+    }) as unknown as typeof fetch;
+    const reqs = [{ messageId: '1', text: 'draft', targetLang: 'fr', formal: true }, { messageId: '2', text: 'one', targetLang: 'fr' }];
+    const out = await deeplProvider.translateBatch!(reqs, { ...baseCtx, deeplApiKey: 'k:fx' });
+    expect(out.map((r) => [r.translatedText, r.throttled?.code])).toEqual([['', 'rate_limit'], ['one!', undefined]]);
+  });
+
   it('omits formality on targets DeepL does not support it on (fi)', async () => {
     let sentBody = '';
     globalThis.fetch = vi.fn(async (_url: unknown, init: { body?: string }) => {

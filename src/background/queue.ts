@@ -89,8 +89,8 @@ export class TokenBucket {
   private refill(): void {
     const now = Date.now();
     const elapsedMin = (now - this.lastRefillMs) / 60_000;
-    if (elapsedMin <= 0) return;
-    this.tokens = Math.min(this.capacity, this.tokens + elapsedMin * this.refillPerMin);
+    // A clock set back gives nothing for that moment, and must not stop the refill until it has caught up.
+    this.tokens = Math.min(this.capacity, this.tokens + Math.max(0, elapsedMin) * this.refillPerMin);
     this.lastRefillMs = now;
   }
 }

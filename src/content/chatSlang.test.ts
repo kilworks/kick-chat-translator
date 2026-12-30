@@ -10,6 +10,11 @@ describe('a line made of one slang expression', () => {
   it.each([
     ['oh la vache', 'fr', 'oh mon Dieu'],
     ['vlw', 'pt', 'obrigado'],
+    // "shit", "zorra", "jerks", "idiota".
+    ['nossaa', 'pt', 'meu Deus'],
+    ['vixe', 'pt', 'uau'],
+    ['ruckelt', 'de', 'es laggt'],
+    ['bogoss', 'fr', 'beau gosse'],
     ['no mames?', 'es', 'no lo puedo creer?'],
     ['ないす！', 'ja', 'ナイス！'],
     ['лагает', 'ru', 'есть лаги'],

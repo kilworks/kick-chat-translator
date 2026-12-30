@@ -65,7 +65,7 @@ vi.mock('~/shared/messages', () => ({
     if (m.payload.sourceLangHint === 'fr' && net.second) return net.second();
     return {
       type: 'translate.result',
-      payload: { ok: true, result: { translatedText: net.answer?.(m.payload.text) ?? (net.echo ? m.payload.text : `${lang}[${m.payload.text}]`), detectedLang: m.payload.sourceLangHint ?? net.detects, provider: net.provider, cached: false } },
+      payload: { ok: true, result: { translatedText: net.answer?.(m.payload.text) ?? (net.echo ? m.payload.text : `${lang}[${m.payload.text}]`), detectedLang: m.payload.sourceLangHint ?? net.detects ?? 'auto', provider: net.provider, cached: false } },
     };
   },
 }));
@@ -944,6 +944,30 @@ describe('one word already in the language of the chat', () => {
   };
   it.each([['dommage', 'fr'], ['Dobranoc!', 'pl']])('asks nothing for "%s"', async (word, lang) => expect(await typed(word, lang)).toEqual([]));
   it('still asks for it in another language', async () => expect(await typed('dommage', 'pl')).toEqual(['dommage']));
+
+  // "tkt" on a French channel came back as "indiquer": the engine read Malay, and Tab would have sent that.
+  it.each([['fr', 'hidden'], ['en', 'ready']])('named in a third language by the engine, for someone who reads %s: %s', async (targetLang, state) => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'fr', targetLang, showComposerChip: false });
+    net.detects = 'ms';
+    typeInto(composer(), 'tkt');
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    net.detects = undefined;
+    expect([net.asked, ui.state]).toEqual([['tkt'], state]);
+  });
+
+  // "slt" came back as "salope", "digga was" as "Digga war": slang of the channel's language, taken for English.
+  it.each([
+    ['slt', 'fr', 'fr', 'hidden'], ['digga was', 'de', 'de', 'hidden'], ['Flw!', 'pt-br', 'pt-br', 'hidden'], ['vcs', 'pt-br', 'pt-br', 'hidden'],
+    // Someone who does not read the channel's language, a real English word, and slang that is one too.
+    ['slt', 'fr', 'en', 'ready'], ['nice', 'fr', 'fr', 'ready'], ['bet', 'fr', 'fr', 'ready'], ['we', 'es', 'es', 'ready'], ['salve', 'pt-br', 'pt-br', 'ready'],
+  ])('taken for English by the engine: "%s" on a channel in %s, for someone who reads %s: %s', async (word, composeTargetLang, targetLang, state) => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang, targetLang, showComposerChip: false });
+    net.detects = 'en';
+    typeInto(composer(), word);
+    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
+    net.detects = undefined;
+    expect([net.asked, ui.state]).toEqual([[word], state]);
+  });
 });
 
 // The box holds what was typed until the worker has written it: 120 to 440 ms when it was asleep.

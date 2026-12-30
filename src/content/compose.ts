@@ -17,6 +17,8 @@ import { countUsage } from './usage';
 import { createMetrics } from '~/shared/metrics';
 import { send } from '~/shared/messages';
 import { confidentLanguage, detectLanguageWithBrowser, guessedLoneWord } from './langDetect';
+import { isDoubtfulVerdict, isSameLanguageAsTarget } from './filters';
+import { inventedFromSlang } from './chatSlang';
 import { findComposer, SEND_BUTTON } from './selectors';
 import type { ChipHandlers, ChipState } from './langChip';
 import { imeHasKey } from './langMenu';
@@ -68,6 +70,9 @@ const PANELS_SETTLE_MS = 1_500;
 
 /** How long the preview waits for its second try. */
 const SECOND_TRY_MS = 1_500;
+
+/** Slang of Spanish and Portuguese that is an English word too: its preview stays. */
+const ALSO_ENGLISH = /^\P{L}*(?:we|dale|salve)\P{L}*$/iu;
 
 export class ComposeController {
   private settings: Settings;
@@ -592,7 +597,10 @@ export class ComposeController {
 
       if (res.type === 'translate.result' && res.payload.ok) {
         const r = res.payload.result;
-        const finalText = remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), body);
+        // Someone who reads the chat's language types a few of its words, and the engine takes them for another
+        // language ("tkt" on a French channel as Malay, "slt" as English): left as typed.
+        const misread = isSameLanguageAsTarget(reads, target) && !confident && (isDoubtfulVerdict(r.detectedLang, words, target) || (!ALSO_ENGLISH.test(words) && inventedFromSlang(words, target, r.detectedLang)));
+        const finalText = misread ? body : remettreEmotes(unmaskProtected(r.translatedText, tokens, sentence), body);
         setComposeThrottle(false);
         if (settled) {
           if (this.drafts.size >= DRAFTS_MAX) this.drafts.delete(this.drafts.keys().next().value!);

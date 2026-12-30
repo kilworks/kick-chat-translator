@@ -91,6 +91,13 @@ lone word that is not in the channel's language, and 9 of 4,755 right answers on
 reader are all in one language nothing is asked (`guessedLoneWord`): of 60 common words in six languages, 47 would leave without
 that rule and 15 leave with it, as many as before the change.
 
+The service itself takes such a word for English ("son" came back to a French reader as "fils"). On a channel in the reader's
+language, the word stays as typed unless the classifier says English too, at 0.5 or above, or the English abbreviations hold it
+(`unlikeEnglish`). Words of streaming typed in every language, and the slang tables' own entries, are not asked at all
+(`isOwnChatWord`). Measured 2026-12-30 on hand-written lists, reader and channel in one language: lines shown with a false
+translation fell from 139 to 38 of 1,516 short lines and from 219 to 65 of 2,252 common words in 16 languages. The price is
+lone English words left as typed there ("insane", "hello"); no sentence among 2,390 foreign or other-reader lines was lost.
+
 ## Laughter and romaji (2026-12-24, sure answers measured again 2026-12-25)
 
 Measured on every corpus of the repository, 10,860 lines, the 34 mixed lines apart. "Service" counts the lines whose

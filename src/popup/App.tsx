@@ -169,7 +169,7 @@ export function App() {
     await patchMany({ [key]: value } as Partial<Settings>);
   }
 
-  async function patchMany(next: Partial<Settings>, pause?: ChannelPause) {
+  async function patchMany(next: Partial<Settings>, pause?: ChannelPause): Promise<boolean> {
     const res = await send({ type: 'settings.set', payload: next, pause }).catch(() => undefined);
     if (res?.type === 'settings') {
       setFailed(undefined);
@@ -181,12 +181,14 @@ export function App() {
       // Drawn again even when the message is the same: the browser already flipped the control pressed.
       setSettings((s) => ({ ...s }));
     }
+    return res?.type === 'settings';
   }
 
-  // Resume: lift the pause kept in the settings, or start the channel in the tab (manual start).
+  // Resume: lift the pause kept in the settings, and start the channel in the tab (manual start). Paused before
+  // manual start was chosen, it is held by both: one press lifts both, as on the bar.
   async function resumeHere(): Promise<void> {
-    if (pausedHere) return patchMany({}, { slug: channel, on: false });
-    if (tabId === undefined) return;
+    if (pausedHere && !(await patchMany({}, { slug: channel, on: false }))) return;
+    if (!waitingHere || tabId === undefined) return;
     const res = (await chrome.tabs.sendMessage(tabId, { type: START_SET }, { frameId: 0 }).catch(() => undefined)) as
       | { waiting?: boolean }
       | undefined;

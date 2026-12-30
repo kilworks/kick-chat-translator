@@ -53,4 +53,19 @@ describe('TokenBucket', () => {
       vi.useRealTimers();
     }
   });
+
+  // Nothing was given for an hour: the time had to catch up first.
+  it('refills after the clock was set back', () => {
+    vi.useFakeTimers();
+    try {
+      const b = new TokenBucket(1, 60);
+      expect(b.tryTake()).toBe(true);
+      vi.setSystemTime(Date.now() - 3_600_000);
+      expect(b.tryTake()).toBe(false);
+      vi.advanceTimersByTime(1000);
+      expect(b.tryTake()).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

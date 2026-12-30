@@ -2924,6 +2924,19 @@ export function guessedLoneWord(text: string): string | undefined {
   return lid && lid.p >= LID_SL_THRESHOLD ? normalizeLang(lid.lang) : undefined;
 }
 
+/** A lone plain word the classifier does not take for English: with no answer from it, false. */
+export function unlikeEnglish(text: string): boolean {
+  const trimmed = text.trim();
+  const lid = lonePlainWord(trimmed) ? getCachedOrSyncLid(trimmed) : undefined;
+  return lid !== undefined && !(normalizeLang(lid.lang) === 'en' && lid.p >= 0.5);
+}
+
+/** The language the classifier leans to, on any text it was asked about: too weak to name a line, enough to back an answer. */
+export function leaningLanguage(text: string): string | undefined {
+  const lid = getCachedOrSyncLid(wordsToName(text));
+  return lid && lid.p >= 0.5 ? normalizeLang(lid.lang) : undefined;
+}
+
 export function confidentLanguage(text: string): string | undefined {
   const trimmed = wordsToName(text);
   return trimmed.length === 0 ? undefined : memo(LOOKUP_MEMO, trimmed, detectConfident);

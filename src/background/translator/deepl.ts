@@ -115,8 +115,25 @@ async function translateBatch(
   if (reqs.length === 0) return [];
   const target = reqs[0]!.targetLang;
   assertDeeplTarget(target);
+  // One tone covers the whole call too: a draft among chat lines goes in a call of its own, or it lost its polite tone.
+  const polite = DEEPL_FORMALITY.has(target.toLowerCase()) ? reqs.filter((r) => r.formal) : [];
+  if (polite.length > 0 && polite.length < reqs.length) {
+    const plain = reqs.filter((r) => !r.formal);
+    // One call refused does not lose the answers of the other, already counted on the quota.
+    const refused: ProviderError[] = [];
+    const ask = (part: TranslationRequest[]): Promise<ProviderResult[]> =>
+      translateBatch(part, ctx).catch((err: unknown) => {
+        const throttled = err instanceof ProviderError ? err : new ProviderError('deepl', 'network', String(err));
+        refused.push(throttled);
+        return part.map(() => ({ translatedText: '', detectedLang: 'auto', throttled }));
+      });
+    const [drafts, lines] = await Promise.all([ask(polite), ask(plain)]);
+    if (refused.length === 2) throw refused[0]!;
+    return reqs.map((r) => (r.formal ? drafts : lines).shift()!);
+  }
   const form = new URLSearchParams();
   form.set('target_lang', deeplTargetCode(target));
+  if (polite.length > 0) form.set('formality', 'prefer_more');
   // One source_lang covers the whole call, so it only goes out when every line
   // shares the same looked-up hint. Mixed or missing hints leave DeepL to detect.
   const hint = reqs[0]!.sourceLangHint;

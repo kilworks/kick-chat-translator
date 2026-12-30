@@ -1,7 +1,9 @@
 import { MAX_TEXT_LENGTH } from '~/shared/constants';
+import { NON_LATIN_TARGETS } from '~/shared/languages';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
 import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
+import { confidentLanguage, leaningLanguage } from './langDetect';
 import { ASIAN_LINES, ASIAN_LINES_AT_HOME, sayAsianSlang } from './asianSlang';
 
 /**
@@ -120,6 +122,8 @@ const LINES: Record<string, Record<string, string>> = {
     'je me casse': "je m'en vais", 'casse toi': "va-t'en", 'casse-toi': "va-t'en",
     "j'ai le seum": 'je suis énervé', 'il a le seum': 'il est énervé', 'ca passe creme': 'ça passe sans problème', 'force a toi': 'bon courage',
     'rien a foutre': "je m'en fous", "c'est abuse": "c'est exagéré", 'ca lag': 'il y a du lag',
+    // "idiota" in Portuguese.
+    bogoss: 'beau gosse',
   },
   es: {
     'eres un crack': 'eres buenísimo', 'no mames': 'no lo puedo creer',
@@ -128,12 +132,14 @@ const LINES: Record<string, Record<string, string>> = {
   },
   pt: {
     vlw: 'obrigado', vsf: 'vá se foder', nossa: 'meu Deus',
+    // Google, on 2026-12-30: "nossaa" was "shit" (from Finnish), "vixe" a vixen, "zorra" in Spanish.
+    nossaa: 'meu Deus', vixe: 'uau',
     'vc e foda': 'você é incrível', 'voce e foda': 'você é incrível',
     'caiu a live': 'a transmissão foi interrompida',
     'boa mano': 'muito bem, mano',
     'man do ceu': 'meu Deus',
   },
-  de: { 'lauft bei dir': 'du machst das großartig', 'kein plan': 'keine Ahnung' },
+  de: { 'lauft bei dir': 'du machst das großartig', 'kein plan': 'keine Ahnung', /* "jerks", "idiotas" in Spanish */ ruckelt: 'es laggt', 'es ruckelt': 'es laggt' },
   it: { 'sei scarso': 'giochi male' },
   pl: { nwm: 'nie wiem' },
   ru: { 'го катку': 'давай сыграем', 'лагает': 'есть лаги', 'жиза': 'знакомая ситуация' },
@@ -231,6 +237,37 @@ export function saySlangLine(text: string, known: (string | undefined)[]): { tex
     if (found) return { text: before + found[1] + laugh + marks, language: found[0] };
   }
   return undefined;
+}
+
+/** Typed alone in chats of every language: "ok" came back to a French reader as "d'accord", "rip" as "déchirer", "stream" to a Spanish one as "arroyo". */
+const EVERYWHERE = /^(?:ok(?:ay)?|bro|bruh|yo|omg|wtf|rip|wow|chat|streams?|streamer|live|clips?|subs?|mods?|ban|lag|h+m+|a+h+|o+h+|e+h+|u+h+|u+f+|p+f+|br{2,})$/;
+
+/** One word or expression of the slang tables of `language`, alone on its line. */
+export function isSlangOf(text: string, language: string): boolean {
+  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  if (word && more.length === 0 && saySlangWords(word, base(language)) !== word) return true;
+  return saySlangLine(text, [language])?.language === base(language);
+}
+
+/**
+ * Slang of `language` alone on a line, read as another one by the engine: "slt" came back to a French reader as "salope",
+ * from English. The answer stands if it names the language of the channel (`home`): "manco" is Italian there. Not when that is
+ * English, which the engine names for anything short. Elsewhere the language it names must have the word too, in its slang
+ * table or for the classifier. An engine that names none is held to the channel's.
+ */
+export function inventedFromSlang(text: string, language: string, detected: string, home?: string): boolean {
+  if (base(detected) === base(language) || (base(detected) === base(home) && base(home) !== 'en')) return false;
+  const named = detected === 'auto' ? home : detected;
+  return isSlangOf(text, language) && !confidentLanguage(text) && (!named || (!isSlangOf(text, named) && base(leaningLanguage(text)) !== base(named)));
+}
+
+/**
+ * One word or expression that a chat in `language` types as its own, so a reader of that language needs no translation
+ * of it. Only for a channel in the reader's language: elsewhere "slt" and "bro" are worth translating. So is "bro" in a chat of another alphabet.
+ */
+export function isOwnChatWord(text: string, language: string): boolean {
+  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  return (word !== undefined && more.length === 0 && !NON_LATIN_TARGETS.has(language.toLowerCase()) && EVERYWHERE.test(word)) || isSlangOf(text, language);
 }
 
 /** "ne te tkt pas", "jme tkt pas", "j'en jpp": a pronoun makes it a verb, where the whole clause would not fit. */

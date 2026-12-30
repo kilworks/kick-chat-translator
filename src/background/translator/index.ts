@@ -82,6 +82,15 @@ function withDeadline<T>(id: CloudProviderId, ms: number, ctx: ProviderContext, 
   });
 }
 
+/** The longest rest given below. */
+const MAX_REST_MS = 5 * 60_000;
+
+/** How long an engine still rests. More than the longest rest means the clock was set back: the rest is over. */
+function restLeftMs(h: ProviderHealth): number {
+  const left = h.cooldownUntilMs - Date.now();
+  return left > MAX_REST_MS ? 0 : Math.max(0, left);
+}
+
 function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, message: string): void {
   // 'unsupported' = the provider can't translate to this target — not a health
   // problem. Skip it for this request without cooling the provider down.
@@ -97,7 +106,7 @@ function markFailure(id: CloudProviderId, h: ProviderHealth, code: string, messa
     backoffMs = Math.min(10_000, 1500 * 2 ** (cf - 1));
   } else if (code === 'quota' || code === 'daily_cap' || code === 'auth' || code === 'no_key') {
     // Configuration / monthly-quota problems won't fix themselves soon.
-    backoffMs = 5 * 60_000;
+    backoffMs = MAX_REST_MS;
   } else {
     // Network / unknown — moderate exponential, capped at 1 min.
     backoffMs = Math.min(60_000, 2000 * 2 ** (cf - 1));
@@ -172,7 +181,7 @@ function eligibleOrder(settings: Settings, ctx: ProviderContext, targetLang?: st
   const deeplDemoted = smart && !isDeeplPremium(targetLang);
 
   const live = baseOrder.filter(
-    (id) => isConfiguredAndAllowed(id, ctx) && health[id].cooldownUntilMs <= Date.now(),
+    (id) => isConfiguredAndAllowed(id, ctx) && restLeftMs(health[id]) === 0,
   );
   if (live.length === 0) {
     // Everyone cooling down: try the one recovering soonest (still respects config).
@@ -184,7 +193,7 @@ function eligibleOrder(settings: Settings, ctx: ProviderContext, targetLang?: st
   // DeepL when budget routing has deliberately demoted it for this target.
   if (
     stickyProvider &&
-    Date.now() - stickySinceMs < STICKY_TTL_MS &&
+    Math.abs(Date.now() - stickySinceMs) < STICKY_TTL_MS &&
     !(deeplDemoted && stickyProvider === 'deepl') &&
     live.includes(stickyProvider) &&
     live[0] !== stickyProvider
@@ -244,10 +253,11 @@ async function translateMasked(
   const results = new Array<TranslationOutcome | undefined>(reqs.length);
   const unresolved = new Set<number>(reqs.map((_, i) => i));
   const order = eligibleOrder(settings, ctx, reqs[0]?.targetLang);
-  // The first engine resting on a throttle is a refusal too: what the others cannot say about a line does not hide it.
+  // The first engine resting on a throttle or an outage is a refusal too: what the others cannot say about a line does not hide it.
+  // Said as a throttle: another engine may be answering the rest of the chat, and an outage would be announced over it.
   const first = routeForBudget(settings.providerOrder, reqs[0]?.targetLang, settings.deeplSmartRouting).find((id) => isConfiguredAndAllowed(id, ctx));
-  let lastError =
-    first && !order.includes(first) && health[first].lastCode === 'rate_limit' ? new ProviderError(first, 'rate_limit', health[first].lastError ?? 'resting') : undefined;
+  const resting = first && !order.includes(first) ? health[first].lastCode : undefined;
+  let lastError = first && resting && /^(?:rate_limit|network|http_5)/.test(resting) ? new ProviderError(first, 'rate_limit', health[first].lastError ?? 'resting') : undefined;
   // A blank from Google is about the line as soon as another engine has nothing to say either: it hides no refusal and is hidden by any reason.
   const failed = (err: ProviderError): void => {
     if (!lastError || lastError instanceof BlankAnswer || (err.code !== 'unsupported' && err.code !== 'empty' && !(err instanceof BlankAnswer))) lastError = err;
@@ -321,7 +331,8 @@ async function translateMasked(
         continue;
       } catch (err: unknown) {
         const error = asProviderError(id, err);
-        failed(error);
+        // Several lines all blank are a soft block, not each line's own fault: only a line asked alone can be blamed.
+        failed(error instanceof BlankAnswer ? new ProviderError(id, error.code, error.message) : error);
         log.warn(`batch ${id} failed:`, error.code, error.message);
         markFailure(id, healthThen[id], error.code, error.message);
         // fall through to next provider with the same unresolved set
@@ -408,15 +419,14 @@ function failOutcome(_req: TranslationRequest, lastError?: ProviderError): Trans
 
 export function getProviderStatus(settings: Settings): ProviderStatus[] {
   const ctx = buildContext(settings);
-  const now = Date.now();
   return settings.providerOrder.map((id) => {
     const provider = PROVIDERS[id];
     const h = health[id];
     const configured = provider ? provider.isConfigured(ctx) : false;
-    const cooldownLeft = h.cooldownUntilMs > now ? Math.ceil((h.cooldownUntilMs - now) / 1000) : 0;
+    const cooldownLeft = Math.ceil(restLeftMs(h) / 1000);
     return {
       id,
-      available: Boolean(provider) && configured && h.cooldownUntilMs <= now,
+      available: Boolean(provider) && configured && cooldownLeft === 0,
       lastError: h.lastError,
       lastUsedMs: h.lastUsedMs,
       cooldownLeftSec: cooldownLeft,
@@ -428,5 +438,5 @@ export function anyProviderReady(settings: Settings): boolean {
   const ctx = buildContext(settings);
   // eligibleOrder falls back to the cooling providers when none is live (translate
   // itself relies on that), so "ready" means at least one is out of cooldown.
-  return eligibleOrder(settings, ctx).some((id) => health[id].cooldownUntilMs <= Date.now());
+  return eligibleOrder(settings, ctx).some((id) => restLeftMs(health[id]) === 0);
 }
