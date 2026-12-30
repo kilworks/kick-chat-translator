@@ -272,8 +272,8 @@ async function perLine(
     which.map((i) =>
       pool.add(async () => {
         results[i] = await call(reqs[i]!, ctx).catch((err: unknown) => {
-          // A blank after a throttle leaves the throttle as the reason.
-          if (!(err instanceof BlankAnswer && refused instanceof ProviderError && refused.code === 'rate_limit')) refused = err instanceof Error ? err : new ProviderError('google', 'unknown', String(err));
+          // A blank after a throttle, a server error or a lost connection leaves that as the reason.
+          if (!(err instanceof BlankAnswer && refused)) refused = err instanceof Error ? err : new ProviderError('google', 'unknown', String(err));
           const throttled = !groupAnswered && err instanceof ProviderError && err.code === 'rate_limit' && !(err instanceof BlankAnswer) ? err : undefined;
           return { translatedText: '', detectedLang: 'auto', throttled };
         });

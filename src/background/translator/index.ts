@@ -331,7 +331,8 @@ async function translateMasked(
         continue;
       } catch (err: unknown) {
         const error = asProviderError(id, err);
-        failed(error);
+        // Several lines all blank are a soft block, not each line's own fault: only a line asked alone can be blamed.
+        failed(error instanceof BlankAnswer ? new ProviderError(id, error.code, error.message) : error);
         log.warn(`batch ${id} failed:`, error.code, error.message);
         markFailure(id, healthThen[id], error.code, error.message);
         // fall through to next provider with the same unresolved set

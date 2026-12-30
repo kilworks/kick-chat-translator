@@ -397,6 +397,23 @@ describe('what every rule did to two million chat lines', () => {
   it.each(['how is he now chat', 'what do we do now chat', 'what did you do now chat', 'watch him lose now chat', 'can we go now, chat'])('still calls the chat in %s', (typed) => { expect(spellOutAbbreviations(typed)).toBe(typed.replace(/,? chat$/, ', everyone')); });
 });
 
+describe('what the review before the release found lost', () => {
+  it.each([
+    ['smh head hurts', 'what a shame, head hurts'], ['smh my head hurts', 'what a shame, my head hurts'], ['smh head', 'what a shame'],
+    ['L OMEGALUL he died', 'terrible OMEGALUL he died'], ['W OMEGALUL so good', 'awesome OMEGALUL so good'],
+    ['tyy bro', 'thank you bro'], ['frr he is good', 'for real he is good'], ['fss', 'for sure'],
+    ['i got sum of it', 'i got some of it'], ['give me sum of that', 'give me some of that'],
+    ['sum new stuff dropped', 'some new stuff dropped'], ['sum new dropped', 'something new dropped'], ['sum crazy happened', 'something crazy happened'],
+    ['the beat so ass', 'the beat so terrible'], ['this beat looks ass', 'this beat looks terrible'], ['this is complete ass', 'this is complete garbage'],
+    ['gl/hf everyone', 'good luck/hf everyone'], ['jonas pmo', 'jonas pisses me off'], ['the mods pmo', 'the mods piss me off'],
+    ['we need at least one W before drops', 'we need at least one win before drops'], ['the one w my mom', 'the one with my mom'],
+  ])('reads %s', (typed, plain) => { expect(spellOutAbbreviations(typed!)).toBe(plain); });
+  it.each([
+    'W OMEGALUL rth it', 'L OMEGALUL SER', 'W OMEGALUL W', 'this sum of money', 'get sum of all', 'i got sum of 10', 'jonas piss me off',
+    'water beats fire', 'beat his ass', 'kick ass', "kick it's ass!", 'he is a complete ass', 'he is an actual ass', 'goo.gl/abc',
+  ])('leaves %s as typed', (typed) => { expect(spellOutAbbreviations(typed)).toBe(typed); });
+});
+
 describe('what the second reading of those lines still found', () => {
   it.each([
     // Another key, a passive or a cast in the line: W is the key.

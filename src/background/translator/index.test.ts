@@ -641,6 +641,24 @@ describe('a line only the refusing engine could have taken', () => {
     expect(out.map((o) => !o.ok && o.error.code)).toEqual(['rate_limit', 'rate_limit']);
   });
 
+  // Blamed on the lines, a refusal lost them: a line too long for the next service was never asked again.
+  it.each([
+    ['answers every line of a group blank', () => new Response(googleBody('')), 'rate_limit'],
+    ['answers an error, then blanks', () => new Response('', { status: 500 }), 'http_500'],
+    ['loses the connection, then answers blanks', () => { throw new TypeError('Failed to fetch'); }, 'network'],
+  ] as const)('is a refusal when Google %s', async (_, first, code) => {
+    vi.resetModules();
+    const { translateGroup: fresh } = await import('./index');
+    globalThis.fetch = vi.fn(async (url: string) => {
+      const u = new URL(url);
+      if (u.host.includes('mymemory')) return new Response(JSON.stringify({ responseStatus: '403', responseDetails: 'QUERY LENGTH LIMIT EXCEEDED. MAX ALLOWED QUERY : 500 CHARS' }));
+      if (!u.pathname.endsWith('/single')) return new Response(JSON.stringify([['', 'es'], ['', 'es']]));
+      return u.searchParams.get('q') === 'uno' ? first() : new Response(googleBody(''));
+    }) as unknown as typeof fetch;
+    const out = await fresh(['uno', 'dos'].map((text) => ({ messageId: text, text, targetLang: 'fr' })), { ...settings(['google', 'mymemory']), concurrency: 1 }, 1);
+    expect(out.map((o) => !o.ok && o.error.code)).toEqual([code, code]);
+  });
+
   it('is a refusal for the lines of a group Google throttled one by one', async () => {
     vi.resetModules();
     const { translateGroup: fresh } = await import('./index');
