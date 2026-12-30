@@ -1215,7 +1215,7 @@ export class TranslationPipeline {
       }
       const same = readsTheSame(said, slang?.typed ?? restoreNames(words, words));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
-      if (!slang && !same && inventedFromSlang(words, this.effTarget, result.detectedLang)) {
+      if (!slang && !same && inventedFromSlang(words, this.effTarget, result.detectedLang, home)) {
         this.skip(msg, localised('skipSameLang', 'it is already in your language'), 'skip_engine_same', true);
         removeAllArtifacts(msg.injectionTarget);
         return;

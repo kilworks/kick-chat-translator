@@ -194,7 +194,12 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual([]);
   });
   it('still shows a word the named language has too', async () => {
-    await read('cheh', 'it', ['tiens', 'it']);
+    await read('cheh', undefined, ['tiens', 'it']);
+    expect(shown()).toEqual(['tiens']);
+    // The channel's own word, whatever the classifier thinks of it, named or not by the engine.
+    await read('ptn', 'es', ['une traduction', 'es']);
+    expect(shown()).toEqual(['une traduction']);
+    await read('cheh', 'it', ['tiens', 'auto']);
     expect(shown()).toEqual(['tiens']);
   });
 

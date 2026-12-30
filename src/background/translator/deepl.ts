@@ -119,7 +119,16 @@ async function translateBatch(
   const polite = DEEPL_FORMALITY.has(target.toLowerCase()) ? reqs.filter((r) => r.formal) : [];
   if (polite.length > 0 && polite.length < reqs.length) {
     const plain = reqs.filter((r) => !r.formal);
-    const [drafts, lines] = await Promise.all([translateBatch(polite, ctx), translateBatch(plain, ctx)]);
+    // One call refused does not lose the answers of the other, already counted on the quota.
+    const refused: ProviderError[] = [];
+    const ask = (part: TranslationRequest[]): Promise<ProviderResult[]> =>
+      translateBatch(part, ctx).catch((err: unknown) => {
+        const throttled = err instanceof ProviderError ? err : new ProviderError('deepl', 'network', String(err));
+        refused.push(throttled);
+        return part.map(() => ({ translatedText: '', detectedLang: 'auto', throttled }));
+      });
+    const [drafts, lines] = await Promise.all([ask(polite), ask(plain)]);
+    if (refused.length === 2) throw refused[0]!;
     return reqs.map((r) => (r.formal ? drafts : lines).shift()!);
   }
   const form = new URLSearchParams();

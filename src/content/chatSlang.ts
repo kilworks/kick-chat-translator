@@ -251,13 +251,14 @@ export function isSlangOf(text: string, language: string): boolean {
 
 /**
  * Slang of `language` alone on a line, read as another one by the engine: "slt" came back to a French reader as "salope",
- * from English. The answer stands only if the language it names has the word too, in its slang table or for the classifier.
+ * from English. The answer stands if it names the language of the channel (`home`): "manco" is Italian there. Not when that is
+ * English, which the engine names for anything short. Elsewhere the language it names must have the word too, in its slang
+ * table or for the classifier. An engine that names none is held to the channel's.
  */
-export function inventedFromSlang(text: string, language: string, detected: string): boolean {
-  return (
-    base(detected) !== base(language) && isSlangOf(text, language) && !confidentLanguage(text) &&
-    !isSlangOf(text, detected) && base(leaningLanguage(text)) !== base(detected)
-  );
+export function inventedFromSlang(text: string, language: string, detected: string, home?: string): boolean {
+  if (base(detected) === base(language) || (base(detected) === base(home) && base(home) !== 'en')) return false;
+  const named = detected === 'auto' ? home : detected;
+  return isSlangOf(text, language) && !confidentLanguage(text) && (!named || (!isSlangOf(text, named) && base(leaningLanguage(text)) !== base(named)));
 }
 
 /**

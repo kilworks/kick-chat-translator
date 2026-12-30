@@ -552,7 +552,7 @@ describe('a line only the refusing engine could have taken', () => {
     globalThis.fetch = vi.fn((url: string) => (url.includes('mymemory') ? Promise.resolve(new Response(JSON.stringify(tooLong))) : google())) as unknown as typeof fetch;
     const ask = async () => (await fresh([{ messageId: '1', text: 'una linea', targetLang: 'fr' }], settings(['google', 'mymemory']), 1)).map((o) => !o.ok && o.error.code);
     expect(await ask()).toEqual([code]);
-    expect(await ask()).toEqual([code]);
+    expect(await ask()).toEqual(['rate_limit']);
   });
 
   // Google rested an hour, and the engine that stood in for it kept the lead as long.

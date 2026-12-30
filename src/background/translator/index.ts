@@ -254,9 +254,10 @@ async function translateMasked(
   const unresolved = new Set<number>(reqs.map((_, i) => i));
   const order = eligibleOrder(settings, ctx, reqs[0]?.targetLang);
   // The first engine resting on a throttle or an outage is a refusal too: what the others cannot say about a line does not hide it.
+  // Said as a throttle: another engine may be answering the rest of the chat, and an outage would be announced over it.
   const first = routeForBudget(settings.providerOrder, reqs[0]?.targetLang, settings.deeplSmartRouting).find((id) => isConfiguredAndAllowed(id, ctx));
   const resting = first && !order.includes(first) ? health[first].lastCode : undefined;
-  let lastError = first && resting && /^(?:rate_limit|network|http_5)/.test(resting) ? new ProviderError(first, resting, health[first].lastError ?? 'resting') : undefined;
+  let lastError = first && resting && /^(?:rate_limit|network|http_5)/.test(resting) ? new ProviderError(first, 'rate_limit', health[first].lastError ?? 'resting') : undefined;
   // A blank from Google is about the line as soon as another engine has nothing to say either: it hides no refusal and is hidden by any reason.
   const failed = (err: ProviderError): void => {
     if (!lastError || lastError instanceof BlankAnswer || (err.code !== 'unsupported' && err.code !== 'empty' && !(err instanceof BlankAnswer))) lastError = err;
