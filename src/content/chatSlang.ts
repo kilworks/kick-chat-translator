@@ -3,6 +3,7 @@ import { NON_LATIN_TARGETS } from '~/shared/languages';
 import { MARK_SOURCE } from '~/shared/links';
 import { foldCase } from '~/shared/normalize';
 import { SPELLED_OUT, spellOutAbbreviations } from './abbreviations';
+import { confidentLanguage, leaningLanguage } from './langDetect';
 import { ASIAN_LINES, ASIAN_LINES_AT_HOME, sayAsianSlang } from './asianSlang';
 
 /**
@@ -246,6 +247,17 @@ export function isSlangOf(text: string, language: string): boolean {
   const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
   if (word && more.length === 0 && saySlangWords(word, base(language)) !== word) return true;
   return saySlangLine(text, [language])?.language === base(language);
+}
+
+/**
+ * Slang of `language` alone on a line, read as another one by the engine: "slt" came back to a French reader as "salope",
+ * from English. The answer stands only if the language it names has the word too, in its slang table or for the classifier.
+ */
+export function inventedFromSlang(text: string, language: string, detected: string): boolean {
+  return (
+    base(detected) !== base(language) && isSlangOf(text, language) && !confidentLanguage(text) &&
+    !isSlangOf(text, detected) && base(leaningLanguage(text)) !== base(detected)
+  );
 }
 
 /**

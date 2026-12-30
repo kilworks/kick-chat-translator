@@ -17,10 +17,10 @@ import { KeptWords } from './keptWords';
 import { countUsage } from './usage';
 import { sayOnBar } from './barNews';
 import { spellOutAbbreviations, spellOutForLanguage } from './abbreviations';
-import { isOwnChatWord, isSlangOf, saySlangLine, saySlangWords } from './chatSlang';
+import { inventedFromSlang, isOwnChatWord, saySlangLine, saySlangWords } from './chatSlang';
 import { nativeSpelling, shortNegations } from './nativeSpelling';
 import { CHAT_PANEL_SELECTOR, extractEmoteNames, extractDisplayName, extractMessageText, extractUsername, findAllRows, isDeletedRow, isReplayRow, matchesMessageRow, pickInjectionTarget } from './selectors';
-import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord, leaningLanguage, unlikeEnglish } from './langDetect';
+import { confidentLanguage, detectLanguageWithBrowser, ensureLid, guessedLoneWord, unlikeEnglish } from './langDetect';
 import { resolveBrowserLang } from '~/shared/languages';
 import { isBareCommand } from './botCommand';
 import { chatLength, FILTER_KEYS, hasBlockedKeyword, hasNonEnglishLetter, HAN_ONLY, isDoubtfulVerdict, isHiddenUser, isNoise, isReadLang, isSameLanguageAsTarget, normalizeElongation, readsTheSame, shouldDropBySourceLang, settingsDiffer, shouldDropByUserOrChannel, skipOnHintForStream, skipOnVerdictForStream, sourceHintForStream, JAJA_IS_A_WORD, trimForEngine, trustedVerdict } from './filters';
@@ -963,17 +963,6 @@ export class TranslationPipeline {
     return isSameLanguageAsTarget(detected, 'en') && isSameLanguageAsTarget(home, this.effTarget) && !NON_LATIN_TARGETS.has(home) && unlikeEnglish(words) && spellOutAbbreviations(words) === words;
   }
 
-  /**
-   * Slang of the reader's own language alone on a line, on any channel: "slt" came back to a French reader as "salope", read as
-   * English. The answer stands only if the language it names has the word too, in its slang table or for the classifier.
-   */
-  private inventedFromOwnSlang(detected: string, words: string): boolean {
-    return (
-      isSlangOf(words, this.effTarget) && !confidentLanguage(words) && !isSameLanguageAsTarget(detected, this.effTarget) &&
-      !isSlangOf(words, detected) && !isSameLanguageAsTarget(leaningLanguage(words), detected)
-    );
-  }
-
   /** `first` is the answer in hand: a second request refused falls back on it. */
   private async retryInChannelLanguage(msg: IncomingDomMessage, real: string, lang: string, first: RawResult): Promise<void> {
     // Forced in this channel's language: never overwrite the shared cross-channel cache.
@@ -1226,7 +1215,7 @@ export class TranslationPipeline {
       }
       const same = readsTheSame(said, slang?.typed ?? restoreNames(words, words));
       const home = this.channelLang?.slug === msg.channel ? this.channelLang.lang : undefined;
-      if (!slang && !same && this.inventedFromOwnSlang(result.detectedLang, words)) {
+      if (!slang && !same && inventedFromSlang(words, this.effTarget, result.detectedLang)) {
         this.skip(msg, localised('skipSameLang', 'it is already in your language'), 'skip_engine_same', true);
         removeAllArtifacts(msg.injectionTarget);
         return;
