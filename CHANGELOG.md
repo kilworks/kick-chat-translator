@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "nossaa", "vixe", "ruckelt" and "bogoss" are translated for what they mean. Some readers got an insult.
 - When the computer's clock was set back, translation could stop until the time had caught up, up to an hour for a clock one hour ahead.
 - DeepL: a draft sent at the same moment as chat lines in its language keeps its polite tone.
+- Writing in a language you read: a short word the engine took for a third language no longer brings a wrong preview. On a French channel, "tkt" typed by a French reader was read as Malay and offered as "indiquer". It is now left as typed. So is slang the engine took for English: "slt" (hi) came back as an insult.
+- Popup: on a channel paused before "Translate a channel only after I switch it on" was chosen, "Resume" left the chat untranslated until a second press, on "Start". One press now does both, as on the bar.
 
 ## [3.12.0] - 2026-12-29
 

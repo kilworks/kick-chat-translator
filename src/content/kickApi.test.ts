@@ -44,6 +44,12 @@ describe('fetchChannelLangIso', () => {
     expect(await fetchChannelLangIso('kt-test-ptbr')).toBe('pt-br');
   });
 
+  // Held to our list as on Twitch, the preview would write English on a Croatian channel.
+  it('keeps a language outside our list', async () => {
+    mockFetch({ livestream: { lang_iso: 'hr' } });
+    expect(await fetchChannelLangIso('kt-test-hr')).toBe('hr');
+  });
+
   it('takes a bare Portuguese for Brazilian, and leaves Portugal its own', async () => {
     mockFetch({ livestream: { lang_iso: 'pt' } });
     expect(await fetchChannelLangIso('kt-test-pt')).toBe('pt-br');

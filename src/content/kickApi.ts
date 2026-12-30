@@ -53,7 +53,10 @@ export function isReplayPath(pathname: string): boolean {
 }
 
 export interface ChannelMeta {
-  /** The channel's broadcast language as a supported ISO-2 code, when live. */
+  /**
+   * The channel's broadcast language, when live. Not held to our own list: Kick has channels in Croatian,
+   * Azerbaijani or Albanian, which the engines write, and the preview would offer them English instead.
+   */
   langIso?: string;
   /** The game or category of the live broadcast, as Kick names it. */
   game?: string;
