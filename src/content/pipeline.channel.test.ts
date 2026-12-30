@@ -177,7 +177,7 @@ describe('TranslationPipeline, a few words the engine takes for another language
     expect(shown()).toEqual([]);
   });
   it.each([['on a channel in another language', 'son', 'es'], ['in more than one word', 'son of a gun', 'fr'], ['in another alphabet than the channel', 'son', 'ru'], ['in its abbreviations', 'imo', 'fr']])('still shows English %s', async (_why, text, lang) => {
-    await read(text, lang, ['une traduction', 'en']);
+    await read(text, lang, ['une traduction', 'en'], ['une traduction', 'en']);
     expect(shown()).toEqual(['une traduction']);
   });
 
