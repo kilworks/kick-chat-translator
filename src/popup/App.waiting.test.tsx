@@ -6,10 +6,15 @@ import type { Settings } from '~/shared/settings';
 
 /** Manual start: the popup must not say "on" over a silent channel, and must start it in the tab. */
 let settings: Settings = defaultSettings();
+let refuse = false;
 
 vi.mock('~/shared/messages', () => ({
-  send: vi.fn(async (m: { type: string }) => {
+  send: vi.fn(async (m: { type: string; pause?: { slug: string } }) => {
     if (m.type === 'settings.get') return { type: 'settings', payload: settings };
+    if (m.type === 'settings.set' && !refuse) {
+      settings = { ...settings, pausedChannels: settings.pausedChannels.filter((c) => c !== m.pause?.slug) };
+      return { type: 'settings', payload: settings };
+    }
     if (m.type === 'stats.get') {
       return {
         type: 'stats',
@@ -68,6 +73,7 @@ const start = (root: HTMLElement) =>
 describe('popup, manual start', () => {
   beforeEach(() => {
     settings = { ...defaultSettings(), enabled: true, usageStatsAsked: true, startMode: 'manual' };
+    refuse = false;
   });
   afterEach(leavePage);
 
@@ -91,6 +97,30 @@ describe('popup, manual start', () => {
     start(root)!.click();
     for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
     expect(start(root)).toBeDefined();
+  });
+
+  // Paused first, manual start chosen after: "Resume" left the chat silent behind a second card that said "Start".
+  it('lifts the pause and starts the channel in one press', async () => {
+    settings = { ...settings, pausedChannels: ['some-channel'] };
+    stubTab(true);
+    const root = await mount();
+    expect(root.textContent).toContain('Paused on this channel');
+    [...root.querySelectorAll('button')].find((b) => b.textContent === 'Resume')!.click();
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+    expect(settings.pausedChannels).toEqual([]);
+    expect(sendMessage).toHaveBeenCalledWith(7, { type: 'start.set' }, { frameId: 0 });
+    expect(root.textContent).not.toMatch(/Paused on this channel|Not started on this channel/);
+  });
+
+  it('starts nothing when the pause could not be lifted', async () => {
+    settings = { ...settings, pausedChannels: ['some-channel'] };
+    refuse = true;
+    stubTab(true);
+    const root = await mount();
+    [...root.querySelectorAll('button')].find((b) => b.textContent === 'Resume')!.click();
+    for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+    expect(sendMessage).not.toHaveBeenCalledWith(7, { type: 'start.set' }, { frameId: 0 });
+    expect(root.textContent).toContain('Paused on this channel');
   });
 
   it('shows nothing once the channel is started', async () => {
