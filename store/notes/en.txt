@@ -2,12 +2,14 @@ Chat slang is now understood in 13 languages, and you can turn that off. In blin
 
 Fast chats keep up better: in our tests at ten lines a second, about 465 are translated a minute instead of 385. The daily clean-up no longer delays lines by up to 3 seconds.
 
-The bar says when the chat is already in your language, and when no translation service answers. Missed lines are asked again.
+The bar says when the chat is already in your language, and when no translation service answers. Missed lines are asked again, even after a long outage.
 
-Enter waits for the translation instead of sending your message untranslated.
+Enter waits for the translation before sending.
+
+Fewer words of your own language are translated by mistake.
 
 About 1,000 interface texts were corrected in 42 languages.
 
 If you remove the extension, a page asks why. Answering is optional.
 
-More than 25 other fixes.
+More than 40 other fixes.

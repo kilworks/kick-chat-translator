@@ -7,26 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Fixed
-
-- English slang is read by the words around it: "drop W to reset Q" names a key, "smurfing this game" is dominating it, "alr spoke about it" is already, "make ure" is make sure, "thats ure problem" is your problem. "mods let me chat", "smm panel", "the rnn model", "lol goated" and "heaven and hell mean nothing" no longer change meaning.
-- Korean slang keeps its verb ending: 억까해 and 말넘심해 were rewritten into broken Korean.
-- During a long outage, each failed try threw away one of the waiting lines, which was never asked again. Every line now keeps its place until a service answers, and one that goes on failing no longer holds up the others.
-- A line no service can translate no longer passes for an outage, and no longer makes the other waiting lines wait 40 seconds.
-- A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
-- Options, Providers: DeepL could stay on "Paused" after its refused key or its plan was corrected, until the page was opened again.
-- Options, About: a long word no longer runs out of its card in a narrow window.
-- On a channel in your own language, one of its words that the service took for English was shown with a translation of it: "son" as "fils" to a French reader, "con" as "estafa" to a Spanish one. It now stays as typed, unless it does look like English.
-- On such a channel, "ok", "bro", "stream", "clip", "hmm" and the chat's own abbreviations ("slt", "vlw", "nbr") alone on a line are no longer sent to the service, which gave them back unchanged or as something else.
-- A long line refused while Google was down after a lost connection or an error of its own was never asked again. It is now, as after a throttle.
-- Chat slang of your own language alone on a line no longer gets an invented meaning on a channel of another or unknown language: "slt" was shown to a French reader as "salope", "nd" to a Spanish one as "Dakota del Norte".
-- "nossaa", "vixe", "ruckelt" and "bogoss" are translated for what they mean. Some readers got an insult.
-- When the computer's clock was set back, translation could stop until the time had caught up, up to an hour for a clock one hour ahead.
-- DeepL: a draft sent at the same moment as chat lines in its language keeps its polite tone.
-- Writing in a language you read: a short word the engine took for a third language no longer brings a wrong preview. On a French channel, "tkt" typed by a French reader was read as Malay and offered as "indiquer". It is now left as typed. So is slang the engine took for English: "slt" (hi) came back as an insult.
-- Popup: on a channel paused before "Translate a channel only after I switch it on" was chosen, "Resume" left the chat untranslated until a second press, on "Start". One press now does both, as on the bar.
-
-## [3.12.0] - 2026-12-29
+## [3.12.0] - 2026-12-30
 
 ### Added
 
@@ -45,6 +26,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- English slang is read by the words around it: "drop W to reset Q" names a key, "smurfing this game" is dominating it, "alr spoke about it" is already, "make ure" is make sure, "thats ure problem" is your problem. "mods let me chat", "smm panel", "the rnn model", "lol goated" and "heaven and hell mean nothing" no longer change meaning.
+- Korean slang keeps its verb ending: 억까해 and 말넘심해 were rewritten into broken Korean.
+- During a long outage, each failed try threw away one of the waiting lines, which was never asked again. Every line now keeps its place until a service answers, and one that goes on failing no longer holds up the others.
+- A line no service can translate no longer passes for an outage, and no longer makes the other waiting lines wait 40 seconds.
+- A draft whose command is glued to its sentence ("!tts:hola amigo", "!加油，大家") kept the first words, or all of it, out of the translation. The command now ends where its letters do.
+- Options, Providers: DeepL could stay on "Paused" after its refused key or its plan was corrected, until the page was opened again.
+- Options, About: a long word no longer runs out of its card in a narrow window.
+- On a channel in your own language, one of its words that the service took for English was shown with a translation of it: "son" as "fils" to a French reader, "con" as "estafa" to a Spanish one. It now stays as typed, unless it does look like English.
+- On such a channel, "ok", "bro", "stream", "clip", "hmm" and the chat's own abbreviations ("slt", "vlw", "nbr") alone on a line are no longer sent to the service, which gave them back unchanged or as something else.
+- A long line refused while Google was down after a lost connection or an error of its own was never asked again. It is now, as after a throttle.
+- Chat slang of your own language alone on a line no longer gets an invented meaning on a channel of another or unknown language: "slt" was shown to a French reader as "salope", "nd" to a Spanish one as "Dakota del Norte".
+- "nossaa", "vixe", "ruckelt" and "bogoss" are translated for what they mean. Some readers got an insult.
+- When the computer's clock was set back, translation could stop until the time had caught up, up to an hour for a clock one hour ahead.
+- DeepL: a draft sent at the same moment as chat lines in its language keeps its polite tone.
+- Writing in a language you read: a short word the engine took for a third language no longer brings a wrong preview. On a French channel, "tkt" typed by a French reader was read as Malay and offered as "indiquer". It is now left as typed. So is slang the engine took for English: "slt" (hi) came back as an insult.
+- Popup: on a channel paused before "Translate a channel only after I switch it on" was chosen, "Resume" left the chat untranslated until a second press, on "Start". One press now does both, as on the bar.
 - On a fast chat, lines were left without translation once the request budget was spent. In our simulated test, four minutes at ten lines a second, 145 to 178 lines were refused, and now none: about 465 lines are translated a minute, against 385.
 - Lines left without translation while no service answered stayed that way for as long as the chat kept scrolling, and on a quiet chat until someone wrote. Each one still on screen is now asked again once a service answers, and one line tries every 40 seconds until then.
 - One dropped connection to Google no longer leaves a line without its translation: the request is made once more before the next service is asked.
