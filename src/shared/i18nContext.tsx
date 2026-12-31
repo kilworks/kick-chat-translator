@@ -16,9 +16,11 @@ export function useLoadedLocale(wanted: UiLocale): UiLocale {
   const [shown, setShown] = useState(wanted);
   useEffect(() => {
     let live = true;
-    void loadUiMessages(wanted)
-      .catch(() => undefined)
-      .then(() => live && setShown(wanted));
+    // A catalogue that does not load leaves the page in the language it had.
+    void loadUiMessages(wanted).then(
+      () => live && setShown(wanted),
+      () => undefined,
+    );
     return () => {
       live = false;
     };

@@ -128,3 +128,12 @@ describe('applyWholeGlossary', () => {
     expect(applyWholeGlossary('Bob_99', ['bob -> robert'])).toBe('Bob_99');
   });
 });
+
+describe('slang the tokenizer cut apart', () => {
+  it.each(['D:', 'pog champ', 'POG  champ!', 'kekw D:'])('%s is slang only', (line) => {
+    expect(isSlangOnly(line)).toBe(true);
+  });
+  it.each(['d: drive is full', 'the champ', 'D:\\games'])('%s is not', (line) => {
+    expect(isSlangOnly(line)).toBe(false);
+  });
+});

@@ -98,3 +98,36 @@ describe('watchSettings', () => {
     expect(onChanged.addListener).not.toHaveBeenCalled();
   });
 });
+
+describe('two changes told one after the other', () => {
+  function worker() {
+    const answers: ((r: unknown) => void)[] = [];
+    let tell: (m: unknown) => void = () => undefined;
+    vi.stubGlobal('chrome', {
+      runtime: {
+        lastError: undefined,
+        onMessage: { addListener: (l: typeof tell) => (tell = l), removeListener: () => undefined },
+        sendMessage: (_m: unknown, cb: (r: unknown) => void) => void answers.push(cb),
+      },
+    });
+    const answer = (i: number, targetLang: string): void => answers[i]!({ type: 'settings', payload: { targetLang } });
+    return { change: () => tell({ type: 'settings.changed' }), answer };
+  }
+
+  it('never hands the older answer over the newer one, nor any after unsubscribing', async () => {
+    const { change, answer } = worker();
+    const seen: string[] = [];
+    const stop = watchSettings((s) => seen.push(s.targetLang));
+    change();
+    change();
+    answer(1, 'ja');
+    answer(0, 'fr');
+    await vi.runAllTimersAsync();
+    expect(seen).toEqual(['ja']);
+    change();
+    stop();
+    answer(2, 'de');
+    await vi.runAllTimersAsync();
+    expect(seen).toEqual(['ja']);
+  });
+});

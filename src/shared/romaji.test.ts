@@ -90,3 +90,12 @@ describe('readsAsRomaji', () => {
     (line) => expect(readsAsRomaji(line)).toBe(true),
   );
 });
+
+describe('a name in a line of romaji', () => {
+  it('neither makes the line Japanese nor stops it from being', () => {
+    expect(romajiToKana('yabai_neko')).toBeUndefined();
+    expect(readsAsRomaji('yabai_neko')).toBe(false);
+    expect(readsAsRomaji('konnichiwa minna genki desu ka alex123')).toBe(true);
+    expect(romajiToKana('konnichiwa minna genki desu ka alex123')).toContain('alex123');
+  });
+});

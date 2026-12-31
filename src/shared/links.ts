@@ -39,12 +39,17 @@ const ADDRESS_GOES_ON = String.raw`(?=(?:(?!\bhttps?://${TO_SPACE})\S){0,2000}?(
 /** A part of a name, accents included: "página.com.br" was cut after its "á". */
 const PART = String.raw`[\p{Script=Latin}\p{M}0-9-]`;
 const START = String.raw`(?<![\p{Script=Latin}\p{M}\p{N}_])`;
+/**
+ * The end of an ending. Not `\b` alone, which is ASCII: it cut "oui.très" after "oui.tr". Before a path or a query
+ * it still is, or the domain of "x.comé/a?k=1" left for the engine with the rest.
+ */
+const ENDED = String.raw`(?:(?![\p{Script=Latin}\p{M}\p{N}_])|\b(?=[\p{Script=Latin}\p{M}]+[/?#][\w%-]))`;
 /** Endings that count only before a path. Not any letters: "amigos/as" and "and.or/maybe" are words. */
 const PATH_ONLY = 'com|net|org|info|biz|tv|gg|io|be|ly|me|co|cc|app|dev|xyz|link|live|stream|online|site|store|shop|club|page|blog|news|wiki|space|website|pro|tech|cloud|chat|moe|art|bet|de|es|it|at|ca|ch|eu|fi|us|ai|sh|to|gl|im|ws|fm|pt|se|pl|br|ar|cl|pe|ie|au|nz|za|id|my|sg|th|tw|hk|il|ae|sa|eg|ma|lt|lv|ee|si|hr|rs|bg|by|kz|fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph';
 
 /** Where another link starts, that LINK_RE finds by itself: what the search for the rest of an address must not run into. Nor into Kick's markup of an emote. */
 const FULL_STARTS = String.raw`\bhttps?://${TO_SPACE}|\bwww\.[a-z0-9]|\[emote:`;
-const LINK_STARTS = String.raw`(?:${FULL_STARTS}|${START}(?<!@[\w.-]*)(?:${PART}{2,}(?:\.${PART}+){0,4}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link|fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)\b|x\.com\b|(?:${PART}+\.){1,4}(?:${PATH_ONLY})/))`;
+const LINK_STARTS = String.raw`(?:${FULL_STARTS}|${START}(?<!@[\w.-]*)(?:${PART}{2,}(?:\.${PART}+){0,4}\.(?:com|gg|tv|net|org|io|be|ly|me|pl|br|bet|xyz|app|link|fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph)${ENDED}|x\.com\b|(?:${PART}+\.){1,4}(?:${PATH_ONLY})/))`;
 /** The characters up to a sign of an address, then the sign. Bounded as above. */
 const upTo = (char: string, sign: string, stop = LINK_STARTS): string => String.raw`(?:(?!${stop})${char}){0,2000}?${sign}`;
 /** A sign with an address behind it: the "?" of "你看了吗?" and the "/" of "见到了/笑了" or "24/7" are the sentence's. */
@@ -128,7 +133,7 @@ export const LINK_RE = new RegExp(
         String.raw`${PART}+(?:\.${PART}+){0,3}\.(?:${PATH_ONLY})${WITH_PATH}`,
         String.raw`x\.com`,
       ].join('|')})`,
-    ].join('|')})\b${TAIL}`,
+    ].join('|')})${ENDED}${TAIL}`,
   ].join('|'),
   'giu',
 );

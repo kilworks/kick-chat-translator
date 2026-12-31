@@ -106,11 +106,11 @@ const FORMES: FormeDeRire[] = [
   },
   { motif: /^asg$/i, langue: 'sv' },
   {
-    motif: /^(?:h[oø]){1,}(?:hø)(?:h[oø])*h?[oø]?$/i,
+    motif: /^(?=.*hø)(?:h[oø]){2,}h?[oø]?$/i,
     langue: 'da',
   },
   {
-    motif: /^(?:h[aæ])*(?:hæ)(?:h[aæ])*h?[aæ]?$/i,
+    motif: /^(?=.*hæ)(?:h[aæ]){2,}h?[aæ]?$/i,
     langue: 'da',
   },
   {
@@ -272,7 +272,7 @@ export function withoutFaces(text: string): string {
 }
 
 /** The laugh without the marks around it: "kkkkk!" is "kkkkk". */
-const bare = (text: string): string => text.normalize('NFC').trim().replace(/^[\p{P}\p{S}]+|[\p{P}\p{S}]+$/gu, '');
+const bare = (text: string): string => text.normalize('NFC').replace(/^[\s\p{P}\p{S}\uFE0F]+|[\s\p{P}\p{S}\uFE0F]+$/gu, '');
 
 /** A laugh in digits is one beside Thai or Chinese only: "donated 555" and "gold 2333" are amounts. */
 export const isAmount = (token: string, line: string): boolean =>
@@ -343,9 +343,9 @@ export const LAUGHTER_NOTES: Readonly<Record<string, string>> = {
     'Brazilian Portuguese huehuehue',
   '^m+o?u+ha(?:ha)+h?a?$':
     'French mouhahaha, the villain laugh',
-  '^(?:h[oø]){1,}(?:hø)(?:h[oø])*h?[oø]?$':
+  '^(?=.*hø)(?:h[oø]){2,}h?[oø]?$':
     'Danish hohohoe. At least one slashed o is required: plain hohoho is the Santa laugh and belongs to nobody',
-  '^(?:h[aæ])*(?:hæ)(?:h[aæ])*h?[aæ]?$':
+  '^(?=.*hæ)(?:h[aæ]){2,}h?[aæ]?$':
     'Danish haehaehae. At least one ae is required, or this swallows hahaha, which marks nothing',
   '^(?:wk){2,}w?k?$':
     'Indonesian wkwkwk',

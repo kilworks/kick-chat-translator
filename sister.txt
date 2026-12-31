@@ -275,6 +275,7 @@ src/shared/i18n.register.test.ts
 src/shared/i18n.test.ts
 src/shared/i18n.ts
 src/shared/i18n.version.test.ts
+src/shared/i18nContext.test.tsx
 src/shared/i18nContext.tsx
 src/shared/langNames.test.ts
 src/shared/langTiers.test.ts

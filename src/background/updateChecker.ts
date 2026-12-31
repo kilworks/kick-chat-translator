@@ -36,6 +36,8 @@ function showOnIcon(updateAvailable: boolean): void {
 function onAlarm(alarm: chrome.alarms.Alarm): void {
   if (alarm.name === ALARM) void getUpdateStatus();
 }
+// As the module loads: the alarm that woke the worker is handed out before init() is done reading storage.
+globalThis.chrome?.alarms?.onAlarm?.addListener(onAlarm);
 
 /** Checks every six hours in the background, so the icon changes without the popup ever opening. */
 export function installUpdateCheck(): void {

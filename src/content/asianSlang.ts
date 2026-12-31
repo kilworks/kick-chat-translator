@@ -24,6 +24,8 @@ const pinyin = (word: string, plain: string): Rule => [new RegExp(String.raw`(?<
 const anywhere = (word: string, plain: string): Rule => [new RegExp(word, 'gu'), plain];
 
 const HAN = String.raw`\p{Script=Han}`;
+/** Stands for "streamer" until its spaces are set: a private-use character, typed by no one. */
+const STREAMS = '\uE003';
 
 /** What makes a plant or another word of 草 (仕草, 煙草). Behind any other word it is the laugh: 正直草すぎる. */
 const GRASS = '雑水海薬干牧仕煙浅野毒若香除芝枯乾道夏秋';
@@ -84,8 +86,11 @@ const RULES: Record<string, readonly Rule[]> = {
   ],
   zh: [
     // The one who streams. On television too, where it stays.
-    anywhere('(?<!新[闻聞]|[电電][视視]|央[视視])主播|直播主(?![播要题題页頁持办辦])|[实實][况況]主(?![播要题題页頁持])', 'streamer'),
-    anywhere(`(?<!(?![這这那個个位])${HAN})台主(?![机機板要题題])`, 'streamer'),
+    anywhere('(?<!新[闻聞]|[电電][视視]|央[视視])主播|直播主(?![播要题題页頁持办辦])|[实實][况況]主(?![播要题題页頁持])', STREAMS),
+    anywhere(`(?<!(?![這这那個个位])${HAN})台主(?![机機板要题題])`, STREAMS),
+    // English among Chinese: a space where a Latin letter, a figure or the same word touches it, or "主播nb" left as "streamernb".
+    [new RegExp(String.raw`(?<=[\p{Script=Latin}\p{N}${STREAMS}])(?=${STREAMS})|(?<=${STREAMS})(?=[\p{Script=Latin}\p{N}])`, 'gu'), ' '],
+    [new RegExp(STREAMS, 'g'), 'streamer'],
     // The chat itself, where it thinks or says something.
     anywhere('弹幕(?=里|不|都|到底|说|怎么)', '聊天室'),
     anywhere('弹幕(?!游戏|射击)', '聊天留言'),

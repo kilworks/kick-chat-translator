@@ -19,7 +19,7 @@ const NAMED: Record<string, string> = {
  */
 export function decodeHtmlEntities(input: string): string {
   if (!input || input.indexOf('&') === -1) return input;
-  return input.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (match, ent: string) => {
+  return input.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, ent: string) => {
     if (ent[0] === '#') {
       const isHex = ent[1] === 'x' || ent[1] === 'X';
       const code = isHex ? parseInt(ent.slice(2), 16) : parseInt(ent.slice(1), 10);
@@ -32,6 +32,8 @@ export function decodeHtmlEntities(input: string): string {
       }
       return match;
     }
-    return NAMED[ent.toLowerCase()] ?? match;
+    const name = ent.toLowerCase();
+    // Own names only: "&constructor;" printed the code of Object.
+    return Object.hasOwn(NAMED, name) ? NAMED[name]! : match;
   });
 }

@@ -160,3 +160,17 @@ describe('Asian chat slang, said plainly', () => {
     for (const name of ['@mabar_id halo', '#gabut', 'njir_99 datang']) expect(saySlangWords(name, undefined), name).toBe(name);
   });
 });
+
+describe('the English word written for the one who streams', () => {
+  it.each([
+    ['主播nb啊', 'streamer 牛逼啊'],
+    ['今天主播nb', '今天streamer 牛逼'],
+    ['主播 nb啊', 'streamer 牛逼啊'],
+    ['abc主播好', 'abc streamer好'],
+    ['直播主666啦', 'streamer 666啦'],
+    ['台主ok嗎', 'streamer ok嗎'],
+    ['主播主播你好', 'streamer streamer你好'],
+  ])('never sticks to Latin letters or figures: %s', (line, plain) => {
+    expect(saySlangWords(line, 'zh')).toBe(plain);
+  });
+});
