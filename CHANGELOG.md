@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In a Chinese line, the word for "streamer" no longer sticks to the Latin letters or figures beside it ("主播nb").
 - The end of a mentioned name with a hyphen or a symbol ("@john-doe") stayed in the public text of a translation report.
 - Ordinals, times and game names with a figure ("3rd", "5min", "ps5", "ak47") no longer make a line Arabic.
 - A missed space before an accented word ("salut.frère") is no longer taken for a link.
