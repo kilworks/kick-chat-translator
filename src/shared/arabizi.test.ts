@@ -58,7 +58,7 @@ describe('figures that are not letters', () => {
   it.each(['he got 3rd place', 'playing on ps5 at 50ms', '30fps', 'ak47', 'c est le 3ème match', 'gg @player99', 'no,35', '300iq', 'bo3 tonight', 'back in 5min', 'cloud9 won', 'bf3 was good'])('%s is not arabizi', (line) => {
     expect(isArabizi(line)).toBe(false);
   });
-  it.each(['7abibi', 'ya3ni', 'sa7', 'mar7aba', "3'arib"])('%s still is', (line) => {
+  it.each(['7abibi', 'ya3ni', 'sa7', 'mar7aba', "3'arib", 'ma33ak', 'sa77', 'ra77', 'ana 3am bktob'])('%s still is', (line) => {
     expect(isArabizi(line)).toBe(true);
   });
 });

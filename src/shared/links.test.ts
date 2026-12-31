@@ -450,7 +450,7 @@ describe('the edges of putting a link back', () => {
 });
 
 describe('a missed space before an accented word', () => {
-  it.each(['oui.très bien', 'salut.frère', 'ok.grâce à toi'])('%s holds no link', (line) => {
+  it.each(['oui.très bien', 'salut.frère', 'ok.grâce à toi', 'salut.frère?', 'oui.très?'])('%s holds no link', (line) => {
     expect(maskLinks(line)).toEqual({ text: line, links: [] });
   });
 });
