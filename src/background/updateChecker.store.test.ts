@@ -194,3 +194,14 @@ describe('the six-hour alarm', () => {
     return Promise.resolve().then(() => expect(created).toHaveLength(1));
   });
 });
+
+describe('the alarm that wakes the worker', () => {
+  it('is listened for as the module loads, before anything is read from storage', async () => {
+    const heard: unknown[] = [];
+    vi.stubGlobal('chrome', { alarms: { onAlarm: { addListener: (f: unknown) => heard.push(f) } } });
+    vi.resetModules();
+    await import('./updateChecker');
+    expect(heard).toHaveLength(1);
+    vi.unstubAllGlobals();
+  });
+});

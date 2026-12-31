@@ -133,3 +133,34 @@ describe('a settings file from another version', () => {
     expect((await importSettings(JSON.stringify({ ...defaultSettings(), engineMode: 'local-first' }))).engineMode).toBe('local-first');
   });
 });
+
+it('a watcher never gets an older reading after a newer one, nor any once it has unsubscribed', async () => {
+  const reads: (() => void)[] = [];
+  const get = chrome.storage.sync.get.bind(chrome.storage.sync);
+  let n = 0;
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- the promise form of get, which is the one the code reads
+  vi.spyOn(chrome.storage.sync, 'get').mockImplementation((async (key: string) => {
+    const mine = ++n;
+    await new Promise<void>((ok) => (reads[mine - 1] = ok));
+    const got = (await get(key)) as Record<string, object>;
+    return { ...got, [STORAGE_KEY_SETTINGS]: { ...got[STORAGE_KEY_SETTINGS], targetLang: mine === 1 ? 'fr' : 'ja' } };
+  }) as typeof chrome.storage.sync.get);
+  const seen: string[] = [];
+  const stop = watchSettings((s) => seen.push(s.targetLang));
+  const change = () => changed!({ [STORAGE_KEY_SETTINGS]: {} }, 'sync');
+  const settle = () => new Promise((ok) => setTimeout(ok, 10));
+  change();
+  change();
+  await settle();
+  reads[1]!();
+  await settle();
+  reads[0]!();
+  await settle();
+  expect(seen).toEqual(['ja']);
+  change();
+  await settle();
+  stop();
+  reads[2]!();
+  await settle();
+  expect(seen).toEqual(['ja']);
+});

@@ -448,3 +448,9 @@ describe('the edges of putting a link back', () => {
     expect(answerAround('gg x.com/a!', () => 'bien joué')).toBeUndefined();
   });
 });
+
+describe('a missed space before an accented word', () => {
+  it.each(['oui.très bien', 'salut.frère', 'ok.grâce à toi'])('%s holds no link', (line) => {
+    expect(maskLinks(line)).toEqual({ text: line, links: [] });
+  });
+});

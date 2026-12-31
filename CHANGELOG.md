@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The end of a mentioned name with a hyphen or a symbol ("@john-doe") stayed in the public text of a translation report.
+- Ordinals, times and game names with a figure ("3rd", "5min", "ps5", "ak47") no longer make a line Arabic.
+- A missed space before an accented word ("salut.frère") is no longer taken for a link.
+- A laugh set apart from its marks ("mdr !") is recognised, the Danish "hæ?" is no longer one, and "høho" is.
+- A name with figures or an underscore no longer stops a Japanese line in Latin letters from being read.
+- "D:" and "pog champ" are recognised as slang.
+- "&constructor;" and "&#39abc;" in a translation are left as typed.
+- A slow read of an older setting can no longer undo a newer one.
+- Settings pages keep their language when another one does not load.
+- A copy installed by hand no longer misses the update check that wakes the extension.
+
 ## [3.12.0] - 2026-12-30
 
 ### Added

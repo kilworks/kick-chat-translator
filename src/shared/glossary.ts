@@ -38,7 +38,8 @@ function isSlangToken(t: string): boolean {
 
 /** True when every token is streaming slang → no point translating. */
 export function isSlangOnly(text: string): boolean {
-  const tokens = tokenize(text);
+  // The two entries the tokenizer cuts apart, at its space and its colon.
+  const tokens = tokenize(text.toLowerCase().replace(/(?<!\S)(?:pog\s+champ(?![\p{L}\p{N}])|d:(?![^\s.,!?]))/gu, 'pog'));
   if (tokens.length === 0) return false;
   return tokens.every(isSlangToken);
 }

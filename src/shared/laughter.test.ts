@@ -173,3 +173,16 @@ it('stays quick on a long laugh in Cyrillic or Arabic that ends badly', () => {
   for (const u of ['ха', 'ах', 'хав', 'ъх', 'хы', 'пх', 'хе-', '\u0647\u0627']) isNoise(u.repeat(500) + '!?q');
   expect(performance.now() - t0).toBeLessThan(200);
 });
+
+describe('a laugh set apart from its marks', () => {
+  it('is still a laugh, with its language', () => {
+    expect([isLaughter('mdr !'), laughterLanguage('mdr !')]).toEqual([true, 'fr']);
+    expect([isLaughter('😂 kkkkk 😂'), laughterLanguage('😂 kkkkk 😂')]).toEqual([true, 'pt']);
+    expect(isLaughter('❤️ haha ❤️')).toBe(true);
+  });
+  it('takes two syllables for hæ, the Danish "what?" being one, and accepts høho', () => {
+    expect([isLaughter('hæ?'), laughterLanguage('hæ?')]).toEqual([false, undefined]);
+    expect([isLaughter('høho'), laughterLanguage('høho')]).toEqual([true, 'da']);
+    expect(laughterLanguage('hæhæ')).toBe('da');
+  });
+});

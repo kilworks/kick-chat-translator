@@ -96,3 +96,17 @@ describe('an address in the translation of a line that also names someone', () =
     expect(got('thanks @bob.', 'merci @bob.')[0]).toBe('What you got: merci @user.');
   });
 });
+
+describe('the end of a name with a hyphen or a symbol', () => {
+  it.each(['@john-doe', '@하늘★별', '@jean·luc', '@jo$+doe'])('%s leaves whole from every line', (name) => {
+    const out = translationReport(
+      { original: `${name} hello`, translated: `${name} bonjour`, from: 'en', to: 'fr', provider: 'google' },
+      'Wrong meaning',
+      `${name} salut`,
+      '1.0',
+    );
+    for (const end of ['doe', '★', '별', 'luc']) expect(out).not.toContain(end);
+    expect(out).toContain('What you got: @user bonjour');
+    expect(out).toContain('What it should say: @user salut');
+  });
+});

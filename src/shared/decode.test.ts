@@ -18,3 +18,11 @@ describe('decodeHtmlEntities', () => {
     expect(decodeHtmlEntities('a &unknown; b')).toBe('a &unknown; b');
   });
 });
+
+describe('what only looks like an entity', () => {
+  it('leaves a name of Object and a decimal with letters as typed', () => {
+    expect(decodeHtmlEntities('&constructor;')).toBe('&constructor;');
+    expect(decodeHtmlEntities('&#39abc;')).toBe('&#39abc;');
+    expect(decodeHtmlEntities('&#39; &#x27;')).toBe("' '");
+  });
+});

@@ -530,6 +530,8 @@ export async function importSettings(json: string): Promise<Settings> {
 }
 
 export function watchSettings(cb: (next: Settings) => void): () => void {
+  let asked = 0;
+  let told = 0;
   /**
    * Settings now live in two areas, so the callback re-reads instead of parsing
    * the change payload. Handing over `change.newValue` would deliver a Settings
@@ -544,8 +546,19 @@ export function watchSettings(cb: (next: Settings) => void): () => void {
       (area === 'sync' && changes[STORAGE_KEY_SETTINGS] !== undefined) ||
       (area === 'local' && LOCAL_ONLY.some(([, key]) => changes[key] !== undefined));
     if (!touched) return;
-    void loadSettings().then(cb).catch(() => undefined);
+    const mine = ++asked;
+    void loadSettings()
+      .then((next) => {
+        // Only forward: a slow read of an older change must not undo a newer one.
+        if (mine <= told) return;
+        told = mine;
+        cb(next);
+      })
+      .catch(() => undefined);
   };
   chrome.storage.onChanged.addListener(handler);
-  return () => chrome.storage.onChanged.removeListener(handler);
+  return () => {
+    told = Infinity;
+    chrome.storage.onChanged.removeListener(handler);
+  };
 }

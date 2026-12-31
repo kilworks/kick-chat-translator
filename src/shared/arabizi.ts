@@ -35,19 +35,24 @@
 /** Les chiffres que l'arabizi emploie et que le SMS latin n'emploie pas. */
 const CHIFFRES_ARABIZI = /[3579]/;
 
+/** Rangs, durees et noms de jeux a chiffre: `3rd`, `5min`, `ps5`, `bo3`. */
+const PAS_ARABIZI = /^(?:\d(?:st|nd|rd|th|me|eme|er|ms|min|am|pm|fps)|(?:ps|bo|mp|mw|gta|gen|lvl|lv|rtx|gtx|rx|bf|cloud|win|top)\d)$/;
+
 /**
  * Un mot est arabizi s'il porte un de ces chiffres et reste un mot : au moins
  * deux lettres et trois caracteres. Sans cette condition, `c9` et `d4` passent.
  */
 function motArabizi(mot: string): boolean {
+  // Un pseudo, une lettre hors de a-z (`3ème`) ou un nombre (`30fps`, `ak47`): le chiffre n'est pas une lettre.
+  if (mot.startsWith('@') || /(?![a-z])\p{L}|\d\d/u.test(mot)) return false;
   const propre = mot.replace(/[^a-z0-9]/g, '');
   if (propre.length < 3) return false;
-  if (!CHIFFRES_ARABIZI.test(propre)) return false;
+  if (!CHIFFRES_ARABIZI.test(propre) || PAS_ARABIZI.test(propre)) return false;
   return (propre.match(/[a-z]/g) ?? []).length >= 2;
 }
 
 /** Vrai si le message porte au moins un mot ecrit en arabizi. */
 export function isArabizi(text: string): boolean {
-  const mots = text.toLowerCase().split(/\s+/).filter(Boolean);
+  const mots = text.toLowerCase().split(/[\s,.;:!?()"/-]+/).filter(Boolean);
   return mots.some(motArabizi);
 }
