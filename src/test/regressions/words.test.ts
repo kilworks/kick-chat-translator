@@ -89,3 +89,8 @@ it('puts no comma before a word left as typed', () => {
   expect(spellOutAbbreviations('he plays Fs')).toBe('he plays Fs');
   expect(spellOutAbbreviations('check ngl++')).toBe('check ngl++');
 });
+
+it('spells out shorthand glued behind punctuation, not a file or a command', () => {
+  expect(spellOutForLanguage('si!pqp no...pqp', 'pt')).toBe('si!puta que pariu no...puta que pariu');
+  expect(spellOutForLanguage('!pqp arquivo.pqp', 'pt')).toBe('!pqp arquivo.pqp');
+});

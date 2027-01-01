@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - "ma39oul" and "3éla" are read as Arabic again, "5mins" is not, "onegai neko_chan" is read as Japanese again, and "youtube.comｗｗｗ" is a link again.
 - A line left behind by an update is no longer written over by the old copy, and lines refused on the channel just left are not asked again.
 - A deleted line is kept beside comment nodes, a blocked viewer's row no longer receives another viewer's translation, and a recycled row is not armed with old words in hover mode.
-- Writing: the preview leaves with its message box, a late failure no longer hides it, nothing is shown or inserted while paused, and emoji alone are not words.
+- Writing: the preview leaves with its message box, a late failure no longer hides it, and emoji alone are not words.
 - On-device engine: every language pair starts within the click, one probe a pair, and a model that cannot be made rests.
 - A slow engine no longer holds back a healthy one, and a network failure of DeepL or MyMemory is said as one.
 - Statistics, the cache and the update check survive a failed read, a clear during a read, and a refused check.

@@ -100,3 +100,18 @@ describe('the statistics after a failed read', () => {
     expect((store[STORAGE_KEY_STATS] as { totalRequests: number }).totalRequests).toBe(51);
   });
 });
+
+describe('what was counted before storage answered', () => {
+  it('keeps the refusals too', async () => {
+    vi.useFakeTimers();
+    const store: Record<string, unknown> = { [STORAGE_KEY_STATS]: { todayKey: '2000-01-01', totalRequests: 1 } };
+    const get = vi.fn().mockRejectedValueOnce(new Error('io')).mockImplementation(async () => ({ ...store }));
+    vi.stubGlobal('chrome', { storage: { local: { get, set: async (v: object) => void Object.assign(store, v) } } });
+    const { StatsTracker } = await import('~/background/stats');
+    const stats = new StatsTracker();
+    await stats.load();
+    stats.recordThrottled();
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect((store[STORAGE_KEY_STATS] as { throttled?: number }).throttled).toBe(1);
+  });
+});

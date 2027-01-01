@@ -219,7 +219,7 @@ export function spellOutForLanguage(text: string, language: string | undefined):
   const table = language ? SPELLED_OUT_BY_LANGUAGE.get(language.split('-')[0]!) : undefined;
   if (!table) return text;
   // Never inside a name, a command or a file.
-  const out = text.replace(/(?<![@#!/_.\p{L}\p{N}])[\p{L}\p{N}']+(?![_.@]?[\p{L}\p{N}_])/gu, (word) => table.get(word.toLowerCase()) ?? word);
+  const out = text.replace(/(?<![@#_\p{L}\p{N}])(?<!(?<!\S)[!/.])(?<![\p{L}\p{N}]\.)[\p{L}\p{N}']+(?![_.@]?[\p{L}\p{N}_])/gu, (word) => table.get(word.toLowerCase()) ?? word);
   return out.length > MAX_TEXT_LENGTH ? text : out;
 }
 

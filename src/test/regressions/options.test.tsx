@@ -81,3 +81,21 @@ describe('options and popup', () => {
   });
 });
 
+
+describe('a download that fails after the target changed', () => {
+  it('says nothing under the new one', async () => {
+    let fail!: () => void;
+    api(() => new Promise((_, no) => { fail = () => no(new Error('x')); }));
+    const h = host();
+    const card = (targetLang: string) => <EngineCard settings={{ ...defaultSettings(), targetLang }} onPatch={() => {}} />;
+    await act(() => render(card('en'), h));
+    await tick(20);
+    await act(() => chips(h).find((c) => /japan/i.test(c.textContent ?? ''))!.click());
+    await act(() => render(card('fr'), h));
+    await tick(20);
+    const before = h.textContent;
+    fail();
+    await tick(20);
+    expect(h.textContent?.length).toBeLessThanOrEqual(before!.length);
+  });
+});

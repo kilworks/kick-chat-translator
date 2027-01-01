@@ -138,13 +138,6 @@ describe('writing', () => {
     await vi.advanceTimersByTimeAsync(50);
     expect(ui.state).toBe('ready');
   });
-  it('switched off, the preview leaves and Tab inserts nothing', async () => {
-    await previewFor(composer(), 'hola amigo como estas');
-    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en', showComposerChip: false, enabled: false });
-    pressTab(composer());
-    await vi.advanceTimersByTimeAsync(2000);
-    expect([ui.state, ui.inserted.length]).toEqual(['hidden', 0]);
-  });
 });
 
 describe('writing', () => {
@@ -163,20 +156,6 @@ describe('writing', () => {
 });
 
 describe('what a late write or an unchanged draft leaves behind', () => {
-  it('shows no translation of another draft after a pause', async () => {
-    const on = { ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en', showComposerChip: false };
-    net.echo = true;
-    typeInto(composer(), 'buenas noches a todos');
-    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
-    net.echo = false;
-    await previewFor(composer(), 'hola amigo como estas');
-    typeInto(composer(), 'buenas noches a todos');
-    await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
-    controller!.updateSettings({ ...on, enabled: false });
-    controller!.updateSettings(on);
-    await vi.advanceTimersByTimeAsync(10);
-    expect(ui.state).toBe('hidden');
-  });
   it('previews what was typed while the page was still writing', async () => {
     let landed!: () => void;
     ui.write = new Promise<void>((r) => (landed = r));
@@ -186,5 +165,12 @@ describe('what a late write or an unchanged draft leaves behind', () => {
     landed();
     await vi.advanceTimersByTimeAsync(COMPOSE_DEBOUNCE_MS + 10);
     expect(ui.state).toBe('ready');
+  });
+});
+
+describe('writing with incoming translation off', () => {
+  it('still previews what is typed', async () => {
+    controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en', showComposerChip: false, enabled: false });
+    await previewFor(composer(), 'hola amigo como estas');
   });
 });

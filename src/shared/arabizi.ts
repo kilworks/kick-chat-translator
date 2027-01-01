@@ -45,7 +45,7 @@ const PAS_ARABIZI = /^(?:\d(?:st|nd|rd|th|me|[eèé]mes?|i[eè]mes?|er|ms|mins?|
 function motArabizi(mot: string): boolean {
   // Un pseudo, un rang (`3ème`) ou un nombre en tete ou en fin (`30fps`, `ak47`): le chiffre n'est pas une lettre.
   // Un chiffre double reste une lettre doublee (`sa77`), deux au milieu deux lettres (`ma39oul`), et `3am` un mot.
-  if (mot.startsWith('@') || PAS_ARABIZI.test(mot) || /(?![a-zéè])\p{L}/u.test(mot) || /^(\d)(?!\1)\d|(\d)(?!\2)\d$/.test(mot)) return false;
+  if (mot.startsWith('@') || PAS_ARABIZI.test(mot) || /(?![a-zéè])\p{L}/u.test(mot) || /^(\d)(?!\1)\d|(\d)(?!\2)\d$|(?![35679]{2})(\d)(?!\3)\d/.test(mot)) return false;
   const propre = mot.replace(/[^a-z0-9]/g, '');
   if (propre.length < 3) return false;
   if (!CHIFFRES_ARABIZI.test(propre) || PAS_ARABIZI.test(propre)) return false;

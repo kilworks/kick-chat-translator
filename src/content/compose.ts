@@ -140,7 +140,6 @@ export class ComposeController {
   private asking: string | undefined;
   /** Last translation shown — what a click inserts. */
   private lastTranslation = '';
-  private lastProvider: Extract<Parameters<typeof updateComposePreview>[0], { kind: 'ready' }>['provider'] = 'google';
   /** Channel's chat language (ISO-2) from Kick's API — the auto compose target. */
   private channelLang: string | undefined;
   private running = false;
@@ -275,19 +274,8 @@ export class ComposeController {
       // The words typed are still there: their preview is owed again.
       if (this.writing) this.lastSource = undefined;
       this.abandon();
-      this.seq.next();
-      this.asking = undefined;
-      // Put aside, not dropped: back on, the same words have it at once.
-      updateComposePreview({ kind: 'hidden' });
     }
-    const resumed = !this.settings.enabled && next.enabled;
     this.settings = next;
-    if (resumed && this.composer && this.lastTranslation && readComposerText(this.composer).trim() === this.lastSource)
-      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: this.lastProvider });
-    else if (resumed) {
-      this.lastSource = undefined;
-      void this.evaluate();
-    }
     // Avant les sorties anticipees qui suivent : le marqueur doit suivre le
     // reglage meme quand l'apercu est simplement rallume ou eteint.
     setComposeInsertKey(next.composeInsertKey);
@@ -478,7 +466,7 @@ export class ComposeController {
 
   private async evaluate(): Promise<void> {
     const composer = this.composer;
-    if (!composer || !this.settings.enabled) return;
+    if (!composer) return;
 
     const raw = readComposerText(composer);
     // Half-typed emote/mention name: don't translate it, and don't cover Kick's list.
@@ -535,7 +523,6 @@ export class ComposeController {
     }
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
-      this.lastTranslation = '';
       updateComposePreview({ kind: 'hidden' });
       return;
     }
@@ -543,7 +530,6 @@ export class ComposeController {
       setComposeThrottle(false);
       this.lastSource = trimmed;
       this.lastTranslation = command + cached.translatedText;
-      this.lastProvider = cached.provider;
       updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: cached.provider });
       countUsage('compose_preview');
       if (!this.sessionCounted) {
@@ -646,7 +632,6 @@ export class ComposeController {
           return;
         }
         this.lastTranslation = command + finalText;
-        this.lastProvider = r.provider;
       updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {

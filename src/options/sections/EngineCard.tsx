@@ -123,6 +123,7 @@ export function EngineCard({ settings, onPatch }: Props) {
       setProbe((p) => ({ ...p, [src]: 'available' }));
       setOutcome({ failed: false, text: t('{lang}, downloaded').replace('{lang}', langName(src)) });
     } catch {
+      if (targetNow.current !== apiTarget) return;
       setProbe((p) => ({ ...p, [src]: 'downloadable' }));
       // The chip silently going back to "Download" said nothing about why.
       setOutcome({ failed: true, text: t('{lang}: download failed, try again').replace('{lang}', langName(src)) });

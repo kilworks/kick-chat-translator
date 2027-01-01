@@ -195,6 +195,7 @@ export class StatsTracker {
         totalCacheHits: this.state.totalCacheHits + since.totalCacheHits,
         totalErrors: this.state.totalErrors + since.totalErrors,
         charsSent: this.state.charsSent + since.charsSent,
+        ...(since.throttled ? { throttled: (this.state.throttled ?? 0) + since.throttled } : {}),
         byProvider: added(this.state.byProvider, since.byProvider),
         byLang: added(this.state.byLang, since.byLang),
         byChannel: added(this.state.byChannel, since.byChannel),

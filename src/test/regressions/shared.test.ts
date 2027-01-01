@@ -51,3 +51,9 @@ describe('figures beside accented words', () => {
     expect(['les 3èmes', 'hace 7días'].map((s) => isArabizi(s))).toEqual([false, false]);
   });
 });
+
+describe('a device named with its model number', () => {
+  it('is not Arabic', () => {
+    expect(['got a rtx3070ti', 'my rtx4070super', 'rtx3080ti', 'new s23ultra'].map((x) => isArabizi(x))).toEqual([false, false, false, false]);
+  });
+});
