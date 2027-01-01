@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - A symbol glued behind "@john-doe" no longer leaves "-doe" in a translation report.
 - "ma39oul" and "3éla" are read as Arabic again, "5mins" is not, "onegai neko_chan" is read as Japanese again, and "youtube.comｗｗｗ" is a link again.
+- "yhtyy" is Finnish again, and the browser may still correct a leaning between two neighbouring languages.
+- A list refused once is sent again when it is typed over, and a model another page is downloading can be joined from the bar.
 - A line left behind by an update is no longer written over by the old copy, and lines refused on the channel just left are not asked again.
 - A deleted line is kept beside comment nodes, a blocked viewer's row no longer receives another viewer's translation, and a recycled row is not armed with old words in hover mode.
 - Writing: the preview leaves with its message box, a late failure no longer hides it, and emoji alone are not words.

@@ -42,7 +42,7 @@ const KNOWN = '\uE002';
 
 /** The names a line mentions, longest first: whole with its signs ("@john-doe"), its word, and its Latin part. */
 const namesIn = (line: string): string[] =>
-  [...line.replace(BARE_LINK, ' ').matchAll(/[@＠]((?:[a-z0-9_]{2,})?)([\p{L}\p{M}\p{N}_]*)((?:[\p{S}\p{Cf}.・·-]+[\p{L}\p{M}\p{N}_]*)*)/giu)].flatMap((m) => [(m[1]! + m[2]! + m[3]!).replace(/[.・·-]+$/, ''), (m[1]! + m[2]! + m[3]!).replace(/[\p{S}\p{Cf}.・·-]+$/u, ''), m[1]! + m[2]!, m[1]!]).filter(Boolean).sort((a, b) => b.length - a.length);
+  [...line.replace(BARE_LINK, ' ').matchAll(/[@＠]((?:[a-z0-9_]{2,})?)([\p{L}\p{M}\p{N}_]*)((?:[\p{S}\p{Cf}.・·-]+[\p{L}\p{M}\p{N}_]*)*)/giu)].flatMap((m) => [(m[1]! + m[2]! + m[3]!).replace(/[.・·-]+$/, ''), ...[...m[3]!.matchAll(/[\p{S}\p{Cf}.・·-]+/gu)].map((sign) => m[1]! + m[2]! + m[3]!.slice(0, sign.index)), m[1]!]).filter(Boolean).sort((a, b) => b.length - a.length);
 
 export function langLabel(code: string): string {
   if (!code || code === 'auto') return 'unknown';

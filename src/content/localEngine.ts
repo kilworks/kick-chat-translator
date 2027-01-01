@@ -74,6 +74,8 @@ class LocalEngine {
   private creating = new Map<string, Promise<TranslatorInstance>>();
   private progress = new Map<string, number>();
   private probing = new Set<string>();
+  /** Downloads asked for here. One another page started reads 'downloading' too, and a click joins it. */
+  private downloading = new Set<string>();
   // Keyed by the API's tags, valued with the codes the caller used, so a pair
   // offered for download carries `zh-tw` back to a caller that compares it with
   // its own target, not `zh-Hant`.
@@ -147,7 +149,7 @@ class LocalEngine {
     }
     try {
       const a = await c.availability({ sourceLanguage: norm(src), targetLanguage: norm(tgt) });
-      if (this.instances.has(key) || this.state.get(key) === 'downloading') return this.state.get(key)!;
+      if (this.instances.has(key) || this.downloading.has(key)) return this.state.get(key)!;
       this.state.set(key, a);
       // The one number that says whether the on-device path is even reachable
       // for the pairs this viewer actually meets. Without it, "why is anyone
@@ -172,7 +174,8 @@ class LocalEngine {
     if (!c) return;
     await Promise.all(pairs.map(async ({ src, tgt }) => {
       const key = pairKey(norm(src), norm(tgt));
-      if (this.instances.has(key) || this.state.get(key) === 'downloading') return;
+      if (this.instances.has(key) || this.downloading.has(key)) return;
+      this.downloading.add(key);
       this.state.set(key, 'downloading');
       this.emit();
       try {
@@ -196,6 +199,8 @@ class LocalEngine {
         log.warn('download failed', key, err);
         this.state.set(key, 'downloadable');
         this.emit();
+      } finally {
+        this.downloading.delete(key);
       }
     }));
   }

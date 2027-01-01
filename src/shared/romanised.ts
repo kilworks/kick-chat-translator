@@ -130,7 +130,7 @@ for (const [langue, mots] of Object.entries(MARQUEURS)) {
 const ADJECTIF_RU = /^(?:\p{L}+[bvmnlpr]yy|\p{L}*[cszk]h\p{L}*yy|\p{L}{2,}[^aeiouy]noe|\p{L}{2,}(?<!ni)[kt]ogo)$/u;
 
 /** English words in -y with the letter held down. */
-const ENGLISH_STRETCHED = /^(?:very|every|sorry|really|happy|funny|sunny|bunny|silly|mommy|mummy|lovely|early|only|many|carry|scary|angry|hungry)y+$/;
+const ENGLISH_STRETCHED = /^(?:very|every|sorry|really|happy|funny|sunny|bunny|silly|mommy|mummy|lovely|early|only|many|carry|scary|angry|hungry|baby|family|story|enemy|easy|crazy|lucky|\p{L}+lly)y+$/u;
 
 const FAIBLES = new Map<string, string>();
 for (const [langue, mots] of Object.entries(FAIBLES_PAR_LANGUE)) {

@@ -496,7 +496,7 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // En fin de mot, seulement derriere une voyelle anterieure deja dans le mot
   // (`löytyy`, `näkyy`, `pysyy`) ou dans `syy` et `myy` : l'anglais etire aussi
   // `whyy`, `guyy`, `babyy`, et l'harmonie vocalique finnoise l'en separe.
-  [/(?<![ae]y*)yy(?!([^\p{L}]|$))|(?:[äö]|(?<=\p{L})(?<![ae])y)\p{L}*(?<![ae]y*)yy([^\p{L}]|$)|(^|[^\p{L}])(syy|myy)([^\p{L}]|$)/iu, 'fi'],
+  [/(?<![ae]y*)yy(?!([^\p{L}]|$))|(?:[äö]|(?<=\p{L})(?<![ae])y|(?<!\p{L})y(?![aeiouy]))\p{L}*(?<![ae]y*)yy([^\p{L}]|$)|(^|[^\p{L}])(syy|myy)([^\p{L}]|$)/iu, 'fi'],
   // L'harmonie vocalique finnoise : le finnois met un ä dans ses terminaisons la
   // ou l'estonien ne le fait pas, et aucune autre des 43 n'a ces suites en fin
   // de mot. C'est de la morphologie et non du lexique, donc ca porte sur
@@ -2805,12 +2805,11 @@ function shouldSkipLid(trimmed: string): boolean {
  * romanised/Arabic chat.
  */
 function detectPreModel(trimmed: string): string | undefined {
-  const romanise = romanisedLanguage(trimmed);
-  if (romanise) return romanise;
-  if (isArabizi(trimmed)) return 'ar';
-  if (arabeDeChat(trimmed)) return 'ar';
-  return (loneWordByLaugh(trimmed) ? detectByLaughter(trimmed) : undefined) ?? detectByPenchant(trimmed);
+  return romanisedChat(trimmed) ?? (loneWordByLaugh(trimmed) ? detectByLaughter(trimmed) : undefined) ?? detectByPenchant(trimmed);
 }
+
+/** The rules among them the browser does not second-guess: it knows none of these spellings. */
+const romanisedChat = (trimmed: string): string | undefined => romanisedLanguage(trimmed) ?? (isArabizi(trimmed) || arabeDeChat(trimmed) ? 'ar' : undefined);
 
 /** The words of a line without the laughter that marks a language, which people of every language type. */
 const wordsOf = (trimmed: string): string[] =>
@@ -3023,7 +3022,7 @@ export async function detectLanguageWithBrowser(text: string): Promise<string | 
   if (!trimmed) return undefined;
   await ensureLid(trimmed);
   const guess = detectLanguage(trimmed);
-  if (confidentLanguage(trimmed) || detectPreModel(trimmed) || LETTRES_MONGOLES.test(trimmed) || MOTS_MONGOLS.test(trimmed) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
+  if (confidentLanguage(trimmed) || romanisedChat(trimmed) || LETTRES_MONGOLES.test(trimmed) || MOTS_MONGOLS.test(trimmed) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
   // The same line comes round again (copypasta), and each ask is a trip to the
   // browser process that also delays the line's paint by a task.
   if (BROWSER_MEMO.has(trimmed)) return BROWSER_MEMO.get(trimmed);

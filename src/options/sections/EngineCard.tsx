@@ -247,7 +247,7 @@ export function EngineCard({ settings, onPatch }: Props) {
                   data-state={v}
                   aria-label={label}
                   title={label}
-                  aria-disabled={v !== 'download' || undefined}
+                  aria-disabled={v !== 'download' || !!busy || undefined}
                   aria-busy={v === 'busy' || v === 'checking' || undefined}
                   // Solid edges in every state, and green only on the ready
                   // tick: a green fill read as "selected" in a multi-select,
@@ -257,7 +257,7 @@ export function EngineCard({ settings, onPatch }: Props) {
                       ? 'border-kick-stroke text-kick-text cursor-default'
                       : v === 'unavailable'
                         ? 'border-kick-stroke text-kick-muted cursor-not-allowed'
-                        : v === 'busy' || v === 'checking'
+                        : v === 'busy' || v === 'checking' || busy
                           ? 'border-kick-stroke text-kick-text cursor-progress'
                           : 'border-kick-stroke text-kick-text hover:border-kick-primary'
                   }`}
