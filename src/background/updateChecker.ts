@@ -131,9 +131,9 @@ export async function getUpdateStatus(force = false): Promise<UpdateStatus> {
     if (fetched !== null) {
       latest = fetched;
       await chrome.storage.local.set({ [STORAGE_KEY_UPDATE]: { at: Date.now(), latest } satisfies CachedCheck });
-    } else if (!cached) {
-      // Record the attempt so a persistent network failure doesn't hammer the API.
-      await chrome.storage.local.set({ [STORAGE_KEY_UPDATE]: { at: Date.now(), latest: null } satisfies CachedCheck });
+    } else {
+      // Record the attempt so a persistent network failure doesn't hammer the API, a stale answer included.
+      await chrome.storage.local.set({ [STORAGE_KEY_UPDATE]: { at: Date.now(), latest } satisfies CachedCheck });
     }
   }
 

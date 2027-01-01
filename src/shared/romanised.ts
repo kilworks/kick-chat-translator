@@ -129,6 +129,9 @@ for (const [langue, mots] of Object.entries(MARQUEURS)) {
  */
 const ADJECTIF_RU = /^(?:\p{L}+[bvmnlpr]yy|\p{L}*[cszk]h\p{L}*yy|\p{L}{2,}[^aeiouy]noe|\p{L}{2,}(?<!ni)[kt]ogo)$/u;
 
+/** English words in -y with the letter held down. */
+const ENGLISH_STRETCHED = /^(?:very|every|sorry|really|happy|funny|sunny|bunny|silly|mommy|mummy|lovely|early|only|many|carry|scary|angry|hungry)y+$/;
+
 const FAIBLES = new Map<string, string>();
 for (const [langue, mots] of Object.entries(FAIBLES_PAR_LANGUE)) {
   for (const m of mots) FAIBLES.set(m, langue);
@@ -148,7 +151,7 @@ export function romanisedLanguage(text: string): string | undefined {
 
   for (const jeton of text.toLowerCase().split(/[^\p{L}]+/u)) {
     if (!jeton) continue;
-    const fort = TABLE.get(jeton) ?? (ADJECTIF_RU.test(jeton) ? 'ru' : undefined);
+    const fort = TABLE.get(jeton) ?? (ADJECTIF_RU.test(jeton) && !ENGLISH_STRETCHED.test(jeton) ? 'ru' : undefined);
     if (fort) {
       if (vote && vote !== fort) return undefined;
       vote = fort;

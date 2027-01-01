@@ -188,7 +188,8 @@ export function parseChatContent(content: string, keep?: KeepWords): ParsedConte
       return ' ';
     }
     if (t.kind === 'emote') return ' ';
-    links.push(as);
+    // One entry a link, a repeat wearing the mark of the first: a second entry had no mark, and came back at the end.
+    if (!links.includes(as)) links.push(as);
     // Nothing added around a mark: what touches the link touches it in the translation too.
     return linkMark(links.indexOf(as));
   });

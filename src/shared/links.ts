@@ -40,10 +40,10 @@ const ADDRESS_GOES_ON = String.raw`(?=(?:(?!\bhttps?://${TO_SPACE})\S){0,2000}?(
 const PART = String.raw`[\p{Script=Latin}\p{M}0-9-]`;
 const START = String.raw`(?<![\p{Script=Latin}\p{M}\p{N}_])`;
 /**
- * The end of an ending. Not `\b` alone, which is ASCII: it cut "oui.très" after "oui.tr". Before a path or a query
+ * The end of an ending. Not `\b` alone, which is ASCII: it cut "oui.très" after "oui.tr". A full-width laugh ends it ("youtube.comｗｗ"). Before a path or a query
  * it still is, or the domain of "x.comé/a?k=1" left for the engine with the rest.
  */
-const ENDED = String.raw`(?:(?![\p{Script=Latin}\p{M}\p{N}_])|\b(?=[\p{Script=Latin}\p{M}]+[/?#][\w%-]))`;
+const ENDED = String.raw`(?:(?!(?![\uFF10-\uFF5A])[\p{Script=Latin}\p{M}\p{N}_])|\b(?=[\p{Script=Latin}\p{M}]+[/?#][\w%-]))`;
 /** Endings that count only before a path. Not any letters: "amigos/as" and "and.or/maybe" are words. */
 const PATH_ONLY = 'com|net|org|info|biz|tv|gg|io|be|ly|me|co|cc|app|dev|xyz|link|live|stream|online|site|store|shop|club|page|blog|news|wiki|space|website|pro|tech|cloud|chat|moe|art|bet|de|es|it|at|ca|ch|eu|fi|us|ai|sh|to|gl|im|ws|fm|pt|se|pl|br|ar|cl|pe|ie|au|nz|za|id|my|sg|th|tw|hk|il|ae|sa|eg|ma|lt|lv|ee|si|hr|rs|bg|by|kz|fr|uk|ru|jp|kr|cn|nl|ua|mx|tr|gr|cz|sk|ro|hu|dk|vn|ph';
 

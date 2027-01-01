@@ -216,9 +216,11 @@ const SPELLED_OUT_BY_LANGUAGE = new Map<string, Map<string, string>>([
 ]);
 
 export function spellOutForLanguage(text: string, language: string | undefined): string {
-  const table = language ? SPELLED_OUT_BY_LANGUAGE.get(language) : undefined;
+  const table = language ? SPELLED_OUT_BY_LANGUAGE.get(language.split('-')[0]!) : undefined;
   if (!table) return text;
-  return text.replace(/[\p{L}\p{N}']+/gu, (word) => table.get(word.toLowerCase()) ?? word);
+  // Never inside a name, a command or a file.
+  const out = text.replace(/(?<![@#!/_.\p{L}\p{N}])[\p{L}\p{N}']+(?![_.@]?[\p{L}\p{N}_])/gu, (word) => table.get(word.toLowerCase()) ?? word);
+  return out.length > MAX_TEXT_LENGTH ? text : out;
 }
 
 /** "follow my ig" is Instagram, and so is "ig" after any of these. */
@@ -518,10 +520,18 @@ function isAskedAbout(text: string): boolean {
   return !!asked && SPELLED_OUT.has((asked[1] ?? asked[2] ?? asked[3])!.toLowerCase());
 }
 
+/** The word at `at` is read as typed: what follows it, or what it stands among, says it is not chat shorthand. */
+function staysAsTyped(text: string, at: number): boolean {
+  const word = /^[A-Za-z\d']+/u.exec(text.slice(at))?.[0] ?? '';
+  const before = text.slice(0, at);
+  const after = text.slice(at + word.length);
+  return HELD_AFTER.test(after) || NOT_THERE[tableWord(word.toLowerCase())]?.(word, before, after) === true;
+}
+
 export function spellOutAbbreviations(text: string): string {
   // The rules count A to Z as the letters (`latin`): "Léa" would read as an L.
   if (/(?![A-Za-z])\p{L}/u.test(text) || isAskedAbout(text)) return text;
-  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![A-Za-z\d])(?:(fr)(?:\s+fr)+|(smh) (?:my head(?!\s+(?:hurts?|hurting|is|was|aches?|feels?|spins?|spinning)(?![A-Za-z]))|head(?=\s*(?:$|[^A-Za-z\d\s]))))(?![A-Za-z\d])/giu, '$1$2').replace(/(?<![A-Za-z\d])i['’]?m ngl(?=\s+[A-Za-z])/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[A-Za-z\d']+/gu, (word, offset: number, text: string) => {
+  const plain = sayInContext(sayPlainly(text)).replace(RUN_TOGETHER, ', brb').replace(/(?<![A-Za-z\d])(?:(fr)(?:\s+fr)+|(smh) (?:my head(?!\s+(?:hurts?|hurting|is|was|aches?|feels?|spins?|spinning)(?![A-Za-z]))|head(?=\s*(?:$|[^A-Za-z\d\s]))))(?![A-Za-z\d])/giu, '$1$2').replace(/(?<![A-Za-z\d])i['’]?m ngl(?=\s+[A-Za-z])/iu, 'ngl').replace(ASIDE, (space, offset: number, text: string) => (inSentence(text.slice(0, offset)) && !text.startsWith('Fr', offset + space.length) && !staysAsTyped(text, offset + space.length) ? ', ' : space)).replace(IN_PASSING, ', $1,').replace(OPENS, ', ').replace(/[A-Za-z\d']+/gu, (word, offset: number, text: string) => {
     const key = tableWord(word.toLowerCase());
     const plain = SPELLED_OUT.get(key);
     if (!plain) return word;

@@ -62,6 +62,8 @@ function rawComposerText(el: HTMLElement): string {
   for (const img of clone.querySelectorAll<HTMLImageElement>('img[data-emote-id]')) {
     img.replaceWith(`[emote:${img.dataset.emoteId}:${img.dataset.emoteName || img.alt}]`);
   }
+  // A line break typed with Shift+Enter; the one a paragraph ends on is the editor's own.
+  for (const br of clone.querySelectorAll('br')) if (br.nextSibling) br.replaceWith('\n');
   const lines = clone.querySelectorAll('p');
   return lines.length ? [...lines].map((p) => p.textContent ?? '').join('\n') : (clone.textContent ?? '');
 }
@@ -574,7 +576,7 @@ function writeFromPage(el: HTMLElement, text: string, before: string, ask: (box:
 function rescueIfUnchanged(el: HTMLElement, text: string, before: string): Promise<void> {
   return new Promise((ok) =>
     window.setTimeout(() => {
-      if (text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
+      if (el.isConnected && text.trim() !== before && readComposerText(el).trim() === before) copyAndToast(text);
       ok();
     }, 180),
   );

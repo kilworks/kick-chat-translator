@@ -178,6 +178,8 @@ const mostlyIn = (words: readonly string[], lang: string, table: Table, changed:
 
 /** The line in the language of `table`, when it is surely in it and there is something to do for it. */
 export function spelledIn(text: string, lang: string, table: Table, shortForms = true): NativeSpelling | undefined {
+  // Accents typed apart from their letter cut every word in pieces.
+  text = text.normalize('NFC');
   const words = [...wordsOf(text)].map((w) => w.toLowerCase());
   const typed = lang === NAMES_ALONE ? words.map(bare) : words;
   if (new Set(typed.filter((w) => table.markers.has(w))).size < 2) return undefined;
@@ -187,7 +189,7 @@ export function spelledIn(text: string, lang: string, table: Table, shortForms =
   return {
     language: lang,
     write: (line) => {
-      const { text: out } = rewrite(line, table, shortForms && lang === 'el');
+      const { text: out } = rewrite(line.normalize('NFC'), table, shortForms && lang === 'el');
       return out.length > MAX_TEXT_LENGTH ? line : out;
     },
   };

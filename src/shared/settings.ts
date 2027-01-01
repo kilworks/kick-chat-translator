@@ -336,6 +336,7 @@ export async function loadSettings(): Promise<Settings> {
   if (stored && (candidate as { engineModeMoved?: unknown }).engineModeMoved !== true) {
     const moved = (await chrome.storage.local.get(ENGINE_MOVED_KEY))[ENGINE_MOVED_KEY] === true;
     if (!moved && base.engineMode === 'local-first') base = { ...base, engineMode: 'cloud-first' };
+    base = { ...base, engineModeMoved: true };
     const saved = await chrome.storage.sync
       .set({ [STORAGE_KEY_SETTINGS]: forSync(base, candidate, LOAD_SETS) })
       .then(() => true, () => false);

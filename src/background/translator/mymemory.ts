@@ -51,7 +51,9 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   const email = ctx.myMemoryEmail.trim();
   if (email) url.searchParams.set('de', email);
 
-  const res = await fetch(url.toString(), { signal: ctx.signal, credentials: 'omit' });
+  const res = await fetch(url.toString(), { signal: ctx.signal, credentials: 'omit' }).catch((err: unknown) => {
+    throw new ProviderError('mymemory', 'network', err instanceof Error ? err.message : 'fetch failed');
+  });
   // The daily cap comes as a 429 too, `retry-after: 86400` with it: its words tell it from a passing
   // throttle, which rests MyMemory seconds only, so the whole day it was asked again and again.
   if (res.status === 429) {
@@ -80,8 +82,8 @@ async function call(req: TranslationRequest, ctx: ProviderContext): Promise<Prov
   // a verdict, not a failure. Thrown, it cooled MyMemory down after every such line,
   // and the lines behind it fell through to an error (137 of 399 on a French chat, 2026-12-03).
   if (/SELECT TWO DISTINCT LANGUAGES/i.test(details)) {
-    const lang = req.targetLang.toLowerCase();
-    return { translatedText: req.text, detectedLang: lang.split('-')[0] ?? lang };
+    // The whole tag: "zh" alone reads as Simplified, "pt" as European Portuguese.
+    return { translatedText: req.text, detectedLang: req.targetLang.toLowerCase() };
   }
   if (status !== 200) {
     throw new ProviderError('mymemory', 'api', details || `Status ${status}`);

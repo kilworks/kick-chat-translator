@@ -62,8 +62,17 @@ const wait = (ms: number) => new Promise((ok) => setTimeout(ok, ms));
 const row = (text: string, i: number): string =>
   `<div data-index="${i}"><div class="w-full min-w-0 shrink-0"><button class="font-bold" style="color: rgb(1,2,3)">viewer${i}</button><span class="font-normal">${text}</span></div></div>`;
 
+type Listener = (msg: { type: string }, sender: unknown, sendResponse: (r: unknown) => void) => boolean;
+let listener: Listener;
+/** What the popup is told about this tab's channel. */
+function startState(): unknown {
+  let answer: unknown;
+  listener({ type: 'start.state' }, {}, (r) => (answer = r));
+  return answer;
+}
+
 async function open(slug: string): Promise<HTMLElement> {
-  vi.stubGlobal('chrome', { runtime: { id: 'kt', onMessage: { addListener: () => undefined }, getURL: (p: string) => p } });
+  vi.stubGlobal('chrome', { runtime: { id: 'kt', onMessage: { addListener: (l: Listener) => (listener = l) }, getURL: (p: string) => p } });
   history.replaceState(null, '', `/${slug}`);
   document.body.innerHTML = `<div id="channel-chatroom"><div class="no-scrollbar">${row('hola amigo que tal', 0)}</div></div>`;
   vi.resetModules();
@@ -209,5 +218,18 @@ describe('the bar says what the button will do, and what really happened', () =>
     announce(settings);
     await wait(100);
     expect(bar.dataset.enabled).toBe('false');
+  });
+});
+
+describe('manual start, what the popup is told', () => {
+  it('a channel never started waits, and one paused from the bar says so, after a reload too', async () => {
+    settings = { ...defaultSettings(), startMode: 'manual' };
+    const bar = await open('kt_popup_paused');
+    expect(startState()).toEqual({ waiting: true });
+    await press(bar, 1);
+    await press(bar, 2);
+    expect(startState()).toEqual({ waiting: true, paused: true });
+    await open('kt_popup_paused');
+    expect(startState()).toEqual({ waiting: true, paused: true });
   });
 });

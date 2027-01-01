@@ -88,13 +88,21 @@ function readable(stored: unknown): UsageStats {
   };
 }
 
+const added = <T extends Record<string, number | undefined>>(a: T, b: T): T =>
+  Object.fromEntries(Object.keys({ ...a, ...b }).map((k) => [k, (a[k] ?? 0) + (b[k] ?? 0)])) as T;
+
 export class StatsTracker {
   private state: UsageStats = empty();
   private dirty = false;
+  /** The stored counters could not be read: they are not to be written over. */
+  private unread = false;
   private flushHandle: ReturnType<typeof setTimeout> | undefined;
 
   async load(): Promise<UsageStats> {
-    const stored = await chrome.storage.local.get(STORAGE_KEY_STATS);
+    // A read that fails must neither stop the worker's start nor end in the history being wiped.
+    const stored: Record<string, unknown> | undefined = await chrome.storage.local.get(STORAGE_KEY_STATS).catch(() => undefined);
+    this.unread = !stored;
+    if (!stored) return this.state;
     const found: unknown = stored[STORAGE_KEY_STATS];
     const v = found ? readable(found) : undefined;
     if (v && v.todayKey === todayKey()) {
@@ -142,6 +150,7 @@ export class StatsTracker {
 
   async reset(): Promise<UsageStats> {
     this.state = empty();
+    this.unread = false;
     await this.persist();
     return this.state;
   }
@@ -172,6 +181,25 @@ export class StatsTracker {
   }
 
   private async persist(): Promise<void> {
+    if (this.unread) {
+      // Read again before the first write: the counts of this worker are added to what is stored.
+      const since = this.state;
+      await this.load();
+      if (this.unread) {
+        this.dirty = true;
+        return;
+      }
+      this.state = {
+        ...this.state,
+        totalRequests: this.state.totalRequests + since.totalRequests,
+        totalCacheHits: this.state.totalCacheHits + since.totalCacheHits,
+        totalErrors: this.state.totalErrors + since.totalErrors,
+        charsSent: this.state.charsSent + since.charsSent,
+        byProvider: added(this.state.byProvider, since.byProvider),
+        byLang: added(this.state.byLang, since.byLang),
+        byChannel: added(this.state.byChannel, since.byChannel),
+      };
+    }
     this.dirty = false;
     try {
       await chrome.storage.local.set({ [STORAGE_KEY_STATS]: this.state });

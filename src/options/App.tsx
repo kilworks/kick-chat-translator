@@ -55,6 +55,7 @@ export function App() {
     return TABS.some((tb) => tb.id === asked) ? (asked as Tab) : 'display';
   });
   const [savedAt, setSavedAt] = useState<number | undefined>(undefined);
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [saveError, setSaveError] = useState<string | undefined>(undefined);
   const [unread, setUnread] = useState(false);
   const closed = useRef(false);
@@ -160,7 +161,8 @@ export function App() {
       if (ENGINE_SETTINGS.some((k) => k in patchValue)) void loadProviders().catch(() => undefined);
       if ('deeplApiKey' in patchValue || 'deeplPlan' in patchValue) readDeeplAgain();
       setSavedAt(Date.now());
-      setTimeout(() => setSavedAt(undefined), 1500);
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSavedAt(undefined), 1500);
     } else {
       const why = res?.type === 'error' ? res.payload.message : '';
       // All settings are one chrome.storage.sync item, capped at 8192 bytes. The browser also

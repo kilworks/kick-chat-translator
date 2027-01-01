@@ -140,6 +140,7 @@ export class ComposeController {
   private asking: string | undefined;
   /** Last translation shown — what a click inserts. */
   private lastTranslation = '';
+  private lastProvider: Extract<Parameters<typeof updateComposePreview>[0], { kind: 'ready' }>['provider'] = 'google';
   /** Channel's chat language (ISO-2) from Kick's API — the auto compose target. */
   private channelLang: string | undefined;
   private running = false;
@@ -274,8 +275,19 @@ export class ComposeController {
       // The words typed are still there: their preview is owed again.
       if (this.writing) this.lastSource = undefined;
       this.abandon();
+      this.seq.next();
+      this.asking = undefined;
+      // Put aside, not dropped: back on, the same words have it at once.
+      updateComposePreview({ kind: 'hidden' });
     }
+    const resumed = !this.settings.enabled && next.enabled;
     this.settings = next;
+    if (resumed && this.composer && this.lastTranslation && readComposerText(this.composer).trim() === this.lastSource)
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: this.lastProvider });
+    else if (resumed) {
+      this.lastSource = undefined;
+      void this.evaluate();
+    }
     // Avant les sorties anticipees qui suivent : le marqueur doit suivre le
     // reglage meme quand l'apercu est simplement rallume ou eteint.
     setComposeInsertKey(next.composeInsertKey);
@@ -339,11 +351,22 @@ export class ComposeController {
     if (!this.running) return;
     const composer = findComposer();
     if (!composer) {
+      this.dropGone();
       this.schedulePoll();
       return;
     }
     if (this.composer === composer && isComposePreviewMounted()) return;
     this.bindComposer(composer);
+  }
+
+  /** The bound box left the page: its listeners, its draft and its panel go. */
+  private dropGone(): void {
+    if (!this.composer || this.composer.isConnected) return;
+    this.cancelInsert();
+    abandonWrite();
+    this.dismiss();
+    unmountComposePreview();
+    this.detachComposer();
   }
 
   private schedulePoll(): void {
@@ -439,7 +462,7 @@ export class ComposeController {
         this.guardTimer = undefined;
         if (!this.running) return;
         const live = findComposer();
-        if (!live) return;
+        if (!live) return this.dropGone();
         if (live !== this.composer || !isComposePreviewMounted()) this.bindComposer(live);
       }, 500);
     });
@@ -455,7 +478,7 @@ export class ComposeController {
 
   private async evaluate(): Promise<void> {
     const composer = this.composer;
-    if (!composer) return;
+    if (!composer || !this.settings.enabled) return;
 
     const raw = readComposerText(composer);
     // Half-typed emote/mention name: don't translate it, and don't cover Kick's list.
@@ -506,8 +529,13 @@ export class ComposeController {
     const reads = resolveTargetLang(this.settings.targetLang);
     const draftKey = this.draftKey(target, reads, body);
     const cached = this.drafts.get(draftKey);
+    if (cached) {
+      this.seq.next();
+      this.asking = undefined;
+    }
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
+      this.lastTranslation = '';
       updateComposePreview({ kind: 'hidden' });
       return;
     }
@@ -515,6 +543,7 @@ export class ComposeController {
       setComposeThrottle(false);
       this.lastSource = trimmed;
       this.lastTranslation = command + cached.translatedText;
+      this.lastProvider = cached.provider;
       updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: cached.provider });
       countUsage('compose_preview');
       if (!this.sessionCounted) {
@@ -617,7 +646,8 @@ export class ComposeController {
           return;
         }
         this.lastTranslation = command + finalText;
-        updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
+        this.lastProvider = r.provider;
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {
           this.sessionCounted = true;
@@ -656,12 +686,21 @@ export class ComposeController {
       return;
     }
     this.cancelInsert(); // a click on the preview serves a press still waiting
+    const sent = this.lastTranslation.trim();
     const written = insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
     if (written) this.holdEnter(written.done);
     countUsage('compose_insert');
     noteComposeInserted();
     // The preview did its job — hide it (the synthetic insert doesn't re-fire `input`).
     this.dismiss();
+    // Written by the page, it lands later: kept as before, the words typed back had no preview.
+    const box = this.composer;
+    void written?.done.then(() => {
+      if (this.composer !== box || !box) return;
+      const now = readComposerText(box).trim();
+      // Not what was typed on meanwhile: that has its own preview to come.
+      if (now === sent) this.lastSource = now;
+    });
   }
 
   /** The box still holds what was typed, and its translation is about to replace it. */

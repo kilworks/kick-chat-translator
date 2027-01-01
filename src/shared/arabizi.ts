@@ -36,16 +36,16 @@
 const CHIFFRES_ARABIZI = /[3579]/;
 
 /** Rangs, durees et noms de jeux a chiffre: `3rd`, `5min`, `ps5`, `bo3`. */
-const PAS_ARABIZI = /^(?:\d(?:st|nd|rd|th|me|eme|er|ms|min|pm|fps)|[579]am|(?:ps|bo|mp|mw|gta|gen|lvl|lv|rtx|gtx|rx|bf|cloud|win|top)\d)$/;
+const PAS_ARABIZI = /^(?:\d(?:st|nd|rd|th|me|[eèé]mes?|i[eè]mes?|er|ms|mins?|pm|fps)|[579]am|(?:ps|bo|mp|mw|gta|gen|lvl|lv|rtx|gtx|rx|bf|cloud|win|top)\d)$/;
 
 /**
  * Un mot est arabizi s'il porte un de ces chiffres et reste un mot : au moins
  * deux lettres et trois caracteres. Sans cette condition, `c9` et `d4` passent.
  */
 function motArabizi(mot: string): boolean {
-  // Un pseudo, une lettre hors de a-z (`3ème`) ou un nombre (`30fps`, `ak47`): le chiffre n'est pas une lettre.
-  // Un chiffre double reste une lettre doublee (`sa77`), et `3am` un mot: le present au Levant.
-  if (mot.startsWith('@') || /(?![a-z])\p{L}|(\d)(?!\1)\d/u.test(mot)) return false;
+  // Un pseudo, un rang (`3ème`) ou un nombre en tete ou en fin (`30fps`, `ak47`): le chiffre n'est pas une lettre.
+  // Un chiffre double reste une lettre doublee (`sa77`), deux au milieu deux lettres (`ma39oul`), et `3am` un mot.
+  if (mot.startsWith('@') || PAS_ARABIZI.test(mot) || /(?![a-zéè])\p{L}/u.test(mot) || /^(\d)(?!\1)\d|(\d)(?!\2)\d$/.test(mot)) return false;
   const propre = mot.replace(/[^a-z0-9]/g, '');
   if (propre.length < 3) return false;
   if (!CHIFFRES_ARABIZI.test(propre) || PAS_ARABIZI.test(propre)) return false;

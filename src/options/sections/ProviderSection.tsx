@@ -414,7 +414,7 @@ export function ProviderSection({ settings, providers, onPatch }: Props) {
             placeholder="https://lingva.example.com"
             aria-describedby={`${lingvaHintId} ${lingvaErrId}`}
             onInput={(e) => setLingva((e.target as HTMLInputElement).value)}
-            onChange={() => onPatch({ lingvaInstance: lingva.trim() })}
+            onChange={(e) => onPatch({ lingvaInstance: (e.target as HTMLInputElement).value.trim() })}
           />
           <p id={lingvaHintId} class="text-xs text-kick-muted">
             {t('No public server is built in. Enter your own https:// Lingva server to use it.')}

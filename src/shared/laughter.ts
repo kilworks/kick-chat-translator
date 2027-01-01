@@ -272,7 +272,7 @@ export function withoutFaces(text: string): string {
 }
 
 /** The laugh without the marks around it: "kkkkk!" is "kkkkk". */
-const bare = (text: string): string => text.normalize('NFC').replace(/^[\s\p{P}\p{S}\uFE0F]+|[\s\p{P}\p{S}\uFE0F]+$/gu, '');
+const bare = (text: string): string => text.normalize('NFC').replace(/^[\s\p{P}\p{S}\p{Cf}\uFE0F]+|[\s\p{P}\p{S}\p{Cf}\uFE0F]+$/gu, '');
 
 /** A laugh in digits is one beside Thai or Chinese only: "donated 555" and "gold 2333" are amounts. */
 export const isAmount = (token: string, line: string): boolean =>

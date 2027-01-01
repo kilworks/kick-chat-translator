@@ -70,6 +70,7 @@ export function getLang(code: string): LangInfo | undefined {
 // Locale / region tags → our canonical codes, keeping the regional variants we
 // actually support (pt-BR, zh-TW) distinct from their base language.
 const REGION_VARIANTS: Record<string, string> = {
+  fil: 'tl',
   'pt-br': 'pt-br',
   'pt-pt': 'pt',
   'zh-tw': 'zh-tw',

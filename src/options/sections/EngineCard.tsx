@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import type { Settings } from '~/shared/settings';
 import { useT } from '~/shared/i18nContext';
 import { flagClass } from '~/shared/flags';
@@ -98,9 +98,12 @@ export function EngineCard({ settings, onPatch }: Props) {
     };
   }, [target, apiTarget]);
 
+  const targetNow = useRef(apiTarget);
+  targetNow.current = apiTarget;
+
   async function download(src: string) {
     const c = ctor();
-    if (!c) return;
+    if (!c || busy) return;
     setBusy(src);
     setPct(undefined);
     setOutcome(undefined);
@@ -116,6 +119,7 @@ export function EngineCard({ settings, onPatch }: Props) {
           }),
       });
       await inst.translate('test');
+      if (targetNow.current !== apiTarget) return;
       setProbe((p) => ({ ...p, [src]: 'available' }));
       setOutcome({ failed: false, text: t('{lang}, downloaded').replace('{lang}', langName(src)) });
     } catch {
@@ -147,9 +151,9 @@ export function EngineCard({ settings, onPatch }: Props) {
           checked={settings.localEnabled}
           onChange={(v) => onPatch({ localEnabled: v })}
           label={t('Enable on-device translation')}
-          disabled={present && settings.engineMode === 'local-only'}
+          disabled={present && settings.localEnabled && settings.engineMode === 'local-only'}
           hint={
-            present && settings.engineMode === 'local-only'
+            present && settings.localEnabled && settings.engineMode === 'local-only'
               ? t('Stays on while the strategy is on-device only.')
               : undefined
           }
@@ -216,7 +220,7 @@ export function EngineCard({ settings, onPatch }: Props) {
             </symbol>
           </svg>
           <div role="group" aria-labelledby={dlId} class="flex flex-wrap gap-2">
-            {COMMON_SOURCES.filter((s) => s !== target).map((s) => {
+            {COMMON_SOURCES.filter((s) => s !== target && normLocalTag(s) !== apiTarget).map((s) => {
               const v = chipView(probe[s], busy === s, probing);
               const name = langName(s);
               // Literal keys, so the i18n coverage test sees every one of them.

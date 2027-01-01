@@ -83,6 +83,8 @@ async function postForm(
     },
     body: form.toString(),
     signal: ctx.signal,
+  }).catch((err: unknown) => {
+    throw new ProviderError('deepl', 'network', err instanceof Error ? err.message : 'fetch failed');
   });
   checkStatus(res.status);
   return (await res.json()) as DeeplResponse;

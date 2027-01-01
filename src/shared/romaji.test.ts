@@ -98,4 +98,9 @@ describe('a name in a line of romaji', () => {
     expect(readsAsRomaji('konnichiwa minna genki desu ka alex123')).toBe(true);
     expect(romajiToKana('konnichiwa minna genki desu ka alex123')).toContain('alex123');
   });
+  it('leaves the one Japanese word beside it readable', () => {
+    expect(readsAsRomaji('onegai neko_chan')).toBe(true);
+    expect(readsAsRomaji('@alex123 yabai')).toBe(true);
+    expect(readsAsRomaji('@onegai')).toBe(false);
+  });
 });

@@ -401,7 +401,8 @@ function ListField({
   const commit = (text: string): void => {
     if (!edited.current) return;
     const next = parse(text);
-    if (next.join('\n') !== saved) {
+    // Typed since the last send: compared with what went out. Sent and still unsaved, it was refused: compared with what is kept, to try again.
+    if (next.join('\n') !== (sent.current ? saved : (ours.current.at(-1) ?? saved))) {
       sent.current = true;
       ours.current.push(next.join('\n'));
       onCommit(next);

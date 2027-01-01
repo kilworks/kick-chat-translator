@@ -167,7 +167,7 @@ export function readsAsRomaji(text: string): boolean {
   const known = (w: string): boolean => sure.has(w) || SHARED_WORDS.has(w) || PARTICLES.has(w) || COMMON_WORDS.has(w);
   const enough =
     words.length === 1
-      ? !NAME_LIKE.test(text.normalize('NFKC').replace(SPOKEN_FIGURES, ' ')) && (GREETINGS.includes(words[0]!) || (typed.length === 1 && WHOLE_LINE.has(words[0]!)))
+      ? !NAME_LIKE.test(text.replace(TOKEN, (t) => (isName(t) ? '' : t)).normalize('NFKC').replace(SPOKEN_FIGURES, ' ')) && (GREETINGS.includes(words[0]!) || (typed.length === 1 && WHOLE_LINE.has(words[0]!)))
       : words[0] !== 'no' &&
         ((sure.size === 1 && words.every(known)) ||
           ((sure.size >= 2 || new Set(words.filter((w) => SHARED_WORDS.has(w))).size >= 2) && words.filter(known).length * 3 >= words.length * 2));

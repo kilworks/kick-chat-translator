@@ -153,8 +153,8 @@ export function findChatPanel(root: ParentNode = document): Element | null {
   return (
     // The hidden copy Kick keeps after a channel switch has rows too.
     panels.find((p) => hasRows(p) && isShown(p)) ??
-    panels.find(hasRows) ??
     panels.find((p) => p.getBoundingClientRect().height > 0) ??
+    panels.find(hasRows) ??
     panels[0] ??
     null
   );

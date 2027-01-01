@@ -182,10 +182,16 @@ interface Neighbours {
 /** The rows taken off in one batch of changes, each with what it sat between. */
 export type Gone = Map<Element, Neighbours>;
 
+function element(node: Node | null, side: 'previousSibling' | 'nextSibling'): Node | null {
+  while (node && !(node instanceof Element)) node = node[side];
+  return node;
+}
+
 /** Writes down the rows a change took off the page, for `keepGone` once the batch is over. */
 export function noteGone(gone: Gone, rec: MutationRecord, isRow: (el: Element) => boolean): void {
   for (const node of rec.removedNodes) {
-    if (node instanceof Element && isRow(node)) gone.set(node, { prev: rec.previousSibling, next: rec.nextSibling });
+    // A framework leaves comments and blank text between rows: the neighbours are the elements.
+    if (node instanceof Element && isRow(node)) gone.set(node, { prev: element(rec.previousSibling, 'previousSibling'), next: element(rec.nextSibling, 'nextSibling') });
   }
 }
 
@@ -284,7 +290,7 @@ function block(row: Element, line: Line, kind: Kind): HTMLElement {
   if (translation.words && translation.words !== line.text) el.appendChild(part('kt-kept-tr', translation.words, translation.lang));
   // Drawn again, or elsewhere, while a filter hides it: filterKept only sees the blocks already there.
   const before = drawn.get(row);
-  if (before && hidden(before) && before.querySelector('.kt-kept-text')?.textContent === line.text) el.style.display = 'none';
+  if (before && hidden(before) && before.getAttribute(USER_ATTR) === (line.user || null) && before.querySelector('.kt-kept-text')?.textContent === line.text) el.style.display = 'none';
   drawn.set(row, el);
   return el;
 }

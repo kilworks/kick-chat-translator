@@ -191,6 +191,11 @@ export class TranslationPipeline {
    * chat never keeps the last channel's count), or a changed allowlist.
    */
   resetLangBlocked(channel: string): void {
+    if (channel !== this.news.channel) {
+      clearTimeout(this.refusedTimer);
+      this.refusedTimer = undefined;
+      this.refused.clear();
+    }
     this.startNews(channel);
     this.startLangWindow(channel);
   }
@@ -318,6 +323,7 @@ export class TranslationPipeline {
   /** The copy of the script this belongs to was replaced: stop the timer it started. */
   dispose(): void {
     this.disposed = true;
+    clearTimeout(this.throttleTimer);
     clearInterval(this.dedupTimer);
     clearTimeout(this.refusedTimer);
     this.refused.clear();
@@ -428,6 +434,8 @@ export class TranslationPipeline {
 
   /** What a question depends on besides its line: once it differs, the line is read again. */
   private get asking(): string {
+    // Disposed, what is in flight was asked for a copy that is gone: no longer the question asked now.
+    if (this.disposed) return 'disposed';
     return `${this.effTarget} ${this.filterRound}`;
   }
 
@@ -739,6 +747,8 @@ export class TranslationPipeline {
 
     // ── 2. Hover-to-translate: just show a placeholder, translate on hover ──
     if (this.settings.displayStyle === 'hover') {
+      // Recycled meanwhile: the new line arms the row itself, and cannot if this one did.
+      if (!sameRow) return;
       // Nothing is asked yet: a "…" here is the previous message's, and its answer leaves this row alone.
       msg.injectionTarget.querySelector('.kt-loading')?.remove();
       this.armHover(msg, () => void this.translateAndApply(msg, real, detected, hint));
@@ -970,6 +980,7 @@ export class TranslationPipeline {
     // Forced in this channel's language: never overwrite the shared cross-channel cache.
     const outcome = await this.whileWanted(msg, this.requestAgain(real, this.effTarget, msg.channel, lang, true));
     if (__KT_METRICS__ && outcome?.ok) metrics.count('retry.channel.answered');
+    if (outcome?.ok === false && outcome.error.code === 'disabled') return this.leaveUnread(msg);
     this.applyTranslation(msg, real, outcome?.ok ? outcome.result : first, { store: false, normalized: true, channelAsked: first.detectedLang || 'auto' });
   }
 
@@ -1133,6 +1144,8 @@ export class TranslationPipeline {
    * row: the "…" goes here, or the sweeps would take the line for one still waiting.
    */
   private leaveStale(msg: IncomingDomMessage): void {
+    // Its successor owns the row now.
+    if (this.disposed) return;
     if (this.lastAsk.get(msg.injectionTarget) === msg) msg.injectionTarget.querySelector('.kt-loading')?.remove();
   }
 
@@ -1179,7 +1192,7 @@ export class TranslationPipeline {
       this.translateDeleted(msg, real, result, opts.channelAsked);
       // Any other line that says the same was read again on its own.
       if (asked !== undefined && asked !== this.asking) return this.leaveStale(msg);
-      const rescued = this.findRowWithText(msg.text);
+      const rescued = this.findRowWithText(msg.text, msg.username);
       if (!rescued) {
         // Paid for, nowhere to put it, and not kept either: the cache write
         // sits below this return. How often that happens is the difference
@@ -1404,12 +1417,14 @@ export class TranslationPipeline {
   }
 
   /** Scan visible rows for one that still holds the given text (recycled-row rescue). */
-  private findRowWithText(text: string): { row: Element; target: Element } | undefined {
+  private findRowWithText(text: string, author: string): { row: Element; target: Element } | undefined {
     const rows = [...document.querySelectorAll(CHAT_PANEL_SELECTOR)].flatMap((panel) => findAllRows(panel));
     // Every row on screen is asked, and reading one properly is what costs: a row without the first word is not it.
     const word = text.split(' ', 1)[0]!;
     for (const row of rows) {
       if (asRead(row.textContent ?? '').includes(word) && extractMessageText(row) === text && !isDeletedRow(row) && !row.querySelector(HANDLED_SELECTOR)) {
+        // The same words by someone else: a blocked user or a bot, left alone on purpose.
+        if ((extractUsername(row) ?? author) !== author || (row as HTMLElement).style.display === 'none') continue;
         const target = pickInjectionTarget(row);
         return { row, target };
       }
