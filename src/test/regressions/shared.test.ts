@@ -54,6 +54,12 @@ describe('figures beside accented words', () => {
 
 describe('a device named with its model number', () => {
   it('is not Arabic', () => {
-    expect(['got a rtx3070ti', 'my rtx4070super', 'rtx3080ti', 'new s23ultra'].map((x) => isArabizi(x))).toEqual([false, false, false, false]);
+    expect(['got a rtx3070ti', 'my rtx4070super', 'rtx3080ti', 'new s23ultra', 's24 plus'].map((x) => isArabizi(x))).toEqual([false, false, false, false, false]);
+  });
+});
+
+describe('two figures that are two Arabic letters', () => {
+  it('are still read as Arabic', () => {
+    expect(['ma32oul', 'ma32ad', 'ma39oul'].map((x) => isArabizi(x))).toEqual([true, true, true]);
   });
 });

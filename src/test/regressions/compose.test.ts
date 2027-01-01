@@ -169,7 +169,7 @@ describe('what a late write or an unchanged draft leaves behind', () => {
 });
 
 describe('writing with incoming translation off', () => {
-  it('still previews what is typed', async () => {
+  it('still asks for a preview of what is typed (with the extension off the worker refuses it, as before)', async () => {
     controller!.updateSettings({ ...defaultSettings(), composeEnabled: true, composeTargetLang: 'en', showComposerChip: false, enabled: false });
     await previewFor(composer(), 'hola amigo como estas');
   });
