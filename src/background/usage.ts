@@ -143,6 +143,8 @@ async function rollover(): Promise<Day> {
   const finished = d;
   state = empty();
   save();
+  // On disk before it is sent: a worker stopped within the save delay sent the same day twice.
+  await flushUsage();
   if (Object.keys(finished.counts).length > 0 && (await usageAllowed(getSettings()))) await send(finished);
   return state;
 }

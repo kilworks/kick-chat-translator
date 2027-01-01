@@ -496,7 +496,7 @@ const LETTRES_EXCLUSIVES: ReadonlyArray<readonly [RegExp, string]> = [
   // En fin de mot, seulement derriere une voyelle anterieure deja dans le mot
   // (`löytyy`, `näkyy`, `pysyy`) ou dans `syy` et `myy` : l'anglais etire aussi
   // `whyy`, `guyy`, `babyy`, et l'harmonie vocalique finnoise l'en separe.
-  [/(?<![ae])yy(?!([^\p{L}]|$))|[äöy]\p{L}*yy([^\p{L}]|$)|(^|[^\p{L}])(syy|myy)([^\p{L}]|$)/iu, 'fi'],
+  [/(?<![ae]y*)yy(?!([^\p{L}]|$))|(?:[äö]|(?<=\p{L})(?<![ae])y|(?<!\p{L})y(?![aeiouy]))\p{L}*(?<![ae]y*)yy([^\p{L}]|$)|(^|[^\p{L}])(syy|myy)([^\p{L}]|$)/iu, 'fi'],
   // L'harmonie vocalique finnoise : le finnois met un ä dans ses terminaisons la
   // ou l'estonien ne le fait pas, et aucune autre des 43 n'a ces suites en fin
   // de mot. C'est de la morphologie et non du lexique, donc ca porte sur
@@ -2456,7 +2456,7 @@ function isKanaMark(c: number): boolean {
 }
 
 /** Letters of another script than Latin, in one piece: 사랑해, アニメ. */
-const FOREIGN_RUN = /(?:(?!\p{Script=Latin})[\p{L}\p{M}])+/gu;
+const FOREIGN_RUN = /(?:(?!\p{Script=Latin})\p{L}\p{M}*)+/gu;
 /**
  * What a sentence that quotes a word says around it: asks for it, reports it, or likes it. Latin words alone
  * prove nothing: "grand theft auto лучше minecraft" and "gg well played 진짜 wp" are Russian and Korean, and
@@ -2527,7 +2527,7 @@ function detectByScript(input: string): string | undefined {
     if (c <= 0x7f || /\s/.test(ch)) continue;
     if (isKanaLetter(c)) kana++;
     else if (isKanaMark(c)) kanaMarks++;
-    else if ((c >= 0x3400 && c <= 0x9fff) || (c >= 0xf900 && c <= 0xfaff)) han++;
+    else if ((c >= 0x3400 && c <= 0x9fff) || (c >= 0xf900 && c <= 0xfaff) || (c >= 0x20000 && c <= 0x323af)) han++;
     // Syllables, plus the compatibility jamo Korean chat writes on their own
     // (ㅋㅋ, ㅠㅠ, ㅇㅇ). Sans eux, une ligne de jamo nus ne nourrit aucune ecriture
     // et le denominateur ci-dessous vaut zero, donc plus rien n'est lu. Ce
@@ -2572,7 +2572,7 @@ function detectByScript(input: string): string | undefined {
   const pct = (n: number) => n / total > 0.5;
   // Any kana ⇒ Japanese (Chinese never uses it). Pure Han is ambiguous → defer to
   // franc so Chinese isn't mislabelled as Japanese.
-  if (kana > 0) return 'ja';
+  if (kana > 1 || (kana === 1 && !pct(hangul) && !pct(cyrillic) && !pct(arabic))) return 'ja';
   if (pct(hangul)) return 'ko';
   // Han only: the Chinese lists decide first; a character only Japanese writes names the line Japanese when they say nothing.
   if (pct(han)) return cantonaisOuChinois(text) ?? (hasJaOnlyForm(text) ? 'ja' : undefined);
@@ -2786,7 +2786,7 @@ function stripForScriptCheck(trimmed: string): string {
 
 function hanOnlyLength(trimmed: string): number {
   const letters = stripForScriptCheck(trimmed);
-  return letters.length > 0 && HAN_ONLY_LETTERS.test(letters) ? letters.length : 0;
+  return letters.length > 0 && HAN_ONLY_LETTERS.test(letters) ? [...letters].length : 0;
 }
 
 function shouldSkipLid(trimmed: string): boolean {
@@ -2805,12 +2805,11 @@ function shouldSkipLid(trimmed: string): boolean {
  * romanised/Arabic chat.
  */
 function detectPreModel(trimmed: string): string | undefined {
-  const romanise = romanisedLanguage(trimmed);
-  if (romanise) return romanise;
-  if (isArabizi(trimmed)) return 'ar';
-  if (arabeDeChat(trimmed)) return 'ar';
-  return (loneWordByLaugh(trimmed) ? detectByLaughter(trimmed) : undefined) ?? detectByPenchant(trimmed);
+  return romanisedChat(trimmed) ?? (loneWordByLaugh(trimmed) ? detectByLaughter(trimmed) : undefined) ?? detectByPenchant(trimmed);
 }
+
+/** The rules among them the browser does not second-guess: it knows none of these spellings. */
+const romanisedChat = (trimmed: string): string | undefined => romanisedLanguage(trimmed) ?? (isArabizi(trimmed) || arabeDeChat(trimmed) ? 'ar' : undefined);
 
 /** The words of a line without the laughter that marks a language, which people of every language type. */
 const wordsOf = (trimmed: string): string[] =>
@@ -2865,7 +2864,7 @@ function getCachedOrSyncLid(trimmed: string): LidPrediction | undefined {
 }
 
 /** What names a language: the line without its faces, or the line itself when it is only that. */
-const wordsToName = (text: string): string => withoutFaces(text).trim() || text.trim();
+const wordsToName = (text: string): string => (withoutFaces(text).trim() || text.trim()).normalize('NFC');
 
 /**
  * Ensure the service-worker LID prediction is cached for `text` when fast lookup
@@ -2879,15 +2878,22 @@ export async function ensureLid(text: string): Promise<LidPrediction | undefined
     return undefined;
   }
   const key = lidKey(trimmed);
-  if (LID_MEMO.has(key)) return LID_MEMO.get(key);
+  if (LID_MEMO.has(key)) {
+    // Made before the verdict, a memo says nothing: only that one is worth making again.
+    if (LOOKUP_MEMO.get(trimmed) === undefined) LOOKUP_MEMO.delete(trimmed);
+    if (DETECT_MEMO.get(trimmed) === undefined) DETECT_MEMO.delete(trimmed);
+    return LID_MEMO.get(key);
+  }
   if (syncLidPredictor) return getCachedOrSyncLid(trimmed);
   if (typeof chrome === 'undefined' || !chrome.runtime?.sendMessage) return undefined;
   const inflight = INFLIGHT_LID.get(key);
   if (inflight) return inflight;
   const p = send({ type: 'lid.detect', text: key })
-    .then((res) => (res.type === 'lid.result' ? res.payload : undefined))
+    .then((res) => ({ pred: res.type === 'lid.result' ? res.payload : undefined }))
     .catch(() => undefined)
-    .then((pred) => {
+    .then((answer) => {
+      if (!answer) return undefined;
+      const pred = answer.pred;
       if (LID_MEMO.size >= MEMO_MAX) LID_MEMO.delete(LID_MEMO.keys().next().value!);
       LID_MEMO.set(key, believed(key, pred));
       // Drop any pre-warm memo so confidentLanguage/detectLanguage pick up the verdict.
@@ -3016,7 +3022,7 @@ export async function detectLanguageWithBrowser(text: string): Promise<string | 
   if (!trimmed) return undefined;
   await ensureLid(trimmed);
   const guess = detectLanguage(trimmed);
-  if (confidentLanguage(trimmed) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
+  if (confidentLanguage(trimmed) || romanisedChat(trimmed) || LETTRES_MONGOLES.test(trimmed) || MOTS_MONGOLS.test(trimmed) || !globalThis.chrome?.i18n?.detectLanguage) return guess;
   // The same line comes round again (copypasta), and each ask is a trip to the
   // browser process that also delays the line's paint by a task.
   if (BROWSER_MEMO.has(trimmed)) return BROWSER_MEMO.get(trimmed);

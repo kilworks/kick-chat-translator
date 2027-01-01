@@ -48,7 +48,7 @@ import { localEngine } from './localEngine';
 import { logPlatform, refresh7TV } from './platform';
 import { resolveBrowserLang, uiLocale, withFavorite } from '~/shared/languages';
 import { memoriserLangueChaine, vueDeChaine, type ChannelPause } from '~/shared/channelLang';
-import { readStarted, setStarted } from '~/shared/startedChannels';
+import { BAR_PAUSED, readStarted, setStarted } from '~/shared/startedChannels';
 import { CHANNEL_LANG_RETRY_MS, EXT_NAME, PAUSED_CHANNELS_MAX, ROUTE_POLL_MS } from '~/shared/constants';
 import { msg as localised, setChatTable, setContentLocale } from './msg';
 import { send } from '~/shared/messages';
@@ -258,6 +258,13 @@ async function main(): Promise<void> {
   let started: ReadonlySet<string> = readStarted();
   // Manual start: this tab's channel is held back until the reader switches it on.
   const isWaiting = (): boolean => settings.startMode === 'manual' && !!currentSlug && !started.has(currentSlug);
+  let barPaused: ReadonlySet<string> = readStarted(BAR_PAUSED);
+  /** For the popup: held back, and whether by the reader's own pause on the bar rather than never started. */
+  const startState = (): { waiting: boolean; paused?: true } => ({
+    waiting: isWaiting(),
+    paused: (isWaiting() && barPaused.has(currentSlug!)) || undefined,
+  });
+  const slugHere = (): string | undefined => currentSlug ?? extractChannelSlug(location.pathname);
   function vueLocale(base: Settings = settings, slug = currentSlug): Settings {
     return vueDeChaine(base, slug, started);
   }
@@ -396,6 +403,7 @@ async function main(): Promise<void> {
             const sansElle = settings.pausedChannels.filter((c) => c !== slug);
             if (settings.startMode === 'manual') {
               const waited = !started.has(slug);
+              if (!enabled) barPaused = setStarted(slug, true, BAR_PAUSED);
               startHere(slug, enabled);
               // Paused before manual start was chosen: starting it here lifts that too.
               const resume = enabled && settings.pausedChannels.includes(slug) ? { slug, on: false } : undefined;
@@ -418,11 +426,11 @@ async function main(): Promise<void> {
           onTargetLang: (targetLang) =>
             patchFromBar({
               targetLang,
-              ...(settings.rememberChannelLang && currentSlug
+              ...(settings.rememberChannelLang && slugHere()
                 ? {
                     channelLangs: memoriserLangueChaine(
                       settings.channelLangs,
-                      currentSlug,
+                      slugHere()!,
                       targetLang,
                     ),
                   }
@@ -899,6 +907,8 @@ async function main(): Promise<void> {
       refreshChip();
       relabelKept(document);
       relabelCompose();
+      // The lines were redrawn before this table arrived: in the language just left.
+      if (vue.enabled && prev.uiLang !== next.uiLang) retranslateHandledRows();
     });
 
     // Ordered after updateSettings on purpose: the rows are re-run through the
@@ -926,7 +936,7 @@ async function main(): Promise<void> {
       }
     }
 
-    if (vue.enabled && !wasEnabled) attachForRoute(true);
+    if ((vue.enabled && !wasEnabled) || (vue.composeEnabled && currentSlug === undefined)) attachForRoute(true);
     if (!vue.enabled && wasEnabled) {
       observer.stop();
       // Under another address already, the lines may be the next channel's: the route poll takes over.
@@ -951,10 +961,10 @@ async function main(): Promise<void> {
       // The popup's one line about the language allowlist, from the same count as the bar.
       sendResponse({ count: pipeline.langBlockedCount() });
     } else if (msg?.type === START_ASK) {
-      sendResponse({ waiting: isWaiting() });
+      sendResponse(startState());
     } else if (msg?.type === START_SET) {
       if (currentSlug && settings.startMode === 'manual') startHere(currentSlug, true);
-      sendResponse({ waiting: isWaiting() });
+      sendResponse(startState());
     }
     return false;
   });

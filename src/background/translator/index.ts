@@ -161,7 +161,8 @@ let stickySinceMs = 0;
 /** How late a deadline's timer may fire and still count as on time. */
 const TIMER_SLACK_MS = 500;
 
-const itemPool = new ConcurrencyQueue(1);
+/** One pool per engine: a hanging one must not hold back the lines of a healthy one. */
+const itemPools = new Map<CloudProviderId, ConcurrencyQueue>();
 
 /** Configured (ignores transient cooldown). */
 function isConfiguredAndAllowed(id: CloudProviderId, ctx: ProviderContext): boolean {
@@ -340,8 +341,9 @@ async function translateMasked(
     // Per-item path with concurrency cap, the same pool for every group: one
     // per call let overlapping flushes of a fast chat run 30 to 60 side by side
     // against a provider that was already slow.
-    itemPool.setLimit(Math.max(1, concurrency));
-    const pool = itemPool;
+    const pool = itemPools.get(id) ?? new ConcurrencyQueue(1);
+    itemPools.set(id, pool);
+    pool.setLimit(Math.max(1, concurrency));
     let anySuccess = false;
     let anyFail = false;
     let itemError: ProviderError | undefined;

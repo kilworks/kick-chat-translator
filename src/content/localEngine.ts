@@ -73,6 +73,9 @@ class LocalEngine {
   private restUntil = new Map<string, number>();
   private creating = new Map<string, Promise<TranslatorInstance>>();
   private progress = new Map<string, number>();
+  private probing = new Set<string>();
+  /** Downloads asked for here. One another page started reads 'downloading' too, and a click joins it. */
+  private downloading = new Set<string>();
   // Keyed by the API's tags, valued with the codes the caller used, so a pair
   // offered for download carries `zh-tw` back to a caller that compares it with
   // its own target, not `zh-Hant`.
@@ -111,7 +114,10 @@ class LocalEngine {
     if (!s || s === 'auto' || s === 'und' || s === t) return;
     const key = pairKey(s, t);
     this.seen.set(key, { src, tgt });
-    if (!this.state.has(key)) void this.probe(s, t);
+    if (!this.state.has(key) && !this.probing.has(key)) {
+      this.probing.add(key);
+      void this.probe(s, t).finally(() => this.probing.delete(key));
+    }
   }
 
   /** True if any seen source language has a downloaded model for this target. */
@@ -143,6 +149,7 @@ class LocalEngine {
     }
     try {
       const a = await c.availability({ sourceLanguage: norm(src), targetLanguage: norm(tgt) });
+      if (this.instances.has(key) || this.downloading.has(key)) return this.state.get(key)!;
       this.state.set(key, a);
       // The one number that says whether the on-device path is even reachable
       // for the pairs this viewer actually meets. Without it, "why is anyone
@@ -165,9 +172,10 @@ class LocalEngine {
   async download(pairs: { src: string; tgt: string }[]): Promise<void> {
     const c = ctor();
     if (!c) return;
-    for (const { src, tgt } of pairs) {
+    await Promise.all(pairs.map(async ({ src, tgt }) => {
       const key = pairKey(norm(src), norm(tgt));
-      if (this.instances.has(key)) continue;
+      if (this.instances.has(key) || this.downloading.has(key)) return;
+      this.downloading.add(key);
       this.state.set(key, 'downloading');
       this.emit();
       try {
@@ -191,8 +199,10 @@ class LocalEngine {
         log.warn('download failed', key, err);
         this.state.set(key, 'downloadable');
         this.emit();
+      } finally {
+        this.downloading.delete(key);
       }
-    }
+    }));
   }
 
   /**
@@ -257,6 +267,11 @@ class LocalEngine {
       if (!creating) {
         creating = c.create({ sourceLanguage: s, targetLanguage: t });
         this.creating.set(key, creating);
+        creating.catch(() => {
+          const failures = (this.failures.get(key) ?? 0) + 1;
+          this.failures.set(key, failures);
+          if (failures >= LOCAL_FAILURES_MAX) this.restUntil.set(key, Date.now() + LOCAL_REST_MS);
+        });
       }
       used.creating = creating;
       const inst = await creating;

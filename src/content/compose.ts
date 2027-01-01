@@ -339,11 +339,22 @@ export class ComposeController {
     if (!this.running) return;
     const composer = findComposer();
     if (!composer) {
+      this.dropGone();
       this.schedulePoll();
       return;
     }
     if (this.composer === composer && isComposePreviewMounted()) return;
     this.bindComposer(composer);
+  }
+
+  /** The bound box left the page: its listeners, its draft and its panel go. */
+  private dropGone(): void {
+    if (!this.composer || this.composer.isConnected) return;
+    this.cancelInsert();
+    abandonWrite();
+    this.dismiss();
+    unmountComposePreview();
+    this.detachComposer();
   }
 
   private schedulePoll(): void {
@@ -439,7 +450,7 @@ export class ComposeController {
         this.guardTimer = undefined;
         if (!this.running) return;
         const live = findComposer();
-        if (!live) return;
+        if (!live) return this.dropGone();
         if (live !== this.composer || !isComposePreviewMounted()) this.bindComposer(live);
       }, 500);
     });
@@ -506,6 +517,10 @@ export class ComposeController {
     const reads = resolveTargetLang(this.settings.targetLang);
     const draftKey = this.draftKey(target, reads, body);
     const cached = this.drafts.get(draftKey);
+    if (cached) {
+      this.seq.next();
+      this.asking = undefined;
+    }
     if (cached && rienAEchanger(body, cached.translatedText)) {
       this.lastSource = trimmed;
       updateComposePreview({ kind: 'hidden' });
@@ -617,7 +632,7 @@ export class ComposeController {
           return;
         }
         this.lastTranslation = command + finalText;
-        updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
+      updateComposePreview({ kind: 'ready', text: this.lastTranslation, provider: r.provider });
         countUsage('compose_preview');
         if (!this.sessionCounted) {
           this.sessionCounted = true;
@@ -656,12 +671,21 @@ export class ComposeController {
       return;
     }
     this.cancelInsert(); // a click on the preview serves a press still waiting
+    const sent = this.lastTranslation.trim();
     const written = insertIntoComposer(this.composer, this.lastTranslation, this.settings.composeInsertMode);
     if (written) this.holdEnter(written.done);
     countUsage('compose_insert');
     noteComposeInserted();
     // The preview did its job — hide it (the synthetic insert doesn't re-fire `input`).
     this.dismiss();
+    // Written by the page, it lands later: kept as before, the words typed back had no preview.
+    const box = this.composer;
+    void written?.done.then(() => {
+      if (this.composer !== box || !box) return;
+      const now = readComposerText(box).trim();
+      // Not what was typed on meanwhile: that has its own preview to come.
+      if (now === sent) this.lastSource = now;
+    });
   }
 
   /** The box still holds what was typed, and its translation is about to replace it. */

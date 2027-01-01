@@ -9,6 +9,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A symbol glued behind "@john-doe" no longer leaves "-doe" in a translation report.
+- "ma39oul" and "3éla" are read as Arabic again, "5mins" is not, "onegai neko_chan" is read as Japanese again, and "youtube.comｗｗｗ" is a link again.
+- "yhtyy" is Finnish again, and the browser may still correct a leaning between two neighbouring languages.
+- A list refused once is sent again when it is typed over, and a model another page is downloading can be joined from the bar.
+- A line left behind by an update is no longer written over by the old copy, and lines refused on the channel just left are not asked again.
+- A deleted line is kept beside comment nodes, a blocked viewer's row no longer receives another viewer's translation, and a recycled row is not armed with old words in hover mode.
+- Writing: the preview leaves with its message box, a late failure no longer hides it, and emoji alone are not words.
+- On-device engine: every language pair starts within the click, one probe a pair, and a model that cannot be made rests.
+- A slow engine no longer holds back a healthy one, and a network failure of DeepL or MyMemory is said as one.
+- Statistics, the cache and the update check survive a failed read, a clear during a read, and a refused check.
+- Options and popup: on-device translation can be switched back on, a refused reset does not reload the page, a late answer no longer undoes a switch, and "Saved" stays its full time.
+- Paused from the bar in manual start, the popup says "Paused" with "Resume".
+- Language detection: favourites stay while filtering, arrows stay in the search box, decomposed accents, Han outside the first plane, one stray kana, "yayy" and casings of a line are read right.
+- Chat slang is read beside composed emoji, in NFD, and in Vietnamese at the start of a line; no stray comma before a word left as typed.
+- A channel named in figures is not the first one forgotten, "fil-PH" is Filipino, and stretched English words are not Russian.
+- A Shift+Enter line break is kept beside an emote.
+- A repeated link is listed once.
+- An empty chat on screen takes the bar over the hidden copy of the last one.
+- The Lingva address typed is the one saved.
 - In a Chinese line, the word for "streamer" no longer sticks to the Latin letters or figures beside it ("主播nb").
 - The end of a mentioned name with a hyphen or a symbol ("@john-doe") stayed in the public text of a translation report.
 - Ordinals, times and game names with a figure ("3rd", "5min", "ps5", "ak47") no longer make a line Arabic.

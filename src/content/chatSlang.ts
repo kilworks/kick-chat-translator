@@ -221,7 +221,7 @@ const GLUED_LAUGH = /(?<=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}�
  * known decides, and another language than the table's leaves the line as typed. What stands around the words stays ("que onda?"), and "nossaaaa" is read as "nossa".
  */
 export function saySlangLine(text: string, known: (string | undefined)[]): { text: string; language: string } | undefined {
-  const [, before = '', words = '', marks = ''] = /^([\s\p{P}\p{S}]*)([^]*?)([\s\p{P}\p{S}]*)$/u.exec(text) ?? [];
+  const [, before = '', words = '', marks = ''] = /^([\s\p{P}\p{S}\p{Cf}\uFE0F]*)([^]*?)([\s\p{P}\p{S}\p{Cf}\uFE0F]*)$/u.exec(text) ?? [];
   if (!words || words.length > 40) return undefined;
   const key = plainKey(words);
   const home = known.map(base).find(Boolean);
@@ -244,7 +244,7 @@ const EVERYWHERE = /^(?:ok(?:ay)?|bro|bruh|yo|omg|wtf|rip|wow|chat|streams?|stre
 
 /** One word or expression of the slang tables of `language`, alone on its line. */
 export function isSlangOf(text: string, language: string): boolean {
-  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu));
   if (word && more.length === 0 && saySlangWords(word, base(language)) !== word) return true;
   return saySlangLine(text, [language])?.language === base(language);
 }
@@ -266,7 +266,7 @@ export function inventedFromSlang(text: string, language: string, detected: stri
  * of it. Only for a channel in the reader's language: elsewhere "slt" and "bro" are worth translating. So is "bro" in a chat of another alphabet.
  */
 export function isOwnChatWord(text: string, language: string): boolean {
-  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu));
+  const [word, ...more] = new Set(text.toLowerCase().match(/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*/gu));
   return (word !== undefined && more.length === 0 && !NON_LATIN_TARGETS.has(language.toLowerCase()) && EVERYWHERE.test(word)) || isSlangOf(text, language);
 }
 
@@ -527,7 +527,9 @@ function inFull(text: string, lang: string, shouted: boolean): string {
     const before = text.slice(0, at).normalize('NFC');
     // "MTN" is a phone company, and a capital inside a sentence a name. A line all in capitals was lowered
     // before this, and `shouted` says so.
-    if (typed === typed.toUpperCase() || typed === 'Ned' || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
+    // Vietnamese writes "tôi" and "bạn" as one letter, capital when it opens the line.
+    const opens = lang === 'vi' && typed.length === 1 && !before.trim();
+    if ((typed === typed.toUpperCase() && !opens) || typed === 'Ned' || (/^\p{Lu}/u.test(typed) && /[\p{L}\p{N},]\s*$/u.test(before))) return typed;
     const word = typed.toLowerCase().replace(/’/g, "'").replace(/\s+/g, ' ');
     if (shouted && NAMES_SHOUTED.has(word)) return typed;
     const after = text.slice(at + typed.length).normalize('NFC');

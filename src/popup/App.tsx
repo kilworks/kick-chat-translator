@@ -36,6 +36,9 @@ export function App() {
   const [deepl, setDeepl] = useState<DeeplUsage | undefined>(undefined);
   const [update, setUpdate] = useState<UpdateStatus | undefined>(undefined);
   const [savedAt, setSavedAt] = useState<number | undefined>(undefined);
+  const savedTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  /** Changes sent from here: settings read before one of them are older than its answer. */
+  const writes = useRef(0);
   // The worker did not answer, or refused a change: said in the footer's status line.
   const [failed, setFailed] = useState<string | undefined>(undefined);
   // Clear cache is an icon with nothing to show for a press: said for 2 s in
@@ -52,7 +55,7 @@ export function App() {
   const [langBlocked, setLangBlocked] = useState(0);
   // Manual start: this tab's channel waits for the reader. The page knows, so the popup asks it.
   const [tabId, setTabId] = useState<number>();
-  const [waiting, setWaiting] = useState(false);
+  const [held, setHeld] = useState<{ waiting?: boolean; paused?: boolean } | undefined>(undefined);
   // The browser keeps the extension out of the site. 'refused': asked, and still out.
   // 'tab': still out, but the click on the icon opened this tab, and its chat is translated.
   // Then 'back', or 'reload' when the tab's chat does not answer once the access is back.
@@ -142,7 +145,7 @@ export function App() {
     if (tabId === undefined || settings.startMode !== 'manual') return;
     void chrome.tabs
       .sendMessage(tabId, { type: START_ASK }, { frameId: 0 })
-      .then((res: { waiting?: boolean } | undefined) => setWaiting(res?.waiting === true))
+      .then(setHeld)
       .catch(() => undefined);
   }, [tabId, settings.startMode, returns]);
 
@@ -155,8 +158,11 @@ export function App() {
   // deepl.usage and update.status can wait on the network and used to hold up the rest.
   function refresh(): void {
     const ask = (m: RuntimeMessage) => send(m).catch(() => undefined);
+    const before = writes.current;
     void ask({ type: 'settings.get' }).then((r) => {
-      if (r?.type === 'settings') setSettings(r.payload);
+      if (r?.type === 'settings') {
+        if (writes.current === before) setSettings(r.payload);
+      }
       else setFailed(t('unavailable'));
     });
     void ask({ type: 'stats.get' }).then((r) => r?.type === 'stats' && setStats(r.payload));
@@ -170,12 +176,14 @@ export function App() {
   }
 
   async function patchMany(next: Partial<Settings>, pause?: ChannelPause): Promise<boolean> {
+    writes.current += 1;
     const res = await send({ type: 'settings.set', payload: next, pause }).catch(() => undefined);
     if (res?.type === 'settings') {
       setFailed(undefined);
       setSettings(res.payload);
       setSavedAt(Date.now());
-      setTimeout(() => setSavedAt(undefined), 1500);
+      clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setSavedAt(undefined), 1500);
     } else {
       setFailed(t('Not saved.'));
       // Drawn again even when the message is the same: the browser already flipped the control pressed.
@@ -187,17 +195,24 @@ export function App() {
   // Resume: lift the pause kept in the settings, and start the channel in the tab (manual start). Paused before
   // manual start was chosen, it is held by both: one press lifts both, as on the bar.
   async function resumeHere(): Promise<void> {
-    if (pausedHere && !(await patchMany({}, { slug: channel, on: false }))) return;
-    if (!waitingHere || tabId === undefined) return;
+    if (pausedHere) {
+      // In manual start the tab may wait too: started in the same click, and still "Paused" until it answers.
+      const manual = settings.startMode === 'manual';
+      if (manual && held?.waiting) setHeld({ waiting: true, paused: true });
+      if (!(await patchMany({}, { slug: channel, on: false })) || !manual) return;
+    } else if (!waitingHere) return;
+    if (tabId === undefined) return;
     const res = (await chrome.tabs.sendMessage(tabId, { type: START_SET }, { frameId: 0 }).catch(() => undefined)) as
-      | { waiting?: boolean }
+      | { waiting?: boolean; paused?: boolean }
       | undefined;
-    setWaiting(res?.waiting === true);
+    if (res) setHeld(res);
   }
 
   // Nothing on the site can work until this one card is dealt with: it stands alone.
   const noAccess = !!access && access !== 'back' && access !== 'tab';
-  const waitingHere = settings.enabled && !noAccess && !!channel && settings.startMode === 'manual' && waiting;
+  const waitingHere = settings.enabled && !noAccess && !!channel && settings.startMode === 'manual' && held?.waiting === true;
+  // Paused from the bar in manual start, which writes nothing to the settings: only the tab knows.
+  const saysPaused = settings.pausedChannels.includes(channel ?? '') || held?.paused === true;
   const pausedHere = settings.enabled && !noAccess && !!channel && settings.pausedChannels.includes(channel);
   // Paused, or waiting for the reader's start: one card, and the stats card steps aside to keep the popup under 600px.
   const heldHere = pausedHere || waitingHere;
@@ -315,9 +330,9 @@ export function App() {
         {/* This card and the two below: the button goes under the text only when the longest word leaves it no room (Tamil). */}
         {heldHere && (
           <section class="kt-card flex flex-wrap items-center justify-between gap-2" role="status">
-            <span class="grow basis-[min-content] text-xs text-kick-text">{pausedHere ? t('Paused on this channel') : t('Not started on this channel')}</span>
+            <span class="grow basis-[min-content] text-xs text-kick-text">{saysPaused ? t('Paused on this channel') : t('Not started on this channel')}</span>
             <button class="kt-btn" onClick={() => void resumeHere()}>
-              {pausedHere ? t('Resume') : t('Start')}
+              {saysPaused ? t('Resume') : t('Start')}
             </button>
           </section>
         )}

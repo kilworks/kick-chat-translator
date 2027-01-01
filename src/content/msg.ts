@@ -58,7 +58,7 @@ export function setContentLocale(uiLang: string | undefined): string {
   const locale = resolve(uiLang);
   // The table itself comes from the worker (loadChatTable), not the bundle.
   // Until it lands the chat speaks English, which is the fallback anyway.
-  if (locale === 'en') table = undefined;
+  if (locale === 'en' || locale.replace('_', '-') !== tableLang) table = undefined;
   setUiLocale(locale);
   return locale;
 }

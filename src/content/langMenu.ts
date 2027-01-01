@@ -473,8 +473,9 @@ export function fillLangMenu(
     // While filtering, the favourites strip and its hairline only get in the
     // way: what was typed is the grouping now.
     const filtering = q.trim().length > 0;
-    if (strip) strip.hidden = filtering;
-    if (sep) sep.hidden = filtering;
+    const inStrip = strip !== null && rows.some((r) => !r.el.hidden && strip.contains(r.el));
+    if (strip) strip.hidden = filtering && !inStrip;
+    if (sep) sep.hidden = filtering && !inStrip;
     empty.hidden = shown > 0;
   };
 

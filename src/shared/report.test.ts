@@ -109,4 +109,8 @@ describe('the end of a name with a hyphen or a symbol', () => {
     expect(out).toContain('What you got: @user bonjour');
     expect(out).toContain('What it should say: @user salut');
   });
+  it('leaves too when a symbol was glued behind the name in one line only', () => {
+    const out = translationReport({ original: '@john-doe😂 hello', translated: '@john-doe bonjour', from: 'en', to: 'fr', provider: 'google' }, 'Wrong meaning', '', '1.0');
+    expect(out).not.toContain('doe');
+  });
 });

@@ -228,7 +228,9 @@ export function AdvancedSection({ settings, onPatch, stats, onStats }: Props) {
                 return;
               }
               setConfirmResetAll(false);
-              void send({ type: 'settings.reset' }).then(() => location.reload());
+              void send({ type: 'settings.reset' })
+                .then((res) => res.type !== 'error' && location.reload())
+                .catch(() => undefined);
             }}
           >
             {confirmResetAll ? t('click again to confirm') : t('Reset all settings to defaults')}

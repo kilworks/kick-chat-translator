@@ -120,7 +120,10 @@ export class TranslationCoalescer {
     const key = dedupKey(req.formal ? `=${req.targetLang}::${req.text}` : cacheKey, req.sourceLangHint);
     const existing = this.byKey.get(key);
     if (existing) {
-      return new Promise((resolve) => existing.resolvers.push(resolve));
+      // The same answer, under this caller's own id and channel: it cost no request.
+      return new Promise((resolve) =>
+        existing.resolvers.push((o) => resolve(o.ok ? { ...o, result: { ...o.result, messageId: req.messageId, cached: true } } : o)),
+      );
     }
     const entry: Entry = { req, key, cacheKey, resolvers: [], at: Date.now() };
     // Every line counts toward the arrival rate, including the ones that join a

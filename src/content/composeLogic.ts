@@ -96,7 +96,7 @@ function markKept(text: string): { marked: string; kept: string[] } {
 /** The text of `marked` as typed again. */
 const unmark = (marked: string, kept: string[]): string => kept.reduce((text, typed, i) => text.replaceAll(linkMark(i), () => typed), marked);
 
-const hasWords = (text: string): boolean => /[^\s\p{P}\p{S}]/u.test(text);
+const hasWords = (text: string): boolean => /[\p{L}\p{N}]/u.test(text);
 
 /** True when the text is nothing but links, @mentions and FACEIT — nothing to translate. */
 export function isLinkOrMentionOnly(text: string): boolean {

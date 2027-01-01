@@ -24,14 +24,14 @@ import { NON_LATIN_TARGETS } from './languages';
 export { NON_LATIN_TARGETS };
 
 function isLatinInput(text: string): boolean {
-  const stripped = text.replace(/[\s\p{P}\p{S}\d]/gu, '');
+  const stripped = text.replace(/[\s\p{P}\p{S}\d\uFE0F\u200D]/gu, '');
   if (stripped.length === 0) return false;
   // Basic Latin + Latin Extended-A/B + Latin Extended Additional
   return /^[A-Za-zÀ-ɏḀ-ỿ]+$/u.test(stripped);
 }
 
 function katakanaRatio(text: string): number {
-  const stripped = text.replace(/[\s\p{P}\p{S}]/gu, '');
+  const stripped = text.replace(/[\s\p{P}\p{S}\uFE0F\u200D]/gu, '');
   if (stripped.length === 0) return 0;
   let katakana = 0;
   for (const ch of stripped) {
@@ -515,7 +515,7 @@ export const OVERRIDE_KEYS: readonly string[] = Object.keys(OVERRIDES);
 
 /** The table row that answers a line into this language, with the line's edge punctuation. */
 function answeringRow(text: string, targetLang: string): { key: string; answer: string; lead: string; trail: string } | undefined {
-  const edges = /^([\p{P}\p{S}\s]*)(.*?)([\p{P}\p{S}\s]*)$/su.exec(text.trim());
+  const edges = /^([\p{P}\p{S}\s\uFE0F\u200D]*)(.*?)([\p{P}\p{S}\s\uFE0F\u200D]*)$/su.exec(text.trim());
   const core = edges?.[2] ?? '';
   if (!core) return undefined;
   const target = targetLang.toLowerCase();

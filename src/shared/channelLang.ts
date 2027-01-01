@@ -17,7 +17,11 @@ export function memoriserLangueChaine(
   // Coupe parmi les autres : un nom tout en chiffres passe en tete des cles, et
   // la chaine qu'on vient de choisir etait alors la premiere oubliee.
   const autres = Object.entries(memoire).filter(([k]) => k !== slug);
-  return Object.fromEntries([...autres.slice(-(CHANNEL_LANG_MAX - 1)), [slug, lang]]);
+  for (let over = autres.length - (CHANNEL_LANG_MAX - 1); over > 0; over--) {
+    const oldest = autres.findIndex(([k]) => !/^(?:0|[1-9]\d*)$/.test(k));
+    autres.splice(Math.max(0, oldest), 1);
+  }
+  return Object.fromEntries([...autres, [slug, lang]]);
 }
 
 /**

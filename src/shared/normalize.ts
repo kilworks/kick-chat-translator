@@ -164,7 +164,7 @@ const CASELESS_LETTER = /(?![ªº])\p{Lo}/u;
  * any script without capitals: "US 서버" is the US server, and "us 서버" came back as "notre serveur".
  */
 export function lowerShouted(text: string, lang?: string): string {
-  if (text !== text.toUpperCase() || CASELESS_LETTER.test(text) || (text.match(/\p{L}+/gu)?.length ?? 0) < 2) return lowerShoutedEnds(text);
+  if (text !== text.toUpperCase() || CASELESS_LETTER.test(text) || (text.replace(/\uE000[^\uE001]*\uE001/g, ' ').match(/\p{L}+/gu)?.length ?? 0) < 2) return lowerShoutedEnds(text);
   return lang === 'tr' || lang === 'az' ? text.toLocaleLowerCase(lang) : foldCase(text);
 }
 

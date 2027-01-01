@@ -453,4 +453,7 @@ describe('a missed space before an accented word', () => {
   it.each(['oui.très bien', 'salut.frère', 'ok.grâce à toi', 'salut.frère?', 'oui.très?'])('%s holds no link', (line) => {
     expect(maskLinks(line)).toEqual({ text: line, links: [] });
   });
+  it('still ends a link at a full-width laugh or figure', () => {
+    for (const line of ['youtube.comｗｗｗ', 'twitch.tvｗ', 'youtube.com８８８']) expect(maskLinks(line).links).toHaveLength(1);
+  });
 });
